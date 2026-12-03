@@ -19,10 +19,11 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 |---|---|
 | `app-constants.js` | Resort, ship and park-icon tables |
 | `app-core.js` | Dining data, shared state (`budget`, LL maps), small helpers |
-| `budget.js` | Hotel/dining rows, `recalcTotals` |
+| `budget-costs.js` | Pure cost arithmetic (`computeCosts`, one function per cost line, hotel/dining helpers), Node-testable |
+| `budget.js` | Hotel/dining rows, `recalcTotals` (writes `computeCosts`'s result into the cost bar) |
 | `calendar.js` | `renderPlanner`, `load`, park/Premier/cruise toggles |
 | `budget-events.js` | Budget panel and all budget input listeners |
-| `app-state.js` | `getAppState` / `blankAppState` / `applyAppState` |
+| `app-state.js` | `getAppState` / `blankAppState` / `applyAppState` (a table of one small apply function per state section) |
 | `app-init.js` | Initial dates and first render |
 | `api.js` | Disney API fetches + special-events JSON (raw.githubusercontent `data` branch) |
 | `sheets-model.js` | Pure Sheets rules: state <-> sheet rows, starter state, error text (Node-testable) |
@@ -44,9 +45,9 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 
 ## Gotchas
 
-- The `app-*.js`, `budget*.js` and `calendar.js` files are classic scripts sharing globals, loaded in the order listed in `index.html` (constants, core, budget, calendar, budget-events, app-state, app-init). Their top-level statements run at load in that order; a new top-level statement must only use names from files before it (or from `api.js`). Cross-file names are declared per file in `eslint.config.mjs`.
+- The `app-*.js`, `budget*.js` and `calendar.js` files are classic scripts sharing globals, loaded in the order listed in `index.html` (constants, core, budget-costs, budget, calendar, budget-events, app-state, app-init). Their top-level statements run at load in that order; a new top-level statement must only use names from files before it (or from `api.js`). Cross-file names are declared per file in `eslint.config.mjs`.
 - The app fetches `events-data.json` from the `data` branch on raw.githubusercontent.com — local scraper output is NOT picked up until the workflow (or a manual push) updates that branch.
-- Tests: `npm test` (Node tests for `trip-sort.js` and `planner-data.js` + Python unittests for the scraper); the scrape and deploy workflows run them. `node scripts/screenshot.js blank-trip` asserts an empty tab resets the planner. Front-end changes: open `index.html` and check the browser console. Scraper changes: also run it against the live page and diff the JSON (macOS python.org builds can fail SSL verification locally — fetch via curl and patch `fetch_html`).
+- Tests: `npm test` (Node tests for `trip-sort.js`, `planner-data.js` and `budget-costs.js` + Python unittests for the scraper); the scrape and deploy workflows run them. `node scripts/screenshot.js blank-trip` asserts an empty tab resets the planner; `state-roundtrip` asserts `getAppState` -> `applyAppState` -> `getAppState` is lossless. Front-end changes: open `index.html` and check the browser console. Scraper changes: also run it against the live page and diff the JSON (macOS python.org builds can fail SSL verification locally — fetch via curl and patch `fetch_html`).
 - The scraper takes each section's year from the page text (`section_year`), not from today's date; it exits non-zero if fewer than `MIN_EVENTS` events are found, so the workflow fails (and the `data` branch keeps the last good file) when the page layout changes.
 - `config.js` must never be committed; only `config.example.js` is tracked.
 
@@ -59,5 +60,5 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 `scripts/screenshot.js` (Playwright, dev-only — `npm install` once) drives common UI states headlessly and saves a screenshot, so visual checks don't require re-deriving DOM quirks (e.g. the budget panel needs both `hidden = false` and `.open`) each session.
 
 - Requires the local server on port 8765 (`python3 -m http.server 8765` — Google OAuth is registered to that origin, [[Local dev port is always 8765]]).
-- `node scripts/screenshot.js <state> [outfile]` — states: `full`, `budget`, `budget:cruise`, `budget:mears`, `events-sept`, `events-dec` (the events-* states load a date range and print the Notes/Events rows; `EVENTS_JSON=<file>` serves a local events file, `BASE_URL=<url>` checks the deployed site). Add new states to the `STATES` map in the script as new panels/toggles need covering.
-- `node scripts/screenshot.js --dump <dir>` runs every state on a fresh page with the clock fixed to 2026-12-02 and writes each screenshot plus `<state>.planner.html`, `.budget.html`, `.events.html` (assertion states like `blank-trip` write only `<state>.result.txt`, and a failure makes the dump exit non-zero; the `sheets:*` states run against a fake `gapi`/GIS in `scripts/sheets-fake*.js` and write `<state>.sheets.html` and `<state>.calls.json`, the ordered log of every Google call plus the fake spreadsheet's final contents). Any change to the app scripts, `api.js`, the `sheets-*.js` files, `index.html` or `style.css` that should not alter the page: dump before and after (same `EVENTS_JSON=<file>`) and `diff -r` the two directories.
+- `node scripts/screenshot.js <state> [outfile]` — states: `full`, `budget`, `budget:cruise`, `budget:mears`, `trip-state` / `trip-state:pass` (a saved-trip fixture applied through `applyAppState`), `budget-interactions` (scripted input on the budget listeners), `events-sept`, `events-dec` (the events-* states load a date range and print the Notes/Events rows; `EVENTS_JSON=<file>` serves a local events file, `BASE_URL=<url>` checks the deployed site). Add new states to the `STATES` map in the script as new panels/toggles need covering.
+- `node scripts/screenshot.js --dump <dir>` runs every state on a fresh page with the clock fixed to 2026-12-02 and writes each screenshot plus `<state>.planner.html`, `.budget.html`, `.events.html`, `.cost.html` (the cost bar) and `.fields.html` (values/checked/hidden state of controls, which outerHTML misses) (assertion states like `blank-trip` and `state-roundtrip` write only `<state>.result.txt`, and a failure makes the dump exit non-zero; the `sheets:*` states run against a fake `gapi`/GIS in `scripts/sheets-fake*.js` and write `<state>.sheets.html` and `<state>.calls.json`, the ordered log of every Google call plus the fake spreadsheet's final contents). Any change to the app scripts, `api.js`, the `sheets-*.js` files, `index.html` or `style.css` that should not alter the page: dump before and after (same `EVENTS_JSON=<file>`) and `diff -r` the two directories.

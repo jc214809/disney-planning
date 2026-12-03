@@ -57,7 +57,9 @@ export default [
   // app.js was split by area (docs/CODE-HEALTH-PLAN.md 2c); each file declares the names it takes from the others.
   scriptFile('app-constants.js', { ...apiGlobals, ...sheetsGlobals }),
   scriptFile('app-core.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('RESORT_GROUPS') }),
-  scriptFile('budget.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('RESORT_GROUPS', 'budget', 'diningData', 'filteredDiningData', 'fmtMoney', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'nextDiningId', 'nextHotelId', 'renderPlanner', 'toDateTimeInputValue', 'updateResortTier') }),
+  scriptFile('budget.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('RESORT_GROUPS', 'budget', 'computeCosts', 'diningMealPrice', 'diningSubtotal', 'overlappingHotelIds', 'diningData', 'filteredDiningData', 'fmtMoney', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'nextDiningId', 'nextHotelId', 'renderPlanner', 'toDateTimeInputValue', 'updateResortTier') }),
+  // budget-costs.js is pure and also runs under Node's require (tests), hence `module`.
+  scriptFile('budget-costs.js', { module: 'writable' }),
   scriptFile('calendar.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('PARK_ICONS', 'activeParkFilters', 'budget', 'escAttr', 'formatTime', 'hotelTierOnDate', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'localDate', 'recalcTotals', 'showPremierPass') }),
   scriptFile('budget-events.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('addDining', 'addHotel', 'budget', 'diningData', 'diningFilter', 'diningMealPrice', 'diningSubtotal', 'fmtMoney', 'hotelEffectiveRate', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'recalcTotals', 'removeDining', 'removeHotel', 'renderDining', 'renderHotels', 'renderPlanner', 'updateHotelNoteInPlace', 'updateResortTier') }),
   scriptFile('app-state.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('activeParkFilters', 'applyMearsToTransport', 'budget', 'llmpIncluded', 'llspRiders', 'load', 'nextDiningId', 'nextHotelId', 'recalcTotals', 'renderDining', 'renderHotels', 'showPremierPass', 'syncMearsWayBtns', 'updateCruiseNote', 'updateResortTier') }),

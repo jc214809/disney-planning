@@ -67,26 +67,21 @@ const llmpIncluded = new Map(); // "parkName|date" -> boolean
 let lastPlannerData = null;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
+const TIER_RANK = { '': 0, value: 1, moderate: 2, deluxe: 3 };
+
+const resortTier = resortName => RESORT_GROUPS.flatMap(g => g.options).find(o => o.name === resortName)?.tier || '';
+const higherTier = (a, b) => ((TIER_RANK[b] ?? 0) > (TIER_RANK[a] ?? 0) ? b : a);
+const highestTier = hotels => hotels.reduce((highest, h) => higherTier(highest, resortTier(h.resort)), '');
+
+// A stay covers the nights from check-in up to (not including) check-out.
+const hotelCoversDate = (h, date) => Boolean(h.checkIn && h.checkOut && date) && date >= h.checkIn && date < h.checkOut;
+
 function hotelTierOnDate(date) {
-  const tierRank = { '': 0, value: 1, moderate: 2, deluxe: 3 };
-  let highest = '';
-  // eslint-disable-next-line complexity
-  budget.hotels.forEach(h => {
-    if (!h.checkIn || !h.checkOut || !date) return;
-    if (date < h.checkIn || date >= h.checkOut) return;
-    const tier = RESORT_GROUPS.flatMap(g => g.options).find(o => o.name === h.resort)?.tier || '';
-    if ((tierRank[tier] ?? 0) > (tierRank[highest] ?? 0)) highest = tier;
-  });
-  return highest;
+  return highestTier(budget.hotels.filter(h => hotelCoversDate(h, date)));
 }
 
 function updateResortTier() {
-  const tierRank = { '': 0, value: 1, moderate: 2, deluxe: 3 };
-  let highest = '';
-  budget.hotels.forEach(h => {
-    const tier = RESORT_GROUPS.flatMap(g => g.options).find(o => o.name === h.resort)?.tier || '';
-    if ((tierRank[tier] ?? 0) > (tierRank[highest] ?? 0)) highest = tier;
-  });
+  const highest = highestTier(budget.hotels);
   isResortGuest = highest !== '';
   isDeluxeGuest = highest === 'deluxe';
 }

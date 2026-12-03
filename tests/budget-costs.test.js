@@ -1,0 +1,112 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {
+  nightsBetween, overlappingHotelIds, hotelEffectiveRate, hotelsCost, diningMealPrice, diningSubtotal, diningCost,
+  flightsCost, ticketsCost, cruiseCost, splitLlKey, llspCost, llmpCost, computeCosts,
+} = require('../budget-costs.js');
+
+// Small synthetic fixtures shaped like the app's budget and planner data.
+const hotel = (id, checkIn, checkOut, rateValue, rateMode = 'night') => ({ id, checkIn, checkOut, rateValue, rateMode });
+const parkDay = ({ llsp = [], llmp = [] } = {}) => ({ llsp, llmp });
+const plannerData = {
+  '2026-09-05': {
+    'Magic Kingdom': parkDay({ llsp: [{ name: 'Seven Dwarfs Mine Train', priceAmount: 1500 }, { name: 'No Price', priceAmount: 0 }], llmp: [{ priceAmount: 2000 }] }),
+    EPCOT: parkDay({ llmp: [{ priceAmount: 1800 }] }),
+  },
+  '2026-09-06': { 'Magic Kingdom': parkDay({ llsp: [{ name: 'Seven Dwarfs Mine Train', priceAmount: 1100 }] }) },
+};
+
+test('nightsBetween counts nights and clamps bad ranges to 0', () => {
+  assert.equal(nightsBetween('2026-09-05', '2026-09-08'), 3);
+  assert.equal(nightsBetween('2026-09-08', '2026-09-05'), 0);
+  assert.equal(nightsBetween('', '2026-09-05'), 0);
+});
+
+test('overlappingHotelIds flags both stays, ignores back-to-back and undated stays', () => {
+  const hotels = [hotel(1, '2026-09-05', '2026-09-07', 1), hotel(2, '2026-09-06', '2026-09-08', 1), hotel(3, '2026-09-08', '2026-09-09', 1), hotel(4, '', '', 1)];
+  assert.deepEqual([...overlappingHotelIds(hotels)].sort(), [1, 2]);
+});
+
+test('hotelEffectiveRate converts a total rate to per night', () => {
+  assert.equal(hotelEffectiveRate(hotel(1, '2026-09-05', '2026-09-07', 500)), 500);
+  assert.equal(hotelEffectiveRate(hotel(1, '2026-09-05', '2026-09-07', 1000, 'total')), 500);
+  assert.equal(hotelEffectiveRate(hotel(1, '2026-09-05', '2026-09-05', 1000, 'total')), 0);
+});
+
+test('hotelsCost skips overlapping stays', () => {
+  const hotels = [hotel(1, '2026-09-05', '2026-09-07', 600), hotel(2, '2026-09-06', '2026-09-08', 150), hotel(3, '2026-09-08', '2026-09-09', 200)];
+  assert.equal(hotelsCost(hotels), 200);
+  assert.equal(hotelsCost([hotel(3, '2026-09-08', '2026-09-10', 1000, 'total')]), 1000);
+});
+
+test('diningMealPrice uses flat-rate meal prices, then the price-range midpoint, then 0', () => {
+  const flat = { priceRange: '$$$', pricing: { mode: 'flatRate', meals: { breakfast: { adult: 40, child: 25 }, lunch: { adult: 35 } } } };
+  assert.deepEqual(diningMealPrice(flat, 'Breakfast'), { adult: 40, child: 25 });
+  assert.deepEqual(diningMealPrice(flat, 'Lunch'), { adult: 35, child: 48 });
+  assert.deepEqual(diningMealPrice(flat, 'Dinner'), { adult: 48, child: 48 });
+  assert.deepEqual(diningMealPrice(flat, ''), { adult: 48, child: 48 });
+  assert.deepEqual(diningMealPrice({ priceRange: '$' }, 'Lunch'), { adult: 12, child: 12 });
+  assert.deepEqual(diningMealPrice(null, 'Lunch'), { adult: 0, child: 0 });
+});
+
+test('diningSubtotal falls back from adults to the legacy partySize to 1', () => {
+  assert.equal(diningSubtotal({ adults: 2, children: 2, costPerPerson: 40, childCostPerPerson: 25 }), 130);
+  assert.equal(diningSubtotal({ partySize: 3, costPerPerson: 30 }), 90);
+  assert.equal(diningSubtotal({ costPerPerson: 30 }), 30);
+  assert.equal(diningCost([{ adults: 1, costPerPerson: 10 }, { adults: 2, costPerPerson: 5 }]), 20);
+});
+
+test('flights, tickets and cruise lines', () => {
+  assert.equal(flightsCost({ flights: 350, flightsMode: 'person', travelers: 4 }), 1400);
+  assert.equal(flightsCost({ flights: 700, flightsMode: 'total', travelers: 4 }), 700);
+  assert.equal(ticketsCost({ annualPass: false, ticketPerPersonPerDay: 120, travelers: 4 }, 5), 2400);
+  assert.equal(ticketsCost({ annualPass: true, ticketPerPersonPerDay: 120, travelers: 4 }, 5), 0);
+  assert.equal(cruiseCost({ enabled: true, cabinCost: 2400, portFees: 300, onboard: 250 }), 2950);
+  assert.equal(cruiseCost({ enabled: false, cabinCost: 2400 }), 0);
+  assert.equal(cruiseCost({ enabled: true }), 0);
+});
+
+test('splitLlKey splits on the last pipe', () => {
+  assert.deepEqual(splitLlKey('TRON | Run|2026-09-05'), { name: 'TRON | Run', date: '2026-09-05' });
+});
+
+test('llspCost multiplies price by riders, skipping zero riders, unknown dates and unpriced rides', () => {
+  const riders = new Map([
+    ['Seven Dwarfs Mine Train|2026-09-05', 2], ['Seven Dwarfs Mine Train|2026-09-06', 1], ['No Price|2026-09-05', 3],
+    ['Seven Dwarfs Mine Train|2026-09-07', 4], ['Seven Dwarfs Mine Train|2026-09-08', 0],
+  ]);
+  assert.equal(llspCost(riders, plannerData), 15 * 2 + 11);
+  assert.equal(llspCost(riders, null), 0);
+});
+
+test('llmpCost charges the first Multi Pass price per traveler for included days only', () => {
+  const included = new Map([
+    ['Magic Kingdom|2026-09-05', true], ['EPCOT|2026-09-05', false], ['EPCOT|2026-09-06', true],
+    ['Animal Kingdom|2026-09-05', true], ['Magic Kingdom|2026-09-09', true],
+  ]);
+  assert.equal(llmpCost(included, plannerData, 4), 20 * 4);
+  assert.equal(llmpCost(included, null, 4), 0);
+});
+
+test('computeCosts totals every line and divides by travelers', () => {
+  const budget = {
+    travelers: 4, hotels: [hotel(3, '2026-09-08', '2026-09-09', 200)], flights: 350, flightsMode: 'person', transport: 90,
+    ticketPerPersonPerDay: 120, annualPass: false,
+    cruise: { enabled: true, cabinCost: 2400, portFees: 300, onboard: 250 },
+    dining: [{ adults: 2, children: 2, costPerPerson: 40, childCostPerPerson: 25 }],
+  };
+  const ll = {
+    riders: new Map([['Seven Dwarfs Mine Train|2026-09-05', 2]]), included: new Map([['Magic Kingdom|2026-09-05', true]]), plannerData,
+  };
+  const costs = computeCosts(budget, 5, ll);
+  assert.deepEqual(costs, {
+    hotels: 200, flights: 1400, transport: 90, tickets: 2400, llsp: 30, llmp: 80, cruise: 2950, dining: 130, total: 7280, perPerson: 1820,
+  });
+});
+
+test('computeCosts is zero for an empty trip', () => {
+  const budget = { travelers: 1, hotels: [], flights: 0, flightsMode: 'person', transport: 0, ticketPerPersonPerDay: 0, annualPass: false, cruise: { enabled: false }, dining: [] };
+  const costs = computeCosts(budget, 0, { riders: new Map(), included: new Map(), plannerData: null });
+  assert.equal(costs.total, 0);
+  assert.equal(costs.perPerson, 0);
+});
