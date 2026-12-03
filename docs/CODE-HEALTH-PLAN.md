@@ -1,6 +1,6 @@
 # Code health: plan
 
-Status: phase 1 (guardrails) done on branch `code-health-guardrails`, awaiting merge; phase 2 not started.
+Status: phase 1 (guardrails) merged; phase 2: 2a (`split-scrape`) done on its branch, awaiting merge; the rest not started.
 
 The tests check behavior (Node tests for `trip-sort.js`, unittests for the scraper), but
 nothing checks shape: no linter, no complexity limit, no file-size limit. So `app.js`
@@ -168,6 +168,14 @@ branch `split-scrape`)
 > `scrape` into named steps (find sections, parse a section, parse an event, finish) and
 > move helpers so the file is under 600 lines if that's natural. Update the README's
 > scraper section and the `MIN_EVENTS` / `section_year` notes if they move.
+
+*Done (branch `split-scrape`):* `scrape` is now a short driver over `scrape_per_date`, `scrape_date_range`,
+`scrape_single_date`, `scrape_fixed` and `scrape_lineup` (an `EventIndex` collects `byDate` and the event
+list), with its `noqa` removed. The event tables moved to `scrape_events_data.py` and `prune_past` / the
+change report to `scrape_events_report.py`, so `scrape-events.py` is 568 lines and left the file-length
+allowlist. Before the split, `tests/test_scrape_events.py` gained `Scrape` tests covering every branch of
+`scrape` (`scrape-events.py` coverage 53% to 87%; the two new modules are at 100%). Output against a saved copy of the live page, JSON, report
+and stderr, is identical before and after (apart from `scrapedAt`). `MIN_EVENTS` and `section_year` did not move.
 
 **2b. `loadPlannerData`'s processing in `api.js`** (complexity 38; branch
 `planner-data-module`)

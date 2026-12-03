@@ -11,7 +11,6 @@ const ALLOWLIST = {
   'style.css': 2512,
   'app.js': 1423,
   'sheets.js': 959,
-  'scrape-events.py': 827,
 };
 
 const repoRoot = path.resolve(__dirname, '..');

@@ -72,6 +72,8 @@ Plus supporting files:
 ```
 config.example.js   — A safe template showing what config.js should look like
 scrape-events.py    — Python script that fetches event pricing from mousesavers.com
+scrape_events_data.py   — the scraper's event tables (add or change an event here)
+scrape_events_report.py — the scraper's date pruning and change report
 icons/              — Park logo SVGs (Magic Kingdom, EPCOT, etc.)
 MOUSETOOLS.md       — Reference doc for the MouseTools Python library (future use)
 .github/workflows/  — GitHub Actions automation (runs the scraper weekly)
@@ -435,6 +437,8 @@ These events come from `events-data.json`, a file that is automatically updated 
 > **Holidays & seasonal events:** three more scraper lists cover the rest of the page — `DATE_RANGE_EVENTS` (ESPN Events Invitational), `SINGLE_DATE_EVENTS` (Easter, Mardi Gras, Thanksgiving, Mother's Day: "will be <Month D>") and `FIXED_EVENTS` (Independence Day fireworks, Bastille Day, Cinco de Mayo, Christmas Eve/Day, New Year's Eve/Day, Earth Month). Fixed events have no year on the page, so dates are generated for this year and next and the section must still exist (otherwise a workflow warning). Not scraped (month-long clutter): Christmas at MK/AK/HS, Holidays at Disney Springs, Holiday Sleigh Rides. Not scraped (not Disney-sponsored): Gay Days. Not scraped (no date): Chinese New Year, dining packages, Valentine's Day (no events), the Overview sections.
 
 > **Year handling & safety:** each section's year is read from the page text ("In 2027, …" / "The 2026 …"); dates in a list that wrap past December roll into the next year. The scraper exits non-zero if fewer than 8 events are found (page layout changed), so the workflow fails and the `data` branch keeps the last good file. Parsing is covered by `tests/test_scrape_events.py`.
+
+The event tables named above (`PER_DATE_EVENTS`, `DATE_RANGE_EVENTS`, `LINEUP_EVENTS`, `SINGLE_DATE_EVENTS`, `FIXED_EVENTS`, `IGNORED_HEADINGS`) live in `scrape_events_data.py`; `prune_past` and the change report (`diff_events`, `build_report`) live in `scrape_events_report.py`. In `scrape-events.py`, `scrape()` fetches the page, then runs one step per kind of event (`scrape_per_date`, `scrape_date_range`, `scrape_single_date`, `scrape_fixed`, `scrape_lineup`), each adding to an `EventIndex` (the `byDate` lookup plus the per-event list). The workflow still runs `python3 scrape-events.py` from the repo root, which is what lets it import its sibling modules.
 
 `scrape-events.py` is a Python script that reads pricing and date information from [mousesavers.com](https://mousesavers.com) — a well-known Disney fan site that maintains up-to-date event calendars and pricing.
 

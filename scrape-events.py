@@ -15,187 +15,18 @@ import sys
 import urllib.request
 from datetime import UTC, datetime, timedelta
 
+from scrape_events_data import (
+    DATE_RANGE_EVENTS,
+    FIXED_EVENTS,
+    IGNORED_HEADINGS,
+    LINEUP_EVENTS,
+    MONTH_NUMS,
+    PER_DATE_EVENTS,
+    SINGLE_DATE_EVENTS,
+)
+from scrape_events_report import build_report, prune_past
+
 URL = os.environ['EVENT_URL']
-
-MONTH_NUMS = {
-    'january': 1,
-    'february': 2,
-    'march': 3,
-    'april': 4,
-    'may': 5,
-    'june': 6,
-    'july': 7,
-    'august': 8,
-    'september': 9,
-    'october': 10,
-    'november': 11,
-    'december': 12,
-}
-
-# Events with per-date pricing (scraped from "$X for Month D" bullet lists)
-PER_DATE_EVENTS = {
-    "Mickey's Not-So-Scary Halloween Party": {
-        'heading': "Mickey's Not-So-Scary Halloween Party",
-        'park': 'Magic Kingdom',
-        'requiresTicket': True,
-    },
-    "Mickey's Very Merry Christmas Party": {
-        'heading': "Mickey's Very Merry Christmas Party",
-        'park': 'Magic Kingdom',
-        'requiresTicket': True,
-    },
-    'Disney Jollywood Nights': {
-        'heading': 'Disney Jollywood Nights',
-        'park': 'Hollywood Studios',
-        'requiresTicket': True,
-    },
-    'Disney H2O Glow After Hours': {
-        'heading': 'Disney H2O Glow After Hours',
-        'park': 'Typhoon Lagoon',
-        'requiresTicket': True,
-    },
-}
-
-# Events identified by date ranges in body text (no per-date pricing)
-DATE_RANGE_EVENTS = [
-    {
-        'heading': 'Walt Disney World Marathon Weekend',
-        'name': 'Walt Disney World Marathon Weekend',
-        'park': None,
-        'requiresTicket': True,
-        'priceNote': 'Registration required',
-    },
-    {
-        'heading': 'Epcot International Festival of the Arts',
-        'name': 'Epcot International Festival of the Arts',
-        'park': 'EPCOT',
-        'requiresTicket': False,
-        'priceNote': 'Included with Epcot admission',
-    },
-    {
-        'heading': 'Puzzlehop Hollywood Studios',
-        'name': 'Puzzlehop Hollywood Studios',
-        'park': 'Hollywood Studios',
-        'requiresTicket': True,
-        'priceNote': '$266.25/team (up to 4)',
-    },
-    {
-        'heading': 'Disney Princess Half Marathon Weekend',
-        'name': 'Disney Princess Half Marathon Weekend',
-        'park': None,
-        'requiresTicket': True,
-        'priceNote': 'Registration required',
-    },
-    {
-        'heading': 'Epcot International Flower and Garden Festival',
-        'name': 'Epcot International Flower & Garden Festival',
-        'park': 'EPCOT',
-        'requiresTicket': False,
-        'priceNote': 'Included with Epcot admission',
-    },
-    {
-        'heading': 'runDisney Springtime Surprise Weekend',
-        'name': 'runDisney Springtime Surprise Weekend',
-        'park': None,
-        'requiresTicket': True,
-        'priceNote': 'Registration required',
-    },
-    {
-        'heading': 'Epcot International Food and Wine Festival',
-        'name': 'Epcot International Food & Wine Festival',
-        'park': 'EPCOT',
-        'requiresTicket': False,
-        'priceNote': 'Included with Epcot admission',
-    },
-    {
-        'heading': 'Disney Wine & Dine Half Marathon Weekend',
-        'name': 'Disney Wine & Dine Half Marathon Weekend',
-        'park': None,
-        'requiresTicket': True,
-        'priceNote': 'Registration required',
-    },
-    {
-        'heading': 'Epcot International Festival of the Holidays',
-        'name': 'Epcot International Festival of the Holidays',
-        'park': 'EPCOT',
-        'requiresTicket': False,
-        'priceNote': 'Included with Epcot admission',
-    },
-]
-
-
-# Concert series whose section has an <li> lineup ("March 5-7: The Music of ABBA").
-# One calendar entry per night, named "<series>: <act>". Year comes from the page
-# text, so next season's lineup is picked up automatically once the page updates.
-LINEUP_EVENTS = [
-    {
-        'heading': 'Eat to the Beat Concerts',
-        'series': 'Eat to the Beat',
-        'park': 'EPCOT',
-        'requiresTicket': False,
-        'priceNote': 'Included with Epcot admission',
-    },
-    {
-        'heading': 'Garden Rocks Concerts',
-        'series': 'Garden Rocks',
-        'park': 'EPCOT',
-        'requiresTicket': False,
-        'priceNote': 'Included with Epcot admission',
-    },
-    {
-        'heading': 'Candlelight Processional',
-        'series': 'Candlelight Processional',
-        'park': 'EPCOT',
-        'requiresTicket': False,
-        'priceNote': 'Included with Epcot admission (dining package optional)',
-        'narrators': True,
-        'fallback_range': True,
-    },
-    {
-        'heading': 'Disney on Broadway Concert Series',
-        'series': 'Disney on Broadway',
-        'park': 'EPCOT',
-        'requiresTicket': False,
-        'priceNote': 'Included with Epcot admission',
-    },
-]
-
-# Other sections whose text states a range with the year ("The 2026 Events Invitational will be held November 23-27")
-DATE_RANGE_EVENTS += [
-    {
-        'heading': 'ESPN Events Invitational',
-        'name': 'ESPN Events Invitational',
-        'park': None,
-        'requiresTicket': False,
-        'priceNote': 'At ESPN Wide World of Sports',
-    },
-]
-
-# Single dated days ("In 2027, Easter Sunday will be March 28")
-SINGLE_DATE_EVENTS = [
-    {'heading': 'Easter', 'name': 'Easter Sunday', 'park': None},
-    {'heading': 'Mardi Gras', 'name': 'Mardi Gras', 'park': None},
-    {'heading': 'Thanksgiving', 'name': 'Thanksgiving', 'park': None},
-    {'heading': 'Mother', 'name': "Mother's Day", 'park': None},
-]
-
-# Annual observances whose section has no year (or only "the month of April"). The section must
-# still exist on the page (warn if not); dates are generated for this year and next.
-# "days": None means the whole month, with the month read from "the month of <Month>".
-# (Deliberately skipped: Christmas at MK/AK/HS, Holidays at Disney Springs, Holiday Sleigh Rides —
-# month-long décor/entertainment that only added daily clutter — and Gay Days, which isn't Disney-sponsored.)
-FIXED_EVENTS = [
-    {'heading': 'Independence Day', 'name': 'Independence Day fireworks', 'park': 'Magic Kingdom', 'month': 7, 'days': [3, 4]},
-    {'heading': 'Bastille Day', 'name': 'Bastille Day', 'park': 'EPCOT', 'month': 7, 'days': [14]},
-    {'heading': 'Cinco de Mayo', 'name': 'Cinco de Mayo', 'park': 'EPCOT', 'month': 5, 'days': [5]},
-    {'heading': 'Christmas Eve', 'name': 'Christmas Eve', 'park': None, 'month': 12, 'days': [24]},
-    {'heading': 'Christmas Eve', 'name': 'Christmas Day', 'park': None, 'month': 12, 'days': [25]},
-    {'heading': 'New Years Eve', 'name': "New Year's Eve", 'park': None, 'month': 12, 'days': [31]},
-    {'heading': 'New Years Day', 'name': "New Year's Day", 'park': None, 'month': 1, 'days': [1]},
-    {'heading': 'Earth Month', 'name': 'Earth Month Celebration', 'park': 'Animal Kingdom', 'month': None, 'days': None},
-]
-
-PAST_GRACE_DAYS = 60  # keep recently-finished events (a trip you just took still shows them)
 
 MIN_EVENTS = 8  # a healthy scrape yields ~11; far fewer means the page layout changed
 
@@ -271,19 +102,6 @@ def lineup_name(series, act, narrators=False):
     if narrators and act.strip().upper() in ('TBA', 'TBD'):
         return f'{series}: Narrator TBA'
     return f'{series}: {act}'
-
-
-def prune_past(data, today=None, grace_days=PAST_GRACE_DAYS):
-    """Drop dates older than `grace_days` before today from byDate and events[]; drop emptied events."""
-    cutoff = ((today or datetime.today()) - timedelta(days=grace_days)).strftime('%Y-%m-%d')
-    data['byDate'] = {d: v for d, v in data['byDate'].items() if d >= cutoff}
-    kept = []
-    for ev in data['events']:
-        ev['dates'] = [x for x in ev['dates'] if x['date'] >= cutoff]
-        if ev['dates']:
-            kept.append(ev)
-    data['events'] = kept
-    return data
 
 
 def fetch_html(url):
@@ -420,23 +238,6 @@ def parse_price_line(line, year=None):
     return {'priceAdult': price_adult, 'priceChild': price_child, 'dates': dates} if dates else None
 
 
-# Page sections we've decided NOT to scrape (substring match, apostrophes ignored). Anything else on
-# the page that no list above recognises is reported as "new on the page" after each scrape.
-IGNORED_HEADINGS = [
-    'walt disney world special events',  # page title
-    'overview',
-    'dining package',
-    'valentines day',
-    'chinese new year',
-    'christmas at magic kingdom',
-    'christmas at animal kingdom',
-    'christmas at hollywood studios',
-    'holidays at disney springs',
-    'holiday sleigh rides',
-    'gay days',
-]
-
-
 def _norm(text):
     return re.sub(r"[\u2019']", '', text.lower())
 
@@ -454,73 +255,13 @@ def unrecognized_headings(headings):
     return [h for h in headings if not any(k in _norm(h) for k in known)]
 
 
-def diff_events(old, new, today=None):
-    """Compare two events-data dicts. Returns (markdown, notable); notable = new/removed events
-    (worth an issue). Dates older than the prune cutoff are ignored so ageing out isn't a 'change'."""
-    import copy
-
-    old = prune_past(copy.deepcopy(old), today)
-    new = prune_past(copy.deepcopy(new), today)
-
-    def index(d):
-        return {(date, e['name']): e for date, evs in d['byDate'].items() for e in evs}
-
-    o, n = index(old), index(new)
-    old_names = {k[1] for k in o}
-    new_names = {k[1] for k in n}
-    lines = []
-
-    added = sorted(new_names - old_names)
-    removed = sorted(old_names - new_names)
-    for name in added:
-        ds = sorted(k[0] for k in n if k[1] == name)
-        lines.append(f'- **New:** {name} ({len(ds)} dates, {ds[0]} to {ds[-1]})')
-    for name in removed:
-        ds = sorted(k[0] for k in o if k[1] == name)
-        lines.append(f'- **No longer listed:** {name} (was {len(ds)} dates, {ds[0]} to {ds[-1]})')
-
-    for name in sorted(old_names & new_names):
-        plus = sorted(k[0] for k in n if k[1] == name and k not in o)
-        minus = sorted(k[0] for k in o if k[1] == name and k not in n)
-        changed = sorted(k[0] for k in n if k[1] == name and k in o and n[k] != o[k])
-        parts = []
-        if plus:
-            parts.append(f'{len(plus)} dates added ({plus[0]} to {plus[-1]})')
-        if minus:
-            parts.append(f'{len(minus)} dates removed ({minus[0]} to {minus[-1]})')
-        if changed:
-            parts.append(f'{len(changed)} dates changed price/details ({changed[0]} to {changed[-1]})')
-        if parts:
-            lines.append(f'- {name}: ' + '; '.join(parts))
-
-    return '\n'.join(lines), bool(added or removed)
-
-
-def build_report(old, new, unknown, today=None):
-    """Markdown change report + whether it's worth an alert.
-
-    Alert-worthy ("notable") only when an event we actually publish is added or removed — the diff is
-    on the parsed data, so reworded page text can't trigger it. Unrecognised page sections are listed
-    for information but never trigger an alert on their own."""
-    stamp = (today or datetime.today()).strftime('%Y-%m-%d')
-    out = [f'## Events data changes ({stamp})', '']
-    notable = False
-    if old is None:
-        out.append('No previous published data to compare against.')
-    else:
-        body, notable = diff_events(old, new, today)
-        out.append(body or 'No changes since the last scrape.')
-    if unknown:
-        out += ['', "### FYI: sections on the page the scraper doesn't handle (no alert)", '']
-        out += [f'- {h}' for h in unknown]
-        out += ['', "Add them to the scraper, or to `IGNORED_HEADINGS` if they don't belong on the calendar."]
-    return '\n'.join(out) + '\n', notable
+SECTION_RE = r'<h[23][^>]*>(.*?)</h[23]>(.*?)(?=<h[23]|$)'  # heading, body of an h2/h3 section
 
 
 def get_sections(html):
     """Return dict of heading_text -> body_text for all h2/h3 sections."""
     sections = {}
-    for heading_raw, body_raw in re.findall(r'<h[23][^>]*>(.*?)</h[23]>(.*?)(?=<h[23]|$)', html, re.DOTALL):
+    for heading_raw, body_raw in re.findall(SECTION_RE, html, re.DOTALL):
         h = clean(heading_raw)
         b = clean(body_raw)
         if h:
@@ -541,161 +282,39 @@ def find_section(sections, heading_substr):
     return None, None
 
 
-def scrape():  # noqa: C901, PLR0912, PLR0915
-    print(f'Fetching {URL} ...', file=sys.stderr)
-    html = fetch_html(URL)
-    html = re.sub(r'<script[^>]*>.*?</script>', '', html, flags=re.DOTALL)
-    html = re.sub(r'<style[^>]*>.*?</style>', '', html, flags=re.DOTALL)
+def section_html(html, heading):
+    """Raw HTML of the first h2/h3 section whose heading contains `heading` (case-insensitive); '' if none."""
+    for heading_raw, body_raw in re.findall(SECTION_RE, html, re.DOTALL):
+        if heading.lower() in clean(heading_raw).lower():
+            return body_raw
+    return ''
 
-    sections = get_sections(html)
 
-    events_by_date = {}
-    raw_events = []
+class EventIndex:
+    """What scrape() builds: `by_date` (date -> entries, for calendar lookups) and `events` (one record per event)."""
 
-    def add_to_index(date, entry):
-        events_by_date.setdefault(date, []).append(entry)
+    def __init__(self):
+        self.by_date = {}
+        self.events = []
 
-    # ── Per-date events (price varies by date) ────────────────────────────────
-    for name, meta in PER_DATE_EVENTS.items():
-        _, body = find_section(sections, meta['heading'])
-        if not body:
-            warn(f"no section for '{name}'")
-            continue
-
-        # We need li items from this specific section — re-extract from raw html
-        raw_section = ''
-        for heading_raw, body_raw in re.findall(r'<h[23][^>]*>(.*?)</h[23]>(.*?)(?=<h[23]|$)', html, re.DOTALL):
-            if meta['heading'].lower() in clean(heading_raw).lower():
-                raw_section = body_raw
-                break
-
-        year = section_year(body)
-        price_entries = []
-        for item in re.findall(r'<li>(.*?)</li>', raw_section, re.DOTALL):
-            line = clean(item)
-            if '$' in line and ' for ' in line.lower():
-                parsed = parse_price_line(line, year)
-                if parsed:
-                    price_entries.append(parsed)
-
-        # Fall back: parse discrete dates from body text if no price lines
-        if not price_entries:
-            # Extract date list from body like "will be offered on August 7, 11, ... and 31"
-            m = re.search(r'(?:offered|held)\s+(?:on\s+)?(.+?)(?:\.|$)', body, re.IGNORECASE)
-            if m:
-                dates = parse_date_phrase(m.group(1), year)
-                if dates:
-                    for date in dates:
-                        entry = {
-                            'name': name,
-                            'park': meta['park'],
-                            'requiresTicket': meta['requiresTicket'],
-                            'priceAdult': None,
-                            'priceChild': None,
-                            'priceNote': 'Pricing TBD',
-                        }
-                        add_to_index(date, entry)
-                    raw_events.append(
-                        {
-                            'name': name,
-                            'park': meta['park'],
-                            'requiresTicket': meta['requiresTicket'],
-                            'perDatePricing': False,
-                            'dates': [{'date': d} for d in sorted(dates)],
-                        }
-                    )
-                    print(f'  {name}: {len(dates)} dates (no pricing yet)', file=sys.stderr)
-            else:
-                warn(f"no dates/prices for '{name}'")
-            continue
-
-        event_dates = []
-        for entry in price_entries:
-            for date in entry['dates']:
-                event_dates.append({'date': date, 'priceAdult': entry['priceAdult'], 'priceChild': entry['priceChild']})
-                add_to_index(
-                    date,
-                    {
-                        'name': name,
-                        'park': meta['park'],
-                        'requiresTicket': meta['requiresTicket'],
-                        'priceAdult': entry['priceAdult'],
-                        'priceChild': entry['priceChild'],
-                        'priceNote': None,
-                    },
-                )
-
-        if event_dates:
-            raw_events.append(
-                {
-                    'name': name,
-                    'park': meta['park'],
-                    'requiresTicket': meta['requiresTicket'],
-                    'perDatePricing': True,
-                    'dates': sorted(event_dates, key=lambda x: x['date']),
-                }
-            )
-            print(f'  {name}: {len(event_dates)} dated prices', file=sys.stderr)
-
-    # ── Date-range events ─────────────────────────────────────────────────────
-    for ev in DATE_RANGE_EVENTS:
-        _, body = find_section(sections, ev['heading'])
-        if not body:
-            warn(f"no section for '{ev['heading']}'")
-            continue
-
-        year = section_year(body)
-        dates = extract_date_range(body, year)
-        if not dates:
-            # Try parsing discrete dates (e.g. Puzzlehop "will take place on October 17")
-            m = re.search(r'(?:took place|will take place|take place|held|will be held)\s+(?:on\s+)?([A-Za-z]+ \d+)', body, re.IGNORECASE)
-            if m:
-                dates = parse_date_phrase(m.group(1), year)
-
-        if not dates:
-            warn(f"no dates for '{ev['heading']}': {body[:120]}")
-            continue
-
-        print(f'  {ev["name"]}: {len(dates)} dates ({dates[0]} – {dates[-1]})', file=sys.stderr)
-
-        for date in dates:
-            add_to_index(
-                date,
-                {
-                    'name': ev['name'],
-                    'park': ev['park'],
-                    'requiresTicket': ev['requiresTicket'],
-                    'priceAdult': None,
-                    'priceChild': None,
-                    'priceNote': ev['priceNote'],
-                },
-            )
-
-        raw_events.append(
+    def add_entry(self, date, name, park, requires_ticket, price=(None, None), price_note=None):
+        price_adult, price_child = price
+        self.by_date.setdefault(date, []).append(
             {
-                'name': ev['name'],
-                'park': ev['park'],
-                'requiresTicket': ev['requiresTicket'],
-                'perDatePricing': False,
-                'priceNote': ev['priceNote'],
-                'dates': [{'date': d} for d in dates],
+                'name': name,
+                'park': park,
+                'requiresTicket': requires_ticket,
+                'priceAdult': price_adult,
+                'priceChild': price_child,
+                'priceNote': price_note,
             }
         )
 
-    def add_simple(name, park, requires_ticket, price_note, dates):
+    def add_simple(self, name, park, requires_ticket, price_note, dates):
+        """An event with the same info on every date (no per-date price)."""
         for date in dates:
-            add_to_index(
-                date,
-                {
-                    'name': name,
-                    'park': park,
-                    'requiresTicket': requires_ticket,
-                    'priceAdult': None,
-                    'priceChild': None,
-                    'priceNote': price_note,
-                },
-            )
-        raw_events.append(
+            self.add_entry(date, name, park, requires_ticket, price_note=price_note)
+        self.events.append(
             {
                 'name': name,
                 'park': park,
@@ -707,81 +326,203 @@ def scrape():  # noqa: C901, PLR0912, PLR0915
         )
         print(f'  {name}: {len(dates)} dates ({dates[0]} – {dates[-1]})', file=sys.stderr)
 
-    # ── Single dated days ─────────────────────────────────────────────────────
-    for ev in SINGLE_DATE_EVENTS:
-        _, body = find_section(sections, ev['heading'])
-        dates = parse_single_date(body, section_year(body)) if body else []
-        if not dates:
-            warn(f"no date found for '{ev['name']}'")
-            continue
-        add_simple(ev['name'], ev['park'], False, None, dates)
 
-    # ── Annual observances (fixed month/day, or a whole month) ────────────────
-    this_year = datetime.today().year
-    for ev in FIXED_EVENTS:
-        _, body = find_section(sections, ev['heading'])
-        if not body:
-            warn(f"no section for '{ev['heading']}'")
-            continue
-        month = ev['month'] or month_of(body)
-        if not month:
-            warn(f"no month found for '{ev['name']}'")
-            continue
-        add_simple(ev['name'], ev['park'], False, None, fixed_dates(month, ev['days'], [this_year, this_year + 1]))
+def fetch_page():
+    """The page HTML with scripts and styles removed."""
+    print(f'Fetching {URL} ...', file=sys.stderr)
+    html = fetch_html(URL)
+    html = re.sub(r'<script[^>]*>.*?</script>', '', html, flags=re.DOTALL)
+    return re.sub(r'<style[^>]*>.*?</style>', '', html, flags=re.DOTALL)
 
-    # ── Concert lineups (one act per night) ───────────────────────────────────
-    for ev in LINEUP_EVENTS:
-        _, body = find_section(sections, ev['heading'])
-        if not body:
-            warn(f"no section for '{ev['heading']}'")
-            continue
-        raw_section = next(
-            (
-                b
-                for h, b in re.findall(r'<h[23][^>]*>(.*?)</h[23]>(.*?)(?=<h[23]|$)', html, re.DOTALL)
-                if ev['heading'].lower() in clean(h).lower()
-            ),
-            '',
-        )
-        year = section_year(body)
-        lineup = []
-        for item in re.findall(r'<li[^>]*>(.*?)</li>', raw_section, re.DOTALL):
-            parsed = parse_lineup_item(clean(item), year)
+
+# ── Per-date events (price varies by date) ────────────────────────────────────
+
+
+def parse_price_items(raw_section, year):
+    """Parsed '$X for Month D' lines from the section's <li> items."""
+    price_entries = []
+    for item in re.findall(r'<li>(.*?)</li>', raw_section, re.DOTALL):
+        line = clean(item)
+        if '$' in line and ' for ' in line.lower():
+            parsed = parse_price_line(line, year)
             if parsed:
-                lineup.append(parsed)
-        if not lineup:
-            warn(f"no lineup found for '{ev['heading']}'")
-            dates = extract_date_range(body, year) if ev.get('fallback_range') else []
-            if dates:  # still show the event itself, without per-night names
-                add_simple(ev['series'], ev['park'], ev['requiresTicket'], ev['priceNote'], dates)
-            continue
+                price_entries.append(parsed)
+    return price_entries
 
-        event_dates = []
-        for dates, act in lineup:
-            for date in dates:
-                event_dates.append({'date': date, 'act': act})
-                add_to_index(
-                    date,
-                    {
-                        'name': lineup_name(ev['series'], act, ev.get('narrators', False)),
-                        'park': ev['park'],
-                        'requiresTicket': ev['requiresTicket'],
-                        'priceAdult': None,
-                        'priceChild': None,
-                        'priceNote': ev['priceNote'],
-                    },
-                )
-        raw_events.append(
+
+def add_unpriced_dates(index, name, meta, body, year):
+    """No price lines yet: take the discrete dates from the body text ("will be offered on August 7, 11, ... and 31")."""
+    m = re.search(r'(?:offered|held)\s+(?:on\s+)?(.+?)(?:\.|$)', body, re.IGNORECASE)
+    if not m:
+        warn(f"no dates/prices for '{name}'")
+        return
+    dates = parse_date_phrase(m.group(1), year)
+    if not dates:
+        return
+    for date in dates:
+        index.add_entry(date, name, meta['park'], meta['requiresTicket'], price_note='Pricing TBD')
+    index.events.append(
+        {
+            'name': name,
+            'park': meta['park'],
+            'requiresTicket': meta['requiresTicket'],
+            'perDatePricing': False,
+            'dates': [{'date': d} for d in sorted(dates)],
+        }
+    )
+    print(f'  {name}: {len(dates)} dates (no pricing yet)', file=sys.stderr)
+
+
+def add_priced_dates(index, name, meta, price_entries):
+    event_dates = []
+    for entry in price_entries:
+        for date in entry['dates']:
+            event_dates.append({'date': date, 'priceAdult': entry['priceAdult'], 'priceChild': entry['priceChild']})
+            index.add_entry(date, name, meta['park'], meta['requiresTicket'], price=(entry['priceAdult'], entry['priceChild']))
+    if event_dates:
+        index.events.append(
             {
-                'name': ev['series'],
-                'park': ev['park'],
-                'requiresTicket': ev['requiresTicket'],
-                'perDatePricing': False,
-                'priceNote': ev['priceNote'],
+                'name': name,
+                'park': meta['park'],
+                'requiresTicket': meta['requiresTicket'],
+                'perDatePricing': True,
                 'dates': sorted(event_dates, key=lambda x: x['date']),
             }
         )
-        print(f'  {ev["series"]}: {len(event_dates)} nights ({event_dates[0]["date"]} – {event_dates[-1]["date"]})', file=sys.stderr)
+        print(f'  {name}: {len(event_dates)} dated prices', file=sys.stderr)
+
+
+def scrape_per_date(index, sections, html, name, meta):
+    _, body = find_section(sections, meta['heading'])
+    if not body:
+        warn(f"no section for '{name}'")
+        return
+    year = section_year(body)
+    price_entries = parse_price_items(section_html(html, meta['heading']), year)
+    if price_entries:
+        add_priced_dates(index, name, meta, price_entries)
+    else:
+        add_unpriced_dates(index, name, meta, body, year)
+
+
+# ── Date-range events ─────────────────────────────────────────────────────────
+
+
+def scrape_date_range(index, sections, ev):
+    _, body = find_section(sections, ev['heading'])
+    if not body:
+        warn(f"no section for '{ev['heading']}'")
+        return
+    year = section_year(body)
+    dates = extract_date_range(body, year)
+    if not dates:
+        # Try parsing discrete dates (e.g. Puzzlehop "will take place on October 17")
+        m = re.search(r'(?:took place|will take place|take place|held|will be held)\s+(?:on\s+)?([A-Za-z]+ \d+)', body, re.IGNORECASE)
+        if m:
+            dates = parse_date_phrase(m.group(1), year)
+    if not dates:
+        warn(f"no dates for '{ev['heading']}': {body[:120]}")
+        return
+    index.add_simple(ev['name'], ev['park'], ev['requiresTicket'], ev['priceNote'], dates)
+
+
+# ── Single dated days ─────────────────────────────────────────────────────────
+
+
+def scrape_single_date(index, sections, ev):
+    _, body = find_section(sections, ev['heading'])
+    dates = parse_single_date(body, section_year(body)) if body else []
+    if not dates:
+        warn(f"no date found for '{ev['name']}'")
+        return
+    index.add_simple(ev['name'], ev['park'], False, None, dates)
+
+
+# ── Annual observances (fixed month/day, or a whole month) ────────────────────
+
+
+def scrape_fixed(index, sections, ev, years):
+    _, body = find_section(sections, ev['heading'])
+    if not body:
+        warn(f"no section for '{ev['heading']}'")
+        return
+    month = ev['month'] or month_of(body)
+    if not month:
+        warn(f"no month found for '{ev['name']}'")
+        return
+    index.add_simple(ev['name'], ev['park'], False, None, fixed_dates(month, ev['days'], years))
+
+
+# ── Concert lineups (one act per night) ───────────────────────────────────────
+
+
+def parse_lineup(raw_section, year):
+    """[(dates, act)] from the section's <li> items."""
+    lineup = []
+    for item in re.findall(r'<li[^>]*>(.*?)</li>', raw_section, re.DOTALL):
+        parsed = parse_lineup_item(clean(item), year)
+        if parsed:
+            lineup.append(parsed)
+    return lineup
+
+
+def add_lineup(index, ev, lineup):
+    event_dates = []
+    for dates, act in lineup:
+        for date in dates:
+            event_dates.append({'date': date, 'act': act})
+            index.add_entry(
+                date,
+                lineup_name(ev['series'], act, ev.get('narrators', False)),
+                ev['park'],
+                ev['requiresTicket'],
+                price_note=ev['priceNote'],
+            )
+    index.events.append(
+        {
+            'name': ev['series'],
+            'park': ev['park'],
+            'requiresTicket': ev['requiresTicket'],
+            'perDatePricing': False,
+            'priceNote': ev['priceNote'],
+            'dates': sorted(event_dates, key=lambda x: x['date']),
+        }
+    )
+    print(f'  {ev["series"]}: {len(event_dates)} nights ({event_dates[0]["date"]} – {event_dates[-1]["date"]})', file=sys.stderr)
+
+
+def scrape_lineup(index, sections, html, ev):
+    _, body = find_section(sections, ev['heading'])
+    if not body:
+        warn(f"no section for '{ev['heading']}'")
+        return
+    year = section_year(body)
+    lineup = parse_lineup(section_html(html, ev['heading']), year)
+    if lineup:
+        add_lineup(index, ev, lineup)
+        return
+    warn(f"no lineup found for '{ev['heading']}'")
+    dates = extract_date_range(body, year) if ev.get('fallback_range') else []
+    if dates:  # still show the event itself, without per-night names
+        index.add_simple(ev['series'], ev['park'], ev['requiresTicket'], ev['priceNote'], dates)
+
+
+def scrape():
+    html = fetch_page()
+    sections = get_sections(html)
+    index = EventIndex()
+
+    for name, meta in PER_DATE_EVENTS.items():
+        scrape_per_date(index, sections, html, name, meta)
+    for ev in DATE_RANGE_EVENTS:
+        scrape_date_range(index, sections, ev)
+    for ev in SINGLE_DATE_EVENTS:
+        scrape_single_date(index, sections, ev)
+    this_year = datetime.today().year
+    for ev in FIXED_EVENTS:
+        scrape_fixed(index, sections, ev, [this_year, this_year + 1])
+    for ev in LINEUP_EVENTS:
+        scrape_lineup(index, sections, html, ev)
 
     unknown = unrecognized_headings(list(sections))
     for h in unknown:
@@ -790,8 +531,8 @@ def scrape():  # noqa: C901, PLR0912, PLR0915
     output = {
         'scrapedAt': datetime.now(UTC).strftime('%Y-%m-%dT%H:%M:%SZ'),
         'source': URL,
-        'byDate': events_by_date,
-        'events': raw_events,
+        'byDate': index.by_date,
+        'events': index.events,
     }
     output['_unrecognized'] = unknown  # popped by main(); not published
     return output
