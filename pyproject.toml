@@ -27,3 +27,8 @@ max-statements = 50
 
 [tool.ruff.format]
 quote-style = "single"
+
+[tool.coverage.run]
+# Only the scraper is measured (it is loaded by path from the test, since its filename has a hyphen).
+source = ["."]
+omit = ["tests/*", "node_modules/*"]

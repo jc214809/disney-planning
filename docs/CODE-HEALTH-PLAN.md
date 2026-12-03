@@ -62,6 +62,10 @@ Worst functions: `applyAppState` (app.js, 62), the response-processing arrow in
 - **Max file length 600 lines for `.js`, `.py` and `.css` source, tests exempt.**
   Enforced by a Node test with an allowlist that holds today's offenders at their
   current length (a file may shrink but not grow).
+- **Codecov is informational until phase 2.** CI uploads JS (`lcov.info`, flag `js`) and Python
+  (`coverage.xml`, flag `python`) coverage, but `codecov.yml` sets project and patch statuses to
+  `informational`, because `app.js`, `sheets.js` and `api.js` have no tests yet and a gate would block
+  every PR. Revisit once phase 2 adds tests.
 - **No import-layer contracts.** The front end is plain globals across `<script>` tags,
   so there are no imports to check. Script order in `index.html` is the dependency
   order; a split must keep each name defined before its first top-level use.

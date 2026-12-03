@@ -29,15 +29,32 @@ jobs:
         with:
           node-version: '24'
 
-      # `npm run lint` runs ruff through `uvx ruff@0.17.5` (same command as on a Mac), so uv is needed.
+      # `npm run lint` and `npm run coverage` run ruff and coverage.py through `uvx` (same commands as on a Mac), so uv is needed.
       - name: Install uv
         run: python3 -m pip install uv
 
       - name: Install dev dependencies
         run: npm ci
 
-      - name: Tests
-        run: npm test
+      # Runs both test suites (any failure fails the job) and writes lcov.info (JS) and coverage.xml (Python).
+      - name: Tests with coverage
+        run: npm run coverage
+
+      - name: Upload JS coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./lcov.info
+          flags: js
+          fail_ci_if_error: true
+
+      - name: Upload Python coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./coverage.xml
+          flags: python
+          fail_ci_if_error: true
 
       - name: Lint
         run: npm run lint

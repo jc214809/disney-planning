@@ -6,3 +6,7 @@ node_modules/
 scrape-report.md
 scrape-notable.flag
 old-events-data.json
+lcov.info
+coverage.xml
+.coverage
+__pycache__/
