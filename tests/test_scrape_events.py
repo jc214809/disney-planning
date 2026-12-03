@@ -1,8 +1,12 @@
+import contextlib
 import importlib.util
+import io
 import os
 import pathlib
 import sys
 import unittest
+from datetime import datetime
+from unittest import mock
 
 sys.dont_write_bytecode = True  # set before scrape-events.py is loaded below
 os.environ.setdefault('EVENT_URL', 'https://example.invalid')
@@ -236,6 +240,287 @@ class Lineup(unittest.TestCase):
     def test_non_lineup_lines_ignored(self):
         self.assertIsNone(se.parse_lineup_item('Performances are at 5:30, 6:45 and 8:00 pm.', 2026))
         self.assertIsNone(se.parse_lineup_item('Note: tickets required', 2026))
+
+
+class _FixedDateTime(datetime):
+    """datetime whose today()/now() are pinned, so scrape() output is stable."""
+
+    @classmethod
+    def today(cls):
+        return cls(2026, 10, 13)
+
+    @classmethod
+    def now(cls, tz=None):
+        return cls(2026, 10, 13, 12, 0, 0, tzinfo=tz)
+
+
+def _page(*sections):
+    """sections: (heading, body_html) -> a minimal page of h2 sections."""
+    return '<html><script>var x = "<h2>ignored</h2>";</script><style>h2 {}</style>' + ''.join(f'<h2>{h}</h2>{b}' for h, b in sections)
+
+
+class Scrape(unittest.TestCase):
+    """scrape() end to end on synthetic HTML (fetch and the event tables are patched)."""
+
+    def run_scrape(self, html, per_date=None, date_range=None, single=None, fixed=None, lineup=None):
+        patches = [
+            mock.patch.object(se, 'fetch_html', return_value=html),
+            mock.patch.object(se, 'datetime', _FixedDateTime),
+            mock.patch.object(se, 'PER_DATE_EVENTS', per_date or {}),
+            mock.patch.object(se, 'DATE_RANGE_EVENTS', date_range or []),
+            mock.patch.object(se, 'SINGLE_DATE_EVENTS', single or []),
+            mock.patch.object(se, 'FIXED_EVENTS', fixed or []),
+            mock.patch.object(se, 'LINEUP_EVENTS', lineup or []),
+        ]
+        for p in patches:
+            p.start()
+            self.addCleanup(p.stop)
+        warn = mock.patch.object(se, 'warn')
+        self.warn = warn.start()
+        self.addCleanup(warn.stop)
+        with contextlib.redirect_stderr(io.StringIO()):
+            return se.scrape()
+
+    def warnings(self):
+        return [c.args[0] for c in self.warn.call_args_list]
+
+    def test_script_and_style_are_stripped_and_output_shape(self):
+        out = self.run_scrape(_page(('Zzz Unknown Event', '<p>hi</p>')))
+        self.assertEqual(out['scrapedAt'], '2026-10-13T12:00:00Z')
+        self.assertEqual(out['source'], se.URL)
+        self.assertEqual((out['byDate'], out['events']), ({}, []))
+        self.assertEqual(out['_unrecognized'], ['Zzz Unknown Event'])  # 'ignored' lived in the stripped <script>
+        self.assertIn("unrecognised section on page: 'Zzz Unknown Event'", self.warnings())
+
+    PER_DATE = {'Party': {'heading': 'Party', 'park': 'Magic Kingdom', 'requiresTicket': True}}
+
+    def test_per_date_prices_from_list_items(self):
+        html = _page(
+            (
+                'Party',
+                '<p>In 2026 it runs.</p><ul><li>$126.74 (age 10+), $116.09 (age 3-9) for August 11, 14</li>'
+                '<li>Just a note</li><li>$5 for nothing</li></ul>',
+            )
+        )
+        out = self.run_scrape(html, per_date=self.PER_DATE)
+        self.assertEqual(
+            out['events'],
+            [
+                {
+                    'name': 'Party',
+                    'park': 'Magic Kingdom',
+                    'requiresTicket': True,
+                    'perDatePricing': True,
+                    'dates': [
+                        {'date': '2026-08-11', 'priceAdult': 126.74, 'priceChild': 116.09},
+                        {'date': '2026-08-14', 'priceAdult': 126.74, 'priceChild': 116.09},
+                    ],
+                }
+            ],
+        )
+        self.assertEqual(
+            out['byDate']['2026-08-11'],
+            [
+                {
+                    'name': 'Party',
+                    'park': 'Magic Kingdom',
+                    'requiresTicket': True,
+                    'priceAdult': 126.74,
+                    'priceChild': 116.09,
+                    'priceNote': None,
+                }
+            ],
+        )
+
+    def test_per_date_missing_section_warns(self):
+        out = self.run_scrape(_page(('Other', '<p>x</p>')), per_date=self.PER_DATE)
+        self.assertEqual(out['events'], [])
+        self.assertIn("no section for 'Party'", self.warnings())
+
+    def test_per_date_without_prices_falls_back_to_dates_in_text(self):
+        html = _page(('Party', '<p>Tickets will be offered on August 7, 11 and 31, 2026. Pricing soon.</p>'))
+        out = self.run_scrape(html, per_date=self.PER_DATE)
+        self.assertEqual(
+            out['events'],
+            [
+                {
+                    'name': 'Party',
+                    'park': 'Magic Kingdom',
+                    'requiresTicket': True,
+                    'perDatePricing': False,
+                    'dates': [{'date': '2026-08-07'}, {'date': '2026-08-11'}, {'date': '2026-08-31'}],
+                }
+            ],
+        )
+        self.assertEqual(
+            out['byDate']['2026-08-07'],
+            [
+                {
+                    'name': 'Party',
+                    'park': 'Magic Kingdom',
+                    'requiresTicket': True,
+                    'priceAdult': None,
+                    'priceChild': None,
+                    'priceNote': 'Pricing TBD',
+                }
+            ],
+        )
+
+    def test_per_date_without_prices_or_dates_warns(self):
+        out = self.run_scrape(_page(('Party', '<p>Coming soon.</p>')), per_date=self.PER_DATE)
+        self.assertEqual(out['events'], [])
+        self.assertIn("no dates/prices for 'Party'", self.warnings())
+
+    def test_per_date_fallback_phrase_with_no_parsable_dates_adds_nothing_silently(self):
+        out = self.run_scrape(_page(('Party', '<p>Tickets will be offered on request.</p>')), per_date=self.PER_DATE)
+        self.assertEqual((out['events'], out['byDate']), ([], {}))
+        self.assertNotIn("no dates/prices for 'Party'", self.warnings())
+
+    RANGE = {'heading': 'Fest', 'name': 'The Fest', 'park': 'EPCOT', 'requiresTicket': False, 'priceNote': 'Included'}
+
+    def test_date_range_event(self):
+        out = self.run_scrape(_page(('Fest', '<p>The 2026 Fest will be held October 22-24.</p>')), date_range=[self.RANGE])
+        self.assertEqual(
+            out['events'],
+            [
+                {
+                    'name': 'The Fest',
+                    'park': 'EPCOT',
+                    'requiresTicket': False,
+                    'perDatePricing': False,
+                    'priceNote': 'Included',
+                    'dates': [{'date': '2026-10-22'}, {'date': '2026-10-23'}, {'date': '2026-10-24'}],
+                }
+            ],
+        )
+        self.assertEqual(
+            out['byDate']['2026-10-23'],
+            [
+                {
+                    'name': 'The Fest',
+                    'park': 'EPCOT',
+                    'requiresTicket': False,
+                    'priceAdult': None,
+                    'priceChild': None,
+                    'priceNote': 'Included',
+                }
+            ],
+        )
+
+    def test_date_range_falls_back_to_a_single_date(self):
+        out = self.run_scrape(_page(('Fest', '<p>In 2026 the Fest will take place on October 17 only.</p>')), date_range=[self.RANGE])
+        self.assertEqual([d['date'] for d in out['events'][0]['dates']], ['2026-10-17'])
+
+    def test_date_range_missing_section_and_missing_dates_warn(self):
+        out = self.run_scrape(_page(('Other', '<p>x</p>')), date_range=[self.RANGE])
+        self.assertEqual(out['events'], [])
+        self.assertIn("no section for 'Fest'", self.warnings())
+        out = self.run_scrape(_page(('Fest', '<p>Dates to be announced.</p>')), date_range=[self.RANGE])
+        self.assertEqual(out['events'], [])
+        self.assertIn("no dates for 'Fest': Dates to be announced.", self.warnings())
+
+    def test_single_date_events(self):
+        single = [{'heading': 'Easter', 'name': 'Easter Sunday', 'park': None}, {'heading': 'Mother', 'name': "Mother's Day", 'park': None}]
+        html = _page(('Easter', '<p>In 2027, Easter Sunday will be March 28.</p>'), ('Mother’s Day', '<p>Nothing dated.</p>'))
+        out = self.run_scrape(html, single=single)
+        self.assertEqual([e['name'] for e in out['events']], ['Easter Sunday'])
+        self.assertEqual(
+            out['events'][0],
+            {
+                'name': 'Easter Sunday',
+                'park': None,
+                'requiresTicket': False,
+                'perDatePricing': False,
+                'priceNote': None,
+                'dates': [{'date': '2027-03-28'}],
+            },
+        )
+        self.assertIn("no date found for 'Mother's Day'", self.warnings())
+
+    def test_single_date_missing_section_warns(self):
+        self.run_scrape(_page(('Other', '<p>x</p>')), single=[{'heading': 'Easter', 'name': 'Easter Sunday', 'park': None}])
+        self.assertIn("no date found for 'Easter Sunday'", self.warnings())
+
+    def test_fixed_events_cover_this_year_and_next(self):
+        fixed = [
+            {'heading': 'Bastille', 'name': 'Bastille Day', 'park': 'EPCOT', 'month': 7, 'days': [14]},
+            {'heading': 'Earth', 'name': 'Earth Month', 'park': 'Animal Kingdom', 'month': None, 'days': None},
+            {'heading': 'Nomonth', 'name': 'No Month', 'park': None, 'month': None, 'days': None},
+            {'heading': 'Missing', 'name': 'Missing', 'park': None, 'month': 1, 'days': [1]},
+        ]
+        html = _page(
+            ('Bastille', '<p>Party.</p>'),
+            ('Earth', '<p>Throughout the month of April, ...</p>'),
+            ('Nomonth', '<p>Sometime.</p>'),
+        )
+        out = self.run_scrape(html, fixed=fixed)
+        self.assertEqual([e['name'] for e in out['events']], ['Bastille Day', 'Earth Month'])
+        self.assertEqual([d['date'] for d in out['events'][0]['dates']], ['2026-07-14', '2027-07-14'])
+        earth = out['events'][1]['dates']
+        self.assertEqual((earth[0]['date'], earth[-1]['date'], len(earth)), ('2026-04-01', '2027-04-30', 60))
+        self.assertIn("no month found for 'No Month'", self.warnings())
+        self.assertIn("no section for 'Missing'", self.warnings())
+
+    LINEUP = {
+        'heading': 'Concerts',
+        'series': 'Concert Series',
+        'park': 'EPCOT',
+        'requiresTicket': False,
+        'priceNote': 'Included',
+    }
+
+    def test_lineup_one_entry_per_night(self):
+        html = _page(
+            ('Concerts', '<p>The 2026 lineup:</p><ul><li>November 1: Southbound</li><li>March 5-6: ABBA</li><li>Not an act</li></ul>')
+        )
+        out = self.run_scrape(html, lineup=[self.LINEUP])
+        self.assertEqual(
+            out['events'],
+            [
+                {
+                    'name': 'Concert Series',
+                    'park': 'EPCOT',
+                    'requiresTicket': False,
+                    'perDatePricing': False,
+                    'priceNote': 'Included',
+                    'dates': [
+                        {'date': '2026-03-05', 'act': 'ABBA'},
+                        {'date': '2026-03-06', 'act': 'ABBA'},
+                        {'date': '2026-11-01', 'act': 'Southbound'},
+                    ],
+                }
+            ],
+        )
+        self.assertEqual(out['byDate']['2026-11-01'][0]['name'], 'Concert Series: Southbound')
+
+    def test_lineup_narrators_name(self):
+        html = _page(('Concerts', '<p>2026</p><ul><li>November 29 - December 1: Gary Sinise</li></ul>'))
+        out = self.run_scrape(html, lineup=[{**self.LINEUP, 'narrators': True}])
+        self.assertEqual(out['byDate']['2026-11-29'][0]['name'], 'Concert Series: Gary Sinise')
+        self.assertEqual(len(out['events'][0]['dates']), 3)
+
+    def test_lineup_missing_section_warns(self):
+        out = self.run_scrape(_page(('Other', '<p>x</p>')), lineup=[self.LINEUP])
+        self.assertEqual(out['events'], [])
+        self.assertIn("no section for 'Concerts'", self.warnings())
+
+    def test_lineup_without_items_warns_and_skips_by_default(self):
+        out = self.run_scrape(_page(('Concerts', '<p>2026 concerts run October 22-24.</p>')), lineup=[self.LINEUP])
+        self.assertEqual(out['events'], [])
+        self.assertIn("no lineup found for 'Concerts'", self.warnings())
+
+    def test_lineup_fallback_range_shows_event_without_nights(self):
+        out = self.run_scrape(
+            _page(('Concerts', '<p>2026 concerts run October 22-24.</p>')), lineup=[{**self.LINEUP, 'fallback_range': True}]
+        )
+        self.assertEqual(out['events'][0]['name'], 'Concert Series')
+        self.assertEqual([d['date'] for d in out['events'][0]['dates']], ['2026-10-22', '2026-10-23', '2026-10-24'])
+        self.assertEqual(out['byDate']['2026-10-22'][0]['name'], 'Concert Series')
+        self.assertIn("no lineup found for 'Concerts'", self.warnings())
+
+    def test_lineup_fallback_range_without_dates_adds_nothing(self):
+        out = self.run_scrape(_page(('Concerts', '<p>Soon.</p>')), lineup=[{**self.LINEUP, 'fallback_range': True}])
+        self.assertEqual(out['events'], [])
 
 
 if __name__ == '__main__':
