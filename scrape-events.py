@@ -430,7 +430,9 @@ def get_sections(html):
 
 def find_section(sections, heading_substr):
     """Find a section whose heading contains heading_substr (case-insensitive)."""
-    norm = lambda t: re.sub(r"[\u2019']", "", t.lower())  # curly vs straight apostrophes
+    def norm(t):  # curly vs straight apostrophes
+        return re.sub(r"[\u2019']", "", t.lower())
+
     hl = norm(heading_substr)
     for h, b in sections.items():
         if hl in norm(h):
@@ -438,7 +440,7 @@ def find_section(sections, heading_substr):
     return None, None
 
 
-def scrape():
+def scrape():  # noqa: C901, PLR0912, PLR0915
     print(f"Fetching {URL} ...", file=sys.stderr)
     html = fetch_html(URL)
     html = re.sub(r"<script[^>]*>.*?</script>", "", html, flags=re.DOTALL)

@@ -65,7 +65,7 @@ async function loadRange(page, start, end) {
 }
 
 const STATES = {
-  async full(page) {
+  async full() {
     // default state, nothing to do
   },
   async budget(page) {
@@ -98,6 +98,7 @@ const STATES = {
   async 'header-budget-click'(page) {
     await page.click('#header-open-budget-btn');
   },
+  // eslint-disable-next-line complexity
   async 'blank-trip'(page) {
     const result = await page.evaluate(() => {
       // Populate every area, then reset, as loading an empty tab does

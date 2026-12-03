@@ -4,9 +4,13 @@
   "description": "Dev-only tooling (screenshot verification). The app itself has no build step.",
   "scripts": {
     "screenshot": "node scripts/screenshot.js",
-    "test": "node --test tests/*.test.js && python3 -B -m unittest discover -s tests"
+    "test": "node --test tests/*.test.js && python3 -B -m unittest discover -s tests",
+    "lint": "eslint . && uvx ruff@0.17.5 check . && uvx ruff@0.17.5 format --check ."
   },
   "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "globals": "17.15.0",
     "playwright": "^1.61.1"
   }
 }
