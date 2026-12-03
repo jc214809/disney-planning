@@ -1,6 +1,6 @@
 # Code health: plan
 
-Status: phase 1 (guardrails) merged; phase 2: 2a, 2b, 2c and 2e merged; 2d (`app-complexity`) done on its branch, awaiting merge. Phase 2 is then complete. Follow-up: `deterministic-dump` makes `--dump` byte-identical run to run (see below) and removes the last JS `complexity` suppression.
+Status: phase 1 (guardrails) merged; phase 2 (2a-2e) merged, plus the stale-load fix (#11). Follow-up: `deterministic-dump` makes `--dump` byte-identical run to run (see below) and removes the last JS `complexity` suppression.
 
 The tests check behavior (Node tests for `trip-sort.js`, unittests for the scraper), but
 nothing checks shape: no linter, no complexity limit, no file-size limit. So `app.js`
@@ -249,12 +249,13 @@ against that verbatim move, then split into named helpers (all under complexity 
 > `#google-auth-btn`, the "× 1 traveler × 7 days" note missing, and the planner empty after `applyAppState` in `blank-trip` and
 > `state-roundtrip` (measured: 6 of 80 bare loads failed with `ERR_CONNECTION_RESET`); (3) capture waited fixed sleeps (500 ms, 300 ms)
 > instead of for the dining data, events JSON, Inter font weights and the planner load a state starts (`applyAppState` starts one that
-> nothing awaited); (4) animations and transitions could be mid-flight; (5) text anti-aliasing and freshly opened panels differed by a few
-> colour levels between runs; (6) Google's real scripts loaded from the network.
+> nothing awaited); (4) animations and transitions could be mid-flight; (5) text anti-aliasing in the budget panel differed by a few colour
+> levels depending on which pages the same Chromium process had already rendered (a one-state dump was stable 12 of 12 times; a
+> four-state dump gave two renderings of `budget.png`); (6) Google's real scripts loaded from the network.
 > Now `scripts/screenshot.js` answers the schedule API from `scheduleFixture` and stubs Google's scripts; reopens a page whose
 > own-origin request failed (up to 5 times); waits for `diningData`, `specialEventsReady`, the five Inter weights (and `gapiReady`/`gisReady`
 > for `sheets:*`) on open and for the `Loading` status to clear after each state; injects CSS that disables animations and transitions;
-> launches Chromium with fixed font-hinting/LCD-text flags; and writes a screenshot only once two consecutive captures are identical.
+> launches a fresh Chromium per state (retries too) with flags that pin text rendering (no hinting, LCD text, subpixel glyph positioning, Skia runtime opts or partial raster; the fix for 5); and writes a screenshot only once two consecutive captures are identical.
 > `blank-trip` and `state-roundtrip` left `DUMP_RESULT_ONLY` and dump the page like any state; only `stale-load` stays result-only. The
 > `blank-trip` check is a table (`BLANK_TRIP_EXPECTED`), which removes the last JS `complexity` suppression (JS `complexity` 1 to 0;
 > none left anywhere). The planner content now comes from the fixture, so a dump differs from one taken before this change; app

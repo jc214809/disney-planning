@@ -43,6 +43,7 @@
 //   page waits for dining data, events and fonts before the state runs and for any planner load after it, and animations are off,
 //   so two dumps of identical code (same EVENTS_JSON) are byte-identical, screenshots included.
 //
+// Set DUMP_ONLY=state1,state2 to dump just those states. Each state runs in its own Chromium process.
 // Set EVENTS_JSON=<file> to serve that file instead of the published events-data.json (needed for a reproducible dump; the
 // schedule API is always the built-in fixture).
 // Set BASE_URL=https://jc214809.github.io/disney-planning/ to check the deployed site instead.
@@ -58,8 +59,12 @@ const PORT = 8765;
 // Assertion state whose dump records only its console result: stale-load stubs the schedule API with its own delays, and its
 // page afterwards is not a state worth diffing. The other assertion states (blank-trip, state-roundtrip) dump the page like any state.
 const DUMP_RESULT_ONLY = new Set(['stale-load']);
-// Text rasterization settings that vary with hinting/LCD defaults are pinned, so glyph anti-aliasing is the same in every run.
-const CHROMIUM_ARGS = ['--font-render-hinting=none', '--disable-lcd-text', '--disable-gpu'];
+// Text rasterization is pinned (no hinting, LCD text or fractional glyph positions; Skia CPU-feature variants and partial raster off): without it a few
+// states came out with slightly different glyph anti-aliasing in about 1 run in 20 for no visible reason.
+const CHROMIUM_ARGS = [
+  '--font-render-hinting=none', '--disable-lcd-text', '--disable-font-subpixel-positioning', '--disable-gpu', '--disable-skia-runtime-opts',
+  '--disable-partial-raster',
+];
 const DUMP_NOW = new Date('2026-12-02T12:00:00');
 const GOOGLE_SCRIPTS = /accounts\.google\.com\/gsi\/client|apis\.google\.com\/js\/api\.js/;
 const SCHEDULE_URL = /\/entity\/([^/]+)\/schedule\/(\d{4})\/(\d{2})/;
@@ -387,10 +392,15 @@ async function settlePage(page, state) {
 }
 
 // After a state's steps: waits for any planner load they started (load() shows "Loading park data…" synchronously and
-// clears it when its render lands), then for two frames. The sheets states keep a short fixed settle for their own async work.
+// clears it when its render lands), then for any font file the new text needed (Inter comes in unicode-range subsets, so text
+// the page did not have at open can pull one in) and two frames. The sheets states keep a short fixed settle for their own async work.
 async function settleState(page, state) {
   await page.waitForFunction(() => !document.getElementById('status').textContent.startsWith('Loading'), null, { timeout: 20000 });
-  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await document.fonts.ready;
+  });
   if (state.sheets) await page.waitForTimeout(300);
 }
 
@@ -408,22 +418,23 @@ async function openPageOnce(browser, { fixedClock, state }) {
 
 // `python3 -m http.server` (listen backlog 5) now and then resets a connection while Chromium fetches the ~20 scripts, so a page
 // can come up missing a script (no initial dates, no sheets wiring). That is the one thing that made dumps differ run to run
-// beyond the network data above; a page whose own-origin request failed is discarded and opened again.
-async function openPage(browser, { fixedClock = false, state = '' } = {}) {
+// beyond the network data above; a page whose own-origin request failed is discarded, with its whole Chromium process (a retry in
+// the same process rendered text slightly differently), and opened again in a new one. Every state gets its own process: text
+// anti-aliasing in a screenshot depended on which pages the same browser had already rendered. Returns { browser, page }.
+async function openPage({ fixedClock = false, state = '' } = {}) {
   const attempts = 5;
-  for (let attempt = 1; ; attempt++) {
-    let opened = null;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    const browser = await chromium.launch({ args: CHROMIUM_ARGS });
     try {
-      opened = await openPageOnce(browser, { fixedClock, state });
-      if (!opened.failed.length) return opened.page;
-      console.warn(`Page load attempt ${attempt} failed requests: ${opened.failed.join(', ')}`);
+      const { page, failed } = await openPageOnce(browser, { fixedClock, state });
+      if (!failed.length) return { browser, page };
+      console.warn(`Page load attempt ${attempt} failed requests: ${failed.join(', ')}`);
     } catch (err) {
-      if (attempt === attempts) throw err;
       console.warn(`Page load attempt ${attempt} threw: ${err.message.split('\n')[0]}`);
     }
-    if (opened) await opened.page.close();
-    if (attempt === attempts) throw new Error(`Page did not load cleanly in ${attempts} attempts`);
+    await browser.close();
   }
+  throw new Error(`Page did not load cleanly in ${attempts} attempts`);
 }
 
 // Saves a full-page screenshot once the render has settled: two consecutive captures byte-identical, or (the full-page capture
@@ -483,37 +494,37 @@ async function captureConsole(fn) {
   return lines;
 }
 
+// Dumps one state from a freshly opened page; returns what it wrote, for the progress line.
+async function dumpState(page, dir, state) {
+  const name = state.replace(':', '-');
+  if (DUMP_RESULT_ONLY.has(state)) {
+    const lines = await captureConsole(async () => { await STATES[state](page); await settleState(page, STATES[state]); });
+    fs.writeFileSync(path.join(dir, `${name}.result.txt`), lines.join('\n') + '\n');
+    return ' (result only)'; // a failed assertion sets process.exitCode, so the dump exits non-zero
+  }
+  await STATES[state](page);
+  await settleState(page, STATES[state]);
+  if (STATES[state].sheets) {
+    // Sheets states dump the sheets DOM and the fake's gapi call log, not the planner (its async loads race)
+    for (const [part, text] of Object.entries(await collectSheets(page))) fs.writeFileSync(path.join(dir, `${name}.${part}`), text);
+    return ' (sheets)';
+  }
+  await stableScreenshot(page, path.join(dir, `${name}.png`));
+  const html = await collectHtml(page);
+  for (const [part, text] of Object.entries(html)) fs.writeFileSync(path.join(dir, `${name}.${part}.html`), text + '\n');
+  return '';
+}
+
 async function dumpAll(dir) {
   fs.mkdirSync(dir, { recursive: true });
-  const browser = await chromium.launch({ args: CHROMIUM_ARGS });
-  try {
-    for (const state of Object.keys(STATES)) {
-      const name = state.replace(':', '-');
-      const page = await openPage(browser, { fixedClock: true, state });
-      if (DUMP_RESULT_ONLY.has(state)) {
-        const lines = await captureConsole(async () => { await STATES[state](page); await settleState(page, STATES[state]); });
-        fs.writeFileSync(path.join(dir, `${name}.result.txt`), lines.join('\n') + '\n');
-        await page.close();
-        console.log(`Dumped ${state} (result only)`);
-        continue; // a failed assertion sets process.exitCode, so the dump exits non-zero
-      }
-      await STATES[state](page);
-      await settleState(page, STATES[state]);
-      if (STATES[state].sheets) {
-        // Sheets states dump the sheets DOM and the fake's gapi call log, not the planner (its async loads race)
-        for (const [part, text] of Object.entries(await collectSheets(page))) fs.writeFileSync(path.join(dir, `${name}.${part}`), text);
-        await page.close();
-        console.log(`Dumped ${state} (sheets)`);
-        continue;
-      }
-      await stableScreenshot(page, path.join(dir, `${name}.png`));
-      const html = await collectHtml(page);
-      for (const [part, text] of Object.entries(html)) fs.writeFileSync(path.join(dir, `${name}.${part}.html`), text + '\n');
-      await page.close();
-      console.log(`Dumped ${state}`);
+  const only = process.env.DUMP_ONLY ? process.env.DUMP_ONLY.split(',') : null; // e.g. DUMP_ONLY=budget,budget:cruise dumps just those
+  for (const state of Object.keys(STATES).filter((s) => !only || only.includes(s))) {
+    const { browser, page } = await openPage({ fixedClock: true, state });
+    try {
+      console.log(`Dumped ${state}${await dumpState(page, dir, state)}`);
+    } finally {
+      await browser.close();
     }
-  } finally {
-    await browser.close();
   }
 }
 
@@ -537,9 +548,8 @@ async function main() {
     process.exit(1);
   }
 
-  const browser = await chromium.launch({ args: CHROMIUM_ARGS });
+  const { browser, page } = await openPage({ state });
   try {
-    const page = await openPage(browser, { state });
     await STATES[state](page);
     await settleState(page, STATES[state]);
     await stableScreenshot(page, outfile);
