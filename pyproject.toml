@@ -1,0 +1,34 @@
+# Tool config only (no package metadata). See docs/CODE-HEALTH-PLAN.md.
+[tool.ruff]
+# Matches the Python 3.11 used by the CI workflows.
+target-version = "py311"
+# Same 140-column limit as the rest of the repo's code (plan: "Decisions made").
+line-length = 140
+# *.md: ruff would otherwise reformat the Python code blocks in the docs.
+extend-exclude = ["node_modules", "*.md"]
+
+[tool.ruff.lint]
+# E/F/W/B: pycodestyle, pyflakes, bugbear. I: import order. UP: pyupgrade.
+# C901/PLR0912/PLR0913/PLR0915: complexity, branches, args, statements (ratchet: existing
+# offenders carry an inline `# noqa`, new code may not add one). RUF100: fail on an unused noqa.
+select = ["E", "F", "W", "B", "I", "UP", "C901", "PLR0912", "PLR0913", "PLR0915", "RUF100"]
+# B905: zip() without strict= is not worth the churn here.
+ignore = ["B905"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 7
+# PLR0912 (12 branches) and PLR0915 (50 statements) use their pylint defaults; the plan's
+# thresholds are 12 and 50.
+max-branches = 12
+max-statements = 50
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.coverage.run]
+# Only the scraper is measured (it is loaded by path from the test, since its filename has a hyphen).
+source = ["."]
+omit = ["tests/*", "node_modules/*"]

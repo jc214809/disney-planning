@@ -1,5 +1,7 @@
 # Disney Trip Planner
 
+[![codecov](https://codecov.io/gh/jc214809/disney-planning/graph/badge.svg)](https://codecov.io/gh/jc214809/disney-planning)
+
 A personal web app for planning Walt Disney World vacations. It shows you park hours, Lightning Lane prices, and special events in a calendar-style grid — one column per day, one row per park. You can track your travel budget, save everything to Google Sheets, and manage multiple trips from a single workbook.
 
 No frameworks. No build tools. No install step. Just open `index.html` in a browser and it works.
@@ -114,6 +116,8 @@ const GOOGLE_API_KEY   = 'your-api-key-here';
 ### 3. Open the app
 
 Just open `index.html` in Chrome or Firefox. No `npm install`. No build step. No local server required (though one helps for development — VS Code's Live Server extension works great).
+
+**Dev tooling (optional, not needed to run the app):** `npm install` once, then `npm test` (Node + Python tests, including a source-file length check; `npm run coverage` runs both with coverage and writes `lcov.info` and `coverage.xml`, which CI uploads to Codecov) and `npm run lint` (ESLint, plus `ruff check` / `ruff format --check` through `uvx ruff@0.17.5`, so [uv](https://docs.astral.sh/uv/) must be installed). `.github/workflows/checks.yml` runs both on every PR and push to `main`. `node scripts/screenshot.js --dump <dir>` saves every UI state's screenshot and HTML for before/after comparison. The rules and the plan for paying down existing offenders are in [docs/CODE-HEALTH-PLAN.md](docs/CODE-HEALTH-PLAN.md).
 
 ---
 

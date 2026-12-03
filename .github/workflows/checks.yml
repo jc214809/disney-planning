@@ -1,0 +1,60 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      # `npm run lint` and `npm run coverage` run ruff and coverage.py through `uvx` (same commands as on a Mac), so uv is needed.
+      - name: Install uv
+        run: python3 -m pip install uv
+
+      - name: Install dev dependencies
+        run: npm ci
+
+      # Runs both test suites (any failure fails the job) and writes lcov.info (JS) and coverage.xml (Python).
+      - name: Tests with coverage
+        run: npm run coverage
+
+      - name: Upload JS coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./lcov.info
+          flags: js
+          fail_ci_if_error: true
+
+      - name: Upload Python coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./coverage.xml
+          flags: python
+          fail_ci_if_error: true
+
+      - name: Lint
+        run: npm run lint

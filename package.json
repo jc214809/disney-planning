@@ -4,9 +4,14 @@
   "description": "Dev-only tooling (screenshot verification). The app itself has no build step.",
   "scripts": {
     "screenshot": "node scripts/screenshot.js",
-    "test": "node --test tests/*.test.js && python3 -B -m unittest discover -s tests"
+    "test": "node --test tests/*.test.js && python3 -B -m unittest discover -s tests",
+    "lint": "eslint . && uvx ruff@0.17.5 check . && uvx ruff@0.17.5 format --check .",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-exclude='tests/**' --test-coverage-exclude='node_modules/**' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info tests/*.test.js && uvx --from coverage==7.18.0 coverage run -m unittest discover -s tests && uvx --from coverage==7.18.0 coverage xml -o coverage.xml && uvx --from coverage==7.18.0 coverage report"
   },
   "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "globals": "17.15.0",
     "playwright": "^1.61.1"
   }
 }

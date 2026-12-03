@@ -482,6 +482,7 @@ function resortTripSelects(selected) {
   }
 }
 
+// eslint-disable-next-line complexity
 function populateSheetDropdown(sheets) {
   const sorted = sortSheetNames(sheets);
 
@@ -513,6 +514,7 @@ function populateSheetDropdown(sheets) {
 }
 
 // ── Save ──────────────────────────────────────────────────────────────────────
+// eslint-disable-next-line complexity
 async function saveToSheet() {
   if (!currentSpreadsheetId || !currentSheetName) return;
   setSheetsStatus('Saving…');
@@ -578,6 +580,7 @@ function showRenamePrompt(suggested) {
 }
 
 // ── Load ──────────────────────────────────────────────────────────────────────
+// eslint-disable-next-line complexity
 async function loadFromSheet() {
   if (!currentSpreadsheetId || !currentSheetName) return;
   setSheetsStatus('Loading…');
@@ -613,6 +616,7 @@ async function loadFromSheet() {
 }
 
 // ── Rename tab + save ─────────────────────────────────────────────────────────
+// eslint-disable-next-line complexity
 async function renameCurrentTab() {
   const newName = document.getElementById('sheets-tab-name')?.value.trim();
   if (!newName || !currentSpreadsheetId || !currentSheetName) return;
@@ -691,6 +695,7 @@ function closeDeleteTripModal() {
   if (modal) modal.hidden = true;
 }
 
+// eslint-disable-next-line complexity
 async function deleteCurrentTab() {
   if (!currentSpreadsheetId || !currentSheetName) return;
   closeDeleteTripModal();
@@ -790,6 +795,7 @@ function closeNewTripModal() {
   if (modal) modal.hidden = true;
 }
 
+// eslint-disable-next-line complexity
 async function createNewTab() {
   if (!currentSpreadsheetId) return;
   const newName    = document.getElementById('nt-name')?.value.trim() || ntDefaultName();
@@ -845,6 +851,7 @@ async function createNewTab() {
 }
 
 // ── UI wiring ─────────────────────────────────────────────────────────────────
+// eslint-disable-next-line complexity
 function initSheetsUI() {
   const toggleBtn = document.getElementById('sheets-toggle-btn');
   const panel     = document.getElementById('sheets-panel');

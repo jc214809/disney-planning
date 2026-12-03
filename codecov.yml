@@ -1,0 +1,14 @@
+# Informational only for now: most browser code (app.js, sheets.js, api.js) has no tests yet, so a
+# coverage gate would block every PR. Revisit once phase 2 of docs/CODE-HEALTH-PLAN.md adds tests.
+coverage:
+  status:
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        informational: true
+ignore:
+  - tests/
+  - scripts/
+  - node_modules/
