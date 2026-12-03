@@ -1,0 +1,4 @@
+# Pure formatting commits, skipped by `git blame`.
+# Enable locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+# ruff format + ruff check --fix on the Python files
+e4e7c0b412cfb0c7f46c2a3de44e5b9c5412111b
