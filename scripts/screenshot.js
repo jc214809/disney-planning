@@ -22,6 +22,8 @@
 //   trip-state              applies a rich saved-trip fixture (every getAppState field: overlapping hotels, dining, cruise,
 //                           Mears, Premier Pass, park filters, LL riders/included) once, waits for the load, budget panel open
 //   trip-state:pass         a second fixture (annual pass, total-rate hotel, legacy hotel/dining fields, Mears off, no cruise)
+//   budget-interactions    trip-state, then drives the budget listeners (hotel resort/rate/dates, dining restaurant/meal/party/prices,
+//                           Single Pass riders, Multi Pass include with same-day exclusion) and leaves the panel open
 //   state-roundtrip         asserts getAppState() -> applyAppState() -> getAppState() is lossless for both fixtures
 //
 // Dump mode: node scripts/screenshot.js --dump <dir>
@@ -150,6 +152,38 @@ async function roundTripFixture(page, name) {
   }, TRIP_FIXTURES[name]);
 }
 
+// Scripted user input for 'budget-interactions': [selector, property to set, value, event to dispatch], run in order.
+// Rows are re-rendered by some events, so each step looks its element up afresh.
+const INTERACTIONS = [
+  ['.hotel-row[data-hotel-id="5"] .hotel-resort-select', 'selectedIndex', 3, 'input'],
+  ['.hotel-row[data-hotel-id="5"] .hotel-rate-input', 'value', '310', 'input'],
+  ['.hotel-row[data-hotel-id="5"] .hotel-checkin', 'value', '2026-08-01', 'input'], // before the trip: clamps to the start
+  ['.hotel-row[data-hotel-id="1"] .hotel-checkout', 'value', '2030-01-01', 'input'], // after the trip: clamps to the end
+  ['.hotel-row[data-hotel-id="2"] .hotel-checkout', 'value', '2026-09-07', 'input'],
+  ['.dining-row[data-dining-id="4"] .dining-meal-select', 'value', 'Lunch', 'input'], // no restaurant yet: no re-price
+  ['.dining-row[data-dining-id="4"] .dining-name-select', 'value', 'dd39f200-6465-42e6-bff1-6a8b25512e6e', 'input'],
+  ['.dining-row[data-dining-id="4"] .dining-meal-select', 'value', 'Breakfast', 'input'], // restaurant set: re-prices
+  ['.dining-row[data-dining-id="4"] .dining-adults-input', 'value', '3', 'input'],
+  ['.dining-row[data-dining-id="4"] .dining-children-input', 'value', '1', 'input'],
+  ['.dining-row[data-dining-id="4"] .dining-cost-input', 'value', '55', 'input'],
+  ['.dining-row[data-dining-id="4"] .dining-child-cost-input', 'value', '22', 'input'],
+  ['.dining-row[data-dining-id="3"] .dining-date-input', 'value', '2026-09-06T09:30', 'input'],
+  ['.llsp-riders-select[data-key="Seven Dwarfs Mine Train|2026-09-08"]', 'value', '2', 'change'],
+  ['.llmp-include-check[data-key="Magic Kingdom|2026-09-06"]', 'checked', true, 'change'], // clears EPCOT|2026-09-06
+  ['.llmp-include-check[data-key="Magic Kingdom|2026-09-05"]', 'checked', false, 'change'],
+];
+
+async function runInteractions(page) {
+  await page.evaluate((steps) => {
+    for (const [selector, prop, value, eventType] of steps) {
+      const el = document.querySelector(selector);
+      if (!el) throw new Error(`no element for ${selector}`);
+      el[prop] = value;
+      el.dispatchEvent(new Event(eventType, { bubbles: true }));
+    }
+  }, INTERACTIONS);
+}
+
 const STATES = {
   async full() {
     // default state, nothing to do
@@ -221,6 +255,11 @@ const STATES = {
     await openBudgetPanel(page);
     await applyTripFixture(page, 'pass');
   },
+  async 'budget-interactions'(page) {
+    await openBudgetPanel(page);
+    await applyTripFixture(page, 'rich');
+    await runInteractions(page);
+  },
   async 'state-roundtrip'(page) {
     let ok = true;
     for (const name of Object.keys(TRIP_FIXTURES)) {
@@ -268,11 +307,11 @@ async function collectHtml(page) {
   return page.evaluate(() => {
     const outer = (el) => (el ? el.outerHTML : '');
     // Properties outerHTML misses (values set from script): one line per element with an id, plus the toggle buttons.
-    const fieldLines = () => [...document.querySelectorAll('[id], .park-toggle, .mears-way-btn, .mode-toggle-btn')]
+    const fieldLines = () => [...document.querySelectorAll('[id], .park-toggle, .mears-way-btn, .mode-toggle-btn, .llmp-include-check, .llsp-riders-select')]
       .filter((el) => el.tagName !== 'IFRAME') // Google's api proxy iframes get random ids
       .map((el) => {
       const text = el.children.length ? '' : el.textContent.trim().slice(0, 80);
-      return [el.tagName, el.id, el.value, el.checked, el.disabled, el.hidden, el.style.opacity, el.className, text].join('|');
+      return [el.tagName, el.id, el.dataset.key, el.value, el.checked, el.disabled, el.hidden, el.style.opacity, el.className, text].join('|');
     });
     const eventRows = [document.querySelector('.cal-notes-row')];
     for (const g of document.querySelectorAll('.cal-park-group')) {
