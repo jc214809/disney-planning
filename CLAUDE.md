@@ -20,7 +20,9 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 | `app.js` | Calendar grid, budget logic, resort/ship/transport constants, UI state |
 | `api.js` | Disney API fetches + special-events JSON (raw.githubusercontent `data` branch) |
 | `sheets.js` | Google OAuth (gapi + GIS) and Sheets save/load with multi-trip tabs |
-| `scrape-events.py` | mousesavers.com special-event scraper |
+| `scrape-events.py` | mousesavers.com special-event scraper: HTML/date parsing, one `scrape_*` step per event kind, `main` |
+| `scrape_events_data.py` | Scraper's static tables (`PER_DATE_EVENTS`, `DATE_RANGE_EVENTS`, `LINEUP_EVENTS`, `SINGLE_DATE_EVENTS`, `FIXED_EVENTS`, `IGNORED_HEADINGS`, `MONTH_NUMS`); add events here |
+| `scrape_events_report.py` | Scraper's `prune_past`, `diff_events`, `build_report` (the change report) |
 | `planner-data.js` | Pure themeparks.wiki schedule-response processing (`processParkSchedules`), Node-testable; loaded before `api.js` |
 | `trip-sort.js` | Pure trip-tab naming/dating and year-grouped dropdown ordering (Node-testable) |
 | `style.css` | All styling |

@@ -10,9 +10,12 @@ from unittest import mock
 
 sys.dont_write_bytecode = True  # set before scrape-events.py is loaded below
 os.environ.setdefault('EVENT_URL', 'https://example.invalid')
-_spec = importlib.util.spec_from_file_location('scrape_events', pathlib.Path(__file__).resolve().parent.parent / 'scrape-events.py')
+_root = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(_root))  # scrape-events.py imports its sibling scrape_events_data.py
+_spec = importlib.util.spec_from_file_location('scrape_events', _root / 'scrape-events.py')
 se = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(se)
+report = importlib.import_module('scrape_events_report')  # sibling module, found via the sys.path entry above
 
 
 class SectionYear(unittest.TestCase):
@@ -81,19 +84,19 @@ class Report(unittest.TestCase):
     def test_new_event_is_notable(self):
         old = _data({('2026-11-01', 'A'): {}})
         new = _data({('2026-11-01', 'A'): {}, ('2026-11-02', 'B'): {}, ('2026-11-03', 'B'): {}})
-        md, notable = se.diff_events(old, new, self.TODAY)
+        md, notable = report.diff_events(old, new, self.TODAY)
         self.assertTrue(notable)
         self.assertIn('**New:** B (2 dates, 2026-11-02 to 2026-11-03)', md)
 
     def test_removed_event_is_notable(self):
-        md, notable = se.diff_events(_data({('2026-11-01', 'A'): {}}), _data({('2026-11-01', 'B'): {}}), self.TODAY)
+        md, notable = report.diff_events(_data({('2026-11-01', 'A'): {}}), _data({('2026-11-01', 'B'): {}}), self.TODAY)
         self.assertTrue(notable)
         self.assertIn('**No longer listed:** A', md)
 
     def test_date_and_price_changes_reported_but_not_notable(self):
         old = _data({('2026-11-01', 'A'): {'priceAdult': 100}, ('2026-11-02', 'A'): {}})
         new = _data({('2026-11-01', 'A'): {'priceAdult': 120}, ('2026-11-03', 'A'): {}})
-        md, notable = se.diff_events(old, new, self.TODAY)
+        md, notable = report.diff_events(old, new, self.TODAY)
         self.assertFalse(notable)
         self.assertIn('1 dates added', md)
         self.assertIn('1 dates removed', md)
@@ -101,14 +104,14 @@ class Report(unittest.TestCase):
 
     def test_no_changes(self):
         d = _data({('2026-11-01', 'A'): {}})
-        md, notable = se.diff_events(d, d, self.TODAY)
+        md, notable = report.diff_events(d, d, self.TODAY)
         self.assertEqual((md, notable), ('', False))
 
     def test_ageing_out_is_not_a_change(self):
         # Old file still has a date that has since fallen out of the 60-day window
         old = _data({('2026-06-01', 'Gone'): {}, ('2026-11-01', 'A'): {}})
         new = _data({('2026-11-01', 'A'): {}})
-        self.assertEqual(se.diff_events(old, new, self.TODAY), ('', False))
+        self.assertEqual(report.diff_events(old, new, self.TODAY), ('', False))
 
     def test_unrecognized_headings(self):
         heads = [
