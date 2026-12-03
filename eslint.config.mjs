@@ -22,6 +22,10 @@ const tripSortGlobals = {
 // From the gitignored config.js and the Google scripts loaded in index.html.
 const externalGlobals = { GOOGLE_CLIENT_ID: 'readonly', GOOGLE_API_KEY: 'readonly', gapi: 'readonly', google: 'readonly' };
 
+// Top-level `let`s that other app files reassign.
+const appWritable = new Set(['activeParkFilters', 'nextHotelId', 'nextDiningId', 'showPremierPass', 'lastPlannerData']);
+const fromApp = (...names) => Object.fromEntries(names.map((n) => [n, appWritable.has(n) ? 'writable' : 'readonly']));
+
 const scriptFile = (file, extra) => ({
   files: [file],
   languageOptions: { sourceType: 'script', globals: { ...globals.browser, ...extra } },
@@ -43,7 +47,14 @@ export default [
     },
   },
   scriptFile('api.js', { ...appGlobals, ...sheetsGlobals, ...plannerDataGlobals }),
-  scriptFile('app.js', { ...apiGlobals, ...sheetsGlobals }),
+  // app.js was split by area (docs/CODE-HEALTH-PLAN.md 2c); each file declares the names it takes from the others.
+  scriptFile('app-constants.js', { ...apiGlobals, ...sheetsGlobals }),
+  scriptFile('app-core.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('RESORT_GROUPS') }),
+  scriptFile('budget.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('RESORT_GROUPS', 'budget', 'diningData', 'filteredDiningData', 'fmtMoney', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'nextDiningId', 'nextHotelId', 'renderPlanner', 'toDateTimeInputValue', 'updateResortTier') }),
+  scriptFile('calendar.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('PARK_ICONS', 'activeParkFilters', 'budget', 'escAttr', 'formatTime', 'hotelTierOnDate', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'localDate', 'recalcTotals', 'showPremierPass') }),
+  scriptFile('budget-events.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('addDining', 'addHotel', 'budget', 'diningData', 'diningFilter', 'diningMealPrice', 'diningSubtotal', 'fmtMoney', 'hotelEffectiveRate', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'recalcTotals', 'removeDining', 'removeHotel', 'renderDining', 'renderHotels', 'renderPlanner', 'updateHotelNoteInPlace', 'updateResortTier') }),
+  scriptFile('app-state.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('activeParkFilters', 'applyMearsToTransport', 'budget', 'llmpIncluded', 'llspRiders', 'load', 'nextDiningId', 'nextHotelId', 'recalcTotals', 'renderDining', 'renderHotels', 'showPremierPass', 'syncMearsWayBtns', 'updateCruiseNote', 'updateResortTier') }),
+  scriptFile('app-init.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('recalcTotals') }),
   scriptFile('sheets.js', { ...appGlobals, ...tripSortGlobals, ...externalGlobals, ...apiGlobals }),
   // trip-sort.js also runs under Node's require (tests), hence `module`.
   scriptFile('trip-sort.js', { module: 'writable' }),

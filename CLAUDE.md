@@ -17,7 +17,13 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 
 | File | Owns |
 |---|---|
-| `app.js` | Calendar grid, budget logic, resort/ship/transport constants, UI state |
+| `app-constants.js` | Resort, ship and park-icon tables |
+| `app-core.js` | Dining data, shared state (`budget`, LL maps), small helpers |
+| `budget.js` | Hotel/dining rows, `recalcTotals` |
+| `calendar.js` | `renderPlanner`, `load`, park/Premier/cruise toggles |
+| `budget-events.js` | Budget panel and all budget input listeners |
+| `app-state.js` | `getAppState` / `blankAppState` / `applyAppState` |
+| `app-init.js` | Initial dates and first render |
 | `api.js` | Disney API fetches + special-events JSON (raw.githubusercontent `data` branch) |
 | `sheets.js` | Google OAuth (gapi + GIS) and Sheets save/load with multi-trip tabs |
 | `scrape-events.py` | mousesavers.com special-event scraper: HTML/date parsing, one `scrape_*` step per event kind, `main` |
@@ -34,6 +40,7 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 
 ## Gotchas
 
+- The `app-*.js`, `budget*.js` and `calendar.js` files are classic scripts sharing globals, loaded in the order listed in `index.html` (constants, core, budget, calendar, budget-events, app-state, app-init). Their top-level statements run at load in that order; a new top-level statement must only use names from files before it (or from `api.js`). Cross-file names are declared per file in `eslint.config.mjs`.
 - The app fetches `events-data.json` from the `data` branch on raw.githubusercontent.com — local scraper output is NOT picked up until the workflow (or a manual push) updates that branch.
 - Tests: `npm test` (Node tests for `trip-sort.js` and `planner-data.js` + Python unittests for the scraper); the scrape and deploy workflows run them. `node scripts/screenshot.js blank-trip` asserts an empty tab resets the planner. Front-end changes: open `index.html` and check the browser console. Scraper changes: also run it against the live page and diff the JSON (macOS python.org builds can fail SSL verification locally — fetch via curl and patch `fetch_html`).
 - The scraper takes each section's year from the page text (`section_year`), not from today's date; it exits non-zero if fewer than `MIN_EVENTS` events are found, so the workflow fails (and the `data` branch keeps the last good file) when the page layout changes.
@@ -49,4 +56,4 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 
 - Requires the local server on port 8765 (`python3 -m http.server 8765` — Google OAuth is registered to that origin, [[Local dev port is always 8765]]).
 - `node scripts/screenshot.js <state> [outfile]` — states: `full`, `budget`, `budget:cruise`, `budget:mears`, `events-sept`, `events-dec` (the events-* states load a date range and print the Notes/Events rows; `EVENTS_JSON=<file>` serves a local events file, `BASE_URL=<url>` checks the deployed site). Add new states to the `STATES` map in the script as new panels/toggles need covering.
-- `node scripts/screenshot.js --dump <dir>` runs every state on a fresh page with the clock fixed to 2026-12-02 and writes each screenshot plus `<state>.planner.html`, `.budget.html`, `.events.html` (assertion states like `blank-trip` write only `<state>.result.txt`, and a failure makes the dump exit non-zero). Any change to `app.js`, `api.js`, `sheets.js`, `index.html` or `style.css` that should not alter the page: dump before and after (same `EVENTS_JSON=<file>`) and `diff -r` the two directories.
+- `node scripts/screenshot.js --dump <dir>` runs every state on a fresh page with the clock fixed to 2026-12-02 and writes each screenshot plus `<state>.planner.html`, `.budget.html`, `.events.html` (assertion states like `blank-trip` write only `<state>.result.txt`, and a failure makes the dump exit non-zero). Any change to the app scripts, `api.js`, `sheets.js`, `index.html` or `style.css` that should not alter the page: dump before and after (same `EVENTS_JSON=<file>`) and `diff -r` the two directories.

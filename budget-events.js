@@ -1,0 +1,432 @@
+function openBudgetPanel() {
+  const panel = document.getElementById('budget-panel');
+  panel.hidden = false;
+  panel.classList.add('open');
+  document.getElementById('budget-backdrop').classList.add('open');
+}
+
+function closeBudgetPanel() {
+  document.getElementById('budget-panel').classList.remove('open');
+  document.getElementById('budget-backdrop').classList.remove('open');
+}
+
+document.getElementById('budget-toggle-btn').addEventListener('click', closeBudgetPanel);
+document.getElementById('budget-backdrop').addEventListener('click', closeBudgetPanel);
+document.getElementById('cs-open-budget').addEventListener('click', openBudgetPanel);
+document.getElementById('header-open-budget-btn').addEventListener('click', openBudgetPanel);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeBudgetPanel();
+});
+
+document.getElementById('budget-panel').addEventListener('click', e => {
+  const btn = e.target.closest('.section-collapse-btn');
+  if (!btn) return;
+  // Don't collapse when clicking the cruise checkbox inside the button
+  if (e.target.type === 'checkbox') return;
+  const sectionId = btn.dataset.section;
+  const section   = document.getElementById(sectionId);
+  if (!section) return;
+  const body      = section.querySelector('.budget-section-body');
+  if (!body) return;
+  const isOpen = btn.getAttribute('aria-expanded') === 'true';
+  btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+  body.hidden = isOpen;
+});
+
+document.getElementById('b-travelers').addEventListener('input', e => {
+  budget.travelers = Math.max(1, parseInt(e.target.value) || 1);
+  if (lastPlannerData) renderPlanner(lastPlannerData);
+  else recalcTotals();
+  if (typeof markDirty === 'function') markDirty();
+});
+
+document.getElementById('budget-hotels-list').addEventListener('click', e => {
+  const removeBtn = e.target.closest('.hotel-remove-btn');
+  if (removeBtn) { removeHotel(Number(removeBtn.dataset.hotelId)); return; }
+
+  const modeBtn = e.target.closest('.hotel-rate-mode .mode-toggle-btn');
+  if (modeBtn) {
+    const hotelId = Number(modeBtn.closest('.hotel-rate-mode').dataset.hotelId);
+    const hotel   = budget.hotels.find(h => h.id === hotelId);
+    if (!hotel) return;
+    hotel.rateMode = modeBtn.dataset.mode;
+    hotel.ratePerNight = hotelEffectiveRate(hotel);
+    renderHotels();
+    recalcTotals();
+    if (typeof markDirty === 'function') markDirty();
+  }
+});
+
+// eslint-disable-next-line complexity
+document.getElementById('budget-hotels-list').addEventListener('input', e => {
+  const row = e.target.closest('.hotel-row');
+  if (!row) return;
+  const id    = Number(row.dataset.hotelId);
+  const hotel = budget.hotels.find(h => h.id === id);
+  if (!hotel) return;
+
+  if (e.target.classList.contains('hotel-resort-select')) {
+    hotel.resort = e.target.options[e.target.selectedIndex].text;
+    updateResortTier();
+    if (lastPlannerData) renderPlanner(lastPlannerData);
+    renderHotels();
+    recalcTotals();
+    if (typeof refreshSheetsTabName === 'function') refreshSheetsTabName();
+    if (typeof markDirty === 'function') markDirty();
+    return;
+  }
+  if (e.target.classList.contains('hotel-rate-input')) {
+    hotel.rateValue = parseFloat(e.target.value) || 0;
+    hotel.ratePerNight = hotelEffectiveRate(hotel);
+    updateHotelNoteInPlace(hotel, row);
+    recalcTotals();
+    if (typeof markDirty === 'function') markDirty();
+    return;
+  }
+  if (e.target.classList.contains('hotel-checkin')) {
+    const tripStart = document.getElementById('start-date').value;
+    const tripEnd   = document.getElementById('end-date').value;
+    let v = e.target.value;
+    if (tripStart && v < tripStart) v = tripStart;
+    if (tripEnd   && v > tripEnd)   v = tripEnd;
+    hotel.checkIn  = v;
+    e.target.value = v;
+  }
+  if (e.target.classList.contains('hotel-checkout')) {
+    const tripStart = document.getElementById('start-date').value;
+    const tripEnd   = document.getElementById('end-date').value;
+    let v = e.target.value;
+    if (tripStart && v < tripStart) v = tripStart;
+    if (tripEnd   && v > tripEnd)   v = tripEnd;
+    hotel.checkOut = v;
+    e.target.value = v;
+  }
+  renderHotels();
+  if (lastPlannerData) renderPlanner(lastPlannerData);
+  recalcTotals();
+  if (typeof markDirty === 'function') markDirty();
+});
+
+document.getElementById('add-hotel-btn').addEventListener('click', addHotel);
+
+// ── Dining event listeners ────────────────────────────────────────────────────
+document.getElementById('df-location').addEventListener('change', e => { diningFilter.location = e.target.value; renderDining(); });
+document.getElementById('df-type').addEventListener('change', e => { diningFilter.type = e.target.value; renderDining(); });
+document.getElementById('df-cuisine').addEventListener('change', e => { diningFilter.cuisine = e.target.value; renderDining(); });
+document.getElementById('df-characters').addEventListener('change', e => { diningFilter.characters = e.target.checked; renderDining(); });
+
+document.getElementById('add-dining-btn').addEventListener('click', addDining);
+
+document.getElementById('budget-dining-list').addEventListener('click', e => {
+  const removeBtn = e.target.closest('.dining-remove-btn');
+  if (removeBtn) removeDining(Number(removeBtn.dataset.diningId));
+});
+
+// eslint-disable-next-line complexity
+document.getElementById('budget-dining-list').addEventListener('input', e => {
+  const row = e.target.closest('.dining-row');
+  if (!row) return;
+  const id  = Number(row.dataset.diningId);
+  const res = budget.dining.find(r => r.id === id);
+  if (!res) return;
+
+  if (e.target.classList.contains('dining-name-select')) {
+    const match = diningData.find(d => d.id === e.target.value);
+    res.restaurantId = match?.id || null;
+    res._nameInput   = match?.name || '';
+    if (match) {
+      const price = diningMealPrice(match, res.meal);
+      if (!res.costPerPerson) res.costPerPerson = price.adult;
+      if (!res.childCostPerPerson) res.childCostPerPerson = price.child;
+    }
+    renderDining();
+    recalcTotals();
+    if (typeof markDirty === 'function') markDirty();
+    return;
+  }
+  if (e.target.classList.contains('dining-date-input')) {
+    res.date = e.target.value;
+  }
+  if (e.target.classList.contains('dining-meal-select')) {
+    res.meal = e.target.value;
+    const restaurant = diningData.find(d => d.id === res.restaurantId) || null;
+    if (restaurant) {
+      const price = diningMealPrice(restaurant, res.meal);
+      res.costPerPerson      = price.adult;
+      res.childCostPerPerson = price.child;
+      renderDining();
+      recalcTotals();
+      if (typeof markDirty === 'function') markDirty();
+      return;
+    }
+  }
+  if (e.target.classList.contains('dining-adults-input')) {
+    res.adults = parseInt(e.target.value) || 0;
+  }
+  if (e.target.classList.contains('dining-children-input')) {
+    res.children = parseInt(e.target.value) || 0;
+  }
+  if (e.target.classList.contains('dining-cost-input')) {
+    res.costPerPerson = parseFloat(e.target.value) || 0;
+  }
+  if (e.target.classList.contains('dining-child-cost-input')) {
+    res.childCostPerPerson = parseFloat(e.target.value) || 0;
+  }
+
+  // Update subtotal in place without full re-render
+  const subtotalEl = row.querySelector('.dining-subtotal');
+  if (subtotalEl) {
+    const sub = diningSubtotal(res);
+    subtotalEl.textContent = sub > 0 ? fmtMoney(sub) : '—';
+  }
+  recalcTotals();
+  if (typeof markDirty === 'function') markDirty();
+});
+
+// ── Cruise ────────────────────────────────────────────────────────────────────
+function updateCruiseNote() {
+  const nights = budget.cruise.nights || 0;
+  const cabin  = budget.cruise.cabinCost || 0;
+  const fees   = budget.cruise.portFees || 0;
+  const onboard = budget.cruise.onboard || 0;
+  const noteEl = document.getElementById('b-cruise-note');
+  if (!noteEl) return;
+  if (nights > 0 || cabin > 0) {
+    noteEl.textContent = `${nights} night${nights !== 1 ? 's' : ''} · Cabin ${fmtMoney(cabin)} · Fees ${fmtMoney(fees)} · Onboard ${fmtMoney(onboard)}`;
+  } else {
+    noteEl.textContent = '';
+  }
+}
+
+
+document.getElementById('b-cruise-ship').addEventListener('change', e => {
+  budget.cruise.ship = e.target.value;
+  if (typeof markDirty === 'function') markDirty();
+});
+document.getElementById('b-cruise-sail').addEventListener('change', e => {
+  budget.cruise.sailDate = e.target.value;
+  if (typeof markDirty === 'function') markDirty();
+});
+document.getElementById('b-cruise-nights').addEventListener('input', e => {
+  budget.cruise.nights = parseInt(e.target.value) || 0;
+  updateCruiseNote();
+  recalcTotals();
+  if (typeof markDirty === 'function') markDirty();
+});
+document.getElementById('b-cruise-cabin').addEventListener('input', e => {
+  budget.cruise.cabinCost = parseFloat(e.target.value) || 0;
+  updateCruiseNote();
+  recalcTotals();
+  if (typeof markDirty === 'function') markDirty();
+});
+document.getElementById('b-cruise-fees').addEventListener('input', e => {
+  budget.cruise.portFees = parseFloat(e.target.value) || 0;
+  updateCruiseNote();
+  recalcTotals();
+  if (typeof markDirty === 'function') markDirty();
+});
+document.getElementById('b-cruise-onboard').addEventListener('input', e => {
+  budget.cruise.onboard = parseFloat(e.target.value) || 0;
+  updateCruiseNote();
+  recalcTotals();
+  if (typeof markDirty === 'function') markDirty();
+});
+
+document.getElementById('b-flights').addEventListener('input', e => {
+  budget.flights = parseFloat(e.target.value) || 0;
+  recalcTotals();
+  if (typeof markDirty === 'function') markDirty();
+});
+
+document.getElementById('b-flights-mode').addEventListener('click', e => {
+  const btn = e.target.closest('.mode-toggle-btn');
+  if (!btn) return;
+  budget.flightsMode = btn.dataset.mode;
+  document.querySelectorAll('#b-flights-mode .mode-toggle-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.mode === budget.flightsMode));
+  recalcTotals();
+  if (typeof markDirty === 'function') markDirty();
+});
+
+document.getElementById('b-transport').addEventListener('input', e => {
+  budget.transport = parseFloat(e.target.value) || 0;
+  // If Mears is on and user manually edits, turn Mears off
+  if (budget.mears.enabled) {
+    budget.mears.enabled = false;
+    document.getElementById('b-mears-toggle').checked = false;
+    document.getElementById('b-mears-fields').hidden = true;
+    const transportWrap = document.querySelector('#bs-transport .budget-dollar-wrap');
+    if (transportWrap) transportWrap.hidden = false;
+  }
+  recalcTotals();
+  if (typeof markDirty === 'function') markDirty();
+});
+
+// ── Mears Connect ─────────────────────────────────────────────────────────────
+function calcMearsTotal() {
+  const { ages3to9, ages10plus, ways } = budget.mears;
+  return (ages3to9 * 13 + ages10plus * 16) * ways;
+}
+
+function applyMearsToTransport() {
+  const total = calcMearsTotal();
+  budget.transport = total;
+  const el = document.getElementById('b-transport');
+  if (el) el.value = total || '';
+  // Update stepper display values
+  const { under3, ages3to9, ages10plus } = budget.mears;
+  const u3El    = document.getElementById('mv-u3');
+  const s39El   = document.getElementById('mv-3to9');
+  const s10El   = document.getElementById('mv-10plus');
+  if (u3El)  u3El.textContent  = under3;
+  if (s39El) s39El.textContent = ages3to9;
+  if (s10El) s10El.textContent = ages10plus;
+  recalcTotals();
+  if (typeof markDirty === 'function') markDirty();
+}
+
+function syncMearsWayBtns() {
+  document.querySelectorAll('.mears-way-btn').forEach(b => {
+    b.classList.toggle('active', Number(b.dataset.ways) === budget.mears.ways);
+  });
+}
+
+document.getElementById('b-mears-toggle').addEventListener('change', e => {
+  budget.mears.enabled = e.target.checked;
+  document.getElementById('b-mears-fields').hidden = !e.target.checked;
+  const transportWrap = document.querySelector('#bs-transport .budget-dollar-wrap');
+  if (transportWrap) transportWrap.hidden = e.target.checked;
+  if (e.target.checked) {
+    applyMearsToTransport();
+  } else {
+    // Reset all Mears counters and transport cost to zero
+    budget.mears.under3 = 0;
+    budget.mears.ages3to9 = 0;
+    budget.mears.ages10plus = 0;
+    budget.mears.ways = 1;
+    budget.transport = 0;
+    document.getElementById('mv-u3').textContent   = 0;
+    document.getElementById('mv-3to9').textContent  = 0;
+    document.getElementById('mv-10plus').textContent = 0;
+    syncMearsWayBtns();
+    const transportInput = document.getElementById('b-transport');
+    if (transportInput) transportInput.value = '';
+    recalcTotals();
+  }
+  if (typeof markDirty === 'function') markDirty();
+});
+
+// Stepper buttons for Mears age counts
+document.getElementById('b-mears-fields').addEventListener('click', e => {
+  const btn = e.target.closest('.mears-step-btn');
+  if (btn) {
+    const field = btn.dataset.field;
+    const dir   = Number(btn.dataset.dir);
+    const m = budget.mears;
+    m[field] = Math.max(0, (m[field] || 0) + dir);
+    applyMearsToTransport();
+    return;
+  }
+  const wayBtn = e.target.closest('.mears-way-btn');
+  if (wayBtn) {
+    budget.mears.ways = Number(wayBtn.dataset.ways);
+    syncMearsWayBtns();
+    applyMearsToTransport();
+  }
+});
+
+// Arrival / departure listeners
+document.getElementById('b-arrive').addEventListener('change', e => {
+  budget.arriveAt = e.target.value;
+  if (typeof markDirty === 'function') markDirty();
+});
+document.getElementById('b-depart').addEventListener('change', e => {
+  budget.departAt = e.target.value;
+  if (typeof markDirty === 'function') markDirty();
+});
+
+document.getElementById('b-tickets').addEventListener('input', e => {
+  budget.ticketPerPersonPerDay = parseFloat(e.target.value) || 0;
+  recalcTotals();
+  if (typeof markDirty === 'function') markDirty();
+});
+
+document.getElementById('b-annual-pass').addEventListener('change', e => {
+  budget.annualPass = e.target.checked;
+  const ticketsInput = document.getElementById('b-tickets');
+  if (!budget.annualPass) {
+    budget.ticketPerPersonPerDay = 0;
+    ticketsInput.value = '';
+  }
+  ticketsInput.disabled    = budget.annualPass;
+  ticketsInput.style.opacity = budget.annualPass ? '0.4' : '';
+  recalcTotals();
+  if (typeof markDirty === 'function') markDirty();
+});
+
+function onTripDatesChange() {
+  const tripStart = document.getElementById('start-date').value;
+  const tripEnd   = document.getElementById('end-date').value;
+  if (tripStart && tripEnd) {
+    budget.hotels.forEach(h => {
+      if (h.checkIn  && h.checkIn  < tripStart) h.checkIn  = tripStart;
+      if (h.checkIn  && h.checkIn  > tripEnd)   h.checkIn  = tripEnd;
+      if (h.checkOut && h.checkOut < tripStart)  h.checkOut = tripStart;
+      if (h.checkOut && h.checkOut > tripEnd)    h.checkOut = tripEnd;
+    });
+    renderHotels();
+  }
+  recalcTotals();
+  if (typeof refreshSheetsTabName === 'function') refreshSheetsTabName();
+  if (typeof markDirty === 'function') markDirty();
+}
+document.getElementById('start-date').addEventListener('change', onTripDatesChange);
+document.getElementById('end-date').addEventListener('change', onTripDatesChange);
+
+document.getElementById('planner').addEventListener('change', e => {
+  if (e.target.classList.contains('llsp-riders-select')) {
+    llspRiders.set(e.target.dataset.key, parseInt(e.target.value));
+    recalcTotals();
+    if (typeof markDirty === 'function') markDirty();
+  }
+  if (e.target.classList.contains('llmp-include-check')) {
+    const key  = e.target.dataset.key;
+    const date = e.target.dataset.date;
+    if (e.target.checked) {
+      for (const k of llmpIncluded.keys()) {
+        if (k.endsWith(`|${date}`) && k !== key) {
+          llmpIncluded.set(k, false);
+          const other = document.querySelector(`.llmp-include-check[data-key="${CSS.escape(k)}"]`);
+          // eslint-disable-next-line max-depth
+          if (other) other.checked = false;
+        }
+      }
+      llmpIncluded.set(key, true);
+    } else {
+      llmpIncluded.set(key, false);
+    }
+    recalcTotals();
+    if (typeof markDirty === 'function') markDirty();
+  }
+});
+
+document.getElementById('cost-summary-bar').addEventListener('click', e => {
+  const btn = e.target.closest('[data-target]');
+  if (!btn) return;
+  const targetId = btn.dataset.target;
+  openBudgetPanel();
+  // For section targets (like bs-dining), scroll to the section
+  const section = document.getElementById(targetId);
+  if (section && section.classList.contains('budget-section')) {
+    section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return;
+  }
+  const input = document.getElementById(targetId);
+  if (input) {
+    input.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    input.focus();
+    input.select();
+    input.classList.add('budget-highlight');
+    setTimeout(() => input.classList.remove('budget-highlight'), 1200);
+  }
+});

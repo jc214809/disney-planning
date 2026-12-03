@@ -195,6 +195,13 @@ against that verbatim move, then split into named helpers (all under complexity 
 > app state. Each file under 600 lines, loaded in an order where every name exists
 > before its first top-level use. No function bodies change. Then lower or remove the
 > allowlist cap.
+>
+> **Done (branch `split-app-js`):** `app.js` is now seven files, cut at section boundaries in
+> original order so `cat` of them in script-tag order equals the old file apart from six blank
+> separator lines: `app-constants.js` 66, `app-core.js` 130, `budget.js` 344, `calendar.js` 256,
+> `budget-events.js` 432, `app-state.js` 177, `app-init.js` 12. The allowlist entry is gone.
+> For 2d, the old `app.js` functions now live in `budget.js` (`recalcTotals`, `renderDining`),
+> `app-state.js` (`applyAppState`) and `budget-events.js` (the listener arrows).
 
 **2d. `app.js` complexity** (after 2c merges; branch `app-complexity`)
 > `applyAppState` (62): one function per state section, dispatched from a table.

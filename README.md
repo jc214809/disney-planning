@@ -60,7 +60,7 @@ Everything runs in the browser. There is no server, no database, no back end of 
 ```
 index.html      — The page structure (all the HTML elements)
 style.css       — All the visual styling (colors, layout, fonts)
-app.js          — The main app logic (calendar, budget, state)
+app-*.js, budget*.js, calendar.js — The main app logic, split by area (see "The app scripts" below)
 api.js          — Talks to the themeparks.wiki API and events data
 planner-data.js — Turns the schedule responses into the date/park map (pure, tested)
 sheets.js       — Google Sheets sync (sign-in, save, load, trips)
@@ -134,7 +134,7 @@ The skeleton of the entire page. Every button, input, and panel lives here. Key 
 - **`.controls`** — The date pickers (Start / End), the Load button, park filter toggles (Magic Kingdom, EPCOT, etc.), the Lightning Lane Premier Pass checkbox, and the Budget button. All on one row.
 - **`#budget-panel`** — Hidden by default, slides open when you click Budget. Contains the Travel, Hotels, and Tickets sections.
 - **`#trip-name-bar`** — Shown only when signed in to Google. Displays the current trip name with a pencil icon to rename it, a trash icon to delete it, a status message, and a Save button.
-- **`#planner`** — Empty `<div>` that `app.js` fills in with the calendar grid when you load dates.
+- **`#planner`** — Empty `<div>` that `calendar.js` fills in with the calendar grid when you load dates.
 - **`.cost-summary-bar`** — Sticky bar at the bottom of the page showing live cost totals.
 - **`#new-trip-modal`** — A popup dialog for creating a new trip (date pickers, hotel selector, traveler count, trip name).
 - **`#delete-trip-modal`** — A confirmation popup that asks "Are you sure?" before deleting a trip tab from Google Sheets.
@@ -148,9 +148,19 @@ All visual styling. Written in plain CSS — no preprocessors. Key things to kno
 - **`#sheets-save-btn.dirty`** — When you've made unsaved changes, the Save button turns amber and pulses with a glow animation. This is the visual "hey, save your work" signal.
 - **`.unsaved-banner`** — The amber warning strip that appears when you try to switch trips with unsaved changes. It has "Save & Switch" and "Discard" buttons.
 
-### `app.js`
+### The app scripts (`app-constants.js` ... `app-init.js`)
 
-The brain of the app. Everything about what you see in the calendar, how the budget is calculated, and how app state is serialized/restored lives here.
+The brain of the app. Everything about what you see in the calendar, how the budget is calculated, and how app state is serialized/restored lives in these seven classic scripts. They used to be one `app.js`; they were split by area with no code changes, so they share globals and **load order matters** (each name must exist before a top-level statement uses it). `index.html` loads them in this order, after `api.js` and before `trip-sort.js` / `sheets.js`:
+
+| File | Owns |
+|---|---|
+| `app-constants.js` | `DCL_SHIPS`, `RESORT_GROUPS`, `PARK_ICONS` tables |
+| `app-core.js` | Dining data fetch and filter, shared state (`budget`, `llspRiders`, `llmpIncluded`, `lastPlannerData`), small helpers |
+| `budget.js` | Hotel and dining rows, `getTripDays`, `recalcTotals` |
+| `calendar.js` | `renderPlanner`, `setStatus`, `load`, park/Premier/cruise toggle listeners |
+| `budget-events.js` | Budget panel open/close and all budget input listeners (hotels, dining, cruise, flights, transport, Mears, tickets, planner and cost-bar clicks) |
+| `app-state.js` | `getAppState`, `blankAppState`, `applyAppState` |
+| `app-init.js` | Initial date defaults and first `loadSpecialEvents()` / `recalcTotals()` |
 
 **Key data structures:**
 
@@ -255,7 +265,7 @@ const GOOGLE_CLIENT_ID = '...';
 const GOOGLE_API_KEY   = '...';
 ```
 
-These are loaded by `index.html` as the first `<script>` tag, before `app.js` and `sheets.js`, so the constants are available globally.
+These are loaded by `index.html` as the first `<script>` tag, before `api.js`, the app scripts and `sheets.js`, so the constants are available globally.
 
 ---
 
