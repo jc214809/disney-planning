@@ -1,6 +1,6 @@
 # Code health: plan
 
-Status: phase 1 (guardrails) merged; phase 2: 2a (`split-scrape`) done on its branch, awaiting merge; the rest not started.
+Status: phase 1 (guardrails) merged; phase 2: 2a (`split-scrape`) and 2e (`split-sheets`) done on their branches, awaiting merge; the rest not started.
 
 The tests check behavior (Node tests for `trip-sort.js`, unittests for the scraper), but
 nothing checks shape: no linter, no complexity limit, no file-size limit. So `app.js`
@@ -216,6 +216,18 @@ against that verbatim move, then split into named helpers (all under complexity 
 > save, load, rename, delete and new-tab flows can be compared before and after. Then
 > split auth from tab management (under 600 lines each) and break the long functions
 > into steps.
+>
+> **Done (branch `split-sheets`):** `scripts/sheets-fake-page.js` and `scripts/sheets-fake.js` add 40
+> `sheets:*` dump states (sign-in, silent reconnect, save, load, switch with the unsaved banner, rename,
+> delete, new trip, and their error and collision paths) against an in-memory `gapi`/GIS; each dumps the sheets
+> DOM and `<state>.calls.json` (every Google call in order, the spreadsheet's final contents). `sheets.js`
+> is now `sheets-model.js` 48, `sheets-auth.js` 261, `sheets-data.js` 217, `sheets-trips.js` 374 and
+> `sheets-ui.js` 126, and left the file-length allowlist. The pure parts have Node tests
+> (`tests/sheets-model.test.js`; `tripTabName`, `newTripFormName` and `chooseDefaultTab` in `trip-sort.js`).
+> `createNewTab`, `initSheetsUI`, `renameCurrentTab`, `populateSheetDropdown`, `saveToSheet`,
+> `loadFromSheet` and `deleteCurrentTab` are broken into named steps and all seven `complexity`
+> suppressions in `sheets.js` are gone (none left in the `sheets-*.js` files; the 7 are removed from the JS `complexity` count, leaving the app files and `scripts/screenshot.js`). The dumps, including the call
+> logs, are identical before and after.
 
 Start with 2a, 2b and 2c. 2d after 2c; 2e any time a slot is free.
 

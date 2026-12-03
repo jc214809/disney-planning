@@ -1,6 +1,6 @@
 /**
  * Trip-tab naming, dating and dropdown ordering. Pure functions (no DOM, no gapi) so they can be
- * unit-tested in Node: `npm test`. Loaded in the browser before sheets.js.
+ * unit-tested in Node: `npm test`. Loaded in the browser before the sheets scripts.
  */
 
 function formatTripDates(start, end) {
@@ -58,7 +58,53 @@ function tripOptionsHtml(names) {
   return groups.join('') + undated.map(opt).join('');
 }
 
+// "Grand Floridian Resort & Spa" -> "Grand Floridian": how a hotel appears in a trip tab name.
+function shortResortName(resort) {
+  return resort.replace(/ Resort.*$/, '').replace(/ Hotel.*$/, '').trim();
+}
+
+// The pieces of a trip tab name: the date range, then the hotels joined with " + ".
+function tripTabParts(start, end, resorts) {
+  const parts = [];
+  if (start && end) parts.push(formatTripDates(start, end));
+  if (resorts.length) parts.push(resorts.map(shortResortName).join(' + '));
+  return parts;
+}
+
+// Suggested tab name for the open trip, e.g. "Jun 28 – Jul 4 · Grand Floridian"; "New Trip" with no pieces.
+function tripTabName(start, end, resorts) {
+  const parts = tripTabParts(start, end, resorts);
+  return parts.length ? parts.join(' · ') : 'New Trip';
+}
+
+// Same for the New Trip form, where an empty result (not just no pieces) falls back to "New Trip".
+function newTripFormName(start, end, resorts) {
+  return tripTabParts(start, end, resorts).join(' · ') || 'New Trip';
+}
+
+// Tab to open on sign-in: the saved one if it still exists, else the trip starting closest to `now`,
+// preferring upcoming trips, then the least-past one; the first tab when none has a usable date.
+function chooseDefaultTab(sheets, savedTab, now) {
+  if (savedTab && sheets.includes(savedTab)) return savedTab;
+  let bestTab  = sheets[0];
+  let bestDiff = Infinity;
+
+  for (const name of sheets) {
+    const d = tripStartDate(name);
+    if (!d) continue;
+    const diff = d - now;
+    // Prefer upcoming trips (diff >= 0), then least-past
+    if (Math.abs(diff) < Math.abs(bestDiff) || (diff >= 0 && bestDiff < 0)) {
+      bestDiff = diff;
+      bestTab  = name;
+    }
+  }
+  return bestTab;
+}
 
 if (typeof module !== 'undefined') {
-  module.exports = { tripStartDates, formatTripDates, parseSheetDate, tripStartDate, sortSheetNames, tripOptionsHtml };
+  module.exports = {
+    tripStartDates, formatTripDates, parseSheetDate, tripStartDate, sortSheetNames, tripOptionsHtml,
+    shortResortName, tripTabName, newTripFormName, chooseDefaultTab,
+  };
 }

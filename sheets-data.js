@@ -1,0 +1,217 @@
+/**
+ * Saving and loading the open trip to its sheet tab: dirty tracking and the unsaved-changes banner,
+ * Save, the "rename?" prompt, Load, and Rename (which saves first). Part of the Google Sheets
+ * integration (see sheets-auth.js for the flow); the pure parts live in sheets-model.js.
+ */
+
+// ── Dirty tracking ────────────────────────────────────────────────────────────
+function markDirty() {
+  if (!signedIn || !currentSheetName) return;
+  stateDirty = true;
+  const saveBtn = document.getElementById('sheets-save-btn');
+  if (saveBtn) saveBtn.classList.add('dirty');
+}
+
+function clearDirty() {
+  stateDirty = false;
+  const saveBtn = document.getElementById('sheets-save-btn');
+  if (saveBtn) saveBtn.classList.remove('dirty');
+  dismissUnsavedBanner();
+}
+
+function dismissUnsavedBanner() {
+  const banner = document.getElementById('unsaved-banner');
+  if (banner) banner.remove();
+}
+
+// Shows an inline confirmation strip. onSave and onDiscard are callbacks.
+function showUnsavedBanner(onSave, onDiscard) {
+  dismissUnsavedBanner();
+  const bar = document.getElementById('trip-name-bar');
+  if (!bar) { onDiscard(); return; }
+
+  const banner = document.createElement('div');
+  banner.id = 'unsaved-banner';
+  banner.className = 'unsaved-banner';
+  banner.innerHTML = `
+    <span class="unsaved-banner-msg">You have unsaved changes to <strong>${currentSheetName}</strong>.</span>
+    <button class="unsaved-btn-save">Save &amp; Switch</button>
+    <button class="unsaved-btn-discard">Discard</button>
+  `;
+  bar.insertAdjacentElement('afterend', banner);
+
+  banner.querySelector('.unsaved-btn-save').addEventListener('click', async () => {
+    dismissUnsavedBanner();
+    await onSave();
+  });
+  banner.querySelector('.unsaved-btn-discard').addEventListener('click', () => {
+    dismissUnsavedBanner();
+    onDiscard();
+  });
+}
+
+// ── Save ──────────────────────────────────────────────────────────────────────
+// Writes the rows to the open tab, then clears whatever the previous (longer) save left below them.
+async function writeStateRows(rows) {
+  await gapi.client.sheets.spreadsheets.values.update({
+    spreadsheetId: currentSpreadsheetId,
+    range: `'${currentSheetName}'!A1`,
+    valueInputOption: 'RAW',
+    resource: { values: rows },
+  });
+  await gapi.client.sheets.spreadsheets.values.clear({
+    spreadsheetId: currentSpreadsheetId,
+    range: staleRowsRange(currentSheetName, rows.length),
+  });
+}
+
+// After a save, offers to rename the tab if the suggested name (dates + hotels) has changed
+function offerRenameIfSuggested() {
+  const suggested = defaultTabName();
+  if (suggested && suggested !== currentSheetName) {
+    showRenamePrompt(suggested);
+  }
+}
+
+async function saveToSheet() {
+  if (!currentSpreadsheetId || !currentSheetName) return;
+  setSheetsStatus('Saving…');
+
+  const state = getAppState();
+  const rows  = stateToRows(state);
+
+  try {
+    await ensureToken();
+    await writeStateRows(rows);
+    clearDirty();
+    if (state.startDate) tripStartDates.set(currentSheetName, state.startDate);
+    resortTripSelects(currentSheetName);
+    setSheetsStatus(`Saved to "${currentSheetName}".`);
+    offerRenameIfSuggested();
+  } catch (e) {
+    setSheetsStatus('Save failed: ' + sheetsErrorMessage(e), true);
+  }
+}
+
+function showRenamePrompt(suggested) {
+  // Remove any existing prompt
+  document.getElementById('rename-prompt')?.remove();
+
+  const bar = document.createElement('div');
+  bar.id = 'rename-prompt';
+  bar.className = 'rename-prompt';
+  bar.innerHTML = `
+    <span class="rename-prompt-msg">Rename sheet to <strong>"${suggested}"</strong>?</span>
+    <button class="rename-prompt-yes">Rename</button>
+    <button class="rename-prompt-no">Keep current</button>
+  `;
+
+  bar.querySelector('.rename-prompt-yes').addEventListener('click', async () => {
+    bar.remove();
+    const input = document.getElementById('sheets-tab-name');
+    if (input) { input.value = suggested; input.dataset.userEdited = 'false'; }
+    await renameCurrentTab();
+  });
+  bar.querySelector('.rename-prompt-no').addEventListener('click', () => bar.remove());
+
+  // Insert below the trip-name-bar
+  const nameBar = document.getElementById('trip-name-bar');
+  if (nameBar) nameBar.insertAdjacentElement('afterend', bar);
+}
+
+// ── Load ──────────────────────────────────────────────────────────────────────
+// Loading an empty tab: don't leave the previous trip's values on screen, a later Save would write them into this tab
+function startBlankTrip() {
+  applyAppState(blankAppState());
+  clearDirty();
+  setSheetsStatus(`"${currentSheetName}" has no saved data yet — started a blank trip. Set dates/hotels and Save.`, true);
+}
+
+async function loadFromSheet() {
+  if (!currentSpreadsheetId || !currentSheetName) return;
+  setSheetsStatus('Loading…');
+
+  try {
+    await ensureToken();
+    const res = await gapi.client.sheets.spreadsheets.values.get({
+      spreadsheetId: currentSpreadsheetId,
+      range: `'${currentSheetName}'!A1:B1000`,
+    });
+    const rows = res.result.values || [];
+    if (rows.length < 2) {
+      startBlankTrip();
+      return;
+    }
+
+    applyAppState(rowsToState(rows));
+    clearDirty();
+    setSheetsStatus(`Loaded "${currentSheetName}".`);
+  } catch (e) {
+    setSheetsStatus('Load failed: ' + sheetsErrorMessage(e), true);
+  }
+}
+
+// ── Rename tab + save ─────────────────────────────────────────────────────────
+// The sheet's tab properties ({ sheetId, title, ... } per tab), for finding the open tab's id
+async function fetchSheetProperties() {
+  const meta = await gapi.client.sheets.spreadsheets.get({
+    spreadsheetId: currentSpreadsheetId,
+    fields: 'sheets/properties',
+  });
+  return meta.result.sheets;
+}
+
+function findOpenTab(tabs) {
+  return tabs.find(s => s.properties.title === currentSheetName);
+}
+
+// Renames the open tab in the sheet and in the dropdowns and start-date cache. False if the tab is gone.
+async function renameSheetTab(newName) {
+  setSheetsStatus('Renaming…');
+  const sheet = findOpenTab(await fetchSheetProperties());
+  if (!sheet) { setSheetsStatus('Tab not found.', true); return false; }
+
+  await gapi.client.sheets.spreadsheets.batchUpdate({
+    spreadsheetId: currentSpreadsheetId,
+    resource: { requests: [{ updateSheetProperties: {
+      properties: { sheetId: sheet.properties.sheetId, title: newName },
+      fields: 'title',
+    }}]},
+  });
+
+  for (const sel of tripSelects()) {
+    const opt = [...sel.options].find(o => o.value === currentSheetName);
+    if (opt) { opt.value = newName; opt.textContent = newName; }
+  }
+  if (tripStartDates.has(currentSheetName)) {
+    tripStartDates.set(newName, tripStartDates.get(currentSheetName));
+    tripStartDates.delete(currentSheetName);
+  }
+  resortTripSelects(newName);
+  return true;
+}
+
+async function renameCurrentTab() {
+  const newName = document.getElementById('sheets-tab-name')?.value.trim();
+  if (!newName || !currentSpreadsheetId || !currentSheetName) return;
+
+  setSheetsStatus('Saving…');
+  try {
+    await ensureToken();
+
+    // 1. Save current app state into the (still-old-named) tab
+    await writeStateRows(stateToRows(getAppState()));
+
+    // 2. Rename the tab (skip if name unchanged)
+    if (newName !== currentSheetName && !(await renameSheetTab(newName))) return;
+
+    currentSheetName = newName;
+    localStorage.setItem('sheets_tab_name', newName);
+    setTripNameDisplay(newName);
+    closeTripNameEdit();
+    clearDirty();
+    setSheetsStatus(`Saved & renamed to "${newName}".`);
+  } catch (e) {
+    setSheetsStatus('Failed: ' + sheetsErrorMessage(e), true);
+  }
+}
