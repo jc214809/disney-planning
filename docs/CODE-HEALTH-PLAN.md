@@ -1,6 +1,6 @@
 # Code health: plan
 
-Status: phase 1 (guardrails) merged; phase 2: 2a, 2b, 2c and 2e merged; 2d (`app-complexity`) done on its branch, awaiting merge. Phase 2 is then complete.
+Status: phase 1 (guardrails) merged; phase 2: 2a, 2b, 2c and 2e merged; 2d (`app-complexity`) done on its branch, awaiting merge. Phase 2 is then complete. Follow-up: `deterministic-dump` makes `--dump` byte-identical run to run (see below) and removes the last JS `complexity` suppression.
 
 The tests check behavior (Node tests for `trip-sort.js`, unittests for the scraper), but
 nothing checks shape: no linter, no complexity limit, no file-size limit. So `app.js`
@@ -240,6 +240,25 @@ against that verbatim move, then split into named helpers (all under complexity 
 > `loadFromSheet` and `deleteCurrentTab` are broken into named steps and all seven `complexity`
 > suppressions in `sheets.js` are gone (none left in the `sheets-*.js` files; the 7 are removed from the JS `complexity` count, leaving the app files and `scripts/screenshot.js`). The dumps, including the call
 > logs, are identical before and after.
+
+**2f. Deterministic `--dump`** (branch `deterministic-dump`)
+> **Done:** three full dumps of the same code and the same `EVENTS_JSON` are byte-identical, screenshots included. All causes were in
+> the harness, none in the app: (1) the planner loaded live themeparks.wiki hours and Lightning Lane prices, which change between
+> runs (`events-dec` differed on this alone); (2) `python3 -m http.server` (listen backlog 5) resets about 1 in 13 page loads while
+> Chromium fetches the ~20 scripts, so a page sometimes came up missing a script: no initial dates, no sheets wiring, a stuck
+> `#google-auth-btn`, the "× 1 traveler × 7 days" note missing, and the planner empty after `applyAppState` in `blank-trip` and
+> `state-roundtrip` (measured: 6 of 80 bare loads failed with `ERR_CONNECTION_RESET`); (3) capture waited fixed sleeps (500 ms, 300 ms)
+> instead of for the dining data, events JSON, Inter font weights and the planner load a state starts (`applyAppState` starts one that
+> nothing awaited); (4) animations and transitions could be mid-flight; (5) text anti-aliasing and freshly opened panels differed by a few
+> colour levels between runs; (6) Google's real scripts loaded from the network.
+> Now `scripts/screenshot.js` answers the schedule API from `scheduleFixture` and stubs Google's scripts; reopens a page whose
+> own-origin request failed (up to 5 times); waits for `diningData`, `specialEventsReady`, the five Inter weights (and `gapiReady`/`gisReady`
+> for `sheets:*`) on open and for the `Loading` status to clear after each state; injects CSS that disables animations and transitions;
+> launches Chromium with fixed font-hinting/LCD-text flags; and writes a screenshot only once two consecutive captures are identical.
+> `blank-trip` and `state-roundtrip` left `DUMP_RESULT_ONLY` and dump the page like any state; only `stale-load` stays result-only. The
+> `blank-trip` check is a table (`BLANK_TRIP_EXPECTED`), which removes the last JS `complexity` suppression (JS `complexity` 1 to 0;
+> none left anywhere). The planner content now comes from the fixture, so a dump differs from one taken before this change; app
+> output is unchanged.
 
 Start with 2a, 2b and 2c. 2d after 2c; 2e any time a slot is free.
 

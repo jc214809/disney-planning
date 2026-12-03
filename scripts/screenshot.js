@@ -37,10 +37,14 @@
 //   sheets:* states write <state>.sheets.html (sheets DOM) and <state>.calls.json (every gapi call in order, the
 //   fake spreadsheet's final contents, input values, localStorage, app state, console warnings) instead of
 //   the screenshot and planner/budget/events HTML.
-//   Assertion states (DUMP_RESULT_ONLY, i.e. blank-trip, state-roundtrip and stale-load) write only <state>.result.txt with their console
-//   output, and the dump exits non-zero if one fails.
+//   stale-load (DUMP_RESULT_ONLY) writes only <state>.result.txt with its console output; the dump exits non-zero if an
+//   assertion state (blank-trip, state-roundtrip, stale-load) fails. blank-trip and state-roundtrip also dump the page.
+//   The dump is deterministic: the schedule API is answered from a fixture (scheduleFixture), Google's scripts are stubbed, each
+//   page waits for dining data, events and fonts before the state runs and for any planner load after it, and animations are off,
+//   so two dumps of identical code (same EVENTS_JSON) are byte-identical, screenshots included.
 //
-// Set EVENTS_JSON=<file> to serve that file instead of the published events-data.json.
+// Set EVENTS_JSON=<file> to serve that file instead of the published events-data.json (needed for a reproducible dump; the
+// schedule API is always the built-in fixture).
 // Set BASE_URL=https://jc214809.github.io/disney-planning/ to check the deployed site instead.
 // Requires a local server on :8765 (Google OAuth is registered to that origin):
 //   python3 -m http.server 8765
@@ -51,10 +55,14 @@ const { chromium } = require('playwright');
 const { SHEETS_STATES, installFake, collectSheets } = require('./sheets-fake');
 
 const PORT = 8765;
-// Assertion states: the dump records their console result, not the page. blank-trip and state-roundtrip stay result-only
-// even though load() now ignores stale loads: three full dumps still differed (the planner's final DOM varies run to run).
-const DUMP_RESULT_ONLY = new Set(['blank-trip', 'state-roundtrip', 'stale-load']);
+// Assertion state whose dump records only its console result: stale-load stubs the schedule API with its own delays, and its
+// page afterwards is not a state worth diffing. The other assertion states (blank-trip, state-roundtrip) dump the page like any state.
+const DUMP_RESULT_ONLY = new Set(['stale-load']);
+// Text rasterization settings that vary with hinting/LCD defaults are pinned, so glyph anti-aliasing is the same in every run.
+const CHROMIUM_ARGS = ['--font-render-hinting=none', '--disable-lcd-text', '--disable-gpu'];
 const DUMP_NOW = new Date('2026-12-02T12:00:00');
+const GOOGLE_SCRIPTS = /accounts\.google\.com\/gsi\/client|apis\.google\.com\/js\/api\.js/;
+const SCHEDULE_URL = /\/entity\/([^/]+)\/schedule\/(\d{4})\/(\d{2})/;
 const BASE_URL = process.env.BASE_URL || `http://localhost:${PORT}/index.html`;
 
 async function openBudgetPanel(page) {
@@ -186,6 +194,12 @@ async function runInteractions(page) {
   }, INTERACTIONS);
 }
 
+// What getAppState() must report after blankAppState() is applied over a populated trip.
+const BLANK_TRIP_EXPECTED = {
+  travelers: 1, flights: 0, transport: 0, annualPass: false, ticket: 0, hotels: 0, dining: 0, cruise: false, mears: false, premier: false,
+  notOldDates: true,
+};
+
 const STATES = {
   async full() {
     // default state, nothing to do
@@ -220,7 +234,6 @@ const STATES = {
   async 'header-budget-click'(page) {
     await page.click('#header-open-budget-btn');
   },
-  // eslint-disable-next-line complexity
   async 'blank-trip'(page) {
     const result = await page.evaluate(() => {
       // Populate every area, then reset, as loading an empty tab does
@@ -243,9 +256,7 @@ const STATES = {
       };
     });
     console.log(JSON.stringify(result));
-    const ok = result.travelers === 1 && result.flights === 0 && result.transport === 0 && !result.annualPass
-      && result.ticket === 0 && result.hotels === 0 && result.dining === 0 && !result.cruise
-      && !result.mears && !result.premier && result.notOldDates;
+    const ok = Object.entries(BLANK_TRIP_EXPECTED).every(([key, expected]) => result[key] === expected);
     if (!ok) { console.error('FAIL: blank trip did not fully reset'); process.exitCode = 1; }
     else console.log('PASS: blank trip fully resets');
   },
@@ -317,16 +328,118 @@ const STATES = {
   ...SHEETS_STATES,
 };
 
-async function openPage(browser, { fixedClock = false, state = '' } = {}) {
+// Fixed stand-in for the themeparks.wiki schedule API, so a dump never depends on live hours or prices. Every day of the
+// requested month is OPERATING with one Single Pass per ride, a Multi Pass and a Premier Pass; every 9th day also has an
+// extra-hours entry (a special event). The ride names match the LL keys in TRIP_FIXTURES.
+const FIXTURE_RIDES = {
+  'Magic Kingdom': ['Seven Dwarfs Mine Train', 'TRON Lightcycle / Run'], EPCOT: ["Remy's Ratatouille Adventure"],
+  'Hollywood Studios': ['Star Wars: Rise of the Resistance'], 'Animal Kingdom': ['Avatar Flight of Passage'],
+};
+const PARK_BY_ID = {
+  '75ea578a-adc8-4116-a54d-dccb60765ef9': 'Magic Kingdom', '47f90d2c-e191-4239-a466-5892ef59a88b': 'EPCOT',
+  '288747d1-8b4f-4a64-867e-ea7c9b27bad8': 'Hollywood Studios', '1c84a229-8862-4648-9c71-378ddd2c7693': 'Animal Kingdom',
+};
+
+function scheduleFixture(parkId, year, month) {
+  const rides = FIXTURE_RIDES[PARK_BY_ID[parkId]] || [];
+  const purchase = (name, type, amount) => ({ name, type, available: true, price: { amount, formatted: `$${amount / 100}.00` } });
+  const schedule = [];
+  for (let day = 1; day <= new Date(Number(year), Number(month), 0).getDate(); day++) {
+    const date = `${year}-${month}-${String(day).padStart(2, '0')}`;
+    const purchases = [
+      ...rides.map((ride, i) => purchase(`Lightning Lane for ${ride}`, 'ATTRACTION', 1500 + 500 * i + 100 * (day % 5))),
+      purchase('Lightning Lane Multi Pass', 'PACKAGE', 2500 + 100 * (day % 7)),
+      purchase('Lightning Lane Premier Pass', 'PACKAGE', 18900),
+    ];
+    schedule.push({ date, type: 'OPERATING', openingTime: `${date}T09:00:00-05:00`, closingTime: `${date}T21:00:00-05:00`, purchases });
+    if (day % 9 === 0) {
+      schedule.push({ date, type: 'EXTRA_HOURS', description: 'Early Entry', openingTime: `${date}T08:30:00-05:00`, closingTime: `${date}T09:00:00-05:00` });
+    }
+  }
+  return { schedule };
+}
+
+// Network the app touches, answered locally so nothing varies between runs: the schedule API gets scheduleFixture,
+// the events JSON comes from EVENTS_JSON (set it for a reproducible dump), and Google's scripts are empty (the sheets:*
+// states install their own fake gapi/GIS; the rest never sign in). A route registered later wins over these.
+async function stubNetwork(page) {
+  await page.route(GOOGLE_SCRIPTS, (route) => route.fulfill({ contentType: 'application/javascript', body: '' }));
+  await page.route('https://api.themeparks.wiki/**', (route) => {
+    const m = SCHEDULE_URL.exec(route.request().url());
+    return route.fulfill({ contentType: 'application/json', body: JSON.stringify(m ? scheduleFixture(m[1], m[2], m[3]) : { schedule: [] }) });
+  });
+  if (process.env.EVENTS_JSON) await page.route('**/events-data.json', (route) => route.fulfill({ path: process.env.EVENTS_JSON }));
+}
+
+// Waits for everything the page starts on its own (dining data, events JSON, fonts), then freezes animations, so a
+// capture never lands mid-load or mid-transition (and hides scrollbars: the budget panel's overlay scrollbar flickered between two renders).
+async function settlePage(page, state) {
+  // sheets:* states: the fake gapi/GIS finish their async bootstrap (which reveals the sign-in button) before the state's steps run
+  if (state.sheets) await page.waitForFunction(() => gapiReady && gisReady, null, { timeout: 20000 });
+  await page.waitForFunction(() => typeof diningData !== 'undefined' && diningData.length > 0, null, { timeout: 20000 });
+  await page.evaluate(async () => {
+    await specialEventsReady;
+    // style.css @imports Inter (weights 300-700, display=swap) from Google Fonts; a weight not asked for yet would swap in mid-capture
+    await Promise.all([300, 400, 500, 600, 700].map((weight) => document.fonts.load(`${weight} 16px Inter`)));
+    await document.fonts.ready;
+  });
+  await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; scrollbar-width: none !important; }' });
+}
+
+// After a state's steps: waits for any planner load they started (load() shows "Loading park data…" synchronously and
+// clears it when its render lands), then for two frames. The sheets states keep a short fixed settle for their own async work.
+async function settleState(page, state) {
+  await page.waitForFunction(() => !document.getElementById('status').textContent.startsWith('Loading'), null, { timeout: 20000 });
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  if (state.sheets) await page.waitForTimeout(300);
+}
+
+async function openPageOnce(browser, { fixedClock, state }) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const failed = [];
+  page.on('requestfailed', (req) => { if (req.url().startsWith(new URL(BASE_URL).origin)) failed.push(req.url()); });
+  await stubNetwork(page); // before installFake, whose own routes (registered later) take precedence
   if (STATES[state]?.sheets) await installFake(page, STATES[state].sheets); // gapi/GIS replaced by an in-memory fake
   if (fixedClock) await page.clock.setFixedTime(DUMP_NOW); // `new Date()` in the app must not vary between dumps
-  if (process.env.EVENTS_JSON) {
-    await page.route('**/events-data.json', (route) => route.fulfill({ path: process.env.EVENTS_JSON }));
-  }
   await page.goto(BASE_URL);
-  await page.waitForTimeout(500);
-  return page;
+  await settlePage(page, STATES[state] || {});
+  return { page, failed };
+}
+
+// `python3 -m http.server` (listen backlog 5) now and then resets a connection while Chromium fetches the ~20 scripts, so a page
+// can come up missing a script (no initial dates, no sheets wiring). That is the one thing that made dumps differ run to run
+// beyond the network data above; a page whose own-origin request failed is discarded and opened again.
+async function openPage(browser, { fixedClock = false, state = '' } = {}) {
+  const attempts = 5;
+  for (let attempt = 1; ; attempt++) {
+    let opened = null;
+    try {
+      opened = await openPageOnce(browser, { fixedClock, state });
+      if (!opened.failed.length) return opened.page;
+      console.warn(`Page load attempt ${attempt} failed requests: ${opened.failed.join(', ')}`);
+    } catch (err) {
+      if (attempt === attempts) throw err;
+      console.warn(`Page load attempt ${attempt} threw: ${err.message.split('\n')[0]}`);
+    }
+    if (opened) await opened.page.close();
+    if (attempt === attempts) throw new Error(`Page did not load cleanly in ${attempts} attempts`);
+  }
+}
+
+// Saves a full-page screenshot once the render has settled: two consecutive captures byte-identical, or (the full-page capture
+// resizes the viewport, which makes a rounded border's anti-aliasing flip by one colour level between captures) two renders
+// alternating, in which case the lower one by byte order is written so the choice does not depend on the capture count.
+async function stableScreenshot(page, file) {
+  const shots = [];
+  for (let i = 0; i < 12; i++) {
+    if (i) await page.waitForTimeout(100);
+    shots.push(await page.screenshot({ fullPage: true }));
+    const [last, prev, before] = shots.slice().reverse();
+    if (prev && last.equals(prev)) return fs.writeFileSync(file, last);
+    if (before && last.equals(before)) return fs.writeFileSync(file, Buffer.compare(last, prev) < 0 ? last : prev);
+  }
+  console.warn(`${file}: screenshot still changing after ${shots.length} captures`);
+  return fs.writeFileSync(file, shots[shots.length - 1]);
 }
 
 // Outer HTML of the planner grid, budget panel and events rows (the Notes row plus each park's
@@ -372,20 +485,20 @@ async function captureConsole(fn) {
 
 async function dumpAll(dir) {
   fs.mkdirSync(dir, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: CHROMIUM_ARGS });
   try {
     for (const state of Object.keys(STATES)) {
       const name = state.replace(':', '-');
       const page = await openPage(browser, { fixedClock: true, state });
       if (DUMP_RESULT_ONLY.has(state)) {
-        const lines = await captureConsole(() => STATES[state](page));
+        const lines = await captureConsole(async () => { await STATES[state](page); await settleState(page, STATES[state]); });
         fs.writeFileSync(path.join(dir, `${name}.result.txt`), lines.join('\n') + '\n');
         await page.close();
         console.log(`Dumped ${state} (result only)`);
         continue; // a failed assertion sets process.exitCode, so the dump exits non-zero
       }
       await STATES[state](page);
-      await page.waitForTimeout(300);
+      await settleState(page, STATES[state]);
       if (STATES[state].sheets) {
         // Sheets states dump the sheets DOM and the fake's gapi call log, not the planner (its async loads race)
         for (const [part, text] of Object.entries(await collectSheets(page))) fs.writeFileSync(path.join(dir, `${name}.${part}`), text);
@@ -393,7 +506,7 @@ async function dumpAll(dir) {
         console.log(`Dumped ${state} (sheets)`);
         continue;
       }
-      await page.screenshot({ path: path.join(dir, `${name}.png`), fullPage: true });
+      await stableScreenshot(page, path.join(dir, `${name}.png`));
       const html = await collectHtml(page);
       for (const [part, text] of Object.entries(html)) fs.writeFileSync(path.join(dir, `${name}.${part}.html`), text + '\n');
       await page.close();
@@ -424,12 +537,12 @@ async function main() {
     process.exit(1);
   }
 
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: CHROMIUM_ARGS });
   try {
     const page = await openPage(browser, { state });
     await STATES[state](page);
-    await page.waitForTimeout(300);
-    await page.screenshot({ path: outfile, fullPage: true });
+    await settleState(page, STATES[state]);
+    await stableScreenshot(page, outfile);
     console.log(`Saved ${outfile}`);
   } finally {
     await browser.close();
