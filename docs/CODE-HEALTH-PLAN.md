@@ -218,8 +218,9 @@ against that verbatim move, then split into named helpers (all under complexity 
 > only renders. `renderDining` builds a row from `dining*Field` helpers, the hotel/dining/planner listeners call named handlers, and
 > `hotelTierOnDate` uses `hotelCoversDate`/`highestTier`. `scripts/screenshot.js` gained `trip-state`, `trip-state:pass`,
 > `budget-interactions` (scripted input on the listeners) and the `state-roundtrip` assertion, and the dump now also writes `.cost.html`
-> and `.fields.html`; every state's dump is identical before and after, and identical to `origin/main`. The stale-load race is real
-> (`load()` has no staleness check); it is reported, not fixed here.
+> and `.fields.html`; every state's dump is identical before and after, and identical to `origin/main`. The stale-load race was real
+> (`load()` had no staleness check); it was reported, not fixed here, and is now fixed in branch `stale-load-race`: `load()` takes a
+> `loadSeq` number and drops a result (render, status and error) that is no longer the latest, pinned by the `stale-load` assertion state.
 
 **2e. `sheets.js`** (952 lines; `createNewTab` 22, `initSheetsUI` 21,
 `renameCurrentTab` 18, four more at 12–13; branch `split-sheets`)
