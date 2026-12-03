@@ -13,6 +13,7 @@ const appGlobals = {
   budget: 'readonly', addDining: 'readonly', diningData: 'readonly', renderDining: 'readonly',
   recalcTotals: 'readonly', diningMealPrice: 'readonly',
 };
+const plannerDataGlobals = { processParkSchedules: 'readonly' };
 const sheetsGlobals = { markDirty: 'readonly', refreshSheetsTabName: 'readonly' };
 const tripSortGlobals = {
   tripStartDate: 'readonly', tripStartDates: 'readonly', formatTripDates: 'readonly',
@@ -41,11 +42,13 @@ export default [
       'no-unused-vars': ['error', { vars: 'local', caughtErrorsIgnorePattern: '^_' }],
     },
   },
-  scriptFile('api.js', { ...appGlobals, ...sheetsGlobals }),
+  scriptFile('api.js', { ...appGlobals, ...sheetsGlobals, ...plannerDataGlobals }),
   scriptFile('app.js', { ...apiGlobals, ...sheetsGlobals }),
   scriptFile('sheets.js', { ...appGlobals, ...tripSortGlobals, ...externalGlobals, ...apiGlobals }),
   // trip-sort.js also runs under Node's require (tests), hence `module`.
   scriptFile('trip-sort.js', { module: 'writable' }),
+  // planner-data.js also runs under Node's require (tests), hence `module`.
+  scriptFile('planner-data.js', { module: 'writable' }),
   scriptFile('config.example.js', {}),
   {
     // Playwright's page.evaluate callbacks run in the page, so they see the browser and app globals.

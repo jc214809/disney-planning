@@ -177,6 +177,11 @@ branch `split-scrape`)
 > Lightning Lane prices, special events, missing fields), recording today's output. Add
 > the script tag before `api.js`.
 
+*Done (branch `planner-data-module`):* the processing moved byte-for-byte into
+`planner-data.js` (`processParkSchedules`), 10 tests in `tests/planner-data.test.js` written
+against that verbatim move, then split into named helpers (all under complexity 10) and the
+`complexity` suppression in `api.js` removed (JS suppressions 16 to 15). Tests pass unchanged.
+
 **2c. Split `app.js` into files** (1,421 lines; branch `split-app-js`)
 > Pure move, by area: resort/ship/transport constants, dining, budget, calendar/planner,
 > app state. Each file under 600 lines, loaded in an order where every name exists

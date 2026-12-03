@@ -55,7 +55,6 @@ async function loadPlannerData(startDate, endDate) {
 
   const results = {}; // date -> park -> data
 
-  // eslint-disable-next-line complexity
   await Promise.all(PARKS.map(async park => {
     const schedules = await Promise.all(
       [...months].map(m => {
