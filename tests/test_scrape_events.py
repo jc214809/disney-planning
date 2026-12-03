@@ -1,10 +1,10 @@
-import sys
-sys.dont_write_bytecode = True
 import importlib.util
 import os
 import pathlib
+import sys
 import unittest
 
+sys.dont_write_bytecode = True  # set before scrape-events.py is loaded below
 os.environ.setdefault("EVENT_URL", "https://example.invalid")
 _spec = importlib.util.spec_from_file_location(
     "scrape_events", pathlib.Path(__file__).resolve().parent.parent / "scrape-events.py")

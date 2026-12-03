@@ -4,7 +4,8 @@
 target-version = "py311"
 # Same 140-column limit as the rest of the repo's code (plan: "Decisions made").
 line-length = 140
-extend-exclude = ["node_modules"]
+# *.md: ruff would otherwise reformat the Python code blocks in the docs.
+extend-exclude = ["node_modules", "*.md"]
 
 [tool.ruff.lint]
 # E/F/W/B: pycodestyle, pyflakes, bugbear. I: import order. UP: pyupgrade.
