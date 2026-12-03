@@ -217,7 +217,7 @@ against that verbatim move, then split into named helpers (all under complexity 
 > split auth from tab management (under 600 lines each) and break the long functions
 > into steps.
 >
-> **Done (branch `split-sheets`):** `scripts/sheets-fake-page.js` and `scripts/sheets-fake.js` add 40
+> **Done (branch `split-sheets`):** `scripts/sheets-fake-page.js` and `scripts/sheets-fake.js` add 41
 > `sheets:*` dump states (sign-in, silent reconnect, save, load, switch with the unsaved banner, rename,
 > delete, new trip, and their error and collision paths) against an in-memory `gapi`/GIS; each dumps the sheets
 > DOM and `<state>.calls.json` (every Google call in order, the spreadsheet's final contents). `sheets.js`
