@@ -16,15 +16,25 @@
 //   blank-trip              asserts blankAppState() fully resets a populated trip (exits 1 on mismatch)
 //   events-dec              loads Dec 22–26 2026 (holiday-crowded notes row)
 //   events-sept             loads Sep 5–9 2026 through the real Load button, prints Notes + Events rows
+//   trip-loaded             shows the trip-name bar and date controls as after loading a saved trip
+//
+// Dump mode: node scripts/screenshot.js --dump <dir>
+//   Runs every state on a fresh page with the clock fixed to 2026-12-02, and writes
+//   <state>.png plus <state>.planner.html, <state>.budget.html and <state>.events.html (outerHTML of
+//   #planner, #budget-panel, and the Notes + per-park Events rows) to <dir>. Dump before and after a
+//   refactor (same EVENTS_JSON) and `diff -r` the two directories; they must be identical.
 //
 // Set EVENTS_JSON=<file> to serve that file instead of the published events-data.json.
 // Set BASE_URL=https://jc214809.github.io/disney-planning/ to check the deployed site instead.
 // Requires a local server on :8765 (Google OAuth is registered to that origin):
 //   python3 -m http.server 8765
 
+const fs = require('node:fs');
+const path = require('node:path');
 const { chromium } = require('playwright');
 
 const PORT = 8765;
+const DUMP_NOW = new Date('2026-12-02T12:00:00');
 const BASE_URL = process.env.BASE_URL || `http://localhost:${PORT}/index.html`;
 
 async function openBudgetPanel(page) {
@@ -145,8 +155,68 @@ const STATES = {
   },
 };
 
+async function openPage(browser, { fixedClock = false } = {}) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  if (fixedClock) await page.clock.setFixedTime(DUMP_NOW); // `new Date()` in the app must not vary between dumps
+  if (process.env.EVENTS_JSON) {
+    await page.route('**/events-data.json', (route) => route.fulfill({ path: process.env.EVENTS_JSON }));
+  }
+  await page.goto(BASE_URL);
+  await page.waitForTimeout(500);
+  return page;
+}
+
+// Outer HTML of the planner grid, budget panel and events rows (the Notes row plus each park's
+// Events row), so two dumps can be compared with `diff -r`.
+async function collectHtml(page) {
+  return page.evaluate(() => {
+    const outer = (el) => (el ? el.outerHTML : '');
+    const eventRows = [document.querySelector('.cal-notes-row')];
+    for (const g of document.querySelectorAll('.cal-park-group')) {
+      eventRows.push([...g.querySelectorAll('.cal-row')].find((r) => r.textContent.trim().startsWith('Events')));
+    }
+    return {
+      planner: outer(document.getElementById('planner')),
+      budget: outer(document.getElementById('budget-panel')),
+      events: eventRows.map(outer).join('\n'),
+    };
+  });
+}
+
+async function dumpAll(dir) {
+  fs.mkdirSync(dir, { recursive: true });
+  const browser = await chromium.launch();
+  try {
+    for (const state of Object.keys(STATES)) {
+      const name = state.replace(':', '-');
+      const page = await openPage(browser, { fixedClock: true });
+      await STATES[state](page);
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: path.join(dir, `${name}.png`), fullPage: true });
+      const html = await collectHtml(page);
+      for (const [part, text] of Object.entries(html)) fs.writeFileSync(path.join(dir, `${name}.${part}.html`), text + '\n');
+      await page.close();
+      console.log(`Dumped ${state}`);
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
 async function main() {
-  const [, , state = 'full', outfile = `${state.replace(':', '-')}.png`] = process.argv;
+  const args = process.argv.slice(2);
+  const dumpAt = args.indexOf('--dump');
+  if (dumpAt !== -1) {
+    const dir = args[dumpAt + 1];
+    if (!dir) {
+      console.error('Usage: node scripts/screenshot.js --dump <dir>');
+      process.exit(1);
+    }
+    await dumpAll(dir);
+    return;
+  }
+
+  const [state = 'full', outfile = `${state.replace(':', '-')}.png`] = args;
 
   if (!STATES[state]) {
     console.error(`Unknown state "${state}". Available: ${Object.keys(STATES).join(', ')}`);
@@ -155,12 +225,7 @@ async function main() {
 
   const browser = await chromium.launch();
   try {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-    if (process.env.EVENTS_JSON) {
-      await page.route('**/events-data.json', (route) => route.fulfill({ path: process.env.EVENTS_JSON }));
-    }
-    await page.goto(BASE_URL);
-    await page.waitForTimeout(500);
+    const page = await openPage(browser);
     await STATES[state](page);
     await page.waitForTimeout(300);
     await page.screenshot({ path: outfile, fullPage: true });
