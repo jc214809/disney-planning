@@ -66,9 +66,11 @@ export default [
     files: ['scripts/**/*.js'],
     languageOptions: {
       sourceType: 'commonjs',
-      globals: { ...globals.node, ...globals.browser, ...appGlobals },
+      globals: { ...globals.node, ...globals.browser, ...appGlobals, ...sheetsGlobals, renameCurrentTab: 'readonly' },
     },
   },
+  // The fake gapi/GIS injected into the page by scripts/sheets-fake.js runs in the browser as a plain script.
+  scriptFile('scripts/sheets-fake-page.js', {}),
   {
     files: ['tests/**/*.js'],
     languageOptions: { sourceType: 'commonjs', globals: { ...globals.node } },

@@ -17,12 +17,17 @@
 //   events-dec              loads Dec 22–26 2026 (holiday-crowded notes row)
 //   events-sept             loads Sep 5–9 2026 through the real Load button, prints Notes + Events rows
 //   trip-loaded             shows the trip-name bar and date controls as after loading a saved trip
+//   sheets:*                Google Sheets flows against a fake gapi/GIS (scripts/sheets-fake.js): sign-in, reconnect,
+//                           save, load, switch, rename, delete, new trip and their error paths
 //
 // Dump mode: node scripts/screenshot.js --dump <dir>
 //   Runs every state on a fresh page with the clock fixed to 2026-12-02, and writes
 //   <state>.png plus <state>.planner.html, <state>.budget.html and <state>.events.html (outerHTML of
 //   #planner, #budget-panel, and the Notes + per-park Events rows) to <dir>. Dump before and after a
 //   refactor (same EVENTS_JSON) and `diff -r` the two directories; they must be identical.
+//   sheets:* states write <state>.sheets.html (sheets DOM) and <state>.calls.json (every gapi call in order, the
+//   fake spreadsheet's final contents, input values, localStorage, app state, console warnings) instead of
+//   the screenshot and planner/budget/events HTML.
 //   Assertion states (DUMP_RESULT_ONLY, i.e. blank-trip) write only <state>.result.txt with their console
 //   output, and the dump exits non-zero if one fails.
 //
@@ -34,6 +39,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { SHEETS_STATES, installFake, collectSheets } = require('./sheets-fake');
 
 const PORT = 8765;
 // Assertion states: the dump records their console result, not the page. Back-to-back applyAppState calls
@@ -158,10 +164,12 @@ const STATES = {
       document.getElementById('end-date').value = '2026-08-07';
     });
   },
+  ...SHEETS_STATES,
 };
 
-async function openPage(browser, { fixedClock = false } = {}) {
+async function openPage(browser, { fixedClock = false, state = '' } = {}) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  if (STATES[state]?.sheets) await installFake(page, STATES[state].sheets); // gapi/GIS replaced by an in-memory fake
   if (fixedClock) await page.clock.setFixedTime(DUMP_NOW); // `new Date()` in the app must not vary between dumps
   if (process.env.EVENTS_JSON) {
     await page.route('**/events-data.json', (route) => route.fulfill({ path: process.env.EVENTS_JSON }));
@@ -209,7 +217,7 @@ async function dumpAll(dir) {
   try {
     for (const state of Object.keys(STATES)) {
       const name = state.replace(':', '-');
-      const page = await openPage(browser, { fixedClock: true });
+      const page = await openPage(browser, { fixedClock: true, state });
       if (DUMP_RESULT_ONLY.has(state)) {
         const lines = await captureConsole(() => STATES[state](page));
         fs.writeFileSync(path.join(dir, `${name}.result.txt`), lines.join('\n') + '\n');
@@ -219,6 +227,13 @@ async function dumpAll(dir) {
       }
       await STATES[state](page);
       await page.waitForTimeout(300);
+      if (STATES[state].sheets) {
+        // Sheets states dump the sheets DOM and the fake's gapi call log, not the planner (its async loads race)
+        for (const [part, text] of Object.entries(await collectSheets(page))) fs.writeFileSync(path.join(dir, `${name}.${part}`), text);
+        await page.close();
+        console.log(`Dumped ${state} (sheets)`);
+        continue;
+      }
       await page.screenshot({ path: path.join(dir, `${name}.png`), fullPage: true });
       const html = await collectHtml(page);
       for (const [part, text] of Object.entries(html)) fs.writeFileSync(path.join(dir, `${name}.${part}.html`), text + '\n');
@@ -252,7 +267,7 @@ async function main() {
 
   const browser = await chromium.launch();
   try {
-    const page = await openPage(browser);
+    const page = await openPage(browser, { state });
     await STATES[state](page);
     await page.waitForTimeout(300);
     await page.screenshot({ path: outfile, fullPage: true });
