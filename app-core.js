@@ -1,0 +1,130 @@
+// ── Dining data ──────────────────────────────────────────────────────────────
+let diningData = [];
+(async () => {
+  try {
+    const res = await fetch('dining-data.json');
+    if (res.ok) diningData = await res.json();
+  } catch (e) {
+    console.warn('Could not load dining-data.json:', e.message);
+  }
+})();
+
+const diningFilter = { location: '', type: '', cuisine: '', characters: false };
+
+function filteredDiningData() {
+  return diningData.filter(d => {
+    if (diningFilter.location   && d.location !== diningFilter.location)   return false;
+    if (diningFilter.type       && d.type     !== diningFilter.type)       return false;
+    if (diningFilter.cuisine    && d.cuisine  !== diningFilter.cuisine)    return false;
+    if (diningFilter.characters && !d.characters)                          return false;
+    return true;
+  });
+}
+
+// ── App state ────────────────────────────────────────────────────────────────
+let activeParkFilters = new Set(['Magic Kingdom', 'EPCOT', 'Hollywood Studios', 'Animal Kingdom']);
+let isResortGuest   = false;
+let isDeluxeGuest   = false;
+let showPremierPass = false;
+
+// Budget state
+let budget = {
+  travelers:  1,
+  hotels: [],              // [{ id, resort, checkIn, checkOut, ratePerNight }]
+  flights:    0,
+  flightsMode: 'person',   // 'person' | 'total'
+  arriveAt: '',            // datetime-local string
+  departAt: '',            // datetime-local string
+  transport:  0,
+  ticketPerPersonPerDay: 0,
+  annualPass: false,
+  mears: {
+    enabled: false,
+    under3: 0,
+    ages3to9: 0,
+    ages10plus: 0,
+    ways: 2,               // 1 = one-way, 2 = round trip
+  },
+  dining: [],               // [{ id, restaurantId, date, meal, adults, children, costPerPerson, childCostPerPerson }]
+  cruise: {
+    enabled: false,
+    ship: '',
+    sailDate: '',
+    nights: 0,
+    cabinCost: 0,          // total cabin cost (not per person)
+    portFees: 0,           // total port fees & taxes
+    onboard: 0,            // onboard spending budget
+  },
+};
+let nextHotelId  = 1;
+let nextDiningId = 1;
+
+// LL rider/include state
+const llspRiders   = new Map(); // "rideName|date" -> rider count
+const llmpIncluded = new Map(); // "parkName|date" -> boolean
+
+// Last loaded planner data
+let lastPlannerData = null;
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+function hotelTierOnDate(date) {
+  const tierRank = { '': 0, value: 1, moderate: 2, deluxe: 3 };
+  let highest = '';
+  // eslint-disable-next-line complexity
+  budget.hotels.forEach(h => {
+    if (!h.checkIn || !h.checkOut || !date) return;
+    if (date < h.checkIn || date >= h.checkOut) return;
+    const tier = RESORT_GROUPS.flatMap(g => g.options).find(o => o.name === h.resort)?.tier || '';
+    if ((tierRank[tier] ?? 0) > (tierRank[highest] ?? 0)) highest = tier;
+  });
+  return highest;
+}
+
+function updateResortTier() {
+  const tierRank = { '': 0, value: 1, moderate: 2, deluxe: 3 };
+  let highest = '';
+  budget.hotels.forEach(h => {
+    const tier = RESORT_GROUPS.flatMap(g => g.options).find(o => o.name === h.resort)?.tier || '';
+    if ((tierRank[tier] ?? 0) > (tierRank[highest] ?? 0)) highest = tier;
+  });
+  isResortGuest = highest !== '';
+  isDeluxeGuest = highest === 'deluxe';
+}
+
+function formatTime(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+}
+
+function formatDate(dateStr) {
+  const d = new Date(dateStr + 'T12:00:00');
+  return d.toLocaleDateString(undefined, { month: 'numeric', day: 'numeric', year: 'numeric' })
+    + ' — ' + d.toLocaleDateString(undefined, { weekday: 'long' });
+}
+
+function renderBadge(available) {
+  return available
+    ? `<span class="badge yes">● YES</span>`
+    : `<span class="badge no">● NO</span>`;
+}
+
+function fmtMoney(n) {
+  return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+
+function toDateTimeInputValue(dateStr, time = '12:00') {
+  if (!dateStr) return '';
+  if (dateStr.includes('T')) return dateStr.slice(0, 16);
+  return `${dateStr}T${time}`;
+}
+
+function parsePriceStr(str) {
+  if (!str) return 0;
+  const n = parseFloat(str.replace(/[^0-9.]/g, ''));
+  return isNaN(n) ? 0 : n;
+}
+
+function escAttr(s) {
+  return s.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}

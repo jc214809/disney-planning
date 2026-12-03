@@ -9,7 +9,6 @@ const path = require('node:path');
 const MAX_LINES = 600;
 const ALLOWLIST = {
   'style.css': 2512,
-  'app.js': 1423,
   'sheets.js': 959,
 };
 
