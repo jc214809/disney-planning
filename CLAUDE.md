@@ -21,6 +21,7 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 | `api.js` | Disney API fetches + special-events JSON (raw.githubusercontent `data` branch) |
 | `sheets.js` | Google OAuth (gapi + GIS) and Sheets save/load with multi-trip tabs |
 | `scrape-events.py` | mousesavers.com special-event scraper |
+| `planner-data.js` | Pure themeparks.wiki schedule-response processing (`processParkSchedules`), Node-testable; loaded before `api.js` |
 | `trip-sort.js` | Pure trip-tab naming/dating and year-grouped dropdown ordering (Node-testable) |
 | `style.css` | All styling |
 | `pyproject.toml`, `eslint.config.mjs` | Ruff and ESLint config (tool settings only) |
@@ -32,7 +33,7 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 ## Gotchas
 
 - The app fetches `events-data.json` from the `data` branch on raw.githubusercontent.com — local scraper output is NOT picked up until the workflow (or a manual push) updates that branch.
-- Tests: `npm test` (Node tests for `trip-sort.js` + Python unittests for the scraper); the scrape and deploy workflows run them. `node scripts/screenshot.js blank-trip` asserts an empty tab resets the planner. Front-end changes: open `index.html` and check the browser console. Scraper changes: also run it against the live page and diff the JSON (macOS python.org builds can fail SSL verification locally — fetch via curl and patch `fetch_html`).
+- Tests: `npm test` (Node tests for `trip-sort.js` and `planner-data.js` + Python unittests for the scraper); the scrape and deploy workflows run them. `node scripts/screenshot.js blank-trip` asserts an empty tab resets the planner. Front-end changes: open `index.html` and check the browser console. Scraper changes: also run it against the live page and diff the JSON (macOS python.org builds can fail SSL verification locally — fetch via curl and patch `fetch_html`).
 - The scraper takes each section's year from the page text (`section_year`), not from today's date; it exits non-zero if fewer than `MIN_EVENTS` events are found, so the workflow fails (and the `data` branch keeps the last good file) when the page layout changes.
 - `config.js` must never be committed; only `config.example.js` is tracked.
 

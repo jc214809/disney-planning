@@ -62,6 +62,7 @@ index.html      — The page structure (all the HTML elements)
 style.css       — All the visual styling (colors, layout, fonts)
 app.js          — The main app logic (calendar, budget, state)
 api.js          — Talks to the themeparks.wiki API and events data
+planner-data.js — Turns the schedule responses into the date/park map (pure, tested)
 sheets.js       — Google Sheets sync (sign-in, save, load, trips)
 config.js       — YOUR secret credentials (never committed to git)
 ```
@@ -233,6 +234,10 @@ This file lives on a special `data` branch of the repo (separate from `main`). I
 
 `getEventsForDate(date)` just does a lookup into `byDate` — instant, no network call needed after the file is loaded.
 
+### `planner-data.js`
+
+Pure response processing for `loadPlannerData()`, with no DOM or network access, so it is unit-tested in Node (`tests/planner-data.test.js`) and also loads as a plain browser script before `api.js` (the same pattern as `trip-sort.js`). `processParkSchedules(results, park, schedules, startDate, endDate)` takes one park's month payloads and adds, for each `OPERATING` entry in range, a record to `results[date][parkName]`: hours, the same-date non-`OPERATING` entries as `specialEvents`, and the `llsp` / `llmp` / `llpp` Lightning Lane lists from the entry's `purchases` (see Step 4 under "How the Calendar Works"). Missing fields become `null`/`false`/`'Unknown'` rather than errors.
+
 ### `sheets.js`
 
 Handles everything Google: sign-in, finding/creating the spreadsheet, loading/saving trip data, renaming and deleting tabs, and the trip switcher dropdown.
@@ -276,6 +281,8 @@ async function load() {
 A June 28–July 4 trip spans two months (June and July). The function collects unique year+month combos, then fires one API request per park per month — all in parallel using `Promise.all`.
 
 ### Step 4: API responses are processed into a nested map
+
+`processParkSchedules()` in `planner-data.js` does this.
 
 ```javascript
 {
