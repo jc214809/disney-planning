@@ -184,6 +184,7 @@ branch `split-scrape`)
 > `recalcTotals` (30): one function per cost line. The `renderDining` and planner
 > arrows: named helpers. Add a Node test for any part that becomes pure. Dump identical,
 > including a state loaded from a saved-trip fixture through `applyAppState`.
+> Check whether back-to-back applyAppState calls let a stale async planner load overwrite the newer trip's planner and budget totals (seen in the blank-trip dump, 2026-12-02); if so, report it as a bug, don't fix it in the refactor.
 
 **2e. `sheets.js`** (952 lines; `createNewTab` 22, `initSheetsUI` 21,
 `renameCurrentTab` 18, four more at 12–13; branch `split-sheets`)

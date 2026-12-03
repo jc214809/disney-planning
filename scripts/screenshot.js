@@ -23,6 +23,8 @@
 //   <state>.png plus <state>.planner.html, <state>.budget.html and <state>.events.html (outerHTML of
 //   #planner, #budget-panel, and the Notes + per-park Events rows) to <dir>. Dump before and after a
 //   refactor (same EVENTS_JSON) and `diff -r` the two directories; they must be identical.
+//   Assertion states (DUMP_RESULT_ONLY, i.e. blank-trip) write only <state>.result.txt with their console
+//   output, and the dump exits non-zero if one fails.
 //
 // Set EVENTS_JSON=<file> to serve that file instead of the published events-data.json.
 // Set BASE_URL=https://jc214809.github.io/disney-planning/ to check the deployed site instead.
@@ -34,6 +36,9 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const PORT = 8765;
+// Assertion states: the dump records their console result, not the page. Back-to-back applyAppState calls
+// start async planner loads that race, so the final DOM differs between runs of identical code.
+const DUMP_RESULT_ONLY = new Set(['blank-trip']);
 const DUMP_NOW = new Date('2026-12-02T12:00:00');
 const BASE_URL = process.env.BASE_URL || `http://localhost:${PORT}/index.html`;
 
@@ -183,6 +188,21 @@ async function collectHtml(page) {
   });
 }
 
+// Runs fn and returns what it logged (console.log and console.error), still echoing it.
+async function captureConsole(fn) {
+  const lines = [];
+  const { log, error } = console;
+  console.log = (...a) => { lines.push(a.join(' ')); log(...a); };
+  console.error = (...a) => { lines.push(a.join(' ')); error(...a); };
+  try {
+    await fn();
+  } finally {
+    console.log = log;
+    console.error = error;
+  }
+  return lines;
+}
+
 async function dumpAll(dir) {
   fs.mkdirSync(dir, { recursive: true });
   const browser = await chromium.launch();
@@ -190,6 +210,13 @@ async function dumpAll(dir) {
     for (const state of Object.keys(STATES)) {
       const name = state.replace(':', '-');
       const page = await openPage(browser, { fixedClock: true });
+      if (DUMP_RESULT_ONLY.has(state)) {
+        const lines = await captureConsole(() => STATES[state](page));
+        fs.writeFileSync(path.join(dir, `${name}.result.txt`), lines.join('\n') + '\n');
+        await page.close();
+        console.log(`Dumped ${state} (result only)`);
+        continue; // a failed assertion sets process.exitCode, so the dump exits non-zero
+      }
       await STATES[state](page);
       await page.waitForTimeout(300);
       await page.screenshot({ path: path.join(dir, `${name}.png`), fullPage: true });
