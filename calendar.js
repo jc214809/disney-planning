@@ -198,7 +198,12 @@ function setStatus(msg, isError = false) {
 }
 
 // ── Load ──────────────────────────────────────────────────────────────────────
+// Every load() call takes the next number; a load that finds a newer number after its await is stale and
+// drops its result. Taken before validation so an invalid-date call also cancels loads still in flight.
+let loadSeq = 0;
+
 async function load() {
+  const seq = ++loadSeq;
   const start = document.getElementById('start-date').value;
   const end   = document.getElementById('end-date').value;
   if (!start || !end) { setStatus('Please select a start and end date.', true); return; }
@@ -214,9 +219,11 @@ async function load() {
       const key = localDate(d);
       if (!data[key]) data[key] = {};
     }
+    if (seq !== loadSeq) return;
     renderPlanner(data);
     setStatus('');
   } catch (err) {
+    if (seq !== loadSeq) return;
     setStatus(`Error loading data: ${err.message}`, true);
   }
 }

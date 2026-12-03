@@ -120,7 +120,7 @@ const GOOGLE_API_KEY   = 'your-api-key-here';
 
 Just open `index.html` in Chrome or Firefox. No `npm install`. No build step. No local server required (though one helps for development — VS Code's Live Server extension works great).
 
-**Dev tooling (optional, not needed to run the app):** `npm install` once, then `npm test` (Node + Python tests, including a source-file length check; `npm run coverage` runs both with coverage and writes `lcov.info` and `coverage.xml`, which CI uploads to Codecov) and `npm run lint` (ESLint, plus `ruff check` / `ruff format --check` through `uvx ruff@0.17.5`, so [uv](https://docs.astral.sh/uv/) must be installed). `.github/workflows/checks.yml` runs both on every PR and push to `main`. `node scripts/screenshot.js --dump <dir>` saves every UI state's screenshot and HTML for before/after comparison. The rules and the plan for paying down existing offenders are in [docs/CODE-HEALTH-PLAN.md](docs/CODE-HEALTH-PLAN.md).
+**Dev tooling (optional, not needed to run the app):** `npm install` once, then `npm test` (Node + Python tests, including a source-file length check; `npm run coverage` runs both with coverage and writes `lcov.info` and `coverage.xml`, which CI uploads to Codecov) and `npm run lint` (ESLint, plus `ruff check` / `ruff format --check` through `uvx ruff@0.17.5`, so [uv](https://docs.astral.sh/uv/) must be installed). `.github/workflows/checks.yml` runs both on every PR and push to `main`. `node scripts/screenshot.js --dump <dir>` saves every UI state's screenshot and HTML for before/after comparison (assertion states such as `blank-trip`, `state-roundtrip` and `stale-load` save only a `.result.txt`). The rules and the plan for paying down existing offenders are in [docs/CODE-HEALTH-PLAN.md](docs/CODE-HEALTH-PLAN.md).
 
 ---
 
@@ -182,7 +182,7 @@ const llmpIncluded = new Map(); // "Magic Kingdom|2026-06-28" → true/false
 
 **Key functions:**
 
-- **`load()`** — Reads the start/end date inputs, calls `loadPlannerData()` from `api.js`, then passes the result to `renderPlanner()`.
+- **`load()`** — Reads the start/end date inputs, calls `loadPlannerData()` from `api.js`, then passes the result to `renderPlanner()` (which ends in `recalcTotals()`, so a late render would also overwrite the budget totals). Each call takes a number from the module-level `loadSeq` counter, before validating the dates; when overlapping loads resolve out of order (trip switch, park/Premier toggles), a load that finds a newer number after its await returns without rendering or touching the status, so the newest call always wins. Pinned by `node scripts/screenshot.js stale-load`.
 - **`renderPlanner(data)`** — Builds the entire calendar HTML as a big template string and injects it into `#planner`. Called every time data changes (dates, park filters, traveler count, etc.).
 - **`recalcTotals()`** — Calls `computeCosts()` (`budget-costs.js`) and writes the result into the cost bar. `computeCosts` adds up hotel costs (nights × rate per hotel), flights, transport, tickets, LL Single Pass selections, and LLMP checkboxes. Updates all the numbers in the bottom cost bar.
 - **`getAppState()`** — Snapshots all current state (dates, budget fields, hotel list, LL selections, park filters) into a plain JavaScript object. This is what gets saved to Google Sheets.

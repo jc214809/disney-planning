@@ -25,6 +25,8 @@
 //   budget-interactions    trip-state, then drives the budget listeners (hotel resort/rate/dates, dining restaurant/meal/party/prices,
 //                           Single Pass riders, Multi Pass include with same-day exclusion) and leaves the panel open
 //   state-roundtrip         asserts getAppState() -> applyAppState() -> getAppState() is lossless for both fixtures
+//   stale-load              asserts an older, slower load() cannot overwrite a newer one (delays the Sep schedule responses, loads
+//                           Sep then Oct, expects the Oct planner and a clear status; exits 1 on mismatch)
 //
 // Dump mode: node scripts/screenshot.js --dump <dir>
 //   Runs every state on a fresh page with the clock fixed to 2026-12-02, and writes
@@ -35,7 +37,7 @@
 //   sheets:* states write <state>.sheets.html (sheets DOM) and <state>.calls.json (every gapi call in order, the
 //   fake spreadsheet's final contents, input values, localStorage, app state, console warnings) instead of
 //   the screenshot and planner/budget/events HTML.
-//   Assertion states (DUMP_RESULT_ONLY, i.e. blank-trip and state-roundtrip) write only <state>.result.txt with their console
+//   Assertion states (DUMP_RESULT_ONLY, i.e. blank-trip, state-roundtrip and stale-load) write only <state>.result.txt with their console
 //   output, and the dump exits non-zero if one fails.
 //
 // Set EVENTS_JSON=<file> to serve that file instead of the published events-data.json.
@@ -49,9 +51,9 @@ const { chromium } = require('playwright');
 const { SHEETS_STATES, installFake, collectSheets } = require('./sheets-fake');
 
 const PORT = 8765;
-// Assertion states: the dump records their console result, not the page. Back-to-back applyAppState calls
-// start async planner loads that race, so the final DOM differs between runs of identical code.
-const DUMP_RESULT_ONLY = new Set(['blank-trip', 'state-roundtrip']);
+// Assertion states: the dump records their console result, not the page. blank-trip and state-roundtrip stay result-only
+// even though load() now ignores stale loads: three full dumps still differed (the planner's final DOM varies run to run).
+const DUMP_RESULT_ONLY = new Set(['blank-trip', 'state-roundtrip', 'stale-load']);
 const DUMP_NOW = new Date('2026-12-02T12:00:00');
 const BASE_URL = process.env.BASE_URL || `http://localhost:${PORT}/index.html`;
 
@@ -269,6 +271,32 @@ const STATES = {
     }
     if (!ok) { console.error('FAIL: app state did not round-trip'); process.exitCode = 1; }
     else console.log('PASS: app state round-trips');
+  },
+  async 'stale-load'(page) {
+    // Stub the schedule API: September (range A, loaded first) answers slowly, October (range B, loaded second) at once,
+    // so without a staleness check A's render lands last and the planner shows the wrong dates.
+    await page.route('https://api.themeparks.wiki/**', async (route) => {
+      const slow = /\/schedule\/\d+\/09$/.test(route.request().url());
+      await new Promise((resolve) => setTimeout(resolve, slow ? 1500 : 50));
+      await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ schedule: [] }) });
+    });
+    await page.evaluate(() => { document.querySelector('.controls').hidden = false; });
+    for (const [s, e] of [['2026-09-05', '2026-09-07'], ['2026-10-05', '2026-10-07']]) {
+      await page.evaluate(([s, e]) => {
+        document.getElementById('start-date').value = s;
+        document.getElementById('end-date').value = e;
+        window.load();
+      }, [s, e]);
+    }
+    await page.waitForTimeout(2500); // past the slow response, so a stale render would have landed
+    const result = await page.evaluate(() => ({
+      dates: [...document.querySelectorAll('.cal-header-cell .cal-date')].map((el) => el.textContent.trim()),
+      status: document.getElementById('status').textContent,
+    }));
+    console.log(JSON.stringify(result));
+    const ok = result.dates.length === 3 && result.dates.every((d) => d.startsWith('10/')) && result.status === '';
+    if (!ok) { console.error('FAIL: stale load overwrote the newer planner'); process.exitCode = 1; }
+    else console.log('PASS: stale load is ignored');
   },
   async 'events-dec'(page) {
     await loadRange(page, '2026-12-22', '2026-12-26');
