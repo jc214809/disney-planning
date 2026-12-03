@@ -115,6 +115,8 @@ const GOOGLE_API_KEY   = 'your-api-key-here';
 
 Just open `index.html` in Chrome or Firefox. No `npm install`. No build step. No local server required (though one helps for development — VS Code's Live Server extension works great).
 
+**Dev tooling (optional, not needed to run the app):** `npm install` once, then `npm test` (Node + Python tests, including a source-file length check) and `npm run lint` (ESLint, plus `ruff check` / `ruff format --check` through `uvx ruff@0.17.5`, so [uv](https://docs.astral.sh/uv/) must be installed). `.github/workflows/checks.yml` runs both on every PR and push to `main`. `node scripts/screenshot.js --dump <dir>` saves every UI state's screenshot and HTML for before/after comparison. The rules and the plan for paying down existing offenders are in [docs/CODE-HEALTH-PLAN.md](docs/CODE-HEALTH-PLAN.md).
+
 ---
 
 ## File-by-File Breakdown

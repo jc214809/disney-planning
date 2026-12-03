@@ -23,6 +23,11 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 | `scrape-events.py` | mousesavers.com special-event scraper |
 | `trip-sort.js` | Pure trip-tab naming/dating and year-grouped dropdown ordering (Node-testable) |
 | `style.css` | All styling |
+| `pyproject.toml`, `eslint.config.mjs` | Ruff and ESLint config (tool settings only) |
+| `tests/file-length.test.js` | 600-line source-file cap with an allowlist of today's offenders |
+| `scripts/screenshot.js` | Playwright UI-state screenshots and `--dump` (see Front-end verification) |
+| `.github/workflows/checks.yml` | CI: `npm ci`, `npm test`, `npm run lint` on PRs and pushes to `main` |
+| `docs/CODE-HEALTH-PLAN.md` | The lint/structure plan, baseline and phase 2 work list |
 
 ## Gotchas
 
@@ -31,9 +36,14 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 - The scraper takes each section's year from the page text (`section_year`), not from today's date; it exits non-zero if fewer than `MIN_EVENTS` events are found, so the workflow fails (and the `data` branch keeps the last good file) when the page layout changes.
 - `config.js` must never be committed; only `config.example.js` is tracked.
 
+## Lint and structure checks
+
+`npm install` once, then `npm run lint` (ESLint, `ruff check`, `ruff format --check`; ruff runs via `uvx ruff@0.17.5`, so `uv` must be installed) and `npm test`; CI (`checks.yml`) runs both. Ruff formats Python with single quotes at 140 columns; JS has no formatter. Complexity > 10, > 50 statements, > 7 params, JS nesting > 4 and Python > 12 branches fail the lint. Existing offenders carry an inline `# noqa: C901` / `// eslint-disable-next-line complexity`; **remove a function's suppression when you touch it and fix it; never add a structural suppression to new code**. Plain `<script>` globals shared across files (e.g. `markDirty`, `getAppState`) are declared in `eslint.config.mjs`; add a name there when a new cross-file global appears. Source files (`.js`, `.py`, `.css`, not `tests/`) are capped at 600 lines; `tests/file-length.test.js` holds the four current offenders at their length (lower the cap when one shrinks, never raise it). Plan and baseline: `docs/CODE-HEALTH-PLAN.md`.
+
 ## Front-end verification
 
 `scripts/screenshot.js` (Playwright, dev-only — `npm install` once) drives common UI states headlessly and saves a screenshot, so visual checks don't require re-deriving DOM quirks (e.g. the budget panel needs both `hidden = false` and `.open`) each session.
 
 - Requires the local server on port 8765 (`python3 -m http.server 8765` — Google OAuth is registered to that origin, [[Local dev port is always 8765]]).
 - `node scripts/screenshot.js <state> [outfile]` — states: `full`, `budget`, `budget:cruise`, `budget:mears`, `events-sept`, `events-dec` (the events-* states load a date range and print the Notes/Events rows; `EVENTS_JSON=<file>` serves a local events file, `BASE_URL=<url>` checks the deployed site). Add new states to the `STATES` map in the script as new panels/toggles need covering.
+- `node scripts/screenshot.js --dump <dir>` runs every state on a fresh page with the clock fixed to 2026-12-02 and writes each screenshot plus `<state>.planner.html`, `.budget.html`, `.events.html`. Any change to `app.js`, `api.js`, `sheets.js`, `index.html` or `style.css` that should not alter the page: dump before and after (same `EVENTS_JSON=<file>`) and `diff -r` the two directories.
