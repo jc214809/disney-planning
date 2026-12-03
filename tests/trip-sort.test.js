@@ -38,3 +38,48 @@ test('escapes quotes and ampersands in option values', () => {
 test('formatTripDates has no year', () => {
   assert.doesNotMatch(t.formatTripDates('2026-12-28', '2027-01-03'), /20\d\d/);
 });
+
+test('shortResortName drops the Resort/Hotel suffix', () => {
+  assert.equal(t.shortResortName('Grand Floridian Resort & Spa'), 'Grand Floridian');
+  assert.equal(t.shortResortName('Contemporary Hotel Tower'), 'Contemporary');
+  assert.equal(t.shortResortName('Art of Animation'), 'Art of Animation');
+});
+
+test('tripTabName joins dates and hotels, falls back to New Trip', () => {
+  const dates = t.formatTripDates('2027-06-28', '2027-07-04');
+  assert.equal(t.tripTabName('2027-06-28', '2027-07-04', ['Grand Floridian Resort & Spa', 'Yacht Club Resort']), `${dates} · Grand Floridian + Yacht Club`);
+  assert.equal(t.tripTabName('2027-06-28', '', ['Yacht Club Resort']), 'Yacht Club');
+  assert.equal(t.tripTabName('2027-06-28', '2027-07-04', []), dates);
+  assert.equal(t.tripTabName('', '', []), 'New Trip');
+});
+
+test('tripTabName and newTripFormName differ only when a hotel shortens to nothing', () => {
+  assert.equal(t.tripTabName('', '', [' Resort']), '');
+  assert.equal(t.newTripFormName('', '', [' Resort']), 'New Trip');
+  assert.equal(t.newTripFormName('', '', []), 'New Trip');
+  assert.equal(t.newTripFormName('2027-06-28', '2027-07-04', ['Yacht Club Resort']), `${t.formatTripDates('2027-06-28', '2027-07-04')} · Yacht Club`);
+});
+
+test('chooseDefaultTab prefers the saved tab, then the nearest upcoming trip', () => {
+  t.tripStartDates.set('Past', '2026-11-01');
+  t.tripStartDates.set('Soon', '2026-12-20');
+  t.tripStartDates.set('Later', '2027-06-28');
+  const now = new Date('2026-12-02T00:00:00');
+  assert.equal(t.chooseDefaultTab(['Past', 'Soon', 'Later'], 'Later', now), 'Later');
+  assert.equal(t.chooseDefaultTab(['Past', 'Soon', 'Later'], 'Gone', now), 'Soon');
+  assert.equal(t.chooseDefaultTab(['Past', 'Soon', 'Later'], null, now), 'Soon');
+});
+
+test('chooseDefaultTab picks the least-past trip when all are past, and the first tab when none has a date', () => {
+  t.tripStartDates.set('Old', '2025-01-01');
+  t.tripStartDates.set('Recent', '2026-11-20');
+  const now = new Date('2026-12-02T00:00:00');
+  assert.equal(t.chooseDefaultTab(['Old', 'Recent'], null, now), 'Recent');
+  assert.equal(t.chooseDefaultTab(['Notes', 'More notes'], null, now), 'Notes');
+});
+
+test('chooseDefaultTab prefers an upcoming trip over a nearer past one', () => {
+  t.tripStartDates.set('Yesterday', '2026-12-01');
+  t.tripStartDates.set('Next week', '2026-12-09');
+  assert.equal(t.chooseDefaultTab(['Yesterday', 'Next week'], null, new Date('2026-12-02T00:00:00')), 'Next week');
+});

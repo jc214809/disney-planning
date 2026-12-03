@@ -63,7 +63,7 @@ style.css       — All the visual styling (colors, layout, fonts)
 app-*.js, budget*.js, calendar.js — The main app logic, split by area (see "The app scripts" below)
 api.js          — Talks to the themeparks.wiki API and events data
 planner-data.js — Turns the schedule responses into the date/park map (pure, tested)
-sheets.js       — Google Sheets sync (sign-in, save, load, trips)
+sheets-*.js     — Google Sheets sync (sign-in, save, load, trips), split by area (see "The Sheets scripts" below)
 config.js       — YOUR secret credentials (never committed to git)
 ```
 
@@ -150,7 +150,7 @@ All visual styling. Written in plain CSS — no preprocessors. Key things to kno
 
 ### The app scripts (`app-constants.js` ... `app-init.js`)
 
-The brain of the app. Everything about what you see in the calendar, how the budget is calculated, and how app state is serialized/restored lives in these seven classic scripts. They used to be one `app.js`; they were split by area with no code changes, so they share globals and **load order matters** (each name must exist before a top-level statement uses it). `index.html` loads them in this order, after `api.js` and before `trip-sort.js` / `sheets.js`:
+The brain of the app. Everything about what you see in the calendar, how the budget is calculated, and how app state is serialized/restored lives in these seven classic scripts. They used to be one `app.js`; they were split by area with no code changes, so they share globals and **load order matters** (each name must exist before a top-level statement uses it). `index.html` loads them in this order, after `api.js` and before `trip-sort.js` and the `sheets-*.js` scripts:
 
 | File | Owns |
 |---|---|
@@ -250,9 +250,21 @@ This file lives on a special `data` branch of the repo (separate from `main`). I
 
 Pure response processing for `loadPlannerData()`, with no DOM or network access, so it is unit-tested in Node (`tests/planner-data.test.js`) and also loads as a plain browser script before `api.js` (the same pattern as `trip-sort.js`). `processParkSchedules(results, park, schedules, startDate, endDate)` takes one park's month payloads and adds, for each `OPERATING` entry in range, a record to `results[date][parkName]`: hours, the same-date non-`OPERATING` entries as `specialEvents`, and the `llsp` / `llmp` / `llpp` Lightning Lane lists from the entry's `purchases` (see Step 4 under "How the Calendar Works"). Missing fields become `null`/`false`/`'Unknown'` rather than errors.
 
-### `sheets.js`
+### The Sheets scripts (`sheets-model.js` ... `sheets-ui.js`)
 
-Handles everything Google: sign-in, finding/creating the spreadsheet, loading/saving trip data, renaming and deleting tabs, and the trip switcher dropdown.
+Handles everything Google: sign-in, finding/creating the spreadsheet, loading/saving trip data, renaming and deleting tabs, and the trip switcher dropdown. It used to be one `sheets.js`; it is five classic scripts that share globals (state such as `currentSheetName` is declared in `sheets-auth.js`), loaded by `index.html` after `trip-sort.js` in this order: `sheets-model.js`, `sheets-auth.js`, `sheets-data.js`, `sheets-trips.js`, `sheets-ui.js`. Nothing runs at load except `sheets-ui.js` registering `initSheetsUI` on `DOMContentLoaded`, so only the call-time order of names matters. The async Google scripts come last and their `onload` calls `gapiLoaded()` / `gisLoaded()` from `sheets-auth.js`.
+
+| File | Owns |
+|---|---|
+| `sheets-model.js` | Pure, Node-tested (`tests/sheets-model.test.js`): `stateToRows` / `rowsToState` (the key/value sheet format), `staleRowsRange`, `starterState` (New Trip), `sheetsErrorMessage` |
+| `sheets-auth.js` | `SCOPES`, `WORKBOOK_NAME`, the shared state `let`s, gapi/GIS bootstrap, `signIn` / `signOut`, silent reconnect, user menu, `findOrCreateWorkbook` |
+| `sheets-data.js` | `markDirty` / `clearDirty` and the unsaved banner, `saveToSheet`, `loadFromSheet`, `renameCurrentTab` |
+| `sheets-trips.js` | Status line, trip-name bar and edit row, `loadSheetTabs`, `populateSheetDropdown`, `deleteCurrentTab`, the New Trip modal and `createNewTab` |
+| `sheets-ui.js` | `initSheetsUI` (one `wire*` step per area) and trip switching |
+
+The naming and default-tab rules (`tripTabName`, `newTripFormName`, `chooseDefaultTab`) are pure and live in `trip-sort.js`.
+
+To check a change here without a Google account, `node scripts/screenshot.js --dump <dir>` runs the `sheets:*` states against an in-memory fake `gapi`/GIS (`scripts/sheets-fake-page.js`, scenarios in `scripts/sheets-fake.js`); `<state>.calls.json` lists every Google call in order, so a refactor that changes what is sent to Google shows up in `diff -r`.
 
 See the [Google Sheets Sync](#how-google-sheets-sync-works) section below for the full breakdown.
 
@@ -265,7 +277,7 @@ const GOOGLE_CLIENT_ID = '...';
 const GOOGLE_API_KEY   = '...';
 ```
 
-These are loaded by `index.html` as the first `<script>` tag, before `api.js`, the app scripts and `sheets.js`, so the constants are available globally.
+These are loaded by `index.html` as the first `<script>` tag, before `api.js`, the app scripts and the `sheets-*.js` scripts, so the constants are available globally.
 
 ---
 

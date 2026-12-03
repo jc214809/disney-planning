@@ -1,0 +1,183 @@
+// Dev-only: Google Sheets sync states for scripts/screenshot.js. Each state loads the page with `gapi` and
+// Google Identity Services replaced by an in-memory fake spreadsheet (scripts/sheets-fake-page.js), drives
+// one flow (sign-in, save, load, rename, delete, new trip, error paths), and the dump records the sheets
+// DOM plus every gapi call in order and the spreadsheet's final contents (`<state>.sheets.html`,
+// `<state>.calls.json`), so a refactor of the sheets scripts can be diffed before and after.
+
+const path = require('node:path');
+
+const FAKE_PAGE = path.join(__dirname, 'sheets-fake-page.js');
+const WORKBOOK_ID = 'fake-spreadsheet-id';
+
+const rowsFor = (state) => [['key', 'value'], ...Object.entries(state).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)])];
+const hotel = (resort, checkIn, checkOut) => [{ id: 1, resort, checkIn, checkOut, ratePerNight: 900 }];
+
+const TRIP_JUNE = 'Jun 28 – Jul 4 · Grand Floridian';
+const TRIP_MARCH = 'Mar 1 – Mar 5 · Yacht Club';
+const TRIP_DEC = 'Dec 20 – Dec 27 · Contemporary';
+const TRIP_EMPTY = 'Empty Tab';
+
+const TABS = [
+  { title: TRIP_JUNE, rows: rowsFor({ startDate: '2027-06-28', endDate: '2027-07-04', travelers: 3, flights: 450, flightsMode: 'person', transport: 100, hotels: hotel('Grand Floridian Resort & Spa', '2027-06-28', '2027-07-04') }) },
+  { title: TRIP_MARCH, rows: rowsFor({ startDate: '2027-03-01', endDate: '2027-03-05', travelers: 2, flights: 300, hotels: hotel('Yacht Club Resort', '2027-03-01', '2027-03-05') }) },
+  { title: TRIP_DEC, rows: rowsFor({ startDate: '2026-12-20', endDate: '2026-12-27', travelers: 4, flights: 800, hotels: [] }) },
+  { title: TRIP_EMPTY, rows: [] },
+];
+
+const USERINFO = { email: 'test@example.com', name: 'Test User', given_name: 'Test', picture: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' };
+const RECONNECT = { sheets_spreadsheet_id: WORKBOOK_ID, sheets_user_email: 'test@example.com', sheets_tab_name: TRIP_MARCH };
+
+const settle = (page) => page.waitForTimeout(300);
+const fail = (page, method) => page.evaluate((m) => window.__fake.fail.add(m), method);
+const click = (page, selector) => page.evaluate((s) => document.querySelector(s).click(), selector);
+
+async function signIn(page) {
+  await page.click('#google-auth-btn');
+  await settle(page);
+}
+async function selectTrip(page, name) {
+  await page.selectOption('#header-trip-select', name);
+  await settle(page);
+}
+async function editName(page, name) {
+  await page.click('#trip-name-edit-btn');
+  await page.fill('#sheets-tab-name', name);
+}
+async function saveChangedTrip(page) {
+  await page.evaluate(() => {
+    applyAppState({ startDate: '2027-01-10', endDate: '2027-01-12', travelers: 5 });
+    markDirty();
+  });
+  await page.click('#sheets-save-btn');
+  await settle(page);
+}
+async function openNewTrip(page) {
+  await page.click('#sheets-new-tab-btn');
+  await page.fill('#nt-start', '2027-05-01');
+  await page.fill('#nt-end', '2027-05-05');
+  await page.selectOption('#nt-resort', { label: 'Yacht Club Resort' });
+  await page.fill('#nt-travelers', '4');
+}
+async function dirtyThenSwitch(page) {
+  await signIn(page);
+  await page.evaluate(() => markDirty());
+  await selectTrip(page, TRIP_MARCH);
+}
+
+// A state is `sheets(seedOverrides, run)`: the seed describes the fake spreadsheet and what the page starts with.
+function sheets(seed, run) {
+  const fn = async (page) => { await settle(page); await run(page); await settle(page); };
+  fn.sheets = { workbook: true, tabs: TABS, userinfo: USERINFO, localStorage: {}, ...seed };
+  return fn;
+}
+const signedIn = (seed, run) => sheets(seed, async (page) => { await signIn(page); await run(page); });
+
+const SHEETS_STATES = {
+  'sheets:signin': signedIn({}, async () => {}),
+  'sheets:signin-new-workbook': signedIn({ workbook: false, tabs: [] }, async () => {}),
+  'sheets:signin-list-error': sheets({ fail: ['drive.files.list'] }, signIn),
+  'sheets:signin-token-error': sheets({ tokenError: 'access_denied' }, signIn),
+  'sheets:signin-start-dates-error': sheets({ fail: ['sheets.values.batchGet'] }, signIn),
+  'sheets:reconnect': sheets({ localStorage: RECONNECT }, async () => {}),
+  'sheets:reconnect-denied': sheets({ localStorage: RECONNECT, tokenError: 'interaction_required' }, async () => {}),
+  'sheets:reconnect-load-error': sheets({ localStorage: RECONNECT, fail: ['sheets.get'] }, async () => {}),
+  'sheets:user-menu': signedIn({}, (page) => page.click('#google-auth-btn')),
+  'sheets:signout': signedIn({}, async (page) => { await page.click('#google-auth-btn'); await page.click('#google-signout-btn'); }),
+  'sheets:toggle-panel': sheets({}, (page) => click(page, '#sheets-toggle-btn')),
+
+  'sheets:save': signedIn({}, saveChangedTrip),
+  'sheets:save-update-error': signedIn({}, async (page) => { await fail(page, 'sheets.values.update'); await saveChangedTrip(page); }),
+  'sheets:save-clear-error': signedIn({}, async (page) => { await fail(page, 'sheets.values.clear'); await saveChangedTrip(page); }),
+  'sheets:rename-prompt-yes': signedIn({}, async (page) => { await saveChangedTrip(page); await page.click('.rename-prompt-yes'); await settle(page); }),
+  'sheets:rename-prompt-no': signedIn({}, async (page) => { await saveChangedTrip(page); await page.click('.rename-prompt-no'); }),
+
+  'sheets:load-switch': signedIn({}, (page) => selectTrip(page, TRIP_MARCH)),
+  'sheets:load-empty-tab': signedIn({}, (page) => selectTrip(page, TRIP_EMPTY)),
+  'sheets:load-error': signedIn({}, async (page) => { await fail(page, 'sheets.values.get'); await selectTrip(page, TRIP_MARCH); }),
+  'sheets:switch-dirty': signedIn({}, async (page) => { await page.evaluate(() => markDirty()); await selectTrip(page, TRIP_MARCH); }),
+  'sheets:switch-dirty-save': sheets({}, async (page) => { await dirtyThenSwitch(page); await page.click('.unsaved-btn-save'); await settle(page); }),
+  'sheets:switch-dirty-discard': sheets({}, async (page) => { await dirtyThenSwitch(page); await page.click('.unsaved-btn-discard'); await settle(page); }),
+
+  'sheets:rename-open': signedIn({}, (page) => page.click('#trip-name-edit-btn')),
+  'sheets:rename-cancel': signedIn({}, async (page) => { await page.click('#trip-name-edit-btn'); await page.click('#trip-name-cancel-btn'); }),
+  'sheets:rename': signedIn({}, async (page) => { await editName(page, 'Renamed Trip'); await page.click('#sheets-rename-btn'); }),
+  'sheets:rename-same-name': signedIn({}, async (page) => { await editName(page, TRIP_DEC); await page.evaluate(() => renameCurrentTab()); }),
+  'sheets:rename-collision': signedIn({}, async (page) => { await editName(page, TRIP_MARCH); await page.click('#sheets-rename-btn'); }),
+  'sheets:rename-error': signedIn({}, async (page) => { await fail(page, 'sheets.values.update'); await editName(page, 'Renamed Trip'); await page.click('#sheets-rename-btn'); }),
+  'sheets:rename-tab-missing': signedIn({}, async (page) => {
+    await page.evaluate((t) => window.__fake.dropTab(t), TRIP_DEC);
+    await editName(page, 'Renamed Trip');
+    await page.evaluate(() => renameCurrentTab());
+  }),
+
+  'sheets:delete-open': signedIn({}, (page) => page.click('#trip-delete-btn')),
+  'sheets:delete-cancel': signedIn({}, async (page) => { await page.click('#trip-delete-btn'); await page.click('#dt-cancel-btn'); }),
+  'sheets:delete': signedIn({}, async (page) => { await page.click('#trip-delete-btn'); await page.click('#dt-confirm-btn'); }),
+  'sheets:delete-last-tab': signedIn({ tabs: [TABS[1]], localStorage: { sheets_tab_name: TRIP_MARCH } }, async (page) => {
+    await page.click('#trip-delete-btn');
+    await page.click('#dt-confirm-btn');
+  }),
+  'sheets:delete-error': signedIn({}, async (page) => { await fail(page, 'sheets.batchUpdate'); await page.click('#trip-delete-btn'); await page.click('#dt-confirm-btn'); }),
+  'sheets:delete-tab-missing': signedIn({}, async (page) => {
+    await page.evaluate((t) => window.__fake.dropTab(t), TRIP_DEC);
+    await page.click('#trip-delete-btn');
+    await page.click('#dt-confirm-btn');
+  }),
+
+  'sheets:new-trip-open': signedIn({}, (page) => page.click('#sheets-new-tab-btn')),
+  'sheets:new-trip-cancel': signedIn({}, async (page) => { await page.click('#sheets-new-tab-btn'); await page.click('#nt-cancel-btn'); }),
+  'sheets:new-trip': signedIn({}, async (page) => { await openNewTrip(page); await page.click('#nt-create-btn'); }),
+  'sheets:new-trip-named': signedIn({}, async (page) => {
+    await openNewTrip(page);
+    await page.fill('#nt-name', 'My Custom Trip');
+    await page.click('#nt-create-btn');
+  }),
+  'sheets:new-trip-collision': signedIn({}, async (page) => {
+    await openNewTrip(page);
+    await page.fill('#nt-name', TRIP_MARCH);
+    await page.click('#nt-create-btn');
+  }),
+  'sheets:new-trip-error': signedIn({}, async (page) => { await fail(page, 'sheets.batchUpdate'); await openNewTrip(page); await page.click('#nt-create-btn'); }),
+};
+
+const consoleLogs = new WeakMap();
+
+// Call before page.goto: swaps the Google scripts for the fake (their onload handlers still fire, so the
+// app's gapiLoaded/gisLoaded run as they would for the real scripts) and keeps Disney's API out of the dump.
+async function installFake(page, seed) {
+  const lines = [];
+  consoleLogs.set(page, lines);
+  page.on('console', (m) => {
+    if (['error', 'warning'].includes(m.type()) && !m.text().startsWith('Failed to load resource')) lines.push(`${m.type()}: ${m.text()}`);
+  });
+  page.on('pageerror', (e) => lines.push(`pageerror: ${e.message}`));
+  await page.addInitScript((s) => { window.__FAKE_SEED = s; }, seed);
+  await page.addInitScript({ path: FAKE_PAGE });
+  await page.route(/accounts\.google\.com\/gsi\/client|apis\.google\.com\/js\/api\.js/, (route) => route.fulfill({ contentType: 'application/javascript', body: '' }));
+  await page.route('**/api.themeparks.wiki/**', (route) => route.abort());
+}
+
+// The DOM the sheets scripts own, plus input values, storage, app state, console output and the fake's call log.
+async function collectSheets(page) {
+  const dom = await page.evaluate(() => {
+    const ids = ['google-auth-area', 'trip-name-slot', 'trip-name-bar', 'unsaved-banner', 'rename-prompt', 'sheets-panel', 'new-trip-modal', 'delete-trip-modal'];
+    const outer = (el) => (el ? el.outerHTML : '(absent)');
+    const html = ids.map((id) => `<!-- #${id} -->\n${outer(document.getElementById(id))}`);
+    const visible = ['.controls', '#budget-panel', '#cost-summary-bar', '#header-trips'].map((sel) => {
+      const el = document.querySelector(sel);
+      return `${sel} hidden=${el.hidden} class="${el.className}"`;
+    });
+    const values = {};
+    for (const el of document.querySelectorAll('input, select')) {
+      if (el.id) values[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+    }
+    const store = {};
+    for (let i = 0; i < localStorage.length; i++) store[localStorage.key(i)] = localStorage.getItem(localStorage.key(i));
+    return { html: html.join('\n') + '\n' + visible.join('\n') + '\n', values, store, appState: getAppState() };
+  });
+  const snap = await page.evaluate(() => window.__fake.snapshot());
+  const json = { spreadsheet: snap.spreadsheet, calls: snap.calls, values: dom.values, localStorage: dom.store, appState: dom.appState, console: consoleLogs.get(page) };
+  return { 'sheets.html': dom.html, 'calls.json': JSON.stringify(json, null, 1) + '\n' };
+}
+
+module.exports = { SHEETS_STATES, installFake, collectSheets };

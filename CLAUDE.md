@@ -25,12 +25,16 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 | `app-state.js` | `getAppState` / `blankAppState` / `applyAppState` |
 | `app-init.js` | Initial dates and first render |
 | `api.js` | Disney API fetches + special-events JSON (raw.githubusercontent `data` branch) |
-| `sheets.js` | Google OAuth (gapi + GIS) and Sheets save/load with multi-trip tabs |
+| `sheets-model.js` | Pure Sheets rules: state <-> sheet rows, starter state, error text (Node-testable) |
+| `sheets-auth.js` | Google OAuth (gapi + GIS) sign-in/out, reconnect, workbook lookup, shared Sheets state |
+| `sheets-data.js` | Dirty flag + unsaved banner, Save, Load, Rename (saves first) |
+| `sheets-trips.js` | Trip dropdowns and name bar, tab list on sign-in, Delete, New Trip modal |
+| `sheets-ui.js` | Sheets event wiring (runs on `DOMContentLoaded`), trip switching |
 | `scrape-events.py` | mousesavers.com special-event scraper: HTML/date parsing, one `scrape_*` step per event kind, `main` |
 | `scrape_events_data.py` | Scraper's static tables (`PER_DATE_EVENTS`, `DATE_RANGE_EVENTS`, `LINEUP_EVENTS`, `SINGLE_DATE_EVENTS`, `FIXED_EVENTS`, `IGNORED_HEADINGS`, `MONTH_NUMS`); add events here |
 | `scrape_events_report.py` | Scraper's `prune_past`, `diff_events`, `build_report` (the change report) |
 | `planner-data.js` | Pure themeparks.wiki schedule-response processing (`processParkSchedules`), Node-testable; loaded before `api.js` |
-| `trip-sort.js` | Pure trip-tab naming/dating and year-grouped dropdown ordering (Node-testable) |
+| `trip-sort.js` | Pure trip-tab naming/dating, default-tab choice and year-grouped dropdown ordering (Node-testable) |
 | `style.css` | All styling |
 | `pyproject.toml`, `eslint.config.mjs` | Ruff and ESLint config (tool settings only) |
 | `tests/file-length.test.js` | 600-line source-file cap with an allowlist of today's offenders |
@@ -56,4 +60,4 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 
 - Requires the local server on port 8765 (`python3 -m http.server 8765` — Google OAuth is registered to that origin, [[Local dev port is always 8765]]).
 - `node scripts/screenshot.js <state> [outfile]` — states: `full`, `budget`, `budget:cruise`, `budget:mears`, `events-sept`, `events-dec` (the events-* states load a date range and print the Notes/Events rows; `EVENTS_JSON=<file>` serves a local events file, `BASE_URL=<url>` checks the deployed site). Add new states to the `STATES` map in the script as new panels/toggles need covering.
-- `node scripts/screenshot.js --dump <dir>` runs every state on a fresh page with the clock fixed to 2026-12-02 and writes each screenshot plus `<state>.planner.html`, `.budget.html`, `.events.html` (assertion states like `blank-trip` write only `<state>.result.txt`, and a failure makes the dump exit non-zero). Any change to the app scripts, `api.js`, `sheets.js`, `index.html` or `style.css` that should not alter the page: dump before and after (same `EVENTS_JSON=<file>`) and `diff -r` the two directories.
+- `node scripts/screenshot.js --dump <dir>` runs every state on a fresh page with the clock fixed to 2026-12-02 and writes each screenshot plus `<state>.planner.html`, `.budget.html`, `.events.html` (assertion states like `blank-trip` write only `<state>.result.txt`, and a failure makes the dump exit non-zero; the `sheets:*` states run against a fake `gapi`/GIS in `scripts/sheets-fake*.js` and write `<state>.sheets.html` and `<state>.calls.json`, the ordered log of every Google call plus the fake spreadsheet's final contents). Any change to the app scripts, `api.js`, the `sheets-*.js` files, `index.html` or `style.css` that should not alter the page: dump before and after (same `EVENTS_JSON=<file>`) and `diff -r` the two directories.

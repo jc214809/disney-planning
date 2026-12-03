@@ -15,9 +15,14 @@ const appGlobals = {
 };
 const plannerDataGlobals = { processParkSchedules: 'readonly' };
 const sheetsGlobals = { markDirty: 'readonly', refreshSheetsTabName: 'readonly' };
+const sheetsModelGlobals = {
+  OFF_SITE_RESORT: 'readonly', stateToRows: 'readonly', rowsToState: 'readonly', staleRowsRange: 'readonly',
+  starterState: 'readonly', sheetsErrorMessage: 'readonly',
+};
 const tripSortGlobals = {
   tripStartDate: 'readonly', tripStartDates: 'readonly', formatTripDates: 'readonly',
-  tripOptionsHtml: 'readonly', sortSheetNames: 'readonly',
+  tripOptionsHtml: 'readonly', sortSheetNames: 'readonly', tripTabName: 'readonly', newTripFormName: 'readonly',
+  chooseDefaultTab: 'readonly',
 };
 // From the gitignored config.js and the Google scripts loaded in index.html.
 const externalGlobals = { GOOGLE_CLIENT_ID: 'readonly', GOOGLE_API_KEY: 'readonly', gapi: 'readonly', google: 'readonly' };
@@ -25,6 +30,8 @@ const externalGlobals = { GOOGLE_CLIENT_ID: 'readonly', GOOGLE_API_KEY: 'readonl
 // Top-level `let`s that other app files reassign.
 const appWritable = new Set(['activeParkFilters', 'nextHotelId', 'nextDiningId', 'showPremierPass', 'lastPlannerData']);
 const fromApp = (...names) => Object.fromEntries(names.map((n) => [n, appWritable.has(n) ? 'writable' : 'readonly']));
+
+const readonly = (...names) => Object.fromEntries(names.map((n) => [n, 'readonly']));
 
 const scriptFile = (file, extra) => ({
   files: [file],
@@ -55,7 +62,25 @@ export default [
   scriptFile('budget-events.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('addDining', 'addHotel', 'budget', 'diningData', 'diningFilter', 'diningMealPrice', 'diningSubtotal', 'fmtMoney', 'hotelEffectiveRate', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'recalcTotals', 'removeDining', 'removeHotel', 'renderDining', 'renderHotels', 'renderPlanner', 'updateHotelNoteInPlace', 'updateResortTier') }),
   scriptFile('app-state.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('activeParkFilters', 'applyMearsToTransport', 'budget', 'llmpIncluded', 'llspRiders', 'load', 'nextDiningId', 'nextHotelId', 'recalcTotals', 'renderDining', 'renderHotels', 'showPremierPass', 'syncMearsWayBtns', 'updateCruiseNote', 'updateResortTier') }),
   scriptFile('app-init.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('recalcTotals') }),
-  scriptFile('sheets.js', { ...appGlobals, ...tripSortGlobals, ...externalGlobals, ...apiGlobals }),
+  // sheets.js was split by area (docs/CODE-HEALTH-PLAN.md 2e); each file declares the names it takes from the others.
+  scriptFile('sheets-model.js', { module: 'writable' }),
+  scriptFile('sheets-auth.js', { ...appGlobals, ...externalGlobals, ...apiGlobals, ...readonly('clearDirty', 'hideSheetsControls', 'loadSheetTabs', 'setSheetsStatus') }),
+  scriptFile('sheets-data.js', {
+    ...appGlobals, ...tripSortGlobals, ...sheetsModelGlobals, ...externalGlobals,
+    ...readonly('closeTripNameEdit', 'currentSpreadsheetId', 'defaultTabName', 'ensureToken', 'resortTripSelects', 'setSheetsStatus', 'setTripNameDisplay', 'signedIn', 'tripSelects'),
+    currentSheetName: 'writable', stateDirty: 'writable',
+  }),
+  scriptFile('sheets-trips.js', {
+    ...appGlobals, ...tripSortGlobals, ...sheetsModelGlobals, ...externalGlobals,
+    ...readonly('clearDirty', 'currentSpreadsheetId', 'ensureToken', 'fetchSheetProperties', 'findOpenTab', 'loadFromSheet', 'saveToSheet'),
+    currentSheetName: 'writable',
+  }),
+  scriptFile('sheets-ui.js', {
+    ...readonly('clearDirty', 'closeDeleteTripModal', 'closeNewTripModal', 'closeTripNameEdit', 'closeUserMenu', 'createNewTab', 'currentSpreadsheetId',
+      'deleteCurrentTab', 'loadFromSheet', 'openDeleteTripModal', 'openNewTripModal', 'openTripNameEdit', 'renameCurrentTab', 'saveToSheet', 'showTripName',
+      'showUnsavedBanner', 'signIn', 'signOut', 'signedIn', 'stateDirty', 'syncNtName', 'toggleUserMenu', 'tripSelects'),
+    currentSheetName: 'writable',
+  }),
   // trip-sort.js also runs under Node's require (tests), hence `module`.
   scriptFile('trip-sort.js', { module: 'writable' }),
   // planner-data.js also runs under Node's require (tests), hence `module`.
@@ -66,9 +91,11 @@ export default [
     files: ['scripts/**/*.js'],
     languageOptions: {
       sourceType: 'commonjs',
-      globals: { ...globals.node, ...globals.browser, ...appGlobals },
+      globals: { ...globals.node, ...globals.browser, ...appGlobals, ...sheetsGlobals, renameCurrentTab: 'readonly' },
     },
   },
+  // The fake gapi/GIS injected into the page by scripts/sheets-fake.js runs in the browser as a plain script.
+  scriptFile('scripts/sheets-fake-page.js', {}),
   {
     files: ['tests/**/*.js'],
     languageOptions: { sourceType: 'commonjs', globals: { ...globals.node } },

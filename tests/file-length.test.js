@@ -9,7 +9,6 @@ const path = require('node:path');
 const MAX_LINES = 600;
 const ALLOWLIST = {
   'style.css': 2512,
-  'sheets.js': 959,
 };
 
 const repoRoot = path.resolve(__dirname, '..');
