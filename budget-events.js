@@ -57,7 +57,42 @@ document.getElementById('budget-hotels-list').addEventListener('click', e => {
   }
 });
 
-// eslint-disable-next-line complexity
+function onHotelResortInput(hotel, select) {
+  hotel.resort = select.options[select.selectedIndex].text;
+  updateResortTier();
+  if (lastPlannerData) renderPlanner(lastPlannerData);
+  renderHotels();
+  recalcTotals();
+  if (typeof refreshSheetsTabName === 'function') refreshSheetsTabName();
+  if (typeof markDirty === 'function') markDirty();
+}
+
+function onHotelRateInput(hotel, input, row) {
+  hotel.rateValue = parseFloat(input.value) || 0;
+  hotel.ratePerNight = hotelEffectiveRate(hotel);
+  updateHotelNoteInPlace(hotel, row);
+  recalcTotals();
+  if (typeof markDirty === 'function') markDirty();
+}
+
+// Keeps a check-in/out date inside the trip's date range and writes the clamped value back to the input.
+function clampHotelDate(input) {
+  const tripStart = document.getElementById('start-date').value;
+  const tripEnd   = document.getElementById('end-date').value;
+  let v = input.value;
+  if (tripStart && v < tripStart) v = tripStart;
+  if (tripEnd   && v > tripEnd)   v = tripEnd;
+  input.value = v;
+  return v;
+}
+
+function refreshAfterHotelDates() {
+  renderHotels();
+  if (lastPlannerData) renderPlanner(lastPlannerData);
+  recalcTotals();
+  if (typeof markDirty === 'function') markDirty();
+}
+
 document.getElementById('budget-hotels-list').addEventListener('input', e => {
   const row = e.target.closest('.hotel-row');
   if (!row) return;
@@ -65,46 +100,12 @@ document.getElementById('budget-hotels-list').addEventListener('input', e => {
   const hotel = budget.hotels.find(h => h.id === id);
   if (!hotel) return;
 
-  if (e.target.classList.contains('hotel-resort-select')) {
-    hotel.resort = e.target.options[e.target.selectedIndex].text;
-    updateResortTier();
-    if (lastPlannerData) renderPlanner(lastPlannerData);
-    renderHotels();
-    recalcTotals();
-    if (typeof refreshSheetsTabName === 'function') refreshSheetsTabName();
-    if (typeof markDirty === 'function') markDirty();
-    return;
-  }
-  if (e.target.classList.contains('hotel-rate-input')) {
-    hotel.rateValue = parseFloat(e.target.value) || 0;
-    hotel.ratePerNight = hotelEffectiveRate(hotel);
-    updateHotelNoteInPlace(hotel, row);
-    recalcTotals();
-    if (typeof markDirty === 'function') markDirty();
-    return;
-  }
-  if (e.target.classList.contains('hotel-checkin')) {
-    const tripStart = document.getElementById('start-date').value;
-    const tripEnd   = document.getElementById('end-date').value;
-    let v = e.target.value;
-    if (tripStart && v < tripStart) v = tripStart;
-    if (tripEnd   && v > tripEnd)   v = tripEnd;
-    hotel.checkIn  = v;
-    e.target.value = v;
-  }
-  if (e.target.classList.contains('hotel-checkout')) {
-    const tripStart = document.getElementById('start-date').value;
-    const tripEnd   = document.getElementById('end-date').value;
-    let v = e.target.value;
-    if (tripStart && v < tripStart) v = tripStart;
-    if (tripEnd   && v > tripEnd)   v = tripEnd;
-    hotel.checkOut = v;
-    e.target.value = v;
-  }
-  renderHotels();
-  if (lastPlannerData) renderPlanner(lastPlannerData);
-  recalcTotals();
-  if (typeof markDirty === 'function') markDirty();
+  const classes = e.target.classList;
+  if (classes.contains('hotel-resort-select')) { onHotelResortInput(hotel, e.target); return; }
+  if (classes.contains('hotel-rate-input'))    { onHotelRateInput(hotel, e.target, row); return; }
+  if (classes.contains('hotel-checkin'))  hotel.checkIn  = clampHotelDate(e.target);
+  if (classes.contains('hotel-checkout')) hotel.checkOut = clampHotelDate(e.target);
+  refreshAfterHotelDates();
 });
 
 document.getElementById('add-hotel-btn').addEventListener('click', addHotel);
@@ -122,7 +123,49 @@ document.getElementById('budget-dining-list').addEventListener('click', e => {
   if (removeBtn) removeDining(Number(removeBtn.dataset.diningId));
 });
 
-// eslint-disable-next-line complexity
+function refreshDining() {
+  renderDining();
+  recalcTotals();
+  if (typeof markDirty === 'function') markDirty();
+}
+
+function selectDiningRestaurant(res, restaurantId) {
+  const match = diningData.find(d => d.id === restaurantId);
+  res.restaurantId = match?.id || null;
+  res._nameInput   = match?.name || '';
+  if (match) {
+    const price = diningMealPrice(match, res.meal);
+    if (!res.costPerPerson) res.costPerPerson = price.adult;
+    if (!res.childCostPerPerson) res.childCostPerPerson = price.child;
+  }
+}
+
+// Returns true when the new meal re-priced the row (so the list must be re-rendered).
+function changeDiningMeal(res, meal) {
+  res.meal = meal;
+  const restaurant = diningData.find(d => d.id === res.restaurantId) || null;
+  if (!restaurant) return false;
+  const price = diningMealPrice(restaurant, res.meal);
+  res.costPerPerson      = price.adult;
+  res.childCostPerPerson = price.child;
+  return true;
+}
+
+// Plain fields: input class -> how its value is stored on the reservation.
+const DINING_FIELD_PARSERS = {
+  'dining-date-input':       (res, v) => { res.date = v; },
+  'dining-adults-input':    (res, v) => { res.adults = parseInt(v) || 0; },
+  'dining-children-input':  (res, v) => { res.children = parseInt(v) || 0; },
+  'dining-cost-input':      (res, v) => { res.costPerPerson = parseFloat(v) || 0; },
+  'dining-child-cost-input': (res, v) => { res.childCostPerPerson = parseFloat(v) || 0; },
+};
+
+function applyDiningFieldInput(res, input) {
+  for (const [cls, parse] of Object.entries(DINING_FIELD_PARSERS)) {
+    if (input.classList.contains(cls)) parse(res, input.value);
+  }
+}
+
 document.getElementById('budget-dining-list').addEventListener('input', e => {
   const row = e.target.closest('.dining-row');
   if (!row) return;
@@ -130,48 +173,17 @@ document.getElementById('budget-dining-list').addEventListener('input', e => {
   const res = budget.dining.find(r => r.id === id);
   if (!res) return;
 
-  if (e.target.classList.contains('dining-name-select')) {
-    const match = diningData.find(d => d.id === e.target.value);
-    res.restaurantId = match?.id || null;
-    res._nameInput   = match?.name || '';
-    if (match) {
-      const price = diningMealPrice(match, res.meal);
-      if (!res.costPerPerson) res.costPerPerson = price.adult;
-      if (!res.childCostPerPerson) res.childCostPerPerson = price.child;
-    }
-    renderDining();
-    recalcTotals();
-    if (typeof markDirty === 'function') markDirty();
+  const classes = e.target.classList;
+  if (classes.contains('dining-name-select')) {
+    selectDiningRestaurant(res, e.target.value);
+    refreshDining();
     return;
   }
-  if (e.target.classList.contains('dining-date-input')) {
-    res.date = e.target.value;
+  if (classes.contains('dining-meal-select') && changeDiningMeal(res, e.target.value)) {
+    refreshDining();
+    return;
   }
-  if (e.target.classList.contains('dining-meal-select')) {
-    res.meal = e.target.value;
-    const restaurant = diningData.find(d => d.id === res.restaurantId) || null;
-    if (restaurant) {
-      const price = diningMealPrice(restaurant, res.meal);
-      res.costPerPerson      = price.adult;
-      res.childCostPerPerson = price.child;
-      renderDining();
-      recalcTotals();
-      if (typeof markDirty === 'function') markDirty();
-      return;
-    }
-  }
-  if (e.target.classList.contains('dining-adults-input')) {
-    res.adults = parseInt(e.target.value) || 0;
-  }
-  if (e.target.classList.contains('dining-children-input')) {
-    res.children = parseInt(e.target.value) || 0;
-  }
-  if (e.target.classList.contains('dining-cost-input')) {
-    res.costPerPerson = parseFloat(e.target.value) || 0;
-  }
-  if (e.target.classList.contains('dining-child-cost-input')) {
-    res.childCostPerPerson = parseFloat(e.target.value) || 0;
-  }
+  applyDiningFieldInput(res, e.target);
 
   // Update subtotal in place without full re-render
   const subtotalEl = row.querySelector('.dining-subtotal');
@@ -383,31 +395,32 @@ function onTripDatesChange() {
 document.getElementById('start-date').addEventListener('change', onTripDatesChange);
 document.getElementById('end-date').addEventListener('change', onTripDatesChange);
 
+// Only one Multi Pass per day counts: ticking one clears the others on that date.
+function excludeOtherLlmpOnDate(key, date) {
+  for (const k of llmpIncluded.keys()) {
+    if (!k.endsWith(`|${date}`) || k === key) continue;
+    llmpIncluded.set(k, false);
+    const other = document.querySelector(`.llmp-include-check[data-key="${CSS.escape(k)}"]`);
+    if (other) other.checked = false;
+  }
+}
+
+function onLlmpIncludeChange(checkbox) {
+  const key  = checkbox.dataset.key;
+  const date = checkbox.dataset.date;
+  if (checkbox.checked) excludeOtherLlmpOnDate(key, date);
+  llmpIncluded.set(key, checkbox.checked);
+  recalcTotals();
+  if (typeof markDirty === 'function') markDirty();
+}
+
 document.getElementById('planner').addEventListener('change', e => {
   if (e.target.classList.contains('llsp-riders-select')) {
     llspRiders.set(e.target.dataset.key, parseInt(e.target.value));
     recalcTotals();
     if (typeof markDirty === 'function') markDirty();
   }
-  if (e.target.classList.contains('llmp-include-check')) {
-    const key  = e.target.dataset.key;
-    const date = e.target.dataset.date;
-    if (e.target.checked) {
-      for (const k of llmpIncluded.keys()) {
-        if (k.endsWith(`|${date}`) && k !== key) {
-          llmpIncluded.set(k, false);
-          const other = document.querySelector(`.llmp-include-check[data-key="${CSS.escape(k)}"]`);
-          // eslint-disable-next-line max-depth
-          if (other) other.checked = false;
-        }
-      }
-      llmpIncluded.set(key, true);
-    } else {
-      llmpIncluded.set(key, false);
-    }
-    recalcTotals();
-    if (typeof markDirty === 'function') markDirty();
-  }
+  if (e.target.classList.contains('llmp-include-check')) onLlmpIncludeChange(e.target);
 });
 
 document.getElementById('cost-summary-bar').addEventListener('click', e => {

@@ -150,16 +150,17 @@ All visual styling. Written in plain CSS — no preprocessors. Key things to kno
 
 ### The app scripts (`app-constants.js` ... `app-init.js`)
 
-The brain of the app. Everything about what you see in the calendar, how the budget is calculated, and how app state is serialized/restored lives in these seven classic scripts. They used to be one `app.js`; they were split by area with no code changes, so they share globals and **load order matters** (each name must exist before a top-level statement uses it). `index.html` loads them in this order, after `api.js` and before `trip-sort.js` and the `sheets-*.js` scripts:
+The brain of the app. Everything about what you see in the calendar, how the budget is calculated, and how app state is serialized/restored lives in these eight classic scripts. They used to be one `app.js`; they were split by area with no code changes, so they share globals and **load order matters** (each name must exist before a top-level statement uses it). `index.html` loads them in this order, after `api.js` and before `trip-sort.js` and the `sheets-*.js` scripts:
 
 | File | Owns |
 |---|---|
 | `app-constants.js` | `DCL_SHIPS`, `RESORT_GROUPS`, `PARK_ICONS` tables |
 | `app-core.js` | Dining data fetch and filter, shared state (`budget`, `llspRiders`, `llmpIncluded`, `lastPlannerData`), small helpers |
-| `budget.js` | Hotel and dining rows, `getTripDays`, `recalcTotals` |
+| `budget-costs.js` | Pure cost arithmetic with no DOM (`computeCosts` and one function per cost line: `hotelsCost`, `flightsCost`, `ticketsCost`, `llspCost`, `llmpCost`, `cruiseCost`, `diningCost`; the hotel/dining helpers `nightsBetween`, `overlappingHotelIds`, `hotelEffectiveRate`, `diningMealPrice`, `diningSubtotal`); unit-tested in `tests/budget-costs.test.js` |
+| `budget.js` | Hotel and dining rows (`renderDining` builds each row from small `dining*Field` helpers), `getTripDays`, `recalcTotals` |
 | `calendar.js` | `renderPlanner`, `setStatus`, `load`, park/Premier/cruise toggle listeners |
 | `budget-events.js` | Budget panel open/close and all budget input listeners (hotels, dining, cruise, flights, transport, Mears, tickets, planner and cost-bar clicks) |
-| `app-state.js` | `getAppState`, `blankAppState`, `applyAppState` |
+| `app-state.js` | `getAppState`, `blankAppState`, `applyAppState` (runs the `APP_STATE_SECTIONS` table: one small apply function per saved-state section) |
 | `app-init.js` | Initial date defaults and first `loadSpecialEvents()` / `recalcTotals()` |
 
 **Key data structures:**
@@ -183,9 +184,9 @@ const llmpIncluded = new Map(); // "Magic Kingdom|2026-06-28" → true/false
 
 - **`load()`** — Reads the start/end date inputs, calls `loadPlannerData()` from `api.js`, then passes the result to `renderPlanner()`.
 - **`renderPlanner(data)`** — Builds the entire calendar HTML as a big template string and injects it into `#planner`. Called every time data changes (dates, park filters, traveler count, etc.).
-- **`recalcTotals()`** — Adds up hotel costs (nights × rate per hotel), flights, transport, tickets, LL Single Pass selections, and LLMP checkboxes. Updates all the numbers in the bottom cost bar.
+- **`recalcTotals()`** — Calls `computeCosts()` (`budget-costs.js`) and writes the result into the cost bar. `computeCosts` adds up hotel costs (nights × rate per hotel), flights, transport, tickets, LL Single Pass selections, and LLMP checkboxes. Updates all the numbers in the bottom cost bar.
 - **`getAppState()`** — Snapshots all current state (dates, budget fields, hotel list, LL selections, park filters) into a plain JavaScript object. This is what gets saved to Google Sheets.
-- **`applyAppState(state)`** — Takes a saved state object and restores all the fields, checkboxes, and budget values. Then calls `load()` to fetch fresh park data for the restored dates.
+- **`applyAppState(state)`** — Takes a saved state object and restores all the fields, checkboxes, and budget values, one section at a time (`APP_STATE_SECTIONS`, in a fixed order that matters: the Mears section overwrites `transport`). Then calls `load()` to fetch fresh park data for the restored dates.
 - **`markDirty()`** — Called whenever the user changes anything. Sets a `stateDirty` flag and makes the Save button amber/pulsing. Called from every input listener.
 - **`clearDirty()`** — Called after saving or loading. Resets the flag and removes the amber styling.
 

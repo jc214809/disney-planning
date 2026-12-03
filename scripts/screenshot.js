@@ -19,16 +19,23 @@
 //   trip-loaded             shows the trip-name bar and date controls as after loading a saved trip
 //   sheets:*                Google Sheets flows against a fake gapi/GIS (scripts/sheets-fake.js): sign-in, reconnect,
 //                           save, load, switch, rename, delete, new trip and their error paths
+//   trip-state              applies a rich saved-trip fixture (every getAppState field: overlapping hotels, dining, cruise,
+//                           Mears, Premier Pass, park filters, LL riders/included) once, waits for the load, budget panel open
+//   trip-state:pass         a second fixture (annual pass, total-rate hotel, legacy hotel/dining fields, Mears off, no cruise)
+//   budget-interactions    trip-state, then drives the budget listeners (hotel resort/rate/dates, dining restaurant/meal/party/prices,
+//                           Single Pass riders, Multi Pass include with same-day exclusion) and leaves the panel open
+//   state-roundtrip         asserts getAppState() -> applyAppState() -> getAppState() is lossless for both fixtures
 //
 // Dump mode: node scripts/screenshot.js --dump <dir>
 //   Runs every state on a fresh page with the clock fixed to 2026-12-02, and writes
 //   <state>.png plus <state>.planner.html, <state>.budget.html and <state>.events.html (outerHTML of
-//   #planner, #budget-panel, and the Notes + per-park Events rows) to <dir>. Dump before and after a
+//   #planner, #budget-panel, and the Notes + per-park Events rows), <state>.cost.html (the cost bar) and
+//   <state>.fields.html (value/checked/disabled/hidden/class of every element with an id, which outerHTML misses) to <dir>. Dump before and after a
 //   refactor (same EVENTS_JSON) and `diff -r` the two directories; they must be identical.
 //   sheets:* states write <state>.sheets.html (sheets DOM) and <state>.calls.json (every gapi call in order, the
 //   fake spreadsheet's final contents, input values, localStorage, app state, console warnings) instead of
 //   the screenshot and planner/budget/events HTML.
-//   Assertion states (DUMP_RESULT_ONLY, i.e. blank-trip) write only <state>.result.txt with their console
+//   Assertion states (DUMP_RESULT_ONLY, i.e. blank-trip and state-roundtrip) write only <state>.result.txt with their console
 //   output, and the dump exits non-zero if one fails.
 //
 // Set EVENTS_JSON=<file> to serve that file instead of the published events-data.json.
@@ -44,7 +51,7 @@ const { SHEETS_STATES, installFake, collectSheets } = require('./sheets-fake');
 const PORT = 8765;
 // Assertion states: the dump records their console result, not the page. Back-to-back applyAppState calls
 // start async planner loads that race, so the final DOM differs between runs of identical code.
-const DUMP_RESULT_ONLY = new Set(['blank-trip']);
+const DUMP_RESULT_ONLY = new Set(['blank-trip', 'state-roundtrip']);
 const DUMP_NOW = new Date('2026-12-02T12:00:00');
 const BASE_URL = process.env.BASE_URL || `http://localhost:${PORT}/index.html`;
 
@@ -83,6 +90,98 @@ async function loadRange(page, start, end) {
     return out;
   });
   console.log(JSON.stringify(rows, null, 1));
+}
+
+// Saved-trip fixtures: every field getAppState() returns, so applyAppState is pinned for each section.
+// The LL keys match the rides/parks in the live Sep 5-9 2026 schedule the events states already load.
+const TRIP_FIXTURES = {
+  rich: {
+    startDate: '2026-09-05', endDate: '2026-09-09',
+    travelers: 4, flights: 350, flightsMode: 'person', arriveAt: '2026-09-05T10:30', departAt: '2026-09-09T18:00',
+    transport: 0, annualPass: false, ticketPerPersonPerDay: 120,
+    activeParkFilters: ['Magic Kingdom', 'EPCOT'],
+    hotels: [
+      { id: 1, resort: 'Yacht Club Resort', checkIn: '2026-09-05', checkOut: '2026-09-07', ratePerNight: 600, rateMode: 'night', rateValue: 600 },
+      { id: 2, resort: 'Pop Century Resort', checkIn: '2026-09-06', checkOut: '2026-09-08', ratePerNight: 150, rateMode: 'night', rateValue: 150 },
+      { id: 5, resort: 'Animal Kingdom Lodge', checkIn: '2026-09-08', checkOut: '2026-09-09', ratePerNight: 200, rateMode: 'night', rateValue: 200 },
+    ],
+    mears: { enabled: true, under3: 1, ages3to9: 1, ages10plus: 2, ways: 2 },
+    cruise: { enabled: true, ship: 'Disney Wish', sailDate: '2026-09-09', nights: 4, cabinCost: 2400, portFees: 300, onboard: 250 },
+    dining: [
+      { id: 3, restaurantId: 'dd39f200-6465-42e6-bff1-6a8b25512e6e', _nameInput: '1900 Park Fare', date: '2026-09-06T08:00', meal: 'Breakfast',
+        adults: 2, children: 2, costPerPerson: 40, childCostPerPerson: 25 },
+      { id: 4, restaurantId: null, _nameInput: '', date: '2026-09-07T18:00', meal: 'Dinner', adults: 4, children: 0, costPerPerson: 0, childCostPerPerson: 0 },
+    ],
+    showPremierPass: true,
+    llspRiders: [['Seven Dwarfs Mine Train|2026-09-05', 2], ['TRON Lightcycle / Run|2026-09-06', 0], ['Seven Dwarfs Mine Train|2026-09-07', 4]],
+    llmpIncluded: [['Magic Kingdom|2026-09-05', true], ['Magic Kingdom|2026-09-06', false], ['EPCOT|2026-09-06', true]],
+  },
+  pass: {
+    startDate: '2026-09-06', endDate: '2026-09-08',
+    travelers: 2, flights: 700, flightsMode: 'total', arriveAt: '', departAt: '',
+    transport: 85, annualPass: true, ticketPerPersonPerDay: 0,
+    activeParkFilters: ['Hollywood Studios', 'Animal Kingdom', 'Magic Kingdom'],
+    hotels: [
+      { id: 7, resort: 'Beach Club Resort', checkIn: '2026-09-06', checkOut: '2026-09-08', rateMode: 'total', rateValue: 1000, ratePerNight: 500 },
+      { id: 8, resort: 'Off-site / Day Guest', checkIn: '2026-09-08', checkOut: '2026-09-09', ratePerNight: 90 },
+    ],
+    mears: { enabled: false, under3: 0, ages3to9: 2, ages10plus: 1, ways: 1 },
+    cruise: { enabled: false, ship: '', sailDate: '', nights: 0, cabinCost: 0, portFees: 0, onboard: 0 },
+    dining: [{ id: 9, restaurantId: 'x-unknown', date: '2026-09-07T12:00', meal: 'Lunch', partySize: 3, costPerPerson: 30, childCostPerPerson: 0 }],
+    showPremierPass: false,
+    llspRiders: [['TRON Lightcycle / Run|2026-09-07', 1]], llmpIncluded: [['Magic Kingdom|2026-09-07', true]],
+  },
+};
+
+async function applyTripFixture(page, name) {
+  await page.evaluate((state) => applyAppState(state), TRIP_FIXTURES[name]);
+  // applyAppState starts an async planner load; wait for the grid and an empty status line
+  await page.waitForFunction(() => document.querySelector('#planner .calendar-grid') && !document.getElementById('status').textContent,
+    null, { timeout: 20000 });
+}
+
+// getAppState -> applyAppState -> getAppState must be lossless; also every getAppState key must be in the fixture.
+async function roundTripFixture(page, name) {
+  return page.evaluate((state) => {
+    applyAppState(state);
+    const keys = (o) => Object.keys(o).sort().join(',');
+    const first = JSON.parse(JSON.stringify(getAppState()));
+    applyAppState(JSON.parse(JSON.stringify(first)));
+    const second = JSON.parse(JSON.stringify(getAppState()));
+    return { keysCovered: keys(state) === keys(first), lossless: JSON.stringify(first) === JSON.stringify(second) };
+  }, TRIP_FIXTURES[name]);
+}
+
+// Scripted user input for 'budget-interactions': [selector, property to set, value, event to dispatch], run in order.
+// Rows are re-rendered by some events, so each step looks its element up afresh.
+const INTERACTIONS = [
+  ['.hotel-row[data-hotel-id="5"] .hotel-resort-select', 'selectedIndex', 3, 'input'],
+  ['.hotel-row[data-hotel-id="5"] .hotel-rate-input', 'value', '310', 'input'],
+  ['.hotel-row[data-hotel-id="5"] .hotel-checkin', 'value', '2026-08-01', 'input'], // before the trip: clamps to the start
+  ['.hotel-row[data-hotel-id="1"] .hotel-checkout', 'value', '2030-01-01', 'input'], // after the trip: clamps to the end
+  ['.hotel-row[data-hotel-id="2"] .hotel-checkout', 'value', '2026-09-07', 'input'],
+  ['.dining-row[data-dining-id="4"] .dining-meal-select', 'value', 'Lunch', 'input'], // no restaurant yet: no re-price
+  ['.dining-row[data-dining-id="4"] .dining-name-select', 'value', 'dd39f200-6465-42e6-bff1-6a8b25512e6e', 'input'],
+  ['.dining-row[data-dining-id="4"] .dining-meal-select', 'value', 'Breakfast', 'input'], // restaurant set: re-prices
+  ['.dining-row[data-dining-id="4"] .dining-adults-input', 'value', '3', 'input'],
+  ['.dining-row[data-dining-id="4"] .dining-children-input', 'value', '1', 'input'],
+  ['.dining-row[data-dining-id="4"] .dining-cost-input', 'value', '55', 'input'],
+  ['.dining-row[data-dining-id="4"] .dining-child-cost-input', 'value', '22', 'input'],
+  ['.dining-row[data-dining-id="3"] .dining-date-input', 'value', '2026-09-06T09:30', 'input'],
+  ['.llsp-riders-select[data-key="Seven Dwarfs Mine Train|2026-09-08"]', 'value', '2', 'change'],
+  ['.llmp-include-check[data-key="Magic Kingdom|2026-09-06"]', 'checked', true, 'change'], // clears EPCOT|2026-09-06
+  ['.llmp-include-check[data-key="Magic Kingdom|2026-09-05"]', 'checked', false, 'change'],
+];
+
+async function runInteractions(page) {
+  await page.evaluate((steps) => {
+    for (const [selector, prop, value, eventType] of steps) {
+      const el = document.querySelector(selector);
+      if (!el) throw new Error(`no element for ${selector}`);
+      el[prop] = value;
+      el.dispatchEvent(new Event(eventType, { bubbles: true }));
+    }
+  }, INTERACTIONS);
 }
 
 const STATES = {
@@ -148,6 +247,29 @@ const STATES = {
     if (!ok) { console.error('FAIL: blank trip did not fully reset'); process.exitCode = 1; }
     else console.log('PASS: blank trip fully resets');
   },
+  async 'trip-state'(page) {
+    await openBudgetPanel(page);
+    await applyTripFixture(page, 'rich');
+  },
+  async 'trip-state:pass'(page) {
+    await openBudgetPanel(page);
+    await applyTripFixture(page, 'pass');
+  },
+  async 'budget-interactions'(page) {
+    await openBudgetPanel(page);
+    await applyTripFixture(page, 'rich');
+    await runInteractions(page);
+  },
+  async 'state-roundtrip'(page) {
+    let ok = true;
+    for (const name of Object.keys(TRIP_FIXTURES)) {
+      const r = await roundTripFixture(page, name);
+      console.log(`${name}: ${JSON.stringify(r)}`);
+      ok = ok && r.keysCovered && r.lossless;
+    }
+    if (!ok) { console.error('FAIL: app state did not round-trip'); process.exitCode = 1; }
+    else console.log('PASS: app state round-trips');
+  },
   async 'events-dec'(page) {
     await loadRange(page, '2026-12-22', '2026-12-26');
   },
@@ -184,6 +306,13 @@ async function openPage(browser, { fixedClock = false, state = '' } = {}) {
 async function collectHtml(page) {
   return page.evaluate(() => {
     const outer = (el) => (el ? el.outerHTML : '');
+    // Properties outerHTML misses (values set from script): one line per element with an id, plus the toggle buttons.
+    const fieldLines = () => [...document.querySelectorAll('[id], .park-toggle, .mears-way-btn, .mode-toggle-btn, .llmp-include-check, .llsp-riders-select')]
+      .filter((el) => el.tagName !== 'IFRAME') // Google's api proxy iframes get random ids
+      .map((el) => {
+      const text = el.children.length ? '' : el.textContent.trim().slice(0, 80);
+      return [el.tagName, el.id, el.dataset.key, el.value, el.checked, el.disabled, el.hidden, el.style.opacity, el.className, text].join('|');
+    });
     const eventRows = [document.querySelector('.cal-notes-row')];
     for (const g of document.querySelectorAll('.cal-park-group')) {
       eventRows.push([...g.querySelectorAll('.cal-row')].find((r) => r.textContent.trim().startsWith('Events')));
@@ -192,6 +321,8 @@ async function collectHtml(page) {
       planner: outer(document.getElementById('planner')),
       budget: outer(document.getElementById('budget-panel')),
       events: eventRows.map(outer).join('\n'),
+      cost: outer(document.getElementById('cost-summary-bar')),
+      fields: fieldLines().join('\n'),
     };
   });
 }

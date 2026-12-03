@@ -43,132 +43,153 @@ function blankAppState() {
   };
 }
 
-// eslint-disable-next-line complexity, max-statements
-function applyAppState(state) {
-  if (state.startDate) document.getElementById('start-date').value = state.startDate;
-  if (state.endDate)   document.getElementById('end-date').value   = state.endDate;
+// ── applyAppState ────────────────────────────────────────────────────────────
+// One small function per saved-state section, run in APP_STATE_SECTIONS order (the order matters: the Mears
+// section overwrites `transport`, and hotels/dining render from `budget` and the date inputs set before them).
+// Each element lookup is guarded so a missing control is skipped.
+function setInputValue(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.value = value;
+}
 
-  if (state.travelers != null) {
-    budget.travelers = Number(state.travelers) || 1;
-    const el = document.getElementById('b-travelers');
-    if (el) el.value = budget.travelers;
+function setChecked(id, checked) {
+  const el = document.getElementById(id);
+  if (el) el.checked = checked;
+}
+
+function setHidden(id, hidden) {
+  const el = document.getElementById(id);
+  if (el) el.hidden = hidden;
+}
+
+function setText(id, text) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = text;
+}
+
+// `budget[key] = Number(value) || fallback`, mirrored into the input `id`.
+const numberSection = (key, id, fallback) => value => {
+  budget[key] = Number(value) || fallback;
+  setInputValue(id, budget[key]);
+};
+
+// `budget[key] = value || ''`, mirrored into the input `id`.
+const textSection = (key, id) => value => {
+  budget[key] = value || '';
+  setInputValue(id, budget[key]);
+};
+
+function applyFlightsMode(mode) {
+  budget.flightsMode = mode;
+  document.querySelectorAll('#b-flights-mode .mode-toggle-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.mode === budget.flightsMode));
+}
+
+function applyAnnualPass(value) {
+  budget.annualPass = Boolean(value);
+  setChecked('b-annual-pass', budget.annualPass);
+  const ticketsInput = document.getElementById('b-tickets');
+  if (ticketsInput) {
+    ticketsInput.disabled    = budget.annualPass;
+    ticketsInput.style.opacity = budget.annualPass ? '0.4' : '';
   }
-  if (state.flights != null) {
-    budget.flights = Number(state.flights) || 0;
-    const el = document.getElementById('b-flights');
-    if (el) el.value = budget.flights;
+}
+
+function applyParkFilters(parks) {
+  activeParkFilters = new Set(parks);
+  document.querySelectorAll('.park-toggle').forEach(btn => {
+    btn.classList.toggle('active', activeParkFilters.has(btn.dataset.park));
+  });
+}
+
+function applyHotels(hotels) {
+  budget.hotels = hotels.map(h => ({
+    rateMode: 'night',
+    rateValue: h.rateValue ?? h.ratePerNight ?? 0,
+    ...h,
+  }));
+  nextHotelId = (budget.hotels.reduce((m, h) => Math.max(m, h.id ?? 0), 0)) + 1;
+  updateResortTier();
+  renderHotels();
+}
+
+function applyMears(mears) {
+  budget.mears = { ...budget.mears, ...mears };
+  const m = budget.mears;
+  setChecked('b-mears-toggle', m.enabled);
+  setHidden('b-mears-fields', !m.enabled);
+  const transportWrap = document.querySelector('#bs-transport .budget-dollar-wrap');
+  if (transportWrap) transportWrap.hidden = !!m.enabled;
+  syncMearsWayBtns();
+  if (m.enabled) {
+    applyMearsToTransport();
+  } else {
+    setText('mv-u3',     m.under3     || 0);
+    setText('mv-3to9',   m.ages3to9   || 0);
+    setText('mv-10plus', m.ages10plus || 0);
   }
-  if (state.flightsMode) {
-    budget.flightsMode = state.flightsMode;
-    document.querySelectorAll('#b-flights-mode .mode-toggle-btn').forEach(b =>
-      b.classList.toggle('active', b.dataset.mode === budget.flightsMode));
-  }
-  if (state.transport != null) {
-    budget.transport = Number(state.transport) || 0;
-    const el = document.getElementById('b-transport');
-    if (el) el.value = budget.transport;
-  }
-  if (state.annualPass != null) {
-    budget.annualPass = Boolean(state.annualPass);
-    const cb = document.getElementById('b-annual-pass');
-    if (cb) cb.checked = budget.annualPass;
-    const ticketsInput = document.getElementById('b-tickets');
-    if (ticketsInput) {
-      ticketsInput.disabled    = budget.annualPass;
-      ticketsInput.style.opacity = budget.annualPass ? '0.4' : '';
-    }
-  }
-  if (state.ticketPerPersonPerDay != null) {
-    budget.ticketPerPersonPerDay = Number(state.ticketPerPersonPerDay) || 0;
-    const el = document.getElementById('b-tickets');
-    if (el) el.value = budget.ticketPerPersonPerDay;
-  }
-  if (Array.isArray(state.activeParkFilters)) {
-    activeParkFilters = new Set(state.activeParkFilters);
-    document.querySelectorAll('.park-toggle').forEach(btn => {
-      btn.classList.toggle('active', activeParkFilters.has(btn.dataset.park));
-    });
-  }
-  if (Array.isArray(state.hotels)) {
-    budget.hotels = state.hotels.map(h => ({
-      rateMode: 'night',
-      rateValue: h.rateValue ?? h.ratePerNight ?? 0,
-      ...h,
-    }));
-    nextHotelId = (budget.hotels.reduce((m, h) => Math.max(m, h.id ?? 0), 0)) + 1;
-    updateResortTier();
-    renderHotels();
-  }
-  if (state.arriveAt != null) {
-    budget.arriveAt = state.arriveAt || '';
-    const el = document.getElementById('b-arrive');
-    if (el) el.value = budget.arriveAt;
-  }
-  if (state.departAt != null) {
-    budget.departAt = state.departAt || '';
-    const el = document.getElementById('b-depart');
-    if (el) el.value = budget.departAt;
-  }
-  if (state.mears != null) {
-    budget.mears = { ...budget.mears, ...state.mears };
-    const m = budget.mears;
-    const toggle = document.getElementById('b-mears-toggle');
-    if (toggle) toggle.checked = m.enabled;
-    const fields = document.getElementById('b-mears-fields');
-    if (fields) fields.hidden = !m.enabled;
-    const transportWrap = document.querySelector('#bs-transport .budget-dollar-wrap');
-    if (transportWrap) transportWrap.hidden = !!m.enabled;
-    syncMearsWayBtns();
-    if (m.enabled) applyMearsToTransport();
-    else {
-      const u3El  = document.getElementById('mv-u3');
-      const s39El = document.getElementById('mv-3to9');
-      const s10El = document.getElementById('mv-10plus');
-      if (u3El)  u3El.textContent  = m.under3    || 0;
-      if (s39El) s39El.textContent = m.ages3to9  || 0;
-      if (s10El) s10El.textContent = m.ages10plus || 0;
-    }
-  }
-  if (state.cruise != null) {
-    budget.cruise = { ...budget.cruise, ...state.cruise };
-    const c = budget.cruise;
-    const headerToggle = document.getElementById('toggle-cruise');
-    if (headerToggle) headerToggle.checked = !!c.enabled;
-    const cruiseSection = document.getElementById('bs-cruise');
-    if (cruiseSection) cruiseSection.hidden = !c.enabled;
-    const cruiseWrap = document.getElementById('cs-cruise-wrap');
-    if (cruiseWrap) cruiseWrap.hidden = !c.enabled;
-    const shipEl = document.getElementById('b-cruise-ship');
-    if (shipEl) shipEl.value = c.ship || '';
-    const sailEl = document.getElementById('b-cruise-sail');
-    if (sailEl) sailEl.value = c.sailDate || '';
-    const nightsEl = document.getElementById('b-cruise-nights');
-    if (nightsEl) nightsEl.value = c.nights || '';
-    const cabinEl = document.getElementById('b-cruise-cabin');
-    if (cabinEl) cabinEl.value = c.cabinCost || '';
-    const feesEl = document.getElementById('b-cruise-fees');
-    if (feesEl) feesEl.value = c.portFees || '';
-    const onboardEl = document.getElementById('b-cruise-onboard');
-    if (onboardEl) onboardEl.value = c.onboard || '';
-    updateCruiseNote();
-  }
-  if (state.showPremierPass != null) {
-    showPremierPass = Boolean(state.showPremierPass);
-    const cb = document.getElementById('toggle-premier');
-    if (cb) cb.checked = showPremierPass;
-  }
-  if (Array.isArray(state.dining)) {
-    budget.dining = state.dining;
-    nextDiningId = (budget.dining.reduce((m, r) => Math.max(m, r.id ?? 0), 0)) + 1;
-    renderDining();
-  }
-  if (Array.isArray(state.llspRiders)) {
-    llspRiders.clear();
-    state.llspRiders.forEach(([k, v]) => llspRiders.set(k, v));
-  }
-  if (Array.isArray(state.llmpIncluded)) {
-    llmpIncluded.clear();
-    state.llmpIncluded.forEach(([k, v]) => llmpIncluded.set(k, v));
+}
+
+// Cruise budget inputs: [input id, budget.cruise key].
+const CRUISE_INPUTS = [
+  ['b-cruise-ship', 'ship'], ['b-cruise-sail', 'sailDate'], ['b-cruise-nights', 'nights'],
+  ['b-cruise-cabin', 'cabinCost'], ['b-cruise-fees', 'portFees'], ['b-cruise-onboard', 'onboard'],
+];
+
+function applyCruise(cruise) {
+  budget.cruise = { ...budget.cruise, ...cruise };
+  const c = budget.cruise;
+  setChecked('toggle-cruise', !!c.enabled);
+  setHidden('bs-cruise', !c.enabled);
+  setHidden('cs-cruise-wrap', !c.enabled);
+  for (const [id, key] of CRUISE_INPUTS) setInputValue(id, c[key] || '');
+  updateCruiseNote();
+}
+
+function applyPremierPass(value) {
+  showPremierPass = Boolean(value);
+  setChecked('toggle-premier', showPremierPass);
+}
+
+function applyDining(dining) {
+  budget.dining = dining;
+  nextDiningId = (budget.dining.reduce((m, r) => Math.max(m, r.id ?? 0), 0)) + 1;
+  renderDining();
+}
+
+const replaceMapEntries = (map, entries) => {
+  map.clear();
+  entries.forEach(([k, v]) => map.set(k, v));
+};
+
+// [state key, is this section present?, apply it]. Order is the original apply order.
+const isSet     = value => value != null;
+const isTruthy = value => Boolean(value);
+const isArray  = value => Array.isArray(value);
+const APP_STATE_SECTIONS = [
+  ['startDate',             isTruthy, value => setInputValue('start-date', value)],
+  ['endDate',               isTruthy, value => setInputValue('end-date', value)],
+  ['travelers',             isSet,    numberSection('travelers', 'b-travelers', 1)],
+  ['flights',               isSet,    numberSection('flights', 'b-flights', 0)],
+  ['flightsMode',           isTruthy, applyFlightsMode],
+  ['transport',             isSet,    numberSection('transport', 'b-transport', 0)],
+  ['annualPass',            isSet,    applyAnnualPass],
+  ['ticketPerPersonPerDay', isSet,    numberSection('ticketPerPersonPerDay', 'b-tickets', 0)],
+  ['activeParkFilters',     isArray,  applyParkFilters],
+  ['hotels',                isArray,  applyHotels],
+  ['arriveAt',              isSet,    textSection('arriveAt', 'b-arrive')],
+  ['departAt',              isSet,    textSection('departAt', 'b-depart')],
+  ['mears',                 isSet,    applyMears],
+  ['cruise',                isSet,    applyCruise],
+  ['showPremierPass',       isSet,    applyPremierPass],
+  ['dining',                isArray,  applyDining],
+  ['llspRiders',            isArray,  entries => replaceMapEntries(llspRiders, entries)],
+  ['llmpIncluded',          isArray,  entries => replaceMapEntries(llmpIncluded, entries)],
+];
+
+function applyAppState(state) {
+  for (const [key, isPresent, apply] of APP_STATE_SECTIONS) {
+    if (isPresent(state[key])) apply(state[key]);
   }
 
   // Reload planner data for the (potentially new) date range

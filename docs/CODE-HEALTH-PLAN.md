@@ -1,6 +1,6 @@
 # Code health: plan
 
-Status: phase 1 (guardrails) merged; phase 2: 2a (`split-scrape`) and 2e (`split-sheets`) done on their branches, awaiting merge; the rest not started.
+Status: phase 1 (guardrails) merged; phase 2: 2a, 2b, 2c and 2e merged; 2d (`app-complexity`) done on its branch, awaiting merge. Phase 2 is then complete.
 
 The tests check behavior (Node tests for `trip-sort.js`, unittests for the scraper), but
 nothing checks shape: no linter, no complexity limit, no file-size limit. So `app.js`
@@ -209,6 +209,17 @@ against that verbatim move, then split into named helpers (all under complexity 
 > arrows: named helpers. Add a Node test for any part that becomes pure. Dump identical,
 > including a state loaded from a saved-trip fixture through `applyAppState`.
 > Check whether back-to-back applyAppState calls let a stale async planner load overwrite the newer trip's planner and budget totals (seen in the blank-trip dump, 2026-12-02); if so, report it as a bug, don't fix it in the refactor.
+>
+> **Done (branch `app-complexity`):** all eight app-file suppressions are gone (JS `complexity` 15 to 8 here, and to 1 with 2e's
+> `sheets.js` work: only `blank-trip` in `scripts/screenshot.js` remains; `max-statements` 2 to 0; `max-depth` 1 to 0). `applyAppState` is a loop over the
+> `APP_STATE_SECTIONS` table (one small apply function per section, original order kept). `recalcTotals` now calls `computeCosts`
+> in a new pure file `budget-costs.js` (one function per cost line, plus `nightsBetween`, `overlappingHotelIds`,
+> `hotelEffectiveRate`, `diningMealPrice`, `diningSubtotal`, moved from `budget.js`), covered by `tests/budget-costs.test.js`; `budget.js`
+> only renders. `renderDining` builds a row from `dining*Field` helpers, the hotel/dining/planner listeners call named handlers, and
+> `hotelTierOnDate` uses `hotelCoversDate`/`highestTier`. `scripts/screenshot.js` gained `trip-state`, `trip-state:pass`,
+> `budget-interactions` (scripted input on the listeners) and the `state-roundtrip` assertion, and the dump now also writes `.cost.html`
+> and `.fields.html`; every state's dump is identical before and after, and identical to `origin/main`. The stale-load race is real
+> (`load()` has no staleness check); it is reported, not fixed here.
 
 **2e. `sheets.js`** (952 lines; `createNewTab` 22, `initSheetsUI` 21,
 `renameCurrentTab` 18, four more at 12–13; branch `split-sheets`)
