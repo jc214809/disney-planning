@@ -90,33 +90,7 @@
   .pst-row-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
   .pst-row-text b { font-weight: 700; }
   .pst-row small { font-size: 12px; font-weight: 500; color: var(--c-muted); }
-  .pst-row input[type="checkbox"] {
-    appearance: none;
-    flex: none;
-    position: relative;
-    width: 46px;
-    height: 28px;
-    margin: 0;
-    border-radius: 14px;
-    background: var(--c-border);
-    cursor: pointer;
-  }
-  .pst-row input[type="checkbox"]::after {
-    content: '';
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: var(--c-surface);
-    box-shadow: 0 1px 3px color-mix(in srgb, var(--c-ink) 30%, transparent);
-  }
-  .pst-row input[type="checkbox"]:checked { background: var(--c-primary); }
-  .pst-row input[type="checkbox"]:checked::after { left: 21px; }
-  @media (prefers-reduced-motion: no-preference) {
-    .pst-row input[type="checkbox"], .pst-row input[type="checkbox"]::after { transition: background 0.15s ease, left 0.15s ease; }
-  }
+  /* The Premier Pass / Cruise switches are in css/switch.css, shared with the desktop panel. */
 
   .pst-step { margin-left: auto; display: flex; align-items: center; border: 1px solid var(--c-border); border-radius: 12px; overflow: hidden; }
   .pst-step button { width: 42px; height: 42px; border: 0; background: var(--c-raised); color: var(--c-ink); font: inherit; font-size: 19px; cursor: pointer; }

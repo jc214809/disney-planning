@@ -1,0 +1,301 @@
+/* Desktop Layout 2 (viewport 1000px and wider): top bar, week strip, selected-day park panels and the budget column. Redesign CSS:
+   colours come only from var(--c-*). Everything that changes the page is inside the media query, so below 1000px the phone
+   layout is untouched (these elements are display: none there). The settings panel is css/desk-settings.css.
+   See docs/dev/redesign.md. */
+
+.desk-bar, .desk { display: none; }
+
+@media (min-width: 1000px) {
+  /* The page takes the theme; the legacy header (logo, Budget, New Trip, sign-in) becomes the theme's header colour. */
+  body { background: var(--c-bg); background-image: none; color: var(--c-ink); padding-bottom: 32px; }
+  header { background: var(--c-head); color: var(--c-head-ink); border-bottom: 0; margin-bottom: 0; padding: 12px 32px; }
+  header .app-logo { height: 44px; }
+  header .header-top { margin-bottom: 0; }
+  header #trip-name-slot { margin: 8px 0 0; }
+  header #trip-name-text { font-size: 1rem; color: var(--c-head-ink); }
+  header #trip-name-edit-btn, header #trip-delete-btn { color: color-mix(in srgb, var(--c-head-ink) 70%, transparent); }
+  /* The legacy header buttons sit on the theme's header colour: same look as the top bar's buttons. */
+  header .budget-toggle-btn, header #google-auth-btn, header #header-trip-select {
+    background-color: color-mix(in srgb, var(--c-head-ink) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--c-head-ink) 24%, transparent);
+    color: var(--c-head-ink);
+  }
+  header .budget-toggle-btn:disabled { opacity: 0.55; cursor: default; }
+  header .budget-toggle-btn:not(:disabled):hover { background-color: color-mix(in srgb, var(--c-head-ink) 22%, transparent); color: var(--c-head-ink); }
+
+  /* The grid, its dates/park controls and the cost bar are replaced by the new view. They stay in the page (hidden) because the
+     phone layout, the budget panel and the harness read their controls; dates, parks, Premier and Cruise are in the settings panel. */
+  #planner, #cost-summary-bar, .controls, #park-toggles { display: none; }
+  #trip-name-bar { padding: 8px 32px; background: var(--c-surface); border-bottom: 1px solid var(--c-border); }
+  /* The status line stays on desktop: it says "Loading park data…" and reports failed loads (the phone shows a banner instead). */
+  #status { max-width: none; margin: 12px 32px 0; padding: 0; color: var(--c-muted); }
+  #status.loading { color: var(--c-muted); }
+  #status.error { padding: 10px 14px; border: 1px solid var(--c-border); border-radius: 12px; background: var(--c-accent-soft); color: var(--c-accent); font-weight: 700; }
+
+  /* ── Top bar ── */
+  .desk-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 32px;
+    background: var(--c-head);
+    color: var(--c-head-ink);
+    border-top: 1px solid color-mix(in srgb, var(--c-head-ink) 14%, transparent);
+  }
+
+  .dk-bar-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 22px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .dk-bar-count { font-size: 14px; font-weight: 800; color: var(--c-countdown); }
+  .dk-bar-count:empty { display: none; }
+  .dk-bar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+  .dk-slot { font-size: 13px; opacity: 0.8; padding: 0 6px; }
+
+  .dk-hb {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid color-mix(in srgb, var(--c-head-ink) 24%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--c-head-ink) 12%, transparent);
+    color: var(--c-head-ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .dk-hb::-webkit-details-marker { display: none; }
+  .dk-bar-name:focus-visible, .dk-hb:focus-visible { outline: 2px solid var(--c-countdown); outline-offset: 2px; }
+
+  .dk-theme { position: relative; }
+  .dk-theme-pop {
+    position: absolute;
+    right: 0;
+    top: 48px;
+    z-index: 60;
+    width: 320px;
+    padding: 14px;
+    border: 1px solid var(--c-border);
+    border-radius: 16px;
+    background: var(--c-surface);
+    color: var(--c-ink);
+    box-shadow: 0 16px 40px color-mix(in srgb, var(--c-ink) 24%, transparent);
+  }
+
+  .dk-theme-options { display: flex; gap: 8px; }
+  .dk-theme-options .pt-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid var(--c-border);
+    border-radius: 12px;
+    background: var(--c-surface);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .dk-theme-options .pt-card.is-current { border: 2px solid var(--c-primary); padding: 7px; }
+  .dk-theme-options input { position: absolute; opacity: 0; pointer-events: none; }
+  .dk-theme-options .pt-card:has(input:focus-visible) { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+  .dk-theme-options .pt-swatch { display: flex; gap: 3px; }
+  .dk-theme-options .pt-swatch i { width: 18px; height: 18px; border-radius: 5px; background: var(--c-primary); }
+  .dk-theme-options .pt-swatch i:nth-child(2) { background: var(--c-head); }
+  .dk-theme-options .pt-swatch i:nth-child(3) { background: var(--c-countdown); }
+  .dk-note { margin: 10px 0 0; font-size: 12px; color: var(--c-muted); }
+
+  /* ── Page: main column + budget column (the budget column wraps under the main column on narrower windows) ── */
+  .desk { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; padding: 24px 32px 32px; }
+  .dk-main { flex: 999 1 860px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+  body:has(#status.loading:not(:empty)) .dk-main, body:has(#status.loading:not(:empty)) .dk-budget { opacity: 0.55; } /* a load is in flight: dim the stale view */
+  body:has(#status.loading:not(:empty)) .dk-empty { visibility: hidden; } /* ...and do not claim "no trip" while the first load runs */
+
+  /* ── Week strip ── */
+  .dk-week { display: flex; align-items: stretch; gap: 8px; }
+  .dk-cards { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+
+  .dk-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-height: 120px;
+    padding: 14px;
+    border: 1px solid var(--c-border);
+    border-radius: 16px;
+    background: var(--c-surface);
+    color: var(--c-ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .dk-card[aria-pressed="true"] { border: 2px solid var(--c-primary); padding: 13px; }
+  .dk-card:focus-visible, .dk-nav:focus-visible, .dk-page:focus-visible, .dk-line:focus-visible, .dk-empty-btn:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+  .dk-card-top { display: flex; align-items: baseline; gap: 6px; }
+  .dk-dow { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: var(--c-muted); }
+  .dk-card[aria-current="date"] .dk-dow { color: var(--c-primary); }
+  .dk-card-date { font-size: 20px; font-weight: 800; }
+  .dk-card-ll { margin-top: auto; font-size: 13px; font-weight: 700; }
+  .dk-ll-picked { color: var(--c-primary); }
+  .dk-ll-none { color: var(--c-muted); }
+
+  .dk-chip {
+    align-self: flex-start;
+    max-width: 100%;
+    padding: 3px 7px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dk-park .dk-chip, .dk-day-chips .dk-chip { white-space: normal; }
+  .dk-chip-tk { background: var(--c-accent-soft); color: var(--c-accent); }
+  .dk-chip-inc { background: var(--c-good-soft); color: var(--c-good); }
+
+  .dk-page, .dk-nav {
+    flex: none;
+    width: 44px;
+    border: 1px solid var(--c-border);
+    border-radius: 12px;
+    background: var(--c-surface);
+    color: var(--c-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .dk-nav { height: 44px; }
+  .dk-page:disabled, .dk-nav:disabled { opacity: 0.4; cursor: default; }
+
+  /* ── Day detail ── */
+  .dk-day-head { display: flex; align-items: center; gap: 12px; }
+  .dk-h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: 0; }
+  .dk-h1:focus { outline: none; }
+  .dk-sub { font-size: 14px; color: var(--c-muted); }
+  .dk-navs { margin-left: auto; display: flex; gap: 8px; }
+  .dk-day { display: flex; flex-direction: column; gap: 14px; }
+  .dk-day-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dk-parks { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+
+  .dk-park {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--c-border);
+    border-radius: 18px;
+    background: var(--c-surface);
+  }
+
+  .dk-park.has-picks { border: 2px solid var(--c-primary); padding: 15px; }
+  .dk-park-name { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; font-weight: 800; }
+  .dk-dot { width: 12px; height: 12px; border-radius: 6px; background: var(--c-primary); flex: none; }
+  .dk-park[data-park="epcot"] .dk-dot { background: var(--c-good); }
+  .dk-park[data-park="hs"] .dk-dot { background: var(--c-accent); }
+  .dk-park[data-park="ak"] .dk-dot { background: var(--c-head); }
+  .dk-hours { font-size: 14px; font-weight: 700; color: var(--c-primary); }
+  .dk-park hr { width: 100%; height: 1px; margin: 0; border: 0; background: var(--c-border); }
+  .dk-none { margin: 0; font-size: 13px; color: var(--c-muted); }
+
+  .dk-ride { display: flex; flex-direction: column; gap: 6px; }
+  .dk-ride-name { font-size: 14px; font-weight: 700; }
+  .dk-ride-row { display: flex; align-items: center; gap: 8px; }
+  .dk-price { font-size: 16px; font-weight: 800; }
+  .is-sold-out .dk-ride-name, .is-sold-out .dk-price { color: var(--c-muted); }
+  .is-sold-out small { margin-left: 6px; font-size: 11px; font-weight: 700; color: var(--c-accent); }
+
+  .dk-step { margin-left: auto; display: flex; align-items: center; border: 1px solid var(--c-border); border-radius: 10px; overflow: hidden; }
+  .dk-step button { width: 34px; height: 34px; border: 0; background: var(--c-raised); color: var(--c-ink); font: inherit; font-size: 17px; cursor: pointer; }
+  .dk-step button:disabled { color: var(--c-muted); opacity: 0.5; cursor: default; }
+  .dk-step button:focus-visible { outline: 2px solid var(--c-primary); outline-offset: -2px; }
+  .dk-step output { width: 26px; text-align: center; font-weight: 800; }
+
+  .dk-multi {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--c-raised);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .dk-multi.is-on { background: var(--c-sel); }
+  .dk-multi b { margin-left: auto; white-space: nowrap; }
+  .dk-multi span { white-space: nowrap; }
+  .dk-multi input { width: 18px; height: 18px; margin: 0; accent-color: var(--c-primary); }
+  .dk-premier { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--c-muted); font-weight: 600; }
+  .dk-premier b { color: var(--c-ink); }
+
+  /* ── Budget column ── */
+  .dk-budget {
+    flex: 1 1 300px;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+    border: 1px solid var(--c-border);
+    border-radius: 18px;
+    background: var(--c-surface);
+  }
+
+  .dk-total-row { display: flex; align-items: baseline; gap: 8px; }
+  .dk-kicker { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: var(--c-muted); }
+  .dk-total { margin-left: auto; font-size: 28px; font-weight: 800; }
+  .dk-per { margin-top: -10px; text-align: right; font-size: 13px; color: var(--c-muted); }
+  .dk-lines { display: flex; flex-direction: column; }
+
+  .dk-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 52px;
+    padding: 0;
+    border: 0;
+    border-top: 1px solid var(--c-border);
+    background: none;
+    color: var(--c-ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .dk-line-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+  .dk-line small { font-size: 12px; font-weight: 500; color: var(--c-muted); }
+  .dk-line b { margin-left: auto; }
+
+  /* ── Empty state ── */
+  .dk-empty { padding: 48px 24px; text-align: center; border: 1px dashed var(--c-border); border-radius: 18px; background: var(--c-surface); }
+  .dk-empty h2 { margin: 0 0 8px; font-size: 20px; }
+  .dk-empty p { margin: 0 auto 16px; max-width: 420px; color: var(--c-muted); }
+  .dk-empty-btn { height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--c-primary); color: var(--c-on-primary); font: inherit; font-weight: 800; cursor: pointer; }
+}

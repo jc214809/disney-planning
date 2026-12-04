@@ -25,6 +25,7 @@
 //   trip-state              applies a rich saved-trip fixture (every getAppState field: overlapping hotels, dining, cruise,
 //                           Mears, Premier Pass, park filters, LL riders/included) once, waits for the load, budget panel open
 //   plan, plan:scrolled, plan:pick, tab:budget, tab:trips, settings, settings:error|dates|controls|name, theme:pick   phone-layout states (use with @phone; see scripts/screenshot-phone.js)
+//   desk, desk:day|week|pick|line|empty|settings|error|dates|controls|theme   desktop Layout 2 states (scripts/screenshot-desktop.js)
 //   trip-state:pass         a second fixture (annual pass, total-rate hotel, legacy hotel/dining fields, Mears off, no cruise)
 //   budget-interactions    trip-state, then drives the budget listeners (hotel resort/rate/dates, dining restaurant/meal/party/prices,
 //                           Single Pass riders, Multi Pass include with same-day exclusion) and leaves the panel open
@@ -61,6 +62,7 @@ const { chromium } = require('playwright');
 const { SHEETS_STATES, installFake, collectSheets } = require('./sheets-fake');
 const { DUMP_VARIANTS, parseName, fileBase, applyTheme } = require('./screenshot-variants');
 const { phoneStates, PHONE_STATES } = require('./screenshot-phone');
+const { deskStates } = require('./screenshot-desktop');
 
 const PORT = 8765;
 // Assertion state whose dump records only its console result: stale-load stubs the schedule API with its own delays, and its
@@ -99,8 +101,9 @@ async function loadRange(page, start, end) {
     document.getElementById('start-date').value = s;
     document.getElementById('end-date').value = e;
   }, [start, end]);
-  await page.click('#load-btn');
-  await page.waitForSelector('.calendar-grid', { timeout: 20000 });
+  // The old Load button and the grid are hidden on desktop (Layout 2: dates live in the settings panel): call load() and read the grid's DOM.
+  await page.evaluate(() => window.load());
+  await page.waitForSelector('.calendar-grid', { state: 'attached', timeout: 20000 });
   // Print the Notes row and each park's Events row as text, so event checks don't need eyeballing
   const rows = await page.evaluate(() => {
     const cells = (row) => [...row.querySelectorAll('.cal-cell')].map(c => c.textContent.trim());
@@ -341,6 +344,7 @@ const STATES = {
   },
   ...SHEETS_STATES,
   ...phoneStates({ applyTripFixture }), // scripts/screenshot-phone.js: run with @phone
+  ...deskStates({ applyTripFixture }), // scripts/screenshot-desktop.js: desktop Layout 2 (week strip, day detail, budget column, settings panel)
 };
 
 // Fixed stand-in for the themeparks.wiki schedule API, so a dump never depends on live hours or prices. Every day of the

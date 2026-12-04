@@ -7,6 +7,7 @@ function renderPlanner(data) {
   if (!dates.length) {
     planner.innerHTML = '<div class="empty-state">No data found for these dates.</div>';
     renderPhoneAgenda(data);
+    renderDesktop(data);
     recalcTotals();
     return;
   }
@@ -188,6 +189,7 @@ function renderPlanner(data) {
     </div>`;
 
   renderPhoneAgenda(data);
+  renderDesktop(data);
   recalcTotals();
 }
 

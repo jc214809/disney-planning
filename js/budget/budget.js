@@ -268,4 +268,5 @@ function recalcTotals() {
   renderCostBar(costs);
   renderTicketNote(budget.travelers, days);
   renderPhoneSummary(costs);
+  renderDeskBudget(costs);
 }

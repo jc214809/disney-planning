@@ -20,6 +20,8 @@ const phoneGlobals = {
 };
 // feedback-model.js (pure) names used by calendar.js's load().
 const feedbackGlobals = { createScheduleCache: 'readonly', resolveSchedule: 'readonly', rangeKey: 'readonly', loadErrorCopy: 'readonly' };
+// Desktop layout: desk-model.js / desk-render.js are pure; desk.js and desk-settings.js are the DOM side.
+const deskGlobals = { renderDesktop: 'readonly', renderDeskBudget: 'readonly' };
 const sheetsGlobals = { markDirty: 'readonly', refreshSheetsTabName: 'readonly' };
 const sheetsModelGlobals = {
   OFF_SITE_RESORT: 'readonly', stateToRows: 'readonly', rowsToState: 'readonly', staleRowsRange: 'readonly',
@@ -63,10 +65,10 @@ export default [
   // app.js was split by area (docs/CODE-HEALTH-PLAN.md 2c); each file declares the names it takes from the others.
   scriptFile('js/app/app-constants.js', { ...apiGlobals, ...sheetsGlobals }),
   scriptFile('js/app/app-core.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('RESORT_GROUPS') }),
-  scriptFile('js/budget/budget.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('RESORT_GROUPS', 'budget', 'computeCosts', 'diningMealPrice', 'diningSubtotal', 'overlappingHotelIds', 'diningData', 'filteredDiningData', 'fmtMoney', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'nextDiningId', 'nextHotelId', 'renderPlanner', 'toDateTimeInputValue', 'updateResortTier'), ...phoneGlobals }),
+  scriptFile('js/budget/budget.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('RESORT_GROUPS', 'budget', 'computeCosts', 'diningMealPrice', 'diningSubtotal', 'overlappingHotelIds', 'diningData', 'filteredDiningData', 'fmtMoney', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'nextDiningId', 'nextHotelId', 'renderPlanner', 'toDateTimeInputValue', 'updateResortTier'), ...phoneGlobals, ...deskGlobals }),
   // budget-costs.js is pure and also runs under Node's require (tests), hence `module`.
   scriptFile('js/budget/budget-costs.js', { module: 'writable' }),
-  scriptFile('js/planner/calendar.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('PARK_ICONS', 'activeParkFilters', 'budget', 'escAttr', 'formatTime', 'hotelTierOnDate', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'localDate', 'recalcTotals', 'showPremierPass'), ...phoneGlobals, ...feedbackGlobals }),
+  scriptFile('js/planner/calendar.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('PARK_ICONS', 'activeParkFilters', 'budget', 'escAttr', 'formatTime', 'hotelTierOnDate', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'localDate', 'recalcTotals', 'showPremierPass'), ...phoneGlobals, ...feedbackGlobals, ...deskGlobals }),
   scriptFile('js/budget/budget-events.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('addDining', 'addHotel', 'budget', 'diningData', 'diningFilter', 'diningMealPrice', 'diningSubtotal', 'fmtMoney', 'hotelEffectiveRate', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'recalcTotals', 'removeDining', 'removeHotel', 'renderDining', 'renderHotels', 'renderPlanner', 'updateHotelNoteInPlace', 'updateResortTier') }),
   scriptFile('js/app/app-state.js', { ...apiGlobals, ...sheetsGlobals, STATE_VERSION: 'readonly', ...fromApp('activeParkFilters', 'applyMearsToTransport', 'budget', 'llmpIncluded', 'llspRiders', 'load', 'nextDiningId', 'nextHotelId', 'recalcTotals', 'renderDining', 'renderHotels', 'showPremierPass', 'syncMearsWayBtns', 'updateCruiseNote', 'updateResortTier') }),
   scriptFile('js/app/app-init.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('recalcTotals') }),
@@ -107,12 +109,28 @@ export default [
   }),
   // settings-model.js is pure and also runs under Node's require (tests), hence `module`.
   scriptFile('js/planner/settings-model.js', { module: 'writable' }),
-  // phone-settings.js is the DOM side of the settings sheet and theme picker; it calls the same setters the desktop controls use.
+  // settings-controller.js is the one settings controller (fields, validation, writes) for the phone sheet and the desktop panel;
+  // it calls the same setters the old controls use.
+  scriptFile('js/planner/settings-controller.js', {
+    ...readonly('validateTripRange', 'steppedTravelers', 'debounce', 'RELOAD_DELAY_MS', 'load', 'onTripDatesChange', 'setTravelers', 'toggleParkFilter',
+      'setPremierPass', 'setCruiseEnabled', 'renameCurrentTab', 'budget', 'activeParkFilters', 'showPremierPass', 'signedIn', 'currentSheetName'),
+  }),
+  // phone-settings.js: the phone sheet's backdrop and scroll lock, and the Trips-tab theme picker.
   scriptFile('js/planner/phone-settings.js', {
-    ...apiGlobals,
-    ...readonly('validateTripRange', 'steppedTravelers', 'debounce', 'themeOptionsHtml', 'RELOAD_DELAY_MS', 'THEMES', 'setTheme', 'PHONE_QUERY', 'phoneMode',
-      'load', 'onTripDatesChange', 'setTravelers', 'toggleParkFilter', 'setPremierPass', 'setCruiseEnabled', 'renderPhoneSummary', 'renameCurrentTab',
-      'budget', 'activeParkFilters', 'showPremierPass', 'signedIn', 'currentSheetName'),
+    ...readonly('createSettingsController', 'themeOptionsHtml', 'THEMES', 'setTheme', 'PHONE_QUERY', 'phoneMode', 'renderPhoneSummary'),
+  }),
+  // desk-model.js and desk-render.js are pure and also run under Node's require (tests), hence `module` (render also `require`s phone-render).
+  scriptFile('js/planner/desk-model.js', { module: 'writable' }),
+  scriptFile('js/planner/desk-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'fmtMoneyText') }),
+  scriptFile('js/planner/desk.js', {
+    ...readonly('agendaContext', 'buildAgenda', 'countdownInfo', 'formatTripRange', 'localDate', 'getTripDays', 'budget', 'lastPlannerData', 'llspRiders', 'showPremierPass',
+      'setLlspRiders', 'setLlmpIncluded', 'renderPlanner', 'openBudgetPanel', 'focusBudgetTarget', 'openDeskSettings',
+      'DESK_WEEK_SIZE', 'keepSelectedDate', 'weekOffsetFor', 'pagedOffset', 'adjacentDate', 'deskDayCard', 'deskDayHeader', 'deskDayChips', 'deskParkChips', 'deskBudgetLines',
+      'weekStripHtml', 'dayDetailHtml', 'budgetColumnHtml', 'deskEmptyHtml', 'deskNoDataHtml'),
+  }),
+  // desk-settings.js: the desktop panel's scrim and the Theme menu; the fields are the shared settings controller.
+  scriptFile('js/planner/desk-settings.js', {
+    ...readonly('createSettingsController', 'deskEl', 'renderDeskBar', 'renderThemePicker', 'themeOptionsHtml', 'THEMES', 'setTheme', 'PHONE_QUERY', 'phoneMode'),
   }),
   // phone-unsaved.js: the save-failed toast and the phone unsaved-changes sheet; Retry calls the Sheets save.
   scriptFile('js/planner/phone-unsaved.js', { ...readonly('SAVE_FAILED_COPY', 'unsavedCopy', 'PHONE_QUERY', 'phoneMode', 'saveToSheet') }),

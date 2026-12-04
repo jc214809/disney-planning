@@ -26,7 +26,10 @@
 <link rel="stylesheet" href="css/signin.css">
 <link rel="stylesheet" href="css/phone.css">
 <link rel="stylesheet" href="css/phone-agenda.css">
+<link rel="stylesheet" href="css/switch.css">
 <link rel="stylesheet" href="css/phone-settings.css">
+<link rel="stylesheet" href="css/desk.css">
+<link rel="stylesheet" href="css/desk-settings.css">
 <link rel="stylesheet" href="css/phone-feedback.css">
 </head>
 <body data-phone-tab="plan">
@@ -356,6 +359,25 @@
   </div>
 </header>
 
+<!-- Desktop layout (1000px and wider, see css/desk.css and js/planner/desk.js): top bar, week strip, day detail, budget column. No ids on purpose. -->
+<div class="desk-bar">
+  <button type="button" class="dk-bar-name" data-act="open-settings" aria-haspopup="dialog" aria-label="Trip settings"><span data-bar="name">Your trip</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <span class="dk-bar-count" data-bar="count"></span>
+  <span class="dk-bar-right">
+    <button type="button" class="dk-hb" data-act="open-settings" aria-haspopup="dialog" data-bar="dates">Pick dates</button>
+    <button type="button" class="dk-hb" data-act="open-settings" aria-haspopup="dialog" data-bar="guests">1 guest</button>
+    <button type="button" class="dk-hb" data-act="open-settings" aria-haspopup="dialog" data-bar="premier">Premier Pass: off</button>
+    <button type="button" class="dk-hb" data-act="open-settings" aria-haspopup="dialog" data-bar="cruise">Cruise: off</button>
+    <!-- Saved / unsaved indicator goes here (step 4c) -->
+    <span class="dk-slot" data-slot="save-state"></span>
+    <details class="dk-theme">
+      <summary class="dk-hb">Theme</summary>
+      <div class="dk-theme-pop"><div class="dk-theme-options" role="radiogroup" aria-label="Theme"></div><p class="dk-note">Saved on this device.</p></div>
+    </details>
+  </span>
+</div>
+
+
 
 <!-- Phone layout (under 1000px, see css/phone.css and js/planner/phone.js): summary card, day agenda, tab bar. Hidden on desktop. -->
 <section class="phone-summary" aria-label="Trip summary">
@@ -392,6 +414,14 @@
   </div>
   <span id="sheets-status" class="sheets-status"></span>
   <button id="sheets-save-btn" disabled>Save</button>
+</div>
+
+<div class="desk">
+  <div class="dk-main">
+    <nav class="dk-week" aria-label="Trip days"></nav>
+    <section class="dk-day" aria-label="Selected day"></section>
+  </div>
+  <aside class="dk-budget" aria-label="Budget"></aside>
 </div>
 
 <div id="planner"></div>
@@ -509,6 +539,35 @@
   </div>
 </section>
 
+<div class="desk-scrim" hidden></div>
+<section class="desk-settings" role="dialog" aria-modal="true" aria-label="Trip settings" hidden>
+  <div class="dst-head">
+    <h2 class="dst-title" data-field="title" tabindex="-1">Trip settings</h2>
+    <button type="button" class="dst-done" data-act="close">Done</button>
+  </div>
+  <div class="dst-grid">
+    <label class="dst-field dst-name" data-field="name-row" hidden><span class="dst-lab">TRIP NAME</span><input type="text" class="dst-in" data-field="name" spellcheck="false" autocomplete="off"></label>
+    <label class="dst-field"><span class="dst-lab">FIRST DAY</span><input type="date" class="dst-in" data-field="start"></label>
+    <label class="dst-field"><span class="dst-lab">LAST DAY</span><input type="date" class="dst-in" data-field="end"></label>
+  </div>
+  <p class="dst-error" data-field="name-error" role="alert" hidden></p>
+  <p class="dst-error" data-field="date-error" role="alert" hidden></p>
+  <p class="dst-hint dst-load" data-field="load-note" role="status"></p>
+  <p class="dst-hint">Hours and prices reload a moment after both dates are valid.</p>
+  <div class="dst-rows">
+    <div class="dst-row"><span class="dst-row-text"><b>Travelers</b><small>Used for flights, tickets, Lightning Lane</small></span>
+      <span class="dst-step"><button type="button" data-step="-1" aria-label="Fewer travelers">−</button><span data-field="travelers" aria-live="polite">1</span><button type="button" data-step="1" aria-label="More travelers">+</button></span></div>
+    <div class="dst-row dst-row-wrap"><b>Parks to show</b>
+      <button type="button" class="pk" data-park="Magic Kingdom" aria-pressed="true">Magic Kingdom</button>
+      <button type="button" class="pk" data-park="EPCOT" aria-pressed="true">EPCOT</button>
+      <button type="button" class="pk" data-park="Hollywood Studios" aria-pressed="true">Hollywood Studios</button>
+      <button type="button" class="pk" data-park="Animal Kingdom" aria-pressed="true">Animal Kingdom</button>
+    </div>
+    <label class="dst-row"><span class="dst-row-text"><b>Premier Pass</b><small>Adds a Premier Pass you can pick on each park day</small></span><input type="checkbox" role="switch" data-field="premier"></label>
+    <label class="dst-row"><span class="dst-row-text"><b>Cruise</b><small>Adds cruise costs to the budget</small></span><input type="checkbox" role="switch" data-field="cruise"></label>
+  </div>
+  <p class="dst-hint dst-foot">Theme lives in the Theme menu (desktop) and on the Trips tab (phone), since it is saved per device.</p>
+</section>
 <!-- Phone save-failed toast and unsaved-changes sheet (under 1000px; css/phone-feedback.css, js/planner/phone-unsaved.js). No ids on purpose. -->
 <div class="phone-toast" role="alert" hidden>
   <span class="pto-text"><b class="pto-title"></b><span class="pto-body"></span></span>
@@ -584,11 +643,16 @@
 <script src="js/planner/settings-model.js"></script>
 <script src="js/planner/phone-load.js"></script>
 <script src="js/planner/phone.js"></script>
+<script src="js/planner/desk-model.js"></script>
+<script src="js/planner/desk-render.js"></script>
+<script src="js/planner/desk.js"></script>
 <script src="js/budget/budget-events.js"></script>
 <script src="js/app/app-state.js"></script>
 <script src="js/app/app-init.js"></script>
 <script src="js/app/theme.js"></script>
+<script src="js/planner/settings-controller.js"></script>
 <script src="js/planner/phone-settings.js"></script>
+<script src="js/planner/desk-settings.js"></script>
 <script src="js/planner/phone-unsaved.js"></script>
 <script src="js/sheets/trip-sort.js"></script>
 <script src="js/sheets/sheets-model.js"></script>

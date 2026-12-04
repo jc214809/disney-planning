@@ -46,3 +46,8 @@ test('theme cards: one radio per theme, the current one checked, labels escaped'
   assert.ok(html.includes('Park &lt;Day>'));
   assert.ok(html.includes('data-theme="castle"'));
 });
+
+test('theme cards: the radio group name defaults to the phone picker and can be set for the desktop menu', () => {
+  assert.match(themeOptionsHtml({ castle: 'Castle Morning' }, 'castle'), /name="phone-theme"/);
+  assert.match(themeOptionsHtml({ castle: 'Castle Morning' }, 'castle', 'desk-theme'), /name="desk-theme"/);
+});

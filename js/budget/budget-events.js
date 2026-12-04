@@ -433,11 +433,9 @@ document.getElementById('planner').addEventListener('change', e => {
   if (e.target.classList.contains('llmp-include-check')) onLlmpIncludeChange(e.target);
 });
 
-document.getElementById('cost-summary-bar').addEventListener('click', e => {
-  const btn = e.target.closest('[data-target]');
-  if (!btn) return;
-  const targetId = btn.dataset.target;
-  openBudgetPanel();
+// Opens nothing itself: the caller opens the budget panel first. Section targets (bs-dining) scroll to the section; input targets
+// scroll to, focus and briefly highlight the field. Shared by the cost bar and the desktop budget column.
+function focusBudgetTarget(targetId) {
   // For section targets (like bs-dining), scroll to the section
   const section = document.getElementById(targetId);
   if (section && section.classList.contains('budget-section')) {
@@ -452,4 +450,11 @@ document.getElementById('cost-summary-bar').addEventListener('click', e => {
     input.classList.add('budget-highlight');
     setTimeout(() => input.classList.remove('budget-highlight'), 1200);
   }
+}
+
+document.getElementById('cost-summary-bar').addEventListener('click', e => {
+  const btn = e.target.closest('[data-target]');
+  if (!btn) return;
+  openBudgetPanel();
+  focusBudgetTarget(btn.dataset.target);
 });

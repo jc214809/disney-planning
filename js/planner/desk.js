@@ -1,0 +1,160 @@
+/**
+ * Desktop Layout 2 (viewport 1000px and wider): the top bar, the week strip, the selected day's four park panels and the budget
+ * column. See docs/dev/redesign.md. It renders from the same data as the phone agenda (renderPlanner calls renderDesktop right next to
+ * renderPhoneAgenda, and agendaContext() / buildAgenda are the phone's), reads the same pick maps and writes picks through
+ * setLlspRiders / setLlmpIncluded in budget-events.js, so a pick made here is what getAppState() saves and what the totals use.
+ * recalcTotals() calls renderDeskBudget(costs), so the budget column's total is the cost bar's total. The markup is static in
+ * index.html (no ids, so the per-id dumps are unchanged); css/desk.css shows it at 1000px and wider only.
+ * The legacy #planner grid is still rendered (hidden by CSS on desktop) because the other layout and the harness read its controls.
+ */
+
+let deskSelected = '';   // the selected day ('YYYY-MM-DD'), kept across reloads while it is still a trip day
+let deskOffset = 0;      // index of the first visible day card
+let deskCosts = null;    // last computeCosts result, passed in by recalcTotals
+
+const deskEl = selector => document.querySelector(selector);
+
+// ── Top bar ───────────────────────────────────────────────────────────────────
+function deskCountText(start, end) {
+  const c = countdownInfo(start, end, localDate(new Date()));
+  return c.number === 'Done' ? c.label : `${c.number} ${c.label}`;
+}
+
+function setDeskText(name, text) {
+  const el = deskEl(`.desk-bar [data-bar="${name}"]`);
+  if (el) el.textContent = text;
+}
+
+function renderDeskBar() {
+  const loaded = lastPlannerData !== null;
+  const start = document.getElementById('start-date').value;
+  const end = document.getElementById('end-date').value;
+  const texts = {
+    name: document.getElementById('trip-name-text')?.textContent.trim() || 'Your trip',
+    count: loaded ? deskCountText(start, end) : '',
+    dates: loaded ? formatTripRange(start, end) : 'Pick dates',
+    guests: `${budget.travelers} guest${budget.travelers === 1 ? '' : 's'}`,
+    premier: `Premier Pass: ${showPremierPass ? 'on' : 'off'}`,
+    cruise: `Cruise: ${budget.cruise.enabled ? 'on' : 'off'}`,
+  };
+  for (const [name, text] of Object.entries(texts)) setDeskText(name, text);
+}
+
+// ── Budget column ─────────────────────────────────────────────────────────────
+// Called by recalcTotals with the fresh costs (and by renderDesktop with the last ones).
+function renderDeskBudget(costs) {
+  if (costs) deskCosts = costs;
+  renderDeskBar();
+  const el = deskEl('.dk-budget');
+  if (!el || !deskCosts) return;
+  const days = document.getElementById('start-date').value && document.getElementById('end-date').value ? getTripDays() : 0;
+  el.innerHTML = budgetColumnHtml({
+    total: deskCosts.total, perPerson: deskCosts.perPerson, travelers: budget.travelers, lines: deskBudgetLines(deskCosts, budget, days),
+  });
+}
+
+// ── Week strip and day detail ─────────────────────────────────────────────────
+function deskDayView(days, idx) {
+  const day = days[idx];
+  return {
+    header: deskDayHeader(day, days.length), dayChips: deskDayChips(day), travelers: budget.travelers,
+    parks: day.parks.map(park => ({ park, chips: deskParkChips(day, park) })), canPrevDay: idx > 0, canNextDay: idx < days.length - 1,
+  };
+}
+
+function paintDesktop(days, ctx) {
+  const dates = days.map(d => d.date);
+  deskSelected = keepSelectedDate(dates, deskSelected, ctx.today);
+  const idx = dates.indexOf(deskSelected);
+  deskOffset = weekOffsetFor(dates.length, idx, deskOffset);
+  const cards = days.slice(deskOffset, deskOffset + DESK_WEEK_SIZE).map(d => deskDayCard(d, deskSelected, ctx.today));
+  const paging = dates.length > DESK_WEEK_SIZE ? { canPrev: deskOffset > 0, canNext: deskOffset + DESK_WEEK_SIZE < dates.length } : null;
+  deskEl('.dk-week').innerHTML = weekStripHtml(cards, paging);
+  deskEl('.dk-day').innerHTML = dayDetailHtml(deskDayView(days, idx));
+}
+
+// Rebuilds the week strip, day detail and budget column from the loaded planner data (null: nothing loaded yet).
+function renderDesktop(data = lastPlannerData) {
+  const week = deskEl('.dk-week');
+  if (!week) return;
+  const days = data ? buildAgenda(data, agendaContext()) : [];
+  if (days.length) {
+    paintDesktop(days, agendaContext());
+  } else {
+    week.innerHTML = '';
+    deskEl('.dk-day').innerHTML = data ? deskNoDataHtml() : deskEmptyHtml();
+  }
+  renderDeskBudget();
+}
+
+// ── Interaction ───────────────────────────────────────────────────────────────
+// Everything the desktop view re-creates on a click: put focus back on the control that was used (same data-act and key/date/dir).
+const focusSignature = el => ({ act: el.dataset.act, key: el.dataset.key, date: el.dataset.date, dir: el.dataset.dir, delta: el.dataset.delta });
+
+function restoreDeskFocus(was) {
+  if (!was || !was.act) return;
+  const same = [...document.querySelectorAll('.desk [data-act]')].filter(el => !el.disabled
+    && el.dataset.act === was.act && el.dataset.key === was.key && el.dataset.date === was.date && el.dataset.dir === was.dir);
+  (same.find(el => el.dataset.delta === was.delta) || same[0])?.focus();
+}
+
+// A pick rebuilds everything from the maps (renderPlanner: this view, the phone agenda and the hidden grid, then the totals), so no
+// layout shows stale picks; moving between days only needs this view.
+function rerenderDeskKeepingFocus(was, pick = false) {
+  if (pick) renderPlanner(lastPlannerData);
+  else renderDesktop();
+  restoreDeskFocus(was);
+}
+
+function onDeskRiders(btn) {
+  const next = (llspRiders.get(btn.dataset.key) ?? 0) + Number(btn.dataset.delta);
+  setLlspRiders(btn.dataset.key, Math.min(budget.travelers, Math.max(0, next)));
+}
+
+function deskDates() {
+  return lastPlannerData ? Object.keys(lastPlannerData).sort() : [];
+}
+
+function onDeskPage(dir) {
+  const dates = deskDates();
+  deskOffset = pagedOffset(dates.length, deskOffset, dir);
+  deskSelected = dates[deskOffset]; // paging selects the first day on the new page, so the detail follows the strip
+}
+
+const DESK_ACTIONS = {
+  'select-day': btn => { deskSelected = btn.dataset.date; },
+  day: btn => { deskSelected = adjacentDate(deskDates(), deskSelected, Number(btn.dataset.dir)); },
+  page: btn => onDeskPage(Number(btn.dataset.dir)),
+  riders: onDeskRiders,
+};
+
+function onDeskClick(e) {
+  const btn = e.target.closest('[data-act]');
+  if (!btn || btn.disabled) return;
+  const act = btn.dataset.act;
+  if (act === 'open-settings') { openDeskSettings(btn); return; }
+  if (act === 'budget-line') { openBudgetPanel(); focusBudgetTarget(btn.dataset.target); return; }
+  if (!DESK_ACTIONS[act]) return;
+  const was = focusSignature(btn);
+  DESK_ACTIONS[act](btn);
+  rerenderDeskKeepingFocus(was, act === 'riders');
+}
+
+function onDeskChange(e) {
+  const box = e.target.closest('[data-act="multi"]');
+  if (!box) return;
+  const was = focusSignature(box);
+  setLlmpIncluded(box.dataset.key, box.dataset.date, box.checked);
+  rerenderDeskKeepingFocus(was, true);
+}
+
+function wireDesktop() {
+  const desk = deskEl('.desk');
+  if (!desk) return;
+  desk.addEventListener('click', onDeskClick);
+  desk.addEventListener('change', onDeskChange);
+  deskEl('.desk-bar').addEventListener('click', onDeskClick);
+  renderDesktop();
+}
+
+wireDesktop();
