@@ -65,6 +65,8 @@ const fail = (page, method) => page.evaluate((m) => window.__fake.fail.add(m), m
 const click = (page, selector) => page.evaluate((s) => document.querySelector(s).click(), selector);
 
 async function signIn(page) {
+  // The sign-in button lives on the phone layout's Trips tab
+  await page.evaluate(() => { if (window.matchMedia('(max-width: 999px)').matches) document.querySelector('.phone-tab[data-tab="trips"]').click(); });
   await page.click('#google-auth-btn');
   await settle(page);
 }

@@ -405,20 +405,27 @@ function excludeOtherLlmpOnDate(key, date) {
   }
 }
 
-function onLlmpIncludeChange(checkbox) {
-  const key  = checkbox.dataset.key;
-  const date = checkbox.dataset.date;
-  if (checkbox.checked) excludeOtherLlmpOnDate(key, date);
-  llmpIncluded.set(key, checkbox.checked);
+// The one path every Lightning Lane pick takes (the desktop grid and the phone agenda): update the map, recalculate, mark dirty.
+function setLlmpIncluded(key, date, included) {
+  if (included) excludeOtherLlmpOnDate(key, date);
+  llmpIncluded.set(key, included);
   recalcTotals();
   if (typeof markDirty === 'function') markDirty();
 }
 
+function setLlspRiders(key, riders) {
+  llspRiders.set(key, riders);
+  recalcTotals();
+  if (typeof markDirty === 'function') markDirty();
+}
+
+function onLlmpIncludeChange(checkbox) {
+  setLlmpIncluded(checkbox.dataset.key, checkbox.dataset.date, checkbox.checked);
+}
+
 document.getElementById('planner').addEventListener('change', e => {
   if (e.target.classList.contains('llsp-riders-select')) {
-    llspRiders.set(e.target.dataset.key, parseInt(e.target.value));
-    recalcTotals();
-    if (typeof markDirty === 'function') markDirty();
+    setLlspRiders(e.target.dataset.key, parseInt(e.target.value));
   }
   if (e.target.classList.contains('llmp-include-check')) onLlmpIncludeChange(e.target);
 });

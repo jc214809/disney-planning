@@ -1,0 +1,64 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { escHtml, agendaHtml, emptyAgendaHtml, noDataHtml } = require('../js/planner/phone-render.js');
+
+const park = (over = {}) => ({
+  name: 'Magic Kingdom', slug: 'mk', hours: '9 AM – 9 PM', notes: [], singles: [], multi: null, premier: [], chip: '', hasLl: true, picks: false, ...over,
+});
+const day = (over = {}) => ({ date: '2026-12-22', number: 1, heading: 'Tuesday, Dec 22', llTotal: 0, parks: [park()], featured: null, ticketed: [], notes: [], ...over });
+const ctx = (over = {}) => ({ travelers: 2, today: '2026-12-22', isOpen: () => true, ...over });
+
+test('escHtml escapes markup and quotes', () => {
+  assert.equal(escHtml('<b>"A" & \'B\'</b>'), '&lt;b&gt;&quot;A&quot; &amp; &#39;B&#39;&lt;/b&gt;');
+  assert.equal(escHtml(null), '');
+});
+
+test('ride and event names are escaped, so scraped or API text cannot inject markup', () => {
+  const evil = '<img src=x onerror=alert(1)>';
+  const html = agendaHtml([day({ featured: { name: evil, park: 'EPCOT', price: '' }, parks: [park({ singles: [{ name: evil, key: `${evil}|2026-12-22`, price: '$10', available: true, riders: 0 }] })] })], ctx());
+  assert.ok(!html.includes('<img'));
+  assert.ok(html.includes('&lt;img'));
+});
+
+test('stepper: buttons carry the pick key and delta; the ends are disabled', () => {
+  const single = { name: 'Ride', key: 'Ride|2026-12-22', price: '$17', available: true, riders: 0 };
+  let html = agendaHtml([day({ parks: [park({ singles: [single] })] })], ctx());
+  assert.match(html, /data-act="riders" data-key="Ride\|2026-12-22" data-delta="-1"[^>]* disabled/);
+  assert.match(html, /data-delta="1" aria-label="More riders for Ride">\+/);
+  html = agendaHtml([day({ parks: [park({ singles: [{ ...single, riders: 2 }] })] })], ctx());
+  assert.match(html, /data-delta="1" aria-label="More riders for Ride" disabled/);
+});
+
+test('multi pass checkbox reflects the pick and shows price x travelers', () => {
+  const multi = { key: 'Magic Kingdom|2026-12-22', date: '2026-12-22', price: '$26', available: true, included: true };
+  const html = agendaHtml([day({ parks: [park({ multi })] })], ctx());
+  assert.match(html, /data-act="multi" data-key="Magic Kingdom\|2026-12-22" data-date="2026-12-22" checked/);
+  assert.ok(html.includes('$26 × 2'));
+});
+
+test('park row: expandable button only with LL data; collapsed body is hidden; chip shows', () => {
+  const closed = agendaHtml([day({ parks: [park({ chip: 'Multi Pass' })] })], ctx({ isOpen: () => false }));
+  assert.match(closed, /aria-expanded="false"/);
+  assert.match(closed, /class="ph-ll" hidden/);
+  assert.ok(closed.includes('Multi Pass</span>'));
+  const noLl = agendaHtml([day({ parks: [park({ hasLl: false })] })], ctx());
+  assert.ok(!noLl.includes('<button'));
+});
+
+test('featured event says TONIGHT only on its own date, and has no button yet', () => {
+  const featured = { name: 'Party', park: 'Magic Kingdom', price: '$10.00 adult' };
+  assert.ok(agendaHtml([day({ featured })], ctx()).includes('TONIGHT · MAGIC KINGDOM'));
+  assert.ok(agendaHtml([day({ featured })], ctx({ today: '2026-12-01' })).includes('EVENT · MAGIC KINGDOM'));
+  assert.ok(!agendaHtml([day({ featured })], ctx()).includes('Add to budget'));
+});
+
+test('a day with LL picks shows its total; a day with none does not', () => {
+  assert.ok(agendaHtml([day({ llTotal: 52 })], ctx()).includes('Day 1 · LL $52'));
+  assert.ok(!agendaHtml([day()], ctx()).includes('LL $'));
+});
+
+test('a day with no parks says so; empty states render', () => {
+  assert.ok(agendaHtml([day({ parks: [] })], ctx()).includes('No park hours for this day.'));
+  assert.ok(emptyAgendaHtml().includes('Go to Trips'));
+  assert.ok(noDataHtml().includes('No data found'));
+});

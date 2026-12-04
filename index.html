@@ -24,8 +24,10 @@
 <link rel="stylesheet" href="css/trips.css">
 <link rel="stylesheet" href="css/dining.css">
 <link rel="stylesheet" href="css/signin.css">
+<link rel="stylesheet" href="css/phone.css">
+<link rel="stylesheet" href="css/phone-agenda.css">
 </head>
-<body>
+<body data-phone-tab="plan">
 
 <header>
   <div class="header-top">
@@ -352,7 +354,31 @@
   </div>
 </header>
 
+
+<!-- Phone layout (under 1000px, see css/phone.css and js/planner/phone.js): summary card, day agenda, tab bar. Hidden on desktop. -->
+<section class="phone-summary" aria-label="Trip summary">
+  <div class="ps-card">
+    <div class="ps-top">
+      <button type="button" class="ps-trip" aria-label="Switch trip">
+        <span class="ps-name">Your trip</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <span class="ps-short"></span>
+      <!-- Saved / unsaved indicator goes here (step 4c) -->
+      <span class="ps-slot" data-slot="save-state"></span>
+      <span class="ps-total-short"></span>
+    </div>
+    <div class="ps-body">
+      <span class="ps-number"></span>
+      <span class="ps-when"><span class="ps-label"></span><span class="ps-meta"></span></span>
+      <span class="ps-money"><span class="ps-total"></span><span class="ps-per-person"></span></span>
+    </div>
+  </div>
+</section>
+
 <div id="status"></div>
+
+<main class="phone-agenda" aria-label="Day-by-day plan"></main>
 
 <!-- Trip name bar — shown above the calendar when signed in -->
 <div id="trip-name-bar" hidden>
@@ -427,6 +453,12 @@
   </div>
 </div>
 
+<nav class="phone-tabs" aria-label="Main">
+  <button type="button" class="phone-tab" data-tab="plan" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</button>
+  <button type="button" class="phone-tab" data-tab="budget"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M17 7H9.5a3 3 0 000 6h5a3 3 0 010 6H6"/></svg>Budget</button>
+  <button type="button" class="phone-tab" data-tab="trips"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Trips</button>
+</nav>
+
 <!-- New Trip Modal -->
 <div id="new-trip-modal" class="modal-backdrop" hidden>
   <div class="modal">
@@ -480,6 +512,9 @@
 <script src="js/budget/budget-costs.js"></script>
 <script src="js/budget/budget.js"></script>
 <script src="js/planner/calendar.js"></script>
+<script src="js/planner/agenda-model.js"></script>
+<script src="js/planner/phone-render.js"></script>
+<script src="js/planner/phone.js"></script>
 <script src="js/budget/budget-events.js"></script>
 <script src="js/app/app-state.js"></script>
 <script src="js/app/app-init.js"></script>

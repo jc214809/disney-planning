@@ -14,6 +14,8 @@ const appGlobals = {
   recalcTotals: 'readonly', diningMealPrice: 'readonly',
 };
 const plannerDataGlobals = { processParkSchedules: 'readonly' };
+// Phone layout: agenda-model.js / phone-render.js are pure and phone.js is the DOM side (docs/dev/redesign.md).
+const phoneGlobals = { renderPhoneAgenda: 'readonly', renderPhoneSummary: 'readonly', setPhoneAgendaBusy: 'readonly' };
 const sheetsGlobals = { markDirty: 'readonly', refreshSheetsTabName: 'readonly' };
 const sheetsModelGlobals = {
   OFF_SITE_RESORT: 'readonly', stateToRows: 'readonly', rowsToState: 'readonly', staleRowsRange: 'readonly',
@@ -57,10 +59,10 @@ export default [
   // app.js was split by area (docs/CODE-HEALTH-PLAN.md 2c); each file declares the names it takes from the others.
   scriptFile('js/app/app-constants.js', { ...apiGlobals, ...sheetsGlobals }),
   scriptFile('js/app/app-core.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('RESORT_GROUPS') }),
-  scriptFile('js/budget/budget.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('RESORT_GROUPS', 'budget', 'computeCosts', 'diningMealPrice', 'diningSubtotal', 'overlappingHotelIds', 'diningData', 'filteredDiningData', 'fmtMoney', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'nextDiningId', 'nextHotelId', 'renderPlanner', 'toDateTimeInputValue', 'updateResortTier') }),
+  scriptFile('js/budget/budget.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('RESORT_GROUPS', 'budget', 'computeCosts', 'diningMealPrice', 'diningSubtotal', 'overlappingHotelIds', 'diningData', 'filteredDiningData', 'fmtMoney', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'nextDiningId', 'nextHotelId', 'renderPlanner', 'toDateTimeInputValue', 'updateResortTier'), ...phoneGlobals }),
   // budget-costs.js is pure and also runs under Node's require (tests), hence `module`.
   scriptFile('js/budget/budget-costs.js', { module: 'writable' }),
-  scriptFile('js/planner/calendar.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('PARK_ICONS', 'activeParkFilters', 'budget', 'escAttr', 'formatTime', 'hotelTierOnDate', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'localDate', 'recalcTotals', 'showPremierPass') }),
+  scriptFile('js/planner/calendar.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('PARK_ICONS', 'activeParkFilters', 'budget', 'escAttr', 'formatTime', 'hotelTierOnDate', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'localDate', 'recalcTotals', 'showPremierPass'), ...phoneGlobals }),
   scriptFile('js/budget/budget-events.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('addDining', 'addHotel', 'budget', 'diningData', 'diningFilter', 'diningMealPrice', 'diningSubtotal', 'fmtMoney', 'hotelEffectiveRate', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'recalcTotals', 'removeDining', 'removeHotel', 'renderDining', 'renderHotels', 'renderPlanner', 'updateHotelNoteInPlace', 'updateResortTier') }),
   scriptFile('js/app/app-state.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('activeParkFilters', 'applyMearsToTransport', 'budget', 'llmpIncluded', 'llspRiders', 'load', 'nextDiningId', 'nextHotelId', 'recalcTotals', 'renderDining', 'renderHotels', 'showPremierPass', 'syncMearsWayBtns', 'updateCruiseNote', 'updateResortTier') }),
   scriptFile('js/app/app-init.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('recalcTotals') }),
@@ -82,6 +84,15 @@ export default [
       'deleteCurrentTab', 'loadFromSheet', 'openDeleteTripModal', 'openNewTripModal', 'openTripNameEdit', 'renameCurrentTab', 'saveToSheet', 'showTripName',
       'showUnsavedBanner', 'signIn', 'signOut', 'signedIn', 'stateDirty', 'syncNtName', 'toggleUserMenu', 'tripSelects'),
     currentSheetName: 'writable',
+  }),
+  // agenda-model.js and phone-render.js are pure and also run under Node's require (tests), hence `module`; the model's budget-costs
+  // functions are browser globals there and a require() under Node.
+  scriptFile('js/planner/agenda-model.js', { module: 'writable', require: 'readonly', ...readonly('llspCost', 'llmpCost', 'splitLlKey') }),
+  scriptFile('js/planner/phone-render.js', { module: 'writable' }),
+  scriptFile('js/planner/phone.js', {
+    ...apiGlobals, ...readonly('buildAgenda', 'countdownInfo', 'formatTripRange', 'agendaHtml', 'emptyAgendaHtml', 'noDataHtml', 'openBudgetPanel', 'closeBudgetPanel',
+      'setLlspRiders', 'setLlmpIncluded', 'renderPlanner', 'budget', 'llspRiders', 'llmpIncluded', 'showPremierPass', 'activeParkFilters', 'lastPlannerData', 'hotelTierOnDate',
+      'formatTime', 'localDate', 'fmtMoney'),
   }),
   // trip-sort.js also runs under Node's require (tests), hence `module`.
   scriptFile('js/sheets/trip-sort.js', { module: 'writable' }),
