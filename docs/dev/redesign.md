@@ -26,7 +26,7 @@ Read before changing the redesign UI. The redesign is built on the `develop` bra
   `tests/theme.test.js` fails if they drift.
 - `js/app/theme.js` (classic script, also `require`-able) exports `THEMES`, `DEFAULT_THEME`, `resolveTheme(value)` and
   `setTheme(name)` (applies the attribute and saves to localStorage; storage failures are logged, the theme still applies).
-  The theme picker UI (in the Trips tab / account menu) calls `setTheme`.
+  The theme picker (phone: Trips tab, see "Settings sheet and theme picker (step 4b)") calls `setTheme`. It is phone-only for now (no desktop picker, to keep the desktop page unchanged; step 5 adds the account-menu one).
 
 ## Contrast
 
@@ -74,5 +74,34 @@ to its picks when it has any, or is the trip's first park with LL data, until th
 trip button goes to the Trips tab (step 4b turns it into the settings sheet); `setPhoneAgendaBusy` is the loading hook.
 
 **Harness**: `scripts/screenshot-phone.js` states, run with `@phone`: `plan`, `plan:scrolled`, `plan:pick` (asserts a phone pick
-reaches `getAppState()`, `markDirty`, the totals and the grid), `tab:budget`, `tab:trips`. `VIEWPORT_ONLY=1` captures just the
+reaches `getAppState()`, `markDirty`, the totals and the grid), `tab:budget`, `tab:trips` (4b adds the settings and theme states below). `VIEWPORT_ONLY=1` captures just the
 viewport (a full-page capture puts the fixed tab bar mid-page).
+
+## Settings sheet and theme picker (step 4b)
+
+Phone only (under 1000px). Files: `js/planner/settings-model.js` (pure: `validateTripRange`, `steppedTravelers`, `debounce`,
+`themeOptionsHtml`; `tests/settings-model.test.js`), `js/planner/phone-settings.js` (DOM), `css/phone-settings.css`, static markup in
+`index.html` (`.phone-sheet`, `.phone-sheet-backdrop`, `.phone-theme`; no ids, so the desktop per-id dumps are unchanged).
+
+**Settings sheet**: the summary card's trip-name button (`.ps-trip`, `aria-haspopup="dialog"`) calls `openTripSettings()`. A bottom
+sheet (`role="dialog"`, `aria-modal`) with Done, backdrop tap and Escape to close; focus moves to its title, Tab is trapped, focus
+returns to the opener, page scroll is locked, and growing past 1000px closes it. It holds no state: it is filled from the live
+state on open and every field writes through the path the old control uses.
+- Dates: a valid range is written to `#start-date` / `#end-date`, `onTripDatesChange()` runs (hotel clamping, totals, tab-name
+  suggestion, `markDirty`) and `load()` runs after a 400 ms debounce (`RELOAD_DELAY_MS`; two edits inside the delay = one load; the
+  `loadSeq` stale guard still applies). An invalid range (`validateTripRange`) shows an inline error, sets `aria-invalid` and
+  changes nothing, so nothing loads and `getAppState()` keeps the last valid dates. A load error shows under the dates.
+- Travelers: `setTravelers(n)` in `budget-events.js` (also what the budget panel's input calls); the sheet also writes `#b-travelers`.
+- Park chips: `toggleParkFilter(park)` in `calendar.js` (also the desktop park buttons; mirrors the desktop button class, reloads).
+- Premier Pass / Cruise: `setPremierPass(on)` / `setCruiseEnabled(on)` in `calendar.js` (also the desktop checkboxes); the sheet
+  also sets those checkboxes. As on desktop, the park filter and Premier Pass toggles do not call `markDirty` (the cruise one does).
+- Trip name: shown only when signed in with an open trip tab (hidden otherwise). Committing a changed name (blur / Enter) puts it in
+  `#sheets-tab-name` and calls `renameCurrentTab()` (sheets-data.js: saves first, then renames); on failure the sheet shows the
+  Sheets status text and restores the old name; Escape abandons an unsaved rename.
+
+**Theme picker**: `.phone-theme` on the Trips tab: a radio group of cards (native radios, so arrow keys work) built from `THEMES` by
+`themeOptionsHtml`; each swatch carries `data-theme` so it paints with that theme's own roles. Picking calls `setTheme`
+(localStorage `theme`).
+
+**Harness** (`@phone`): `settings`, `settings:error`, `settings:dates`, `settings:controls`, `settings:name`, `theme:pick` assert the
+above (the dates state counts `load()` calls; the name state stubs `renameCurrentTab`); `tab:trips` shows the picker.

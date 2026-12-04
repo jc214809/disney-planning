@@ -90,9 +90,18 @@ export default [
   scriptFile('js/planner/agenda-model.js', { module: 'writable', require: 'readonly', ...readonly('llspCost', 'llmpCost', 'splitLlKey') }),
   scriptFile('js/planner/phone-render.js', { module: 'writable' }),
   scriptFile('js/planner/phone.js', {
-    ...apiGlobals, ...readonly('buildAgenda', 'countdownInfo', 'formatTripRange', 'agendaHtml', 'emptyAgendaHtml', 'noDataHtml', 'openBudgetPanel', 'closeBudgetPanel',
+    ...apiGlobals, ...readonly('openTripSettings'), ...readonly('buildAgenda', 'countdownInfo', 'formatTripRange', 'agendaHtml', 'emptyAgendaHtml', 'noDataHtml', 'openBudgetPanel', 'closeBudgetPanel',
       'setLlspRiders', 'setLlmpIncluded', 'renderPlanner', 'budget', 'llspRiders', 'llmpIncluded', 'showPremierPass', 'activeParkFilters', 'lastPlannerData', 'hotelTierOnDate',
       'formatTime', 'localDate', 'fmtMoney'),
+  }),
+  // settings-model.js is pure and also runs under Node's require (tests), hence `module`.
+  scriptFile('js/planner/settings-model.js', { module: 'writable' }),
+  // phone-settings.js is the DOM side of the settings sheet and theme picker; it calls the same setters the desktop controls use.
+  scriptFile('js/planner/phone-settings.js', {
+    ...apiGlobals,
+    ...readonly('validateTripRange', 'steppedTravelers', 'debounce', 'themeOptionsHtml', 'RELOAD_DELAY_MS', 'THEMES', 'setTheme', 'PHONE_QUERY', 'phoneMode',
+      'load', 'onTripDatesChange', 'setTravelers', 'toggleParkFilter', 'setPremierPass', 'setCruiseEnabled', 'renderPhoneSummary', 'renameCurrentTab',
+      'budget', 'activeParkFilters', 'showPremierPass', 'signedIn', 'currentSheetName'),
   }),
   // trip-sort.js also runs under Node's require (tests), hence `module`.
   scriptFile('js/sheets/trip-sort.js', { module: 'writable' }),
@@ -106,7 +115,7 @@ export default [
     files: ['scripts/**/*.js'],
     languageOptions: {
       sourceType: 'commonjs',
-      globals: { ...globals.node, ...globals.browser, ...apiGlobals, ...appGlobals, ...sheetsGlobals, renameCurrentTab: 'readonly', gapiReady: 'readonly', gisReady: 'readonly' },
+      globals: { ...globals.node, ...globals.browser, ...apiGlobals, ...appGlobals, ...sheetsGlobals, renameCurrentTab: 'readonly', setTripNameDisplay: 'readonly', setSheetsStatus: 'readonly', signedIn: 'writable', currentSheetName: 'writable', gapiReady: 'readonly', gisReady: 'readonly' },
     },
   },
   // The fake gapi/GIS injected into the page by scripts/sheets-fake.js runs in the browser as a plain script.

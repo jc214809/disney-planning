@@ -33,12 +33,15 @@ document.getElementById('budget-panel').addEventListener('click', e => {
   body.hidden = isOpen;
 });
 
-document.getElementById('b-travelers').addEventListener('input', e => {
-  budget.travelers = Math.max(1, parseInt(e.target.value) || 1);
+// Shared by the budget panel's Travelers input and the phone settings sheet's stepper.
+function setTravelers(count) {
+  budget.travelers = Math.max(1, count || 1);
   if (lastPlannerData) renderPlanner(lastPlannerData);
   else recalcTotals();
   if (typeof markDirty === 'function') markDirty();
-});
+}
+
+document.getElementById('b-travelers').addEventListener('input', e => setTravelers(parseInt(e.target.value)));
 
 document.getElementById('budget-hotels-list').addEventListener('click', e => {
   const removeBtn = e.target.closest('.hotel-remove-btn');

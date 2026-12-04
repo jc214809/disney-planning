@@ -234,34 +234,38 @@ async function load() {
 
 // ── Event listeners ───────────────────────────────────────────────────────────
 
+// Shared by the desktop park buttons and the phone settings sheet: flips a park filter, mirrors it on the desktop button, reloads.
+function toggleParkFilter(park) {
+  const on = !activeParkFilters.has(park);
+  if (on) activeParkFilters.add(park);
+  else activeParkFilters.delete(park);
+  document.querySelector(`.park-toggle[data-park="${park}"]`)?.classList.toggle('active', on);
+  if (document.getElementById('planner').innerHTML) load();
+}
+
 document.getElementById('park-toggles').addEventListener('click', e => {
   const btn = e.target.closest('.park-toggle');
-  if (!btn) return;
-  const park = btn.dataset.park;
-  if (activeParkFilters.has(park)) {
-    activeParkFilters.delete(park);
-    btn.classList.remove('active');
-  } else {
-    activeParkFilters.add(park);
-    btn.classList.add('active');
-  }
-  if (document.getElementById('planner').innerHTML) load();
+  if (btn) toggleParkFilter(btn.dataset.park);
 });
 
 document.getElementById('load-btn').addEventListener('click', load);
 
-document.getElementById('toggle-premier').addEventListener('change', e => {
-  showPremierPass = e.target.checked;
+// Shared by the desktop checkboxes and the phone settings sheet.
+function setPremierPass(on) {
+  showPremierPass = on;
   if (document.getElementById('planner').innerHTML) load();
-});
+}
 
-document.getElementById('toggle-cruise').addEventListener('change', e => {
-  budget.cruise.enabled = e.target.checked;
+function setCruiseEnabled(on) {
+  budget.cruise.enabled = on;
   const cruiseWrap = document.getElementById('cs-cruise-wrap');
-  if (cruiseWrap) cruiseWrap.hidden = !e.target.checked;
+  if (cruiseWrap) cruiseWrap.hidden = !on;
   // Show/hide the whole cruise budget section
   const cruiseSection = document.getElementById('bs-cruise');
-  if (cruiseSection) cruiseSection.hidden = !e.target.checked;
+  if (cruiseSection) cruiseSection.hidden = !on;
   recalcTotals();
   if (typeof markDirty === 'function') markDirty();
-});
+}
+
+document.getElementById('toggle-premier').addEventListener('change', e => setPremierPass(e.target.checked));
+document.getElementById('toggle-cruise').addEventListener('change', e => setCruiseEnabled(e.target.checked));

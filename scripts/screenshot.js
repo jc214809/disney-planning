@@ -24,7 +24,7 @@
 //                           save, load, switch, rename, delete, new trip and their error paths
 //   trip-state              applies a rich saved-trip fixture (every getAppState field: overlapping hotels, dining, cruise,
 //                           Mears, Premier Pass, park filters, LL riders/included) once, waits for the load, budget panel open
-//   plan, plan:scrolled, plan:pick, tab:budget, tab:trips   phone-layout states (use with @phone; see scripts/screenshot-phone.js)
+//   plan, plan:scrolled, plan:pick, tab:budget, tab:trips, settings, settings:error|dates|controls|name, theme:pick   phone-layout states (use with @phone; see scripts/screenshot-phone.js)
 //   trip-state:pass         a second fixture (annual pass, total-rate hotel, legacy hotel/dining fields, Mears off, no cruise)
 //   budget-interactions    trip-state, then drives the budget listeners (hotel resort/rate/dates, dining restaurant/meal/party/prices,
 //                           Single Pass riders, Multi Pass include with same-day exclusion) and leaves the panel open

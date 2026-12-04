@@ -168,7 +168,7 @@ function wirePhone() {
   agenda.addEventListener('click', onAgendaClick);
   agenda.addEventListener('change', onAgendaChange);
   for (const btn of document.querySelectorAll('.phone-tab')) btn.addEventListener('click', () => setPhoneTab(btn.dataset.tab));
-  phoneEl('.ps-trip')?.addEventListener('click', () => setPhoneTab('trips'));
+  phoneEl('.ps-trip')?.addEventListener('click', () => openTripSettings()); // js/planner/phone-settings.js
   window.addEventListener('scroll', updateSummaryCollapse, { passive: true });
   // The Budget screen is the budget panel: its close button and Escape return to Plan.
   document.getElementById('budget-toggle-btn').addEventListener('click', () => { if (phoneMode()) setPhoneTab('plan'); });
