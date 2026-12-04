@@ -106,9 +106,16 @@
     border-radius: 8px;
     background: var(--c-raised);
     color: var(--c-primary);
+    font: inherit;
     font-size: 13px;
     font-weight: 700;
+    cursor: pointer;
   }
+
+  .ph-price:focus-visible, .ph-lr-pick:has(input:focus-visible) { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+
+  /* The Multi Pass row: the checkbox and name are one label, the price chip beside it opens the price-by-day sheet */
+  .ph-lr-pick { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; cursor: pointer; }
 
   .ph-step { display: flex; align-items: center; overflow: hidden; border: 1px solid var(--c-border); border-radius: 10px; }
   .ph-step button { width: 36px; height: 36px; border: 0; background: var(--c-raised); color: var(--c-ink); font: inherit; font-size: 18px; cursor: pointer; }

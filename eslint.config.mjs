@@ -105,7 +105,7 @@ export default [
   scriptFile('js/planner/phone.js', {
     ...apiGlobals, ...readonly('openTripSettings', 'phoneLoad', 'loadingHtml', 'phoneNoticesHtml', 'retryEvents', 'load'), ...readonly('buildAgenda', 'countdownInfo', 'formatTripRange', 'agendaHtml', 'emptyAgendaHtml', 'noDataHtml', 'openBudgetPanel', 'closeBudgetPanel',
       'setLlspRiders', 'setLlmpIncluded', 'renderPlanner', 'budget', 'llspRiders', 'llmpIncluded', 'showPremierPass', 'activeParkFilters', 'lastPlannerData', 'hotelTierOnDate',
-      'formatTime', 'localDate', 'fmtMoney'),
+      'formatTime', 'localDate', 'fmtMoney', 'openPriceCompare'),
   }),
   // settings-model.js is pure and also runs under Node's require (tests), hence `module`.
   scriptFile('js/planner/settings-model.js', { module: 'writable' }),
@@ -113,7 +113,7 @@ export default [
   // it calls the same setters the old controls use.
   scriptFile('js/planner/settings-controller.js', {
     ...readonly('validateTripRange', 'steppedTravelers', 'debounce', 'RELOAD_DELAY_MS', 'load', 'onTripDatesChange', 'setTravelers', 'toggleParkFilter',
-      'setPremierPass', 'setCruiseEnabled', 'renameCurrentTab', 'budget', 'activeParkFilters', 'showPremierPass', 'signedIn', 'currentSheetName'),
+      'setPremierPass', 'setCruiseEnabled', 'renameCurrentTab', 'budget', 'activeParkFilters', 'showPremierPass', 'signedIn', 'currentSheetName', 'trapDialogTab'),
   }),
   // phone-settings.js: the phone sheet's backdrop and scroll lock, and the Trips-tab theme picker.
   scriptFile('js/planner/phone-settings.js', {
@@ -124,13 +124,23 @@ export default [
   scriptFile('js/planner/desk-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'fmtMoneyText') }),
   scriptFile('js/planner/desk.js', {
     ...readonly('agendaContext', 'buildAgenda', 'countdownInfo', 'formatTripRange', 'localDate', 'getTripDays', 'budget', 'lastPlannerData', 'llspRiders', 'showPremierPass',
-      'setLlspRiders', 'setLlmpIncluded', 'renderPlanner', 'openBudgetPanel', 'focusBudgetTarget', 'openDeskSettings',
+      'setLlspRiders', 'setLlmpIncluded', 'renderPlanner', 'openBudgetPanel', 'focusBudgetTarget', 'openDeskSettings', 'openPriceCompare', 'cheapestByRide', 'cheapestLlDay', 'rideHint',
       'DESK_WEEK_SIZE', 'keepSelectedDate', 'weekOffsetFor', 'pagedOffset', 'adjacentDate', 'deskDayCard', 'deskDayHeader', 'deskDayChips', 'deskParkChips', 'deskBudgetLines',
       'weekStripHtml', 'dayDetailHtml', 'budgetColumnHtml', 'deskEmptyHtml', 'deskNoDataHtml'),
   }),
   // desk-settings.js: the desktop panel's scrim and the Theme menu; the fields are the shared settings controller.
   scriptFile('js/planner/desk-settings.js', {
     ...readonly('createSettingsController', 'deskEl', 'renderDeskBar', 'renderThemePicker', 'themeOptionsHtml', 'THEMES', 'setTheme', 'PHONE_QUERY', 'phoneMode'),
+  }),
+  // price-model.js and price-render.js (price by day, step 6) are pure and also run under Node's require (tests), hence `module` / `require`;
+  // the model's formatDayHeading and the render's escHtml / pbdMoney are browser globals there. dialog-focus.js is shared by the dialogs.
+  scriptFile('js/planner/price-model.js', { module: 'writable', require: 'readonly', ...readonly('formatDayHeading') }),
+  scriptFile('js/planner/price-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'pbdMoney') }),
+  scriptFile('js/planner/dialog-focus.js', { module: 'writable' }),
+  // price-compare.js: the price-by-day dialog (DOM side); picks go through the same setters as every other control.
+  scriptFile('js/planner/price-compare.js', {
+    ...readonly('priceByDay', 'priceCompareHtml', 'trapDialogTab', 'deskGoToDay', 'AGENDA_PARKS', 'getEventsForDate', 'phoneLoad', 'phoneMode', 'PHONE_QUERY', 'budget', 'llspRiders', 'llmpIncluded',
+      'setLlspRiders', 'setLlmpIncluded', 'renderPlanner', 'lastPlannerData'),
   }),
   // phone-unsaved.js: the save-failed toast and the phone unsaved-changes sheet; Retry calls the Sheets save.
   scriptFile('js/planner/phone-unsaved.js', { ...readonly('SAVE_FAILED_COPY', 'unsavedCopy', 'PHONE_QUERY', 'phoneMode', 'saveToSheet') }),

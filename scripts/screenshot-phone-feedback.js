@@ -305,4 +305,4 @@ const PHONE_FEEDBACK_STATES = [
   'sheets:unsaved-sheet', 'sheets:unsaved-save', 'sheets:unsaved-discard', 'sheets:unsaved-stay', 'sheets:unsaved-save-fails',
 ];
 
-module.exports = { phoneFeedbackStates, PHONE_FEEDBACK_STATES };
+module.exports = { phoneFeedbackStates, PHONE_FEEDBACK_STATES, scheduleSwitch };

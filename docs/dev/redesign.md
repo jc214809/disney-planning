@@ -69,7 +69,7 @@ The Budget and Trips screens keep the old dark styling until steps 7 and 4b rest
 as rows, park-specific free events in that park's sub-line, and non-park free events (holidays) as note rows. A park row expands
 to its picks when it has any, or is the trip's first park with LL data, until the user toggles it.
 
-**Hooks for later steps**: the price chip is plain text (step 6 makes it open the price-by-day sheet); the featured card has no
+**Hooks for later steps**: (the price chip is now the price-by-day button, step 6 below); the featured card has no
 "Add to budget" button (step 10); `.ps-slot[data-slot="save-state"]` shows "Loading..." while the schedule loads (step 4c; there is no saved/unsaved text); the summary
 trip button goes to the Trips tab (step 4b turns it into the settings sheet); `setPhoneLoading` (4c) is the loading hook.
 
@@ -129,7 +129,7 @@ A load in flight dims the view (`body:has(#status.loading:not(:empty))`); load e
 
 **Picks out**: the stepper and Multi Pass box call `setLlspRiders` / `setLlmpIncluded` (as on the phone and the old grid), then
 `renderPlanner(lastPlannerData)` rebuilds every layout from the maps; focus returns to the control used (`data-act` + key/date/dir).
-Moving between days only re-renders the desktop view. The Single Pass price is `.dk-price[data-slot="price-by-day"]`, plain text for now.
+Moving between days only re-renders the desktop view. The Single Pass price is `.dk-price[data-slot="price-by-day"]`, the price-by-day button (step 6).
 
 **Budget column**: lines (`deskBudgetLines`): Hotels, Tickets, Flights, Lightning Lane (single + multi), Dining, Getting around, and Cruise
 only when switched on. A line is a button (`data-act="budget-line"`, `data-target`) that opens the existing budget panel at that field
@@ -153,7 +153,7 @@ controls), `.controls` (date inputs, Load, Premier/Cruise checkboxes: the settin
 `#trip-name-bar` (Save and status) and the legacy header (logo, Budget, + New Trip, trip select, sign-in, trip-name slot) stay, restyled
 with the theme's header colours. Still old-dark: the budget panel and modals (steps 7+).
 
-**Hooks for later steps**: price-by-day popover on `.dk-price[data-slot="price-by-day"]` (step 6); inline budget-line editors replace
+**Hooks for later steps**: (price-by-day popover: done, step 6 below); inline budget-line editors replace
 the `budget-line` click (step 7); `.dk-slot[data-slot="save-state"]` is the saved/unsaved indicator (step 4c); events "Add to budget" (step 10).
 
 **Harness** (`scripts/screenshot-desktop.js`, default desktop size, so they are in the default dump; `desk` also as `desk#main-street` and
@@ -207,6 +207,51 @@ button is an accent outline. Skeleton blocks are `border`.
 `sheets:unsaved-discard`, `sheets:unsaved-stay`, `sheets:unsaved-save-fails` all assert their outcome (the dump exits non-zero on failure). They are in
 `DUMP_VARIANTS` with `@phone`. The `sheets:*` ones are Sheets-fake states (they dump the sheets DOM and call log; run one alone for a screenshot).
 
+## Price by day (step 6)
+
+Both layouts. Tapping any Lightning Lane price (a Single Pass ride's, or a park's Multi Pass) shows that price on **every trip day**, so the cheapest
+day is easy to pick. Phone: a bottom sheet from the agenda's price chip. Desktop: a popover beside the day-detail price.
+
+**Files**
+- `js/planner/price-model.js` (pure, `tests/price-model.test.js`): `priceByDay(data, subject, ctx)`, `cheapestByRide(data)`, `rideHint(cheap, park, ride, date)`,
+  `cheapestLlDay(cheap)`, `pbdMoney`. Names start with `pbd` where they are not exported, because the scripts share one global scope.
+- `js/planner/price-render.js` (pure, `tests/price-render.test.js`): `priceCompareHtml(model, travelers)`, the dialog content.
+- `js/planner/price-compare.js` (DOM): `openPriceCompare(button)` (called by `phone.js` and `desk.js` on `data-act="compare"`), `closePriceCompare()`.
+- `js/planner/dialog-focus.js`: `dialogFocusable` / `trapDialogTab`, the Tab trap now shared with `settings-controller.js` (its behaviour is unchanged).
+- `css/price-compare.css` (linked last). Static markup in `index.html`: `.pc-backdrop` and `<section class="pc" role="dialog" aria-modal="true" hidden>`, no ids,
+  one element for both layouts (a bottom sheet under 1000px, a popover at 1000px and wider).
+
+**Data in**: the loaded planner `data` (`lastPlannerData`, the same as `renderPlanner` / `buildAgenda`), so the prices are the agenda's and the budget's, including
+the last-seen prices after a failed reload (`phoneLoad.lastSeen`: every priced row says "last seen" and a note says where the prices are from). `subject` is
+`{ kind: 'ride', park, name }` or `{ kind: 'multi', park }`. `priceByDay` returns one row per trip day (`date`, `short` "Tue 22", `price` / `amount`, `status`
+`price` | `none` (park open, no price) | `closed` (the park has no hours that day), `available`, `picked`, the pick `key`), the cheapest day(s), the viewed day,
+the bar `width`, a `label` under the day (Viewing / Lowest / Park closed / No price yet / Sold out / the day's holiday), a `banner` ("Cheapest: Fri Dec 25, $15. $2 less
+than Tue. That's Christmas Day."), `goDate`, the whole-trip `total` for that ride (riders x price; a Multi Pass is price x travelers for the ticked days) and `lastSeen`.
+Rules: "cheapest" only counts days that are priced and not sold out, needs two such days, and a price that is the same every day is "Same price every day", not cheapest.
+The holiday text is the day's first free event that is not tied to a park (`pcNoteFor`).
+
+**Picks**: the dialog's rows are the same controls as the agenda: a riders stepper calls `setLlspRiders(rideKey, n)` (capped at the travelers, a day without a price can
+only be reduced), a Multi Pass box calls `setLlmpIncluded(parkKey, date, on)` (ticking clears the other parks that day). Then `renderPlanner(lastPlannerData)` rebuilds
+every layout and the dialog repaints; focus stays on the control used. Keys are the shared ones (`ride|date`, `park|date`).
+
+**Dialog behaviour**: the price chip / button has `aria-haspopup="dialog"` and an `aria-label` ("Seven Dwarfs: $17. Compare prices by day"); the dialog is named
+"<ride> prices by day". Focus moves to the title, Tab is trapped, Escape / Done / the close button / the backdrop close it, and focus returns to the same price
+button (found again by its `data-kind` / `data-park` / `data-name` / `data-date`, because a pick re-renders the layouts). Page scroll is locked while open (`body.pc-open`).
+Growing or shrinking across 1000px closes it. Desktop: it sits to the right of the price (to the left if it would not fit), arrow level with the price (`data-side`,
+`--pc-arrow`), 480px wide, over a light scrim.
+
+**Desktop extras (same model)**: every Single Pass price in the day detail is green when that day is the ride's cheapest, else a hint under the ride says where ("Fri $15
+cheapest"; `rideHint`); rides with one price all trip get neither. The week strip card of the one day that is the cheapest for the most rides (strictly more than any
+other day, `cheapestLlDay`) gets a "Cheapest LL day" chip (kept out of the card's "+N more" fold). "Go to Fri 25" in the popover (shown when the cheapest day is not the
+viewed one) closes it and calls `deskGoToDay(date)` (selects the day on the strip, focus to its heading). The phone has no "Go to": its steppers are the action.
+
+**Multi Pass row**: the checkbox and the name are one `<label>` (`.ph-lr-pick` / `.dk-multi-pick`) and the price beside it is its own button, because a button cannot sit
+inside a label. The phone's price chip is `.ph-price` (a button; the "last seen" mark still sits inside it).
+
+**Harness**: phone (`scripts/screenshot-phone-compare.js`, `@phone`): `compare`, `compare:pick`, `compare:keys`, `compare:last-seen`; desktop
+(`scripts/screenshot-desktop.js`): `desk:compare`, `desk:compare-pick`, `desk:compare-go`. They assert semantics, focus, the cheapest/viewing rows, picks reaching
+`getAppState()` / `markDirty` / the totals, Tab trap, Escape / Done / scrim, and the hints and chip. In `DUMP_VARIANTS` (also `compare@phone#main-street`, `desk:compare#main-street`).
+
 ## Saved-trip versions
 
 Trips are key/value rows in a Google Sheet tab. `getAppState()` / `blankAppState()` write `stateVersion: 2` (`STATE_VERSION` in
@@ -247,6 +292,10 @@ Three light themes, picked per device (localStorage `theme`): `castle` (default)
 | `js/planner/phone-load.js` | Plan agenda loading/error state (`phoneLoad`, `setPhoneLoading` / `setPhoneLoadResult` / `setPhoneLoadError`), skeleton, banners, events-note retry |
 | `js/planner/phone-unsaved.js` | Phone save-failed toast and unsaved-changes bottom sheet (`showPhoneUnsavedSheet`; opened by `promptUnsavedSwitch` in `sheets-ui.js`) |
 | `js/planner/phone-settings.js` | Phone trip settings sheet (opened from the summary card) and Trips-tab theme picker; writes through the existing setters (`setTravelers`, `toggleParkFilter`, `setPremierPass`, `setCruiseEnabled`, `onTripDatesChange` + `load()`) |
+| `js/planner/price-model.js` | Pure price-by-day rules: `priceByDay` (a ride's or park's Multi Pass price per trip day, cheapest day(s), no-price/closed days, trip total), `cheapestByRide`, `rideHint`, `cheapestLlDay` (Node-testable) |
+| `js/planner/price-render.js` | Pure HTML strings for the price-by-day dialog (`priceCompareHtml`); escapes all text (Node-testable) |
+| `js/planner/price-compare.js` | Price-by-day dialog DOM side (phone sheet / desktop popover): `openPriceCompare`, `closePriceCompare`; picks use `setLlspRiders` / `setLlmpIncluded` |
+| `js/planner/dialog-focus.js` | `dialogFocusable` / `trapDialogTab`: the Tab trap shared by the settings dialogs and price-by-day |
 | `css/theme.css` | `--c-*` colour roles for the three themes (`castle` default, `main-street`, `park-day`); linked first |
 | `js/app/theme.js` | `THEMES`, `resolveTheme`, `setTheme` (Node-testable); `index.html`'s head script sets `data-theme` before paint from a copy of this list |
 | `tests/theme.test.js` | Themes define the same roles, WCAG contrast of text pairs, head-script list matches `THEMES`, `resolveTheme`/`setTheme` |
@@ -255,4 +304,4 @@ Three light themes, picked per device (localStorage `theme`): `castle` (default)
 
 | File | Owns |
 |---|---|
-| `css/*.css` | All styling, linked in `index.html` in cascade order: `theme` (colour-role variables, first), `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar, header top row), `sheets` (Sheets panel, unsaved/rename banners), `trips` (trip selector/name bar, New Trip modal), `dining`, `signin`, `phone` (phone shell, under 1000px), `phone-agenda` (phone Plan agenda), `switch` (settings switches, shared), `switch` (settings switches, shared), `phone-settings` (settings sheet, theme picker), `desk` (desktop Layout 2, 1000px+), `desk-settings` (desktop settings panel), `phone-feedback` (skeleton, error banners, toast, unsaved sheet) |
+| `css/*.css` | All styling, linked in `index.html` in cascade order: `theme` (colour-role variables, first), `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar, header top row), `sheets` (Sheets panel, unsaved/rename banners), `trips` (trip selector/name bar, New Trip modal), `dining`, `signin`, `phone` (phone shell, under 1000px), `phone-agenda` (phone Plan agenda), `switch` (settings switches, shared), `switch` (settings switches, shared), `phone-settings` (settings sheet, theme picker), `desk` (desktop Layout 2, 1000px+), `desk-settings` (desktop settings panel), `phone-feedback` (skeleton, error banners, toast, unsaved sheet), `price-compare` (price-by-day sheet / popover, linked last) |

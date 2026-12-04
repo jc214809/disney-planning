@@ -127,3 +127,13 @@ test('the cruise line appears only when the cruise is on; empty lines say so', (
   assert.equal(withCruise.at(-1).key, 'cruise');
   assert.equal(withCruise.at(-1).sub, 'Disney Wish');
 });
+
+test('the trip\'s cheapest LL day gets a "Cheapest LL day" chip that survives the card\'s chip cap', () => {
+  const [d1, d2] = sampleDays();
+  const plain = m.deskDayCard(d2, '2026-12-22', '2026-12-22');
+  assert.ok(!plain.chips.some(c => c.name === 'Cheapest LL day'));
+  const card = m.deskDayCard(d2, '2026-12-22', '2026-12-22', d2.date);
+  assert.deepEqual(card.chips.map(c => [c.name, c.kind]), [['Christmas Eve', 'inc'], ['Cheapest LL day', 'inc']]);
+  assert.equal(card.more, 2);
+  assert.ok(!m.deskDayCard(d1, '2026-12-22', '2026-12-22', d2.date).chips.some(c => c.name === 'Cheapest LL day'));
+});

@@ -19,7 +19,7 @@ Read before changing that area.
 
 | Note | Read before |
 |---|---|
-| `docs/dev/redesign.md` | Changing the redesign UI (themes, colour roles, `css/theme.css`, the phone layout and Plan agenda, the desktop week strip + day detail); has the full file rows and stylesheet list |
+| `docs/dev/redesign.md` | Changing the redesign UI (themes, colour roles, `css/theme.css`, the phone layout and Plan agenda, the desktop week strip + day detail, price by day); has the full file rows and stylesheet list |
 | `docs/dev/sheets.md` | Changing Google Sheets sync, trips or saved-trip state (full `js/sheets/` rows) |
 | `docs/dev/screenshot-harness.md` | Changing `scripts/screenshot*.js`, or running a visual check / before-after dump (states, variants, dump contents, assertion states) |
 
@@ -43,6 +43,7 @@ Read before changing that area.
 | `js/planner/planner-data.js` | Pure themeparks.wiki schedule-response processing (`processParkSchedules`), Node-testable; loaded before `api.js` |
 | `js/planner/agenda-model.js`, `phone-render.js`, `phone.js` | Phone agenda: model, HTML strings, DOM side |
 | `js/planner/desk-model.js`, `desk-render.js`, `desk.js` | Desktop Layout 2: model, HTML strings, DOM side |
+| `js/planner/price-model.js`, `price-render.js`, `price-compare.js`, `dialog-focus.js` | Price by day: model, HTML strings, dialog DOM side, shared Tab trap |
 | `js/planner/settings-controller.js`, `desk-settings.js`, `settings-model.js`, `phone-settings.js` | Settings (phone sheet, desktop panel), theme picker |
 | `js/planner/feedback-model.js`, `phone-load.js`, `phone-unsaved.js` | Phone loading/error/unsaved states |
 | `js/sheets/trip-sort.js` | Pure trip-tab naming/dating, default-tab choice and year-grouped dropdown ordering (Node-testable) |

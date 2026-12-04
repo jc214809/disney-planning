@@ -151,6 +151,7 @@ const AGENDA_CLICKS = {
   'retry-events': () => retryEvents(),
   'toggle-park': toggleParkRow,
   riders: ridersClick,
+  compare: btn => openPriceCompare(btn), // price-compare.js: the price-by-day sheet
 };
 
 function onAgendaClick(e) {

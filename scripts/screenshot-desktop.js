@@ -6,6 +6,10 @@
 //   desk:week        an 8-day trip: asserts only five day cards show, paging selects the first day of the next page, and the ends disable
 //   desk:pick        picks (a stepper to its cap, a Multi Pass, the same-day exclusion) on the desktop view; asserts getAppState(), markDirty
 //                    and that the budget column, cost bar and phone summary card all show the same total
+//   desk:compare     the day-detail Seven Dwarfs price opened: the price-by-day popover beside it (dialog semantics, focus, scrim), the per-ride "Fri $15 cheapest"
+//                    hints and the "Cheapest LL day" chip on the week strip (step 6)
+//   desk:compare-pick  steppers / Multi Pass boxes in the popover go through setLlspRiders / setLlmpIncluded (state, markDirty, totals, focus kept)
+//   desk:compare-go  "Go to Fri 25" selects that day; the popover's Tab trap, Escape and scrim close
 //   desk:line        a budget line opens the existing budget panel at its field
 //   desk:empty       before any trip is loaded: the empty state offers "Pick your dates"
 //   desk:settings    the settings panel open (a signed-in trip, so the name field shows); asserts focus moved into it, dialog semantics, fields
@@ -137,6 +141,91 @@ async function controlsCheck(page) {
   }, before);
 }
 
+// ── Price by day (step 6) ───────────────────────────────────────────────────────
+const DESK_DWARFS = '.dk-park[data-park="mk"] .dk-price[data-name="Seven Dwarfs Mine Train"]';
+
+async function openPopover(page, chip = DESK_DWARFS) {
+  await page.click(chip);
+  await page.waitForSelector('.pc:not([hidden])');
+}
+
+async function popoverCheck(page) {
+  return page.evaluate(() => {
+    const el = document.querySelector('.pc');
+    const r = el.getBoundingClientRect();
+    const chip = document.querySelector('.dk-park[data-park="mk"] .dk-price[data-name="Seven Dwarfs Mine Train"]').getBoundingClientRect();
+    return {
+      role: el.getAttribute('role'), modal: el.getAttribute('aria-modal'), label: el.getAttribute('aria-label'), focus: document.activeElement.classList.contains('pc-title'),
+      popup: document.querySelector('.dk-price').getAttribute('aria-haspopup'), tag: document.querySelector('.dk-price').tagName, slot: document.querySelector('.dk-price').dataset.slot,
+      side: el.dataset.side, besideChip: r.left >= chip.right && Math.abs(r.width - 480) < 2, inView: r.top >= 0 && r.bottom <= window.innerHeight && r.right <= window.innerWidth,
+      scrim: !document.querySelector('.pc-backdrop').hidden, rows: el.querySelectorAll('.pc-row').length, cheapest: el.querySelector('.pc-row.is-cheapest')?.dataset.date,
+      viewing: el.querySelector('.pc-row.is-viewing')?.dataset.date, banner: el.querySelector('.pc-banner').textContent, go: el.querySelector('.pc-go')?.textContent,
+      goShown: !!el.querySelector('.pc-go') && getComputedStyle(el.querySelector('.pc-go')).display !== 'none', total: el.querySelector('.pc-total b').textContent,
+      hints: [...document.querySelectorAll('.dk-park[data-park="mk"] .dk-hint')].map(h => h.textContent),
+      chips: [...document.querySelectorAll('.dk-card')].map(c => [c.dataset.date, c.textContent.includes('Cheapest LL day')]),
+      greenPrices: document.querySelectorAll('.dk-price.is-cheapest').length,
+    };
+  });
+}
+
+async function popoverPickCheck(page) {
+  await page.evaluate(() => {
+    window.dirtyCalls = 0;
+    const original = markDirty;
+    window.markDirty = () => { window.dirtyCalls++; original(); };
+  });
+  const before = await page.evaluate(() => document.getElementById('cs-total-val').textContent);
+  await openPopover(page);
+  const plus = '.pc [data-act="riders"][data-key$="2026-12-25"][data-delta="1"]';
+  await page.click(plus);
+  await page.click(plus); // 2 travelers: the cap
+  await page.click('.pc [data-act="riders"][data-key$="2026-12-25"][data-delta="-1"]');
+  const single = await page.evaluate(() => ({
+    riders: Object.fromEntries(getAppState().llspRiders), dirty: window.dirtyCalls, total: document.querySelector('.pc-total b').textContent, costBar: document.getElementById('cs-total-val').textContent,
+    deskTotal: document.querySelector('.dk-total').textContent, phoneTotal: document.querySelector('.phone-summary .ps-total').textContent,
+    card: document.querySelector('.dk-card[data-date="2026-12-25"] .dk-card-ll').textContent, picked: [...document.querySelectorAll('.pc-row output')].map(o => o.textContent).join(','),
+    focus: document.activeElement.closest('.pc') ? `${document.activeElement.dataset.act}:${document.activeElement.dataset.delta}` : 'outside',
+    day: document.querySelector('.dk-h1').textContent, legacy: document.querySelector('.llsp-riders-select[data-key="Seven Dwarfs Mine Train|2026-12-25"]')?.value,
+  }));
+  await page.keyboard.press('Escape');
+  await openPopover(page, '.dk-park[data-park="mk"] .dk-multi .dk-price');
+  await page.click('.pc [data-act="multi"][data-date="2026-12-24"]');
+  const multi = await page.evaluate(() => ({
+    included: Object.fromEntries(getAppState().llmpIncluded), total: document.querySelector('.pc-total b').textContent, title: document.querySelector('.pc-title').textContent,
+    boxes: [...document.querySelectorAll('.pc [data-act="multi"]')].map(b => b.checked).join(','), legacy: document.querySelector('.llmp-include-check[data-key="Magic Kingdom|2026-12-24"]')?.checked,
+    focus: document.activeElement.dataset.date,
+  }));
+  return { before, single, multi };
+}
+
+// Whether the popover is closed, the scrim gone and focus is back on the Seven Dwarfs price button (of the selected day).
+const popoverClosed = page => page.evaluate(() => {
+  const a = document.activeElement;
+  return { hidden: document.querySelector('.pc').hidden, scrimHidden: document.querySelector('.pc-backdrop').hidden, onChip: a.dataset.act === 'compare' && a.dataset.name === 'Seven Dwarfs Mine Train' };
+});
+
+async function popoverGoCheck(page) {
+  await openPopover(page);
+  await page.click('.pc-go');
+  const go = await page.evaluate(() => ({
+    hidden: document.querySelector('.pc').hidden, selected: document.querySelector('.dk-card[aria-pressed="true"]')?.dataset.date, heading: document.querySelector('.dk-h1').textContent,
+    focusHeading: document.activeElement.classList.contains('dk-h1'), green: document.querySelector('.dk-park[data-park="mk"] .dk-price[data-name="Seven Dwarfs Mine Train"]').classList.contains('is-cheapest'),
+    hints: document.querySelectorAll('.dk-park[data-park="mk"] .dk-hint').length, sub: document.querySelector('.dk-sub').textContent,
+  }));
+  await openPopover(page); // now on Fri: nothing cheaper to go to
+  const onCheapest = await page.evaluate(() => ({ go: !!document.querySelector('.pc-go'), viewing: document.querySelector('.pc-row.is-viewing')?.dataset.date }));
+  await page.keyboard.press('Shift+Tab');
+  const wrapLast = await page.evaluate(() => document.activeElement.textContent);
+  await page.keyboard.press('Tab');
+  const wrapFirst = await page.evaluate(() => document.activeElement.getAttribute('aria-label'));
+  await page.keyboard.press('Escape');
+  const escape = await popoverClosed(page);
+  await openPopover(page);
+  await page.mouse.click(10, 10); // the scrim
+  const scrim = await popoverClosed(page);
+  return { go, onCheapest, wrapLast, wrapFirst, escape, scrim };
+}
+
 function deskStates({ applyTripFixture }) {
   const states = {
     async desk(page) {
@@ -178,6 +267,46 @@ function deskStates({ applyTripFixture }) {
         ['total changed; budget column = cost bar = phone summary', after.deskTotal !== before && after.deskTotal === after.costBar && after.costBar === after.phoneTotal],
         ['heading and card show the LL total', /Lightning Lane \$\d+/.test(after.sub) && /^LL \$\d+/.test(after.cardLl)], ['Lightning Lane line is non-zero', after.llLine !== '$0'],
         ['focus stays on the multi box that was used', after.focus === 'multi' && after.focusKey === 'EPCOT|2026-12-22'], ['hidden legacy grid control agrees', after.legacyRiders === '2'],
+      ]);
+    },
+    async 'desk:compare'(page) {
+      await loadDeskTrip(page, applyTripFixture);
+      await openPopover(page);
+      const r = await popoverCheck(page);
+      report('the price-by-day popover opens on the day-detail price', [
+        ['the price is a button (hook kept) with aria-haspopup=dialog', r.tag === 'BUTTON' && r.popup === 'dialog' && r.slot === 'price-by-day'],
+        ['dialog, aria-modal and a name that says which ride', r.role === 'dialog' && r.modal === 'true' && r.label === 'Seven Dwarfs Mine Train prices by day'], ['focus moved to the title', r.focus],
+        ['beside the price, 480 wide, fully on screen', r.besideChip && r.inView && r.side === 'right'], ['a scrim behind it', r.scrim], ['one row per trip day', r.rows === 5],
+        ['cheapest day is Fri, the viewed day is Tue', r.cheapest === '2026-12-25' && r.viewing === '2026-12-22'],
+        ['banner names the cheapest day and the saving', r.banner.startsWith('Cheapest: Fri Dec 25, $15. $2 less than Tue.')], ['"Go to Fri 25" is offered', r.goShown && r.go === 'Go to Fri 25'],
+        ['trip total = the 2 picked riders on Tue ($17 x 2)', r.total === '$34'],
+        ['each Magic Kingdom ride says where it is cheapest', r.hints.join('|') === 'Fri $15 cheapest|Fri $20 cheapest'],
+        ['only the Fri card has the "Cheapest LL day" chip', r.chips.filter(([, on]) => on).map(([d]) => d).join() === '2026-12-25'], ['no green price on a day that is not the cheapest', r.greenPrices === 0],
+      ]);
+    },
+    async 'desk:compare-pick'(page) {
+      await loadDeskTrip(page, applyTripFixture);
+      const { before, single, multi } = await popoverPickCheck(page);
+      report('picks made in the popover reach the app state', [
+        ['Fri riders = 1 after +, + (cap), -', single.riders['Seven Dwarfs Mine Train|2026-12-25'] === 1], ['the earlier Tue pick is kept', single.riders['Seven Dwarfs Mine Train|2026-12-22'] === 2],
+        ['markDirty once per click (3)', single.dirty === 3], ['popover total = 2 x $17 + $15', single.total === '$49'],
+        ['cost bar changed; budget column, cost bar and phone summary agree', single.costBar !== before && single.deskTotal === single.costBar && single.costBar === single.phoneTotal],
+        ['the Fri card shows its LL total', single.card === 'LL $15'], ['the popover shows the riders per day', single.picked === '2,0,0,1,0'], ['the legacy grid control agrees', single.legacy === '1'],
+        ['focus stayed on the stepper button used', single.focus === 'riders:-1'], ['the selected day did not change', single.day === 'Tuesday, Dec 22'],
+        ['Multi Pass popover: Thu ticked in state and the grid', multi.included['Magic Kingdom|2026-12-24'] === true && multi.legacy === true], ['the Tue Multi Pass pick is kept', multi.included['Magic Kingdom|2026-12-22'] === true],
+        ['boxes show the picks', multi.boxes === 'true,false,true,false,false'], ['Multi Pass total = ($26 + $28) x 2 guests', multi.total === '$108' && multi.title === 'Multi Pass'], ['focus stayed on the box', multi.focus === '2026-12-24'],
+      ]);
+    },
+    async 'desk:compare-go'(page) {
+      await loadDeskTrip(page, applyTripFixture);
+      const r = await popoverGoCheck(page);
+      const all = (...conds) => conds.every(Boolean);
+      report('the popover can jump to the cheapest day and is keyboard friendly', [
+        ['"Go to Fri 25" closes it and selects Fri on the strip', all(r.go.hidden, r.go.selected === '2026-12-25', r.go.heading === 'Friday, Dec 25', r.go.sub.startsWith('Day 4 of 5'))],
+        ['focus moves to the day heading', r.go.focusHeading], ['on the cheapest day the price is green and has no hint', all(r.go.green, r.go.hints === 0)],
+        ['no "Go to" when this day is the cheapest', all(r.onCheapest.go === false, r.onCheapest.viewing === '2026-12-25')],
+        ['Shift+Tab from the title wraps to Done, Tab wraps to Close', all(r.wrapLast === 'Done', r.wrapFirst === 'Close')],
+        ['Escape closes and returns focus to the price', all(r.escape.hidden, r.escape.scrimHidden, r.escape.onChip)], ['a scrim click closes and returns focus', all(r.scrim.hidden, r.scrim.scrimHidden, r.scrim.onChip)],
       ]);
     },
     async 'desk:line'(page) {
@@ -267,6 +396,6 @@ function deskStates({ applyTripFixture }) {
   return states;
 }
 
-const DESK_STATES = ['desk', 'desk:day', 'desk:week', 'desk:pick', 'desk:line', 'desk:empty', 'desk:settings', 'desk:error', 'desk:dates', 'desk:controls', 'desk:theme'];
+const DESK_STATES = ['desk', 'desk:day', 'desk:week', 'desk:pick', 'desk:compare', 'desk:compare-pick', 'desk:compare-go', 'desk:line', 'desk:empty', 'desk:settings', 'desk:error', 'desk:dates', 'desk:controls', 'desk:theme'];
 
 module.exports = { deskStates, DESK_STATES };
