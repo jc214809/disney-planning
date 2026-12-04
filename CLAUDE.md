@@ -34,7 +34,7 @@ Read before changing that area.
 | `js/app/app-state.js` | `getAppState` / `blankAppState` / `applyAppState` (a table of one small apply function per state section) |
 | `js/app/app-init.js` | Initial dates and first render |
 | `js/planner/api.js` | Disney API fetches + special-events JSON (raw.githubusercontent `data` branch) |
-| `js/sheets/sheets-model.js` | Pure Sheets rules: state <-> sheet rows, starter state, error text (Node-testable) |
+| `js/sheets/sheets-model.js` | Pure Sheets rules: state <-> sheet rows, starter state, error text, `STATE_VERSION` + `migrateState` (saved-trip versions: `docs/dev/redesign.md`) (Node-tested) |
 | `js/sheets/sheets-auth.js` | Google OAuth (gapi + GIS) sign-in/out, reconnect, workbook lookup, shared Sheets state |
 | `js/sheets/sheets-data.js` | Dirty flag + unsaved banner, Save, Load, Rename (saves first) |
 | `js/sheets/sheets-trips.js` | Trip dropdowns and name bar, tab list on sign-in, Delete, New Trip modal |

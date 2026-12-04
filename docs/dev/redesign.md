@@ -105,3 +105,22 @@ state on open and every field writes through the path the old control uses.
 
 **Harness** (`@phone`): `settings`, `settings:error`, `settings:dates`, `settings:controls`, `settings:name`, `theme:pick` assert the
 above (the dates state counts `load()` calls; the name state stubs `renameCurrentTab`); `tab:trips` shows the picker.
+
+## Saved-trip versions
+
+Trips are key/value rows in a Google Sheet tab. `getAppState()` / `blankAppState()` write `stateVersion: 2` (`STATE_VERSION` in
+`js/sheets/sheets-model.js`); a tab without the key is v1. `loadFromSheet` applies
+`{ ...blankAppState(), ...migrateState(rowsToState(rows)) }`. `migrateState` (pure, Node-tested) runs the `MIGRATIONS` table: `MIGRATIONS[n]`
+upgrades vN to v(N+1), is pure, and a v2 state comes back deep-equal. `applyAppState` has no section for `stateVersion`, so it ignores it.
+To add a field, add its default to the v1 step (and to `blankAppState`), then a test, then the UI. Theme is NOT trip state (it is per device).
+
+Planned v2 fields (each implemented by its own later PR) and the default a v1 trip gets:
+
+| Field | Default for a v1 trip |
+|---|---|
+| `guests {ages10plus, ages3to9, under3}` | The Mears ages if `mears.enabled` and their sum > 0, else `{ages10plus: travelers, ages3to9: 0, under3: 0}` |
+| `skippedParkDays []` | `[]` |
+| `ticketChildPerDay` | `0` |
+| `otherTransport` | `0` if `mears.enabled`, else the old `transport` |
+| `llppIncluded []` | `[]` (Premier picks) |
+| `extras []` (`{id, kind: 'event' \| 'custom', name, date?, amount}`) | `[]` |

@@ -19,7 +19,7 @@ const phoneGlobals = { renderPhoneAgenda: 'readonly', renderPhoneSummary: 'reado
 const sheetsGlobals = { markDirty: 'readonly', refreshSheetsTabName: 'readonly' };
 const sheetsModelGlobals = {
   OFF_SITE_RESORT: 'readonly', stateToRows: 'readonly', rowsToState: 'readonly', staleRowsRange: 'readonly',
-  starterState: 'readonly', sheetsErrorMessage: 'readonly',
+  starterState: 'readonly', sheetsErrorMessage: 'readonly', migrateState: 'readonly',
 };
 const tripSortGlobals = {
   tripStartDate: 'readonly', tripStartDates: 'readonly', formatTripDates: 'readonly',
@@ -64,7 +64,7 @@ export default [
   scriptFile('js/budget/budget-costs.js', { module: 'writable' }),
   scriptFile('js/planner/calendar.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('PARK_ICONS', 'activeParkFilters', 'budget', 'escAttr', 'formatTime', 'hotelTierOnDate', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'localDate', 'recalcTotals', 'showPremierPass'), ...phoneGlobals }),
   scriptFile('js/budget/budget-events.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('addDining', 'addHotel', 'budget', 'diningData', 'diningFilter', 'diningMealPrice', 'diningSubtotal', 'fmtMoney', 'hotelEffectiveRate', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'recalcTotals', 'removeDining', 'removeHotel', 'renderDining', 'renderHotels', 'renderPlanner', 'updateHotelNoteInPlace', 'updateResortTier') }),
-  scriptFile('js/app/app-state.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('activeParkFilters', 'applyMearsToTransport', 'budget', 'llmpIncluded', 'llspRiders', 'load', 'nextDiningId', 'nextHotelId', 'recalcTotals', 'renderDining', 'renderHotels', 'showPremierPass', 'syncMearsWayBtns', 'updateCruiseNote', 'updateResortTier') }),
+  scriptFile('js/app/app-state.js', { ...apiGlobals, ...sheetsGlobals, STATE_VERSION: 'readonly', ...fromApp('activeParkFilters', 'applyMearsToTransport', 'budget', 'llmpIncluded', 'llspRiders', 'load', 'nextDiningId', 'nextHotelId', 'recalcTotals', 'renderDining', 'renderHotels', 'showPremierPass', 'syncMearsWayBtns', 'updateCruiseNote', 'updateResortTier') }),
   scriptFile('js/app/app-init.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('recalcTotals') }),
   // sheets.js was split by area (docs/CODE-HEALTH-PLAN.md 2e); each file declares the names it takes from the others.
   scriptFile('js/sheets/sheets-model.js', { module: 'writable' }),

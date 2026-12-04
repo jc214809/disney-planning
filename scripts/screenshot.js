@@ -118,6 +118,7 @@ async function loadRange(page, start, end) {
 // The LL keys match the rides/parks in the live Sep 5-9 2026 schedule the events states already load.
 const TRIP_FIXTURES = {
   rich: {
+    stateVersion: 2,
     startDate: '2026-09-05', endDate: '2026-09-09',
     travelers: 4, flights: 350, flightsMode: 'person', arriveAt: '2026-09-05T10:30', departAt: '2026-09-09T18:00',
     transport: 0, annualPass: false, ticketPerPersonPerDay: 120,
@@ -139,6 +140,7 @@ const TRIP_FIXTURES = {
     llmpIncluded: [['Magic Kingdom|2026-09-05', true], ['Magic Kingdom|2026-09-06', false], ['EPCOT|2026-09-06', true]],
   },
   pass: {
+    stateVersion: 2,
     startDate: '2026-09-06', endDate: '2026-09-08',
     travelers: 2, flights: 700, flightsMode: 'total', arriveAt: '', departAt: '',
     transport: 85, annualPass: true, ticketPerPersonPerDay: 0,
