@@ -1,0 +1,47 @@
+// Viewport and theme variants for scripts/screenshot.js (dev-only).
+//
+// A state name may carry suffixes: `<state>[@<viewport>][#<theme>]`, e.g. `full@phone`, `budget@tablet#park-day`.
+//   @phone 390x844, @tablet 820x1180, @desktop 1280x900 (the default when there is no suffix)
+//   #castle | #main-street | #park-day sets localStorage `theme` before the app loads (what the <head> script reads).
+//   A THEME=<name> env var is the default theme for every run; a #theme suffix overrides it. Neither does anything visible until
+//   the app reads `theme`.
+// Output files keep the full name, with ':' mapped to '-' as before: `full@phone.png`, `sheets-signin@phone.sheets.html`.
+
+const VIEWPORTS = {
+  phone: { width: 390, height: 844 },
+  tablet: { width: 820, height: 1180 },
+  desktop: { width: 1280, height: 900 },
+};
+const THEMES = ['castle', 'main-street', 'park-day'];
+
+// Entries the default --dump runs in addition to every plain state. Keep this small: each is its own Chromium process.
+const DUMP_VARIANTS = [
+  'full@phone', 'budget@phone', 'trip-state@phone', 'sheets:signin@phone',
+  'full#castle', 'full#main-street', 'full#park-day',
+];
+
+// 'budget@phone#park-day' -> { state: 'budget', viewport: {width, height}, theme: 'park-day' }; throws on an unknown viewport or theme.
+function parseName(name) {
+  const match = /^([^@#]+)(?:@([^@#]+))?(?:#([^@#]+))?$/.exec(name);
+  if (!match) throw new Error(`Bad state name "${name}" (expected <state>[@viewport][#theme])`);
+  const [, state, viewportName = 'desktop', suffixTheme] = match;
+  const theme = suffixTheme || process.env.THEME || null;
+  if (!VIEWPORTS[viewportName]) throw new Error(`Unknown viewport "${viewportName}". Available: ${Object.keys(VIEWPORTS).join(', ')}`);
+  if (theme && !THEMES.includes(theme)) throw new Error(`Unknown theme "${theme}". Available: ${THEMES.join(', ')}`);
+  return { state, viewport: VIEWPORTS[viewportName], theme };
+}
+
+// Base name of the files a dump writes for this entry (no extension).
+function fileBase(name) {
+  return name.replace(':', '-');
+}
+
+// Sets localStorage `theme` before any page script runs.
+async function applyTheme(page, theme) {
+  if (!theme) return;
+  await page.addInitScript((value) => {
+    try { localStorage.setItem('theme', value); } catch { /* storage blocked: the app falls back to its default */ }
+  }, theme);
+}
+
+module.exports = { VIEWPORTS, THEMES, DUMP_VARIANTS, parseName, fileBase, applyTheme };

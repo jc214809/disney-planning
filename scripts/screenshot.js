@@ -4,7 +4,10 @@
 // screenshot. Not part of the app — see README "Front-end verification".
 //
 // Usage:
-//   node scripts/screenshot.js <state> [outfile]
+//   node scripts/screenshot.js <state>[@viewport][#theme] [outfile]   e.g. full@phone, budget@tablet#park-day
+//   (viewports phone 390x844 / tablet 820x1180 / desktop 1280x900 (default); themes castle / main-street / park-day, also THEME=<name>;
+//   see scripts/screenshot-variants.js. The default --dump adds full@phone, budget@phone, trip-state@phone, sheets:signin@phone and
+//   full#castle / full#main-street / full#park-day; DUMP_ONLY takes any suffixed name.)
 //
 // States:
 //   full                 full page, panel closed
@@ -54,6 +57,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const { SHEETS_STATES, installFake, collectSheets } = require('./sheets-fake');
+const { DUMP_VARIANTS, parseName, fileBase, applyTheme } = require('./screenshot-variants');
 
 const PORT = 8765;
 // Assertion state whose dump records only its console result: stale-load stubs the schedule API with its own delays, and its
@@ -404,12 +408,13 @@ async function settleState(page, state) {
   if (state.sheets) await page.waitForTimeout(300);
 }
 
-async function openPageOnce(browser, { fixedClock, state }) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+async function openPageOnce(browser, { fixedClock, state, viewport, theme }) {
+  const page = await browser.newPage({ viewport });
   const failed = [];
   page.on('requestfailed', (req) => { if (req.url().startsWith(new URL(BASE_URL).origin)) failed.push(req.url()); });
   await stubNetwork(page); // before installFake, whose own routes (registered later) take precedence
   if (STATES[state]?.sheets) await installFake(page, STATES[state].sheets); // gapi/GIS replaced by an in-memory fake
+  await applyTheme(page, theme); // before goto: the app's <head> script reads localStorage `theme`
   if (fixedClock) await page.clock.setFixedTime(DUMP_NOW); // `new Date()` in the app must not vary between dumps
   await page.goto(BASE_URL);
   await settlePage(page, STATES[state] || {});
@@ -421,12 +426,12 @@ async function openPageOnce(browser, { fixedClock, state }) {
 // beyond the network data above; a page whose own-origin request failed is discarded, with its whole Chromium process (a retry in
 // the same process rendered text slightly differently), and opened again in a new one. Every state gets its own process: text
 // anti-aliasing in a screenshot depended on which pages the same browser had already rendered. Returns { browser, page }.
-async function openPage({ fixedClock = false, state = '' } = {}) {
+async function openPage({ fixedClock = false, state = '', viewport, theme = null } = {}) {
   const attempts = 5;
   for (let attempt = 1; attempt <= attempts; attempt++) {
     const browser = await chromium.launch({ args: CHROMIUM_ARGS });
     try {
-      const { page, failed } = await openPageOnce(browser, { fixedClock, state });
+      const { page, failed } = await openPageOnce(browser, { fixedClock, state, viewport, theme });
       if (!failed.length) return { browser, page };
       console.warn(`Page load attempt ${attempt} failed requests: ${failed.join(', ')}`);
     } catch (err) {
@@ -495,8 +500,9 @@ async function captureConsole(fn) {
 }
 
 // Dumps one state from a freshly opened page; returns what it wrote, for the progress line.
-async function dumpState(page, dir, state) {
-  const name = state.replace(':', '-');
+async function dumpState(page, dir, entry) {
+  const { state } = parseName(entry);
+  const name = fileBase(entry);
   if (DUMP_RESULT_ONLY.has(state)) {
     const lines = await captureConsole(async () => { await STATES[state](page); await settleState(page, STATES[state]); });
     fs.writeFileSync(path.join(dir, `${name}.result.txt`), lines.join('\n') + '\n');
@@ -517,11 +523,14 @@ async function dumpState(page, dir, state) {
 
 async function dumpAll(dir) {
   fs.mkdirSync(dir, { recursive: true });
-  const only = process.env.DUMP_ONLY ? process.env.DUMP_ONLY.split(',') : null; // e.g. DUMP_ONLY=budget,budget:cruise dumps just those
-  for (const state of Object.keys(STATES).filter((s) => !only || only.includes(s))) {
-    const { browser, page } = await openPage({ fixedClock: true, state });
+  // e.g. DUMP_ONLY=budget,budget:cruise,full@phone dumps just those (any state name, with optional @viewport / #theme suffix)
+  const entries = process.env.DUMP_ONLY ? process.env.DUMP_ONLY.split(',') : [...Object.keys(STATES), ...DUMP_VARIANTS];
+  for (const entry of entries) {
+    const { state, viewport, theme } = parseName(entry);
+    if (!STATES[state]) throw new Error(`Unknown state "${state}"`);
+    const { browser, page } = await openPage({ fixedClock: true, state, viewport, theme });
     try {
-      console.log(`Dumped ${state}${await dumpState(page, dir, state)}`);
+      console.log(`Dumped ${entry}${await dumpState(page, dir, entry)}`);
     } finally {
       await browser.close();
     }
@@ -541,14 +550,15 @@ async function main() {
     return;
   }
 
-  const [state = 'full', outfile = `${state.replace(':', '-')}.png`] = args;
+  const [entry = 'full', outfile = `${fileBase(entry)}.png`] = args;
+  const { state, viewport, theme } = parseName(entry);
 
   if (!STATES[state]) {
     console.error(`Unknown state "${state}". Available: ${Object.keys(STATES).join(', ')}`);
     process.exit(1);
   }
 
-  const { browser, page } = await openPage({ state });
+  const { browser, page } = await openPage({ state, viewport, theme });
   try {
     await STATES[state](page);
     await settleState(page, STATES[state]);
