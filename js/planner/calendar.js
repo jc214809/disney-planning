@@ -6,6 +6,7 @@ function renderPlanner(data) {
   const dates = Object.keys(data).sort();
   if (!dates.length) {
     planner.innerHTML = '<div class="empty-state">No data found for these dates.</div>';
+    renderPhoneAgenda(data);
     recalcTotals();
     return;
   }
@@ -186,6 +187,7 @@ function renderPlanner(data) {
       ${parkGroups}
     </div>`;
 
+  renderPhoneAgenda(data);
   recalcTotals();
 }
 
@@ -210,6 +212,7 @@ async function load() {
   if (start > end)    { setStatus('Start date must be before end date.', true); return; }
   setStatus('Loading park data…');
   document.getElementById('planner').innerHTML = '';
+  setPhoneAgendaBusy(true);
   try {
     // Wait for events JSON so it can't lose a race with the schedule fetch
     const [data] = await Promise.all([loadPlannerData(start, end), specialEventsReady]);
@@ -224,6 +227,7 @@ async function load() {
     setStatus('');
   } catch (err) {
     if (seq !== loadSeq) return;
+    setPhoneAgendaBusy(false);
     setStatus(`Error loading data: ${err.message}`, true);
   }
 }

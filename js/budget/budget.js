@@ -267,4 +267,5 @@ function recalcTotals() {
   const costs = computeCosts(budget, days, { riders: llspRiders, included: llmpIncluded, plannerData: lastPlannerData });
   renderCostBar(costs);
   renderTicketNote(budget.travelers, days);
+  renderPhoneSummary(costs);
 }

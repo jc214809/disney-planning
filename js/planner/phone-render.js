@@ -1,0 +1,106 @@
+/**
+ * HTML for the phone Plan agenda, built from the model in agenda-model.js. Pure strings (no DOM), so it is Node-testable.
+ * Loaded before phone.js, which puts the result into the page and handles the clicks (data-act attributes below).
+ * Park colours are role colours (css/phone.css maps each data-park slug), never literals.
+ */
+
+const escHtml = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+const CHEVRON = '<svg class="ph-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
+function stepperHtml(item, max) {
+  const n = escHtml(item.name);
+  const btn = (delta, label, glyph, disabled) =>
+    `<button type="button" data-act="riders" data-key="${escHtml(item.key)}" data-delta="${delta}" aria-label="${label} riders for ${n}"${disabled ? ' disabled' : ''}>${glyph}</button>`;
+  return `<span class="ph-step" role="group" aria-label="Riders for ${n}">${btn(-1, 'Fewer', '−', item.riders <= 0)}`
+    + `<output>${item.riders}</output>${btn(1, 'More', '+', item.riders >= max)}</span>`;
+}
+
+// A Single Pass ride. The price is plain text for now; the price-by-day sheet (step 6) turns it into a button.
+function singleHtml(item, max) {
+  const price = item.price || '—';
+  return `<div class="ph-lr${item.available ? '' : ' is-sold-out'}">`
+    + `<span class="ph-lr-name">${escHtml(item.name)}${item.available ? '' : '<small>Sold out</small>'}</span>`
+    + `<span class="ph-price" aria-label="${escHtml(`${item.name}: ${price}`)}">${escHtml(price)}</span>${stepperHtml(item, max)}</div>`;
+}
+
+function multiHtml(multi, travelers) {
+  const price = multi.price ? `${escHtml(multi.price)} × ${travelers}` : '—';
+  return `<label class="ph-lr${multi.available ? '' : ' is-sold-out'}">`
+    + `<input type="checkbox" data-act="multi" data-key="${escHtml(multi.key)}" data-date="${escHtml(multi.date)}"${multi.included ? ' checked' : ''}>`
+    + `<span class="ph-lr-name">Multi Pass${multi.available ? '' : '<small>Sold out</small>'}</span><span class="ph-sub">${price}</span></label>`;
+}
+
+function premierHtml(p) {
+  return `<div class="ph-lr"><span class="ph-lr-name">Premier Pass${p.available ? '' : '<small>Sold out</small>'}</span><span class="ph-sub">${escHtml(p.price || '—')}</span></div>`;
+}
+
+function parkBodyHtml(park, ctx) {
+  const rows = park.singles.map(s => singleHtml(s, ctx.travelers)).join('')
+    + (park.multi ? multiHtml(park.multi, ctx.travelers) : '')
+    + park.premier.map(premierHtml).join('');
+  return `<div class="ph-ll"${ctx.isOpen(park) ? '' : ' hidden'}>${rows}</div>`;
+}
+
+// One park: its hours and notes, and (when it has Lightning Lane data) a row that expands to the picks.
+function parkHtml(park, ctx) {
+  const sub = [park.hours, ...park.notes].map(escHtml).join(' · ');
+  const text = `<span class="ph-dot"></span><span class="ph-ptext"><span class="ph-pn">${escHtml(park.name)}</span><span class="ph-ph">${sub}</span></span>`;
+  if (!park.hasLl) return `<section class="ph-park" data-park="${park.slug}"><div class="ph-prow">${text}</div></section>`;
+  const chip = park.chip ? `<span class="ph-chip">${escHtml(park.chip)}</span>` : '';
+  const open = ctx.isOpen(park);
+  return `<section class="ph-park" data-park="${park.slug}">`
+    + `<button type="button" class="ph-prow" data-act="toggle-park" data-pkey="${escHtml(ctx.parkKey(park))}" aria-expanded="${open}">${text}${chip}${CHEVRON}</button>`
+    + `${parkBodyHtml(park, ctx)}</section>`;
+}
+
+function featuredHtml(ev, isToday) {
+  const where = ev.park ? ` · ${escHtml(ev.park.toUpperCase())}` : '';
+  return `<section class="ph-feature" aria-label="Featured event"><span class="ph-feature-text">`
+    + `<span class="ph-eyebrow">${isToday ? 'TONIGHT' : 'EVENT'}${where}</span><span class="ph-feature-name">${escHtml(ev.name)}</span>`
+    + `${ev.price ? `<span class="ph-feature-price">${escHtml(ev.price)}</span>` : ''}</span>`
+    // "Add to budget" arrives with Events & extras (step 10); the card has no button until then.
+    + '</section>';
+}
+
+function ticketedHtml(ev) {
+  const where = ev.park ? ` · ${escHtml(ev.park)}` : '';
+  return `<div class="ph-event"><span>${escHtml(ev.name)}${where}</span>${ev.price ? `<span class="ph-event-price">${escHtml(ev.price)}</span>` : ''}</div>`;
+}
+
+const noteHtml = n => `<div class="ph-note">${escHtml(n.name)}${n.detail ? ` · ${escHtml(n.detail)}` : ''}</div>`;
+
+function dayHtml(day, ctx) {
+  const sub = `Day ${day.number}${day.llTotal > 0 ? ` · LL ${fmtMoneyText(day.llTotal)}` : ''}`;
+  const parks = day.parks.length
+    ? `<div class="ph-parks">${day.parks.map(p => parkHtml(p, ctx)).join('')}</div>`
+    : '<p class="ph-none">No park hours for this day.</p>';
+  return `<section class="ph-day" data-date="${escHtml(day.date)}"><h2 class="ph-dh"><b>${escHtml(day.heading)}</b><span>${escHtml(sub)}</span></h2>`
+    + `${day.featured ? featuredHtml(day.featured, day.date === ctx.today) : ''}${day.ticketed.map(ticketedHtml).join('')}${parks}`
+    + `${day.notes.map(noteHtml).join('')}</section>`;
+}
+
+const fmtMoneyText = n => `$${Math.round(n).toLocaleString('en-US')}`;
+
+/**
+ * ctx: { travelers, today ('YYYY-MM-DD'), isOpen(park) -> bool, parkKey(park) -> string }
+ */
+function agendaHtml(days, ctx) {
+  return days.map(d => dayHtml(d, { ...ctx, isOpen: p => ctx.isOpen(d, p), parkKey: p => `${d.date}|${p.name}` })).join('');
+}
+
+// Shown when no trip is loaded yet (signed out, or before the first load).
+function emptyAgendaHtml() {
+  return '<div class="ph-empty"><h2>No trip loaded yet</h2>'
+    + '<p>Sign in and open a trip on the Trips tab to see park hours, Lightning Lane prices and events day by day.</p>'
+    + '<button type="button" class="ph-empty-btn" data-act="goto-trips">Go to Trips</button></div>';
+}
+
+// Shown when a load found no days at all.
+function noDataHtml() {
+  return '<div class="ph-empty"><h2>No data found</h2><p>No park data came back for these dates. Try different dates on the Trips tab.</p></div>';
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { escHtml, agendaHtml, emptyAgendaHtml, noDataHtml, fmtMoneyText };
+}

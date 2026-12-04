@@ -24,6 +24,7 @@
 //                           save, load, switch, rename, delete, new trip and their error paths
 //   trip-state              applies a rich saved-trip fixture (every getAppState field: overlapping hotels, dining, cruise,
 //                           Mears, Premier Pass, park filters, LL riders/included) once, waits for the load, budget panel open
+//   plan, plan:scrolled, plan:pick, tab:budget, tab:trips   phone-layout states (use with @phone; see scripts/screenshot-phone.js)
 //   trip-state:pass         a second fixture (annual pass, total-rate hotel, legacy hotel/dining fields, Mears off, no cruise)
 //   budget-interactions    trip-state, then drives the budget listeners (hotel resort/rate/dates, dining restaurant/meal/party/prices,
 //                           Single Pass riders, Multi Pass include with same-day exclusion) and leaves the panel open
@@ -46,6 +47,7 @@
 //   page waits for dining data, events and fonts before the state runs and for any planner load after it, and animations are off,
 //   so two dumps of identical code (same EVENTS_JSON) are byte-identical, screenshots included.
 //
+// Set VIEWPORT_ONLY=1 to capture only the viewport instead of the full page (phone states: the fixed tab bar lands at the bottom).
 // Set DUMP_ONLY=state1,state2 to dump just those states. Each state runs in its own Chromium process.
 // Set EVENTS_JSON=<file> to serve that file instead of the published events-data.json (needed for a reproducible dump; the
 // schedule API is always the built-in fixture).
@@ -58,6 +60,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const { SHEETS_STATES, installFake, collectSheets } = require('./sheets-fake');
 const { DUMP_VARIANTS, parseName, fileBase, applyTheme } = require('./screenshot-variants');
+const { phoneStates, PHONE_STATES } = require('./screenshot-phone');
 
 const PORT = 8765;
 // Assertion state whose dump records only its console result: stale-load stubs the schedule API with its own delays, and its
@@ -152,8 +155,8 @@ const TRIP_FIXTURES = {
   },
 };
 
-async function applyTripFixture(page, name) {
-  await page.evaluate((state) => applyAppState(state), TRIP_FIXTURES[name]);
+async function applyTripFixture(page, nameOrState) {
+  await page.evaluate((state) => applyAppState(state), typeof nameOrState === 'string' ? TRIP_FIXTURES[nameOrState] : nameOrState);
   // applyAppState starts an async planner load; wait for the grid and an empty status line
   await page.waitForFunction(() => document.querySelector('#planner .calendar-grid') && !document.getElementById('status').textContent,
     null, { timeout: 20000 });
@@ -335,6 +338,7 @@ const STATES = {
     });
   },
   ...SHEETS_STATES,
+  ...phoneStates({ applyTripFixture }), // scripts/screenshot-phone.js: run with @phone
 };
 
 // Fixed stand-in for the themeparks.wiki schedule API, so a dump never depends on live hours or prices. Every day of the
@@ -449,7 +453,7 @@ async function stableScreenshot(page, file) {
   const shots = [];
   for (let i = 0; i < 12; i++) {
     if (i) await page.waitForTimeout(100);
-    shots.push(await page.screenshot({ fullPage: true }));
+    shots.push(await page.screenshot({ fullPage: !process.env.VIEWPORT_ONLY })); // VIEWPORT_ONLY=1: just the viewport (the phone's fixed tab bar sits at its bottom)
     const [last, prev, before] = shots.slice().reverse();
     if (prev && last.equals(prev)) return fs.writeFileSync(file, last);
     if (before && last.equals(before)) return fs.writeFileSync(file, Buffer.compare(last, prev) < 0 ? last : prev);
@@ -524,7 +528,7 @@ async function dumpState(page, dir, entry) {
 async function dumpAll(dir) {
   fs.mkdirSync(dir, { recursive: true });
   // e.g. DUMP_ONLY=budget,budget:cruise,full@phone dumps just those (any state name, with optional @viewport / #theme suffix)
-  const entries = process.env.DUMP_ONLY ? process.env.DUMP_ONLY.split(',') : [...Object.keys(STATES), ...DUMP_VARIANTS];
+  const entries = process.env.DUMP_ONLY ? process.env.DUMP_ONLY.split(',') : [...Object.keys(STATES).filter((name) => !PHONE_STATES.includes(name)), ...DUMP_VARIANTS];
   for (const entry of entries) {
     const { state, viewport, theme } = parseName(entry);
     if (!STATES[state]) throw new Error(`Unknown state "${state}"`);

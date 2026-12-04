@@ -1,0 +1,181 @@
+/**
+ * Phone layout (viewport under 1000px): the Plan agenda, the summary card, the bottom tab bar and the tab switching.
+ * See docs/dev/redesign.md. The agenda renders from the same data as the desktop grid (renderPlanner calls renderPhoneAgenda
+ * with it) and reads/writes the same pick maps (llspRiders / llmpIncluded) through setLlspRiders / setLlmpIncluded in
+ * budget-events.js, so a pick made here is what getAppState() saves and what the budget totals use.
+ * The markup is static in index.html (no ids, so the desktop page's per-id dumps do not change); css/phone.css shows it.
+ */
+
+const PHONE_QUERY = '(max-width: 999px)';
+const COLLAPSE_ON = 24;   // scrolled further than this: the summary card collapses to one line
+const COLLAPSE_OFF = 4;   // ...and expands again only back near the top, so it does not flicker at the threshold
+
+let phoneCosts = null;                // last computeCosts result, passed in by recalcTotals
+let summaryCollapsed = false;
+const parkOpen = new Map();           // "date|park" -> user's expand/collapse choice (absent: expanded when it has picks)
+let defaultOpenKey = '';              // the first park with Lightning Lane data in the trip, expanded until the user chooses
+
+const phoneEl = selector => document.querySelector(selector);
+
+function agendaContext() {
+  return {
+    eventsFor: getEventsForDate, riders: llspRiders, included: llmpIncluded, travelers: budget.travelers,
+    tierOnDate: hotelTierOnDate, showPremier: showPremierPass, parks: activeParkFilters, fmtTime: formatTime,
+    today: localDate(new Date()),
+    isOpen: (day, park) => parkOpen.get(`${day.date}|${park.name}`) ?? (park.picks || `${day.date}|${park.name}` === defaultOpenKey),
+  };
+}
+
+function firstLlPark(days) {
+  for (const day of days) {
+    const park = day.parks.find(p => p.hasLl);
+    if (park) return `${day.date}|${park.name}`;
+  }
+  return '';
+}
+
+// Rebuilds the agenda from the loaded planner data (null: nothing loaded yet) and refreshes the summary card.
+function renderPhoneAgenda(data = lastPlannerData) {
+  const el = phoneEl('.phone-agenda');
+  if (!el) return;
+  el.removeAttribute('aria-busy');
+  if (!data) {
+    el.innerHTML = emptyAgendaHtml();
+  } else {
+    const ctx = agendaContext();
+    const days = buildAgenda(data, ctx);
+    defaultOpenKey = firstLlPark(days);
+    el.innerHTML = days.length ? agendaHtml(days, ctx) : noDataHtml();
+  }
+  renderPhoneSummary();
+}
+
+// A load is in flight: dim the stale agenda (the page's status line says "Loading park data…"). Step 4c replaces this.
+function setPhoneAgendaBusy(busy) {
+  const el = phoneEl('.phone-agenda');
+  if (!el) return;
+  if (busy) el.setAttribute('aria-busy', 'true');
+  else el.removeAttribute('aria-busy');
+}
+
+// ── Summary card ──────────────────────────────────────────────────────────────
+function summaryText(root, name, text) {
+  const el = root.querySelector(`.ps-${name}`);
+  if (el) el.textContent = text;
+}
+
+// Countdown and "dates · guests" line; before a trip is loaded the card says so instead of counting down the default dates.
+function summaryWhen() {
+  if (lastPlannerData === null) return { count: { number: '', label: 'No trip loaded', short: '' }, meta: 'Sign in to load a trip' };
+  const start = document.getElementById('start-date').value;
+  const end = document.getElementById('end-date').value;
+  const guests = `${budget.travelers} guest${budget.travelers === 1 ? '' : 's'}`;
+  return { count: countdownInfo(start, end, localDate(new Date())), meta: `${formatTripRange(start, end)} · ${guests}` };
+}
+
+function renderPhoneSummary(costs) {
+  if (costs) phoneCosts = costs;
+  const root = phoneEl('.phone-summary');
+  if (!root) return;
+  const { count, meta } = summaryWhen();
+  const total = fmtMoney(phoneCosts?.total ?? 0);
+  const texts = {
+    name: document.getElementById('trip-name-text')?.textContent.trim() || 'Your trip',
+    number: count.number, label: count.label, short: count.short, meta,
+    total, 'total-short': total, 'per-person': `${fmtMoney(phoneCosts?.perPerson ?? 0)} / person`,
+  };
+  for (const [name, text] of Object.entries(texts)) summaryText(root, name, text);
+}
+
+function updateSummaryCollapse() {
+  const y = window.scrollY;
+  const next = summaryCollapsed ? y > COLLAPSE_OFF : y > COLLAPSE_ON;
+  if (next === summaryCollapsed) return;
+  summaryCollapsed = next;
+  phoneEl('.phone-summary')?.classList.toggle('is-collapsed', next);
+}
+
+// ── Tabs ──────────────────────────────────────────────────────────────────────
+const phoneMode = () => window.matchMedia(PHONE_QUERY).matches;
+
+// Plan: the agenda. Budget: the existing budget panel, full screen. Trips: the existing header/Sheets controls.
+function setPhoneTab(tab) {
+  document.body.dataset.phoneTab = tab;
+  for (const btn of document.querySelectorAll('.phone-tab')) {
+    if (btn.dataset.tab === tab) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
+  }
+  if (tab === 'budget') openBudgetPanel();
+  else closeBudgetPanel();
+  window.scrollTo(0, 0);
+  updateSummaryCollapse();
+}
+
+// ── Picks ─────────────────────────────────────────────────────────────────────
+// After a pick: rebuild the desktop grid and the agenda from the maps (renderPlanner renders both and recalculates totals),
+// then put focus back on the control the user was on (its row was re-created, and a stepper end may now be disabled).
+function rerenderKeepingFocus(agenda) {
+  const a = document.activeElement;
+  const was = agenda.contains(a) && a.dataset.act ? { act: a.dataset.act, key: a.dataset.key, delta: a.dataset.delta } : null;
+  renderPlanner(lastPlannerData);
+  if (!was) return;
+  const same = [...agenda.querySelectorAll(`[data-act="${was.act}"]`)].filter(el => el.dataset.key === was.key && !el.disabled);
+  (same.find(el => el.dataset.delta === was.delta) || same[0])?.focus();
+}
+
+function onRidersClick(btn) {
+  const max = budget.travelers;
+  const next = (llspRiders.get(btn.dataset.key) ?? 0) + Number(btn.dataset.delta);
+  setLlspRiders(btn.dataset.key, Math.min(max, Math.max(0, next)));
+}
+
+function onAgendaClick(e) {
+  const btn = e.target.closest('[data-act]');
+  if (!btn || btn.disabled) return;
+  const agenda = e.currentTarget;
+  if (btn.dataset.act === 'goto-trips') setPhoneTab('trips');
+  if (btn.dataset.act === 'toggle-park') {
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    parkOpen.set(btn.dataset.pkey, open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.nextElementSibling.hidden = !open;
+  }
+  if (btn.dataset.act === 'riders') {
+    rememberParkOpen(btn);
+    onRidersClick(btn);
+    rerenderKeepingFocus(agenda);
+  }
+}
+
+// A pick keeps its park expanded even if it brings the park's picks back to none.
+function rememberParkOpen(control) {
+  const key = control.closest('.ph-park')?.querySelector('[data-pkey]')?.dataset.pkey;
+  if (key) parkOpen.set(key, true);
+}
+
+function onAgendaChange(e) {
+  const box = e.target.closest('[data-act="multi"]');
+  if (!box) return;
+  rememberParkOpen(box);
+  setLlmpIncluded(box.dataset.key, box.dataset.date, box.checked);
+  rerenderKeepingFocus(e.currentTarget);
+}
+
+// ── Wiring ────────────────────────────────────────────────────────────────────
+function wirePhone() {
+  const agenda = phoneEl('.phone-agenda');
+  if (!agenda) return;
+  agenda.addEventListener('click', onAgendaClick);
+  agenda.addEventListener('change', onAgendaChange);
+  for (const btn of document.querySelectorAll('.phone-tab')) btn.addEventListener('click', () => setPhoneTab(btn.dataset.tab));
+  phoneEl('.ps-trip')?.addEventListener('click', () => setPhoneTab('trips'));
+  window.addEventListener('scroll', updateSummaryCollapse, { passive: true });
+  // The Budget screen is the budget panel: its close button and Escape return to Plan.
+  document.getElementById('budget-toggle-btn').addEventListener('click', () => { if (phoneMode()) setPhoneTab('plan'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && phoneMode() && document.body.dataset.phoneTab === 'budget') setPhoneTab('plan'); });
+  // Crossing the breakpoint: rebuild both layouts from the pick maps, so neither shows picks made in the other.
+  window.matchMedia(PHONE_QUERY).addEventListener('change', () => { if (lastPlannerData) renderPlanner(lastPlannerData); });
+  renderPhoneAgenda();
+}
+
+wirePhone();

@@ -19,7 +19,7 @@ Read before changing that area.
 
 | Note | Read before |
 |---|---|
-| `docs/dev/redesign.md` | Changing the redesign UI (themes, colour roles, `css/theme.css`) |
+| `docs/dev/redesign.md` | Changing the redesign UI (themes, colour roles, `css/theme.css`, the phone layout and Plan agenda) |
 
 ## File map
 
@@ -43,26 +43,30 @@ Read before changing that area.
 | `scraper/scrape_events_data.py` | Scraper's static tables (`PER_DATE_EVENTS`, `DATE_RANGE_EVENTS`, `LINEUP_EVENTS`, `SINGLE_DATE_EVENTS`, `FIXED_EVENTS`, `IGNORED_HEADINGS`, `MONTH_NUMS`); add events here |
 | `scraper/scrape_events_report.py` | Scraper's `prune_past`, `diff_events`, `build_report` (the change report) |
 | `js/planner/planner-data.js` | Pure themeparks.wiki schedule-response processing (`processParkSchedules`), Node-testable; loaded before `api.js` |
+| `js/planner/agenda-model.js` | Pure phone-agenda model: `buildAgenda` (days, parks, picks, LL totals from the planner data and pick maps), `countdownInfo`, date formatting (Node-testable) |
+| `js/planner/phone-render.js` | Pure HTML strings for the phone agenda (`agendaHtml`, empty states); escapes all text (Node-testable) |
+| `js/planner/phone.js` | Phone layout DOM side: renders the agenda and summary card, tab switching, pick clicks, scroll collapse |
 | `js/sheets/trip-sort.js` | Pure trip-tab naming/dating, default-tab choice and year-grouped dropdown ordering (Node-testable) |
 | `data/dining-data.json` | Dining dropdown data, fetched by `app-core.js` |
 | `docs/MOUSETOOLS.md` | Reference for the MouseTools Python library (future use) |
 | `css/theme.css` | `--c-*` colour roles for the three themes (`castle` default, `main-street`, `park-day`); linked first |
 | `js/app/theme.js` | `THEMES`, `resolveTheme`, `setTheme` (Node-testable); `index.html`'s head script sets `data-theme` before paint from a copy of this list |
 | `tests/theme.test.js` | Themes define the same roles, WCAG contrast of text pairs, head-script list matches `THEMES`, `resolveTheme`/`setTheme` |
-| `css/*.css` | All styling, linked in `index.html` in cascade order: `theme` (colour-role variables, first), `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar, header top row), `sheets` (Sheets panel, unsaved/rename banners), `trips` (trip selector/name bar, New Trip modal), `dining`, `signin` |
+| `css/*.css` | All styling, linked in `index.html` in cascade order: `theme` (colour-role variables, first), `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar, header top row), `sheets` (Sheets panel, unsaved/rename banners), `trips` (trip selector/name bar, New Trip modal), `dining`, `signin`, `phone` (phone shell, under 1000px), `phone-agenda` (phone Plan agenda) |
 | `pyproject.toml`, `eslint.config.mjs` | Ruff and ESLint config (tool settings only) |
 | `tests/stylesheets.test.js` | Every tracked `css/*.css` is linked exactly once in `index.html`; every linked stylesheet exists |
 | `tests/file-length.test.js` | 600-line source-file cap (the allowlist is empty) |
 | `scripts/screenshot.js` | Playwright UI-state screenshots and `--dump` (see Front-end verification) |
+| `scripts/screenshot-phone.js` | Phone states (`plan`, `plan:scrolled`, `plan:pick`, `tab:budget`, `tab:trips`); run with `@phone` |
 | `scripts/screenshot-variants.js` | Harness `@viewport` / `#theme` suffix parsing, `THEME`, `DUMP_VARIANTS` (extra default-dump entries) |
 | `.github/workflows/checks.yml` | CI: `npm ci`, `npm test`, `npm run lint` on PRs and pushes to `main` |
 | `docs/CODE-HEALTH-PLAN.md` | The lint/structure plan, baseline and phase 2 work list |
 
 ## Gotchas
 
-- The `js/app/`, `js/budget/` and `js/planner/calendar.js` files are classic scripts sharing globals, loaded in the order listed in `index.html` (constants, core, budget-costs, budget, calendar, budget-events, app-state, app-init). Their top-level statements run at load in that order; a new top-level statement must only use names from files before it (or from `api.js`). Cross-file names are declared per file in `eslint.config.mjs`.
+- The `js/app/`, `js/budget/` and `js/planner/calendar.js` files are classic scripts sharing globals, loaded in the order listed in `index.html` (constants, core, budget-costs, budget, calendar, agenda-model, phone-render, phone, budget-events, app-state, app-init). Their top-level statements run at load in that order; a new top-level statement must only use names from files before it (or from `api.js`). Cross-file names are declared per file in `eslint.config.mjs`.
 - The app fetches `events-data.json` from the `data` branch on raw.githubusercontent.com — local scraper output is NOT picked up until the workflow (or a manual push) updates that branch.
-- Tests: `npm test` (Node tests for `trip-sort.js`, `planner-data.js` and `budget-costs.js` + Python unittests for the scraper); the scrape and deploy workflows run them. `node scripts/screenshot.js blank-trip` asserts an empty tab resets the planner; `state-roundtrip` asserts `getAppState` -> `applyAppState` -> `getAppState` is lossless; `sheets:load-missing-keys` asserts a saved tab missing keys loads them as blank defaults, not the previously open trip's values (`loadFromSheet` applies `{ ...blankAppState(), ...rowsToState(rows) }`); `stale-load` asserts an older, slower `load()` cannot overwrite a newer one (`load()` drops a result whose `loadSeq` number is no longer the latest). Front-end changes: open `index.html` and check the browser console. Scraper changes: also run it against the live page and diff the JSON (macOS python.org builds can fail SSL verification locally — fetch via curl and patch `fetch_html`).
+- Tests: `npm test` (Node tests for `trip-sort.js`, `planner-data.js`, `budget-costs.js`, `agenda-model.js` and `phone-render.js` + Python unittests for the scraper); the scrape and deploy workflows run them. `node scripts/screenshot.js blank-trip` asserts an empty tab resets the planner; `state-roundtrip` asserts `getAppState` -> `applyAppState` -> `getAppState` is lossless; `sheets:load-missing-keys` asserts a saved tab missing keys loads them as blank defaults, not the previously open trip's values (`loadFromSheet` applies `{ ...blankAppState(), ...rowsToState(rows) }`); `stale-load` asserts an older, slower `load()` cannot overwrite a newer one (`load()` drops a result whose `loadSeq` number is no longer the latest). Front-end changes: open `index.html` and check the browser console. Scraper changes: also run it against the live page and diff the JSON (macOS python.org builds can fail SSL verification locally — fetch via curl and patch `fetch_html`).
 - The scraper takes each section's year from the page text (`section_year`), not from today's date; it exits non-zero if fewer than `MIN_EVENTS` events are found, so the workflow fails (and the `data` branch keeps the last good file) when the page layout changes.
 - Stylesheets are separate `<link>`s in `index.html` in cascade order. A new CSS file needs a `<link>` (`tests/stylesheets.test.js` checks), and moving rules between files can change the cascade; the `@import` for Inter must stay first in `css/base.css`.
 - `config.js` must never be committed; only `config.example.js` is tracked.

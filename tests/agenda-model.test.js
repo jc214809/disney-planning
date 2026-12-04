@@ -1,0 +1,133 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { buildAgenda, countdownInfo, formatDayHeading, formatTripRange, daysBetween, pickChip, priceText } = require('../js/planner/agenda-model.js');
+const { llspCost, llmpCost, computeCosts } = require('../js/budget/budget-costs.js');
+const { processParkSchedules } = require('../js/planner/planner-data.js');
+
+// A two-day, two-park planner map built through the real schedule processor.
+function sampleData() {
+  const results = {};
+  const day = (date, purchases, extra = []) => ({
+    schedule: [
+      { date, type: 'OPERATING', openingTime: `${date}T09:00:00-05:00`, closingTime: `${date}T21:00:00-05:00`, purchases },
+      ...extra.map(e => ({ date, ...e })),
+    ],
+  });
+  const ride = (name, amount) => ({ name: `Lightning Lane for ${name}`, type: 'ATTRACTION', available: true, price: { amount, formatted: `$${amount / 100}` } });
+  const multi = amount => ({ name: 'Lightning Lane Multi Pass', type: 'PACKAGE', available: true, price: { amount, formatted: `$${amount / 100}` } });
+  const mk = { name: 'Magic Kingdom' };
+  const epcot = { name: 'EPCOT' };
+  processParkSchedules(results, mk, [day('2026-12-22', [ride('Seven Dwarfs', 1700), multi(2600)], [{ type: 'EXTRA_HOURS', description: 'Early Entry', openingTime: '2026-12-22T08:30:00-05:00', closingTime: '2026-12-22T09:00:00-05:00' }]),
+    day('2026-12-23', [ride('Seven Dwarfs', 1800), multi(2700)])], '2026-12-22', '2026-12-23');
+  processParkSchedules(results, epcot, [day('2026-12-22', [multi(2500)]), day('2026-12-23', [multi(2400)])], '2026-12-22', '2026-12-23');
+  return results;
+}
+
+const EVENTS = {
+  '2026-12-22': [
+    { name: "Mickey's Very Merry Christmas Party", park: 'Magic Kingdom', requiresTicket: true, priceAdult: 243.89, priceChild: 233.24 },
+    { name: 'Festival of the Holidays', park: 'EPCOT', requiresTicket: false },
+    { name: 'Second Party', park: 'EPCOT', requiresTicket: true, priceNote: 'TBD' },
+  ],
+  '2026-12-24': [{ name: 'Christmas Eve', park: '', requiresTicket: false, priceNote: null }],
+};
+
+const baseCtx = (over = {}) => ({
+  eventsFor: date => EVENTS[date] || [], riders: new Map(), included: new Map(), travelers: 2, tierOnDate: () => '',
+  showPremier: false, parks: new Set(['Magic Kingdom', 'EPCOT', 'Hollywood Studios', 'Animal Kingdom']), fmtTime: iso => (iso ? iso.slice(11, 16) : '—'), ...over,
+});
+
+test('one section per date, with numbered days and a readable heading', () => {
+  const days = buildAgenda(sampleData(), baseCtx());
+  assert.deepEqual(days.map(d => [d.date, d.number, d.heading]), [['2026-12-22', 1, 'Tuesday, Dec 22'], ['2026-12-23', 2, 'Wednesday, Dec 23']]);
+});
+
+test('parks follow the fixed order, honour the park filter, and skip parks with no record for the day', () => {
+  assert.deepEqual(buildAgenda(sampleData(), baseCtx())[0].parks.map(p => p.name), ['Magic Kingdom', 'EPCOT']);
+  assert.deepEqual(buildAgenda(sampleData(), baseCtx({ parks: new Set(['EPCOT']) }))[0].parks.map(p => p.name), ['EPCOT']);
+});
+
+test('hours, Early Entry for resort guests, and notes under the park', () => {
+  const [d1] = buildAgenda(sampleData(), baseCtx());
+  assert.equal(d1.parks[0].hours, '09:00 – 21:00');
+  const resort = buildAgenda(sampleData(), baseCtx({ tierOnDate: () => 'value' }))[0];
+  assert.equal(resort.parks[0].hours, '08:30 – 21:00');
+  assert.deepEqual(d1.parks[1].notes, ['Festival of the Holidays']);
+});
+
+test('the first ticketed event is featured, other ticketed ones are rows, non-park free events are notes', () => {
+  const days = buildAgenda(sampleData(), baseCtx());
+  assert.equal(days[0].featured.name, "Mickey's Very Merry Christmas Party");
+  assert.equal(days[0].featured.price, '$243.89 adult · $233.24 child');
+  assert.deepEqual(days[0].ticketed.map(e => [e.name, e.price]), [['Second Party', 'TBD']]);
+  assert.equal(days[1].featured, null);
+  const withDay3 = buildAgenda({ ...sampleData(), '2026-12-24': {} }, baseCtx());
+  assert.deepEqual(withDay3[2].notes, [{ name: 'Christmas Eve', detail: '' }]);
+  assert.deepEqual(withDay3[2].parks, []);
+});
+
+test('picks come from the shared maps and the chip summarises them', () => {
+  const riders = new Map([['Seven Dwarfs|2026-12-22', 2]]);
+  const included = new Map([['Magic Kingdom|2026-12-22', true]]);
+  const mk = buildAgenda(sampleData(), baseCtx({ riders, included }))[0].parks[0];
+  assert.equal(mk.singles[0].riders, 2);
+  assert.equal(mk.multi.included, true);
+  assert.equal(mk.chip, 'Multi Pass + 2');
+  assert.equal(mk.picks, true);
+  assert.equal(buildAgenda(sampleData(), baseCtx())[0].parks[0].picks, false);
+});
+
+test('pickChip wording', () => {
+  assert.equal(pickChip({ included: true }, []), 'Multi Pass');
+  assert.equal(pickChip({ included: false }, [{ riders: 3 }]), '3 Single');
+  assert.equal(pickChip(null, [{ riders: 0 }]), '');
+});
+
+test("a day's LL total uses the budget's own rules and sums to the budget's LL lines", () => {
+  const data = sampleData();
+  const riders = new Map([['Seven Dwarfs|2026-12-22', 2], ['Seven Dwarfs|2026-12-23', 1]]);
+  const included = new Map([['Magic Kingdom|2026-12-22', true], ['EPCOT|2026-12-23', true]]);
+  const days = buildAgenda(data, baseCtx({ riders, included }));
+  assert.equal(days[0].llTotal, 17 * 2 + 26 * 2);
+  assert.equal(days[1].llTotal, 18 + 24 * 2);
+  const costs = computeCosts({ travelers: 2, hotels: [], flights: 0, flightsMode: 'person', transport: 0, ticketPerPersonPerDay: 0, annualPass: false, dining: [], cruise: {} }, 0, { riders, included, plannerData: data });
+  assert.equal(days[0].llTotal + days[1].llTotal, costs.llsp + costs.llmp);
+  assert.equal(llspCost(riders, data) + llmpCost(included, data, 2), days[0].llTotal + days[1].llTotal);
+});
+
+test('Premier Pass rows only when it is turned on; a park with no LL data is marked', () => {
+  const off = buildAgenda(sampleData(), baseCtx())[0].parks[0];
+  assert.deepEqual(off.premier, []);
+  assert.equal(off.hasLl, true);
+  const noLl = buildAgenda({ '2026-12-22': { EPCOT: { park: 'EPCOT', date: '2026-12-22', openTime: 'a', closeTime: 'b', specialEvents: [], llsp: [], llmp: [], llpp: [] } } }, baseCtx())[0].parks[0];
+  assert.equal(noLl.hasLl, false);
+});
+
+test('empty or missing data gives no days', () => {
+  assert.deepEqual(buildAgenda({}, baseCtx()), []);
+  assert.deepEqual(buildAgenda(null, baseCtx()), []);
+});
+
+test('countdown text before, during and after a trip', () => {
+  assert.deepEqual(countdownInfo('2026-12-22', '2026-12-26', '2026-12-03'), { number: '19', label: 'days to go', short: '19 days' });
+  assert.equal(countdownInfo('2026-12-22', '2026-12-26', '2026-12-21').label, 'day to go');
+  assert.deepEqual(countdownInfo('2026-12-22', '2026-12-26', '2026-12-23'), { number: 'Day 2', label: 'of 5', short: 'Day 2' });
+  assert.equal(countdownInfo('2026-12-22', '2026-12-26', '2026-12-22').number, 'Day 1');
+  assert.equal(countdownInfo('2026-12-22', '2026-12-26', '2026-12-27').number, 'Done');
+  assert.equal(countdownInfo('', '', '2026-12-03').number, '—');
+});
+
+test('date helpers', () => {
+  assert.equal(formatDayHeading('2026-12-22'), 'Tuesday, Dec 22');
+  assert.equal(formatTripRange('2026-12-22', '2026-12-26'), 'Dec 22 – 26');
+  assert.equal(formatTripRange('2026-12-28', '2027-01-02'), 'Dec 28 – Jan 2');
+  assert.equal(formatTripRange('2026-12-22', '2026-12-22'), 'Dec 22');
+  assert.equal(formatTripRange('', '2026-12-22'), '');
+  assert.equal(daysBetween('2026-12-31', '2027-01-02'), 2);
+});
+
+test('event price text', () => {
+  assert.equal(priceText({ priceAdult: 100, priceChild: 100 }), '$100.00 adult');
+  assert.equal(priceText({ priceAdult: null, priceNote: 'Included' }), 'Included');
+  assert.equal(priceText({ priceAdult: null }), '');
+});

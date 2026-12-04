@@ -1,0 +1,182 @@
+/* Phone layout shell (viewport under 1000px; tablet uses it too): summary card, bottom tab bar and which existing screen
+   each tab shows. Redesign CSS: colours come only from var(--c-*). Everything that changes the page is inside the media
+   query, so at 1000px and wider the desktop page is untouched. The agenda itself is css/phone-agenda.css.
+   See docs/dev/redesign.md. */
+
+.phone-summary, .phone-agenda, .phone-tabs { display: none; }
+
+@media (max-width: 999px) {
+  :root { --ph-tabs-h: 76px; --ph-summary-h: 136px; --ph-collapsed-h: 56px; }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: calc(var(--ph-tabs-h) + env(safe-area-inset-bottom));
+  }
+
+  /* The old dark styling is reused on the Budget and Trips screens (restyled in later steps), so only Plan gets the light page. */
+  body[data-phone-tab="plan"] {
+    background: var(--c-bg);
+    background-image: none;
+    color: var(--c-ink);
+  }
+
+  /* Desktop-only pieces */
+  #planner, #cost-summary-bar, .budget-backdrop, #header-open-budget-btn { display: none; }
+
+  /* ── Tab visibility: Plan shows the agenda; Budget shows the budget panel; Trips shows the header/Sheets controls ── */
+  body:not([data-phone-tab="plan"]) .phone-summary,
+  body:not([data-phone-tab="plan"]) .phone-agenda,
+  body:not([data-phone-tab="plan"]) #status { display: none; }
+  body[data-phone-tab="plan"] #trip-name-bar { display: none; }
+  body[data-phone-tab="plan"] header,
+  body[data-phone-tab="budget"] header { padding: 0; margin: 0; border: 0; background: none; }
+  body[data-phone-tab="plan"] .header-top,
+  body[data-phone-tab="plan"] #trip-name-slot,
+  body[data-phone-tab="plan"] .controls,
+  body[data-phone-tab="plan"] .sheets-panel,
+  body[data-phone-tab="budget"] .header-top,
+  body[data-phone-tab="budget"] #trip-name-slot,
+  body[data-phone-tab="budget"] .controls,
+  body[data-phone-tab="budget"] .sheets-panel,
+  body[data-phone-tab="budget"] #trip-name-bar { display: none; }
+  body[data-phone-tab="trips"] header { margin-bottom: 0; padding: 16px; }
+
+  /* Budget screen: the existing slide-out panel, full width, above the page and below the tab bar */
+  .budget-panel {
+    width: 100vw;
+    height: calc(100% - var(--ph-tabs-h));
+    border-left: 0;
+    box-shadow: none;
+  }
+
+  #status { order: 2; margin: 0 16px 8px; padding: 0; color: var(--c-muted); }
+  #status.error { color: var(--c-accent); background: var(--c-accent-soft); border: 1px solid var(--c-border); padding: 10px 12px; }
+
+  /* ── Summary card ── */
+  .phone-summary {
+    display: block;
+    order: 1;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--ph-summary-h);
+    pointer-events: none; /* the box keeps its height so the page does not jump when the card collapses; only the card takes taps */
+  }
+
+  .ps-card {
+    pointer-events: auto;
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 20px;
+    background: var(--c-head);
+    color: var(--c-head-ink);
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .ps-top { display: flex; align-items: center; gap: 8px; }
+
+  .ps-trip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    max-width: 70%;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 17px;
+    background: color-mix(in srgb, var(--c-head-ink) 12%, transparent);
+    color: var(--c-head-ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .ps-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ps-short, .ps-total-short { display: none; }
+  .ps-slot { margin-left: auto; font-size: 12px; opacity: 0.8; }
+
+  .ps-body { display: flex; align-items: flex-end; gap: 12px; }
+  .ps-number { font-size: 44px; font-weight: 800; line-height: 0.9; color: var(--c-countdown); }
+  .ps-number:empty { display: none; }
+  .ps-when { display: flex; flex-direction: column; padding-bottom: 2px; min-width: 0; }
+  .ps-label { font-size: 15px; font-weight: 700; }
+  .ps-meta { font-size: 12px; opacity: 0.8; }
+  .ps-money { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; padding-bottom: 2px; }
+  .ps-money .ps-total { font-size: 20px; font-weight: 800; }
+  .ps-per-person { font-size: 12px; opacity: 0.8; }
+
+  /* Collapsed (after scrolling): one line, edge to edge, trip name + countdown + total */
+  .phone-summary.is-collapsed .ps-card {
+    top: 0;
+    left: 0;
+    right: 0;
+    max-width: none;
+    height: var(--ph-collapsed-h);
+    padding: 0 16px;
+    border-radius: 0;
+    justify-content: center;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--c-ink) 22%, transparent);
+  }
+
+  .phone-summary.is-collapsed .ps-body { display: none; }
+  .phone-summary.is-collapsed .ps-trip { padding: 0; background: none; font-size: 15px; font-weight: 800; }
+  .phone-summary.is-collapsed .ps-short { display: inline; font-size: 13px; font-weight: 800; color: var(--c-countdown); }
+  .phone-summary.is-collapsed .ps-short:empty { display: none; }
+  .phone-summary.is-collapsed .ps-total-short { display: inline; font-size: 16px; font-weight: 800; }
+  .phone-summary.is-collapsed .ps-slot { margin-left: auto; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ps-card { transition: top 0.18s ease, left 0.18s ease, right 0.18s ease, border-radius 0.18s ease, padding 0.18s ease; }
+    .budget-panel { transition: transform 0.25s ease; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ps-card, .budget-panel { transition: none; }
+  }
+
+  /* ── Bottom tab bar ── */
+  .phone-tabs {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 600; /* above the budget panel (500) and the modals' siblings, below the modals (1000) */
+    height: calc(var(--ph-tabs-h) + env(safe-area-inset-bottom));
+    padding: 0 8px calc(12px + env(safe-area-inset-bottom));
+    background: var(--c-surface);
+    border-top: 1px solid var(--c-border);
+  }
+
+  .phone-tab {
+    flex: 1;
+    max-width: 240px;
+    margin: 0 auto;
+    height: 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border: 0;
+    background: none;
+    color: var(--c-muted);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .phone-tab[aria-current="page"] { color: var(--c-primary); }
+  .phone-tab:focus-visible, .ps-trip:focus-visible { outline: 2px solid var(--c-primary); outline-offset: -2px; border-radius: 10px; }
+  .ps-trip:focus-visible { outline-color: var(--c-countdown); }
+}

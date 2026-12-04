@@ -18,6 +18,8 @@ const THEMES = ['castle', 'main-street', 'park-day'];
 const DUMP_VARIANTS = [
   'full@phone', 'budget@phone', 'trip-state@phone', 'sheets:signin@phone',
   'full#castle', 'full#main-street', 'full#park-day',
+  'plan@phone', 'plan:scrolled@phone', 'plan:pick@phone', 'tab:budget@phone', 'tab:trips@phone',
+  'plan@phone#main-street', 'plan@phone#park-day', 'plan@tablet',
 ];
 
 // 'budget@phone#park-day' -> { state: 'budget', viewport: {width, height}, theme: 'park-day' }; throws on an unknown viewport or theme.
