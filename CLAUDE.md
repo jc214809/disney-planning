@@ -11,7 +11,7 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 - No frameworks, no build step: open `index.html` in a browser.
 - `config.js` (gitignored) holds `GOOGLE_CLIENT_ID` / `GOOGLE_API_KEY`; copy from `config.example.js`.
 - Scraper: `EVENT_URL=<url> python3 scraper/scrape-events.py` → writes `events-data.json`. Runs weekly via `.github/workflows/scrape-events.yml`, output published on the `data` branch.
-- Deploy: `.github/workflows/deploy.yml`.
+- Deploy: `.github/workflows/deploy.yml` publishes the `develop` branch (the UI-redesign beta) to GitHub Pages; redesign PRs target `develop`, and `main` does not deploy until `develop` merges back.
 
 ## File map
 
