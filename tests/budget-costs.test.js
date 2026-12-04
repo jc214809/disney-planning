@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {
   nightsBetween, overlappingHotelIds, hotelEffectiveRate, hotelsCost, diningMealPrice, diningSubtotal, diningCost,
   flightsCost, ticketsCost, cruiseCost, splitLlKey, llspCost, llmpCost, computeCosts,
-} = require('../budget-costs.js');
+} = require('../js/budget/budget-costs.js');
 
 // Small synthetic fixtures shaped like the app's budget and planner data.
 const hotel = (id, checkIn, checkOut, rateValue, rateMode = 'night') => ({ id, checkIn, checkOut, rateValue, rateMode });

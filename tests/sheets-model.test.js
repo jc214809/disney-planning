@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const m = require('../sheets-model.js');
+const m = require('../js/sheets/sheets-model.js');
 
 test('stateToRows writes a header, strings as-is and everything else as JSON', () => {
   const rows = m.stateToRows({ startDate: '2027-06-28', travelers: 3, annualPass: false, hotels: [{ id: 1 }], mears: null });

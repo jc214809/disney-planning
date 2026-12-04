@@ -37,7 +37,7 @@ jobs:
         env:
           EVENT_URL: ${{ vars.EVENT_URL }}
           OLD_EVENTS: old-events-data.json
-        run: python3 scrape-events.py
+        run: python3 scraper/scrape-events.py
 
       - name: Push data to orphan branch
         run: |

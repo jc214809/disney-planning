@@ -53,40 +53,40 @@ export default [
       'no-unused-vars': ['error', { vars: 'local', caughtErrorsIgnorePattern: '^_' }],
     },
   },
-  scriptFile('api.js', { ...appGlobals, ...sheetsGlobals, ...plannerDataGlobals }),
+  scriptFile('js/planner/api.js', { ...appGlobals, ...sheetsGlobals, ...plannerDataGlobals }),
   // app.js was split by area (docs/CODE-HEALTH-PLAN.md 2c); each file declares the names it takes from the others.
-  scriptFile('app-constants.js', { ...apiGlobals, ...sheetsGlobals }),
-  scriptFile('app-core.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('RESORT_GROUPS') }),
-  scriptFile('budget.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('RESORT_GROUPS', 'budget', 'computeCosts', 'diningMealPrice', 'diningSubtotal', 'overlappingHotelIds', 'diningData', 'filteredDiningData', 'fmtMoney', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'nextDiningId', 'nextHotelId', 'renderPlanner', 'toDateTimeInputValue', 'updateResortTier') }),
+  scriptFile('js/app/app-constants.js', { ...apiGlobals, ...sheetsGlobals }),
+  scriptFile('js/app/app-core.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('RESORT_GROUPS') }),
+  scriptFile('js/budget/budget.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('RESORT_GROUPS', 'budget', 'computeCosts', 'diningMealPrice', 'diningSubtotal', 'overlappingHotelIds', 'diningData', 'filteredDiningData', 'fmtMoney', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'nextDiningId', 'nextHotelId', 'renderPlanner', 'toDateTimeInputValue', 'updateResortTier') }),
   // budget-costs.js is pure and also runs under Node's require (tests), hence `module`.
-  scriptFile('budget-costs.js', { module: 'writable' }),
-  scriptFile('calendar.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('PARK_ICONS', 'activeParkFilters', 'budget', 'escAttr', 'formatTime', 'hotelTierOnDate', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'localDate', 'recalcTotals', 'showPremierPass') }),
-  scriptFile('budget-events.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('addDining', 'addHotel', 'budget', 'diningData', 'diningFilter', 'diningMealPrice', 'diningSubtotal', 'fmtMoney', 'hotelEffectiveRate', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'recalcTotals', 'removeDining', 'removeHotel', 'renderDining', 'renderHotels', 'renderPlanner', 'updateHotelNoteInPlace', 'updateResortTier') }),
-  scriptFile('app-state.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('activeParkFilters', 'applyMearsToTransport', 'budget', 'llmpIncluded', 'llspRiders', 'load', 'nextDiningId', 'nextHotelId', 'recalcTotals', 'renderDining', 'renderHotels', 'showPremierPass', 'syncMearsWayBtns', 'updateCruiseNote', 'updateResortTier') }),
-  scriptFile('app-init.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('recalcTotals') }),
+  scriptFile('js/budget/budget-costs.js', { module: 'writable' }),
+  scriptFile('js/planner/calendar.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('PARK_ICONS', 'activeParkFilters', 'budget', 'escAttr', 'formatTime', 'hotelTierOnDate', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'localDate', 'recalcTotals', 'showPremierPass') }),
+  scriptFile('js/budget/budget-events.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('addDining', 'addHotel', 'budget', 'diningData', 'diningFilter', 'diningMealPrice', 'diningSubtotal', 'fmtMoney', 'hotelEffectiveRate', 'lastPlannerData', 'llmpIncluded', 'llspRiders', 'recalcTotals', 'removeDining', 'removeHotel', 'renderDining', 'renderHotels', 'renderPlanner', 'updateHotelNoteInPlace', 'updateResortTier') }),
+  scriptFile('js/app/app-state.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('activeParkFilters', 'applyMearsToTransport', 'budget', 'llmpIncluded', 'llspRiders', 'load', 'nextDiningId', 'nextHotelId', 'recalcTotals', 'renderDining', 'renderHotels', 'showPremierPass', 'syncMearsWayBtns', 'updateCruiseNote', 'updateResortTier') }),
+  scriptFile('js/app/app-init.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('recalcTotals') }),
   // sheets.js was split by area (docs/CODE-HEALTH-PLAN.md 2e); each file declares the names it takes from the others.
-  scriptFile('sheets-model.js', { module: 'writable' }),
-  scriptFile('sheets-auth.js', { ...appGlobals, ...externalGlobals, ...apiGlobals, ...readonly('clearDirty', 'hideSheetsControls', 'loadSheetTabs', 'setSheetsStatus') }),
-  scriptFile('sheets-data.js', {
+  scriptFile('js/sheets/sheets-model.js', { module: 'writable' }),
+  scriptFile('js/sheets/sheets-auth.js', { ...appGlobals, ...externalGlobals, ...apiGlobals, ...readonly('clearDirty', 'hideSheetsControls', 'loadSheetTabs', 'setSheetsStatus') }),
+  scriptFile('js/sheets/sheets-data.js', {
     ...appGlobals, ...tripSortGlobals, ...sheetsModelGlobals, ...externalGlobals,
     ...readonly('closeTripNameEdit', 'currentSpreadsheetId', 'defaultTabName', 'ensureToken', 'resortTripSelects', 'setSheetsStatus', 'setTripNameDisplay', 'signedIn', 'tripSelects'),
     currentSheetName: 'writable', stateDirty: 'writable',
   }),
-  scriptFile('sheets-trips.js', {
+  scriptFile('js/sheets/sheets-trips.js', {
     ...appGlobals, ...tripSortGlobals, ...sheetsModelGlobals, ...externalGlobals,
     ...readonly('clearDirty', 'currentSpreadsheetId', 'ensureToken', 'fetchSheetProperties', 'findOpenTab', 'loadFromSheet', 'saveToSheet'),
     currentSheetName: 'writable',
   }),
-  scriptFile('sheets-ui.js', {
+  scriptFile('js/sheets/sheets-ui.js', {
     ...readonly('clearDirty', 'closeDeleteTripModal', 'closeNewTripModal', 'closeTripNameEdit', 'closeUserMenu', 'createNewTab', 'currentSpreadsheetId',
       'deleteCurrentTab', 'loadFromSheet', 'openDeleteTripModal', 'openNewTripModal', 'openTripNameEdit', 'renameCurrentTab', 'saveToSheet', 'showTripName',
       'showUnsavedBanner', 'signIn', 'signOut', 'signedIn', 'stateDirty', 'syncNtName', 'toggleUserMenu', 'tripSelects'),
     currentSheetName: 'writable',
   }),
   // trip-sort.js also runs under Node's require (tests), hence `module`.
-  scriptFile('trip-sort.js', { module: 'writable' }),
+  scriptFile('js/sheets/trip-sort.js', { module: 'writable' }),
   // planner-data.js also runs under Node's require (tests), hence `module`.
-  scriptFile('planner-data.js', { module: 'writable' }),
+  scriptFile('js/planner/planner-data.js', { module: 'writable' }),
   scriptFile('config.example.js', {}),
   {
     // Playwright's page.evaluate callbacks run in the page, so they see the browser and app globals.

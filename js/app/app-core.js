@@ -2,10 +2,10 @@
 let diningData = [];
 (async () => {
   try {
-    const res = await fetch('dining-data.json');
+    const res = await fetch('data/dining-data.json');
     if (res.ok) diningData = await res.json();
   } catch (e) {
-    console.warn('Could not load dining-data.json:', e.message);
+    console.warn('Could not load data/dining-data.json:', e.message);
   }
 })();
 
