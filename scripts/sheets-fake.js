@@ -24,6 +24,39 @@ const TABS = [
   { title: TRIP_EMPTY, rows: [] },
 ];
 
+// Regression tab pair for 'sheets:load-missing-keys': a fully populated trip, and an older trip saved before most keys existed
+const TRIP_FULL = 'Full Trip';
+const TRIP_OLD = 'Old Trip';
+const FULL_STATE = {
+  startDate: '2030-01-01', endDate: '2030-01-05', travelers: 5, flights: 900, flightsMode: 'trip', arriveAt: '2030-01-01T10:00', departAt: '2030-01-05T18:00',
+  transport: 120, annualPass: true, ticketPerPersonPerDay: 150, activeParkFilters: ['EPCOT'],
+  hotels: hotel('Yacht Club Resort', '2030-01-01', '2030-01-05'),
+  mears: { enabled: true, under3: 1, ages3to9: 1, ages10plus: 2, ways: 1 },
+  cruise: { enabled: true, ship: 'Wish', sailDate: '2030-01-05', nights: 4, cabinCost: 2000, portFees: 100, onboard: 50 },
+  dining: [{ id: 1, restaurantId: 'x', date: '2030-01-02', meal: 'Dinner', adults: 2, children: 0, costPerPerson: 50, childCostPerPerson: 0 }],
+  showPremierPass: true,
+  llspRiders: [['Seven Dwarfs Mine Train|2030-01-02', 2]], llmpIncluded: [['Magic Kingdom|2030-01-02', true]],
+};
+const LOAD_MISSING_KEYS_TABS = [
+  { title: TRIP_FULL, rows: rowsFor(FULL_STATE) },
+  { title: TRIP_OLD, rows: rowsFor({ startDate: '2030-06-01', endDate: '2030-06-03', travelers: 2 }) },
+];
+
+// Opens the full trip, then the old one; every key the old tab lacks must show its blank default, not the full trip's value
+async function loadMissingKeys(page) {
+  await selectTrip(page, TRIP_FULL);
+  const before = await page.evaluate(() => getAppState());
+  await selectTrip(page, TRIP_OLD);
+  const after = await page.evaluate(() => ({ state: getAppState(), blank: blankAppState() }));
+  const { state, blank } = after;
+  const leaked = Object.keys(blank).filter((k) => !['startDate', 'endDate', 'travelers'].includes(k) && JSON.stringify(state[k]) !== JSON.stringify(blank[k]));
+  const loadedFull = before.hotels.length === 1 && before.travelers === 5;
+  const loadedOld = state.startDate === '2030-06-01' && state.travelers === 2;
+  console.log(JSON.stringify({ loadedFull, loadedOld, leaked }));
+  if (!loadedFull || !loadedOld || leaked.length) { console.error('FAIL: a saved tab missing keys kept the previous trip\'s values'); process.exitCode = 1; }
+  else console.log('PASS: keys missing from a saved tab load as blank defaults');
+}
+
 const USERINFO = { email: 'test@example.com', name: 'Test User', given_name: 'Test', picture: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' };
 const RECONNECT = { sheets_spreadsheet_id: WORKBOOK_ID, sheets_user_email: 'test@example.com', sheets_tab_name: TRIP_MARCH };
 
@@ -93,6 +126,7 @@ const SHEETS_STATES = {
 
   'sheets:load-switch': signedIn({}, (page) => selectTrip(page, TRIP_MARCH)),
   'sheets:load-empty-tab': signedIn({}, (page) => selectTrip(page, TRIP_EMPTY)),
+  'sheets:load-missing-keys': signedIn({ tabs: LOAD_MISSING_KEYS_TABS, localStorage: { sheets_tab_name: TRIP_FULL } }, loadMissingKeys),
   'sheets:load-error': signedIn({}, async (page) => { await fail(page, 'sheets.values.get'); await selectTrip(page, TRIP_MARCH); }),
   'sheets:switch-dirty': signedIn({}, async (page) => { await page.evaluate(() => markDirty()); await selectTrip(page, TRIP_MARCH); }),
   'sheets:switch-dirty-save': sheets({}, async (page) => { await dirtyThenSwitch(page); await page.click('.unsaved-btn-save'); await settle(page); }),
