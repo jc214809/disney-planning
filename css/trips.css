@@ -1,0 +1,289 @@
+/* ── Header trip selector ── */
+#header-trips {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+#header-trip-select {
+  background: rgba(30,41,59,0.7);
+  border: 1px solid rgba(99,155,255,0.2);
+  border-radius: 8px;
+  color: #e2e8f0;
+  font-size: 0.82rem;
+  font-family: inherit;
+  padding: 5px 28px 5px 10px;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  transition: border-color 0.15s;
+}
+
+#header-trip-select:hover,
+#header-trip-select:focus {
+  border-color: rgba(99,155,255,0.45);
+}
+
+#header-trip-select option,
+#header-trip-select optgroup {
+  background: #1e293b;
+  color: #e2e8f0;
+}
+
+/* Year headings: bold label; trips under it are indented by the browser */
+#header-trip-select optgroup {
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+#header-trip-select optgroup option {
+  font-weight: 400;
+  color: #e2e8f0;
+}
+
+/* ── Trip name bar (above planner) ── */
+#trip-name-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 24px;
+  background: rgba(15,23,42,0.6);
+  border-bottom: 1px solid rgba(99,155,255,0.1);
+  flex-wrap: wrap;
+}
+
+/* Trip name slot — standalone row directly above the Start/End date row */
+#trip-name-slot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  margin-bottom: 12px;
+}
+
+#trip-name-text {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+#trip-name-edit-btn,
+#trip-delete-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  padding: 3px;
+  border-radius: 4px;
+  transition: color 0.15s, background 0.15s;
+}
+
+#trip-name-edit-btn:hover {
+  color: #93c5fd;
+  background: rgba(99,155,255,0.1);
+}
+
+#trip-delete-btn:hover {
+  color: #f87171;
+  background: rgba(239,68,68,0.1);
+}
+
+#sheets-tab-name {
+  min-width: 180px;
+  max-width: 320px;
+  background: rgba(30,41,59,0.8);
+  border: 1px solid rgba(99,155,255,0.35);
+  border-radius: 7px;
+  color: #e2e8f0;
+  font-size: 0.88rem;
+  font-weight: 500;
+  font-family: inherit;
+  padding: 5px 10px;
+  outline: none;
+}
+
+#sheets-tab-name:focus {
+  border-color: rgba(99,155,255,0.6);
+  background: rgba(30,41,59,0.95);
+}
+
+#trip-name-cancel-btn {
+  background: none;
+  border: 1px solid rgba(99,155,255,0.15);
+  border-radius: 6px;
+  color: #64748b;
+  font-size: 0.8rem;
+  font-family: inherit;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+#trip-name-cancel-btn:hover {
+  color: #94a3b8;
+  border-color: rgba(99,155,255,0.3);
+}
+
+/* Right-side action buttons */
+
+#trip-name-bar .sheets-status {
+  font-size: 0.78rem;
+  margin-left: auto;
+}
+
+/* ── New Trip Modal ── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-backdrop[hidden] { display: none; } /* covered by global [hidden] rule */
+
+.modal {
+  background: #0f172a;
+  border: 1px solid rgba(99,155,255,0.2);
+  border-radius: 16px;
+  padding: 32px 28px 24px;
+  width: min(440px, calc(100vw - 32px));
+  box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal-title {
+  margin: 0 0 4px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #93c5fd, #c4b5fd);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.modal-field label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.modal-field input,
+.modal-field select {
+  background: rgba(30,41,59,0.8);
+  border: 1px solid rgba(51,65,85,0.8);
+  border-radius: 8px;
+  color: #e2e8f0;
+  font-size: 0.9rem;
+  font-family: inherit;
+  padding: 9px 12px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.modal-field input:focus,
+.modal-field select:focus {
+  border-color: rgba(99,155,255,0.5);
+}
+
+.modal-field select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 30px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.modal-btn-cancel {
+  background: none;
+  border: 1px solid rgba(99,155,255,0.15);
+  border-radius: 8px;
+  color: #64748b;
+  font-size: 0.88rem;
+  font-family: inherit;
+  font-weight: 500;
+  padding: 9px 20px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.modal-btn-cancel:hover {
+  color: #94a3b8;
+  border-color: rgba(99,155,255,0.3);
+}
+
+.modal-btn-create {
+  background: linear-gradient(135deg, #1d4ed8, #7c3aed);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 0.88rem;
+  font-family: inherit;
+  font-weight: 600;
+  padding: 9px 24px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.modal-btn-create:hover { opacity: 0.88; }
+
+.modal-btn-delete {
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  color: #fff;
+  transition: opacity 0.15s;
+}
+
+.modal-btn-delete:hover { opacity: 0.88; }
+
+.modal-sm { max-width: 400px; }
+
+.modal-body {
+  color: #94a3b8;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0 0 24px;
+}
+
+.modal-body strong { color: #e2e8f0; }
+

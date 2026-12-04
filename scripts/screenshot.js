@@ -384,7 +384,7 @@ async function settlePage(page, state) {
   await page.waitForFunction(() => typeof diningData !== 'undefined' && diningData.length > 0, null, { timeout: 20000 });
   await page.evaluate(async () => {
     await specialEventsReady;
-    // style.css @imports Inter (weights 300-700, display=swap) from Google Fonts; a weight not asked for yet would swap in mid-capture
+    // css/base.css @imports Inter (weights 300-700, display=swap) from Google Fonts; a weight not asked for yet would swap in mid-capture
     await Promise.all([300, 400, 500, 600, 700].map((weight) => document.fonts.load(`${weight} 16px Inter`)));
     await document.fonts.ready;
   });
