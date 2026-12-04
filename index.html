@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="css/phone.css">
 <link rel="stylesheet" href="css/phone-agenda.css">
 <link rel="stylesheet" href="css/phone-settings.css">
+<link rel="stylesheet" href="css/phone-feedback.css">
 </head>
 <body data-phone-tab="plan">
 
@@ -508,6 +509,22 @@
   </div>
 </section>
 
+<!-- Phone save-failed toast and unsaved-changes sheet (under 1000px; css/phone-feedback.css, js/planner/phone-unsaved.js). No ids on purpose. -->
+<div class="phone-toast" role="alert" hidden>
+  <span class="pto-text"><b class="pto-title"></b><span class="pto-body"></span></span>
+  <button type="button" class="pto-btn" data-act="retry-save">Retry</button>
+</div>
+
+<div class="phone-unsaved-backdrop" hidden></div>
+<section class="phone-unsaved" role="alertdialog" aria-modal="true" aria-label="Unsaved changes" hidden>
+  <span class="pun-grab" aria-hidden="true"></span>
+  <h2 class="pun-title" data-field="title"></h2>
+  <p class="pun-desc"><span data-field="before"></span><b data-field="target"></b></p>
+  <button type="button" class="pun-btn pun-save" data-act="save"></button>
+  <button type="button" class="pun-btn pun-discard" data-act="discard"></button>
+  <button type="button" class="pun-btn pun-stay" data-act="stay"></button>
+</section>
+
 <!-- New Trip Modal -->
 <div id="new-trip-modal" class="modal-backdrop" hidden>
   <div class="modal">
@@ -560,16 +577,19 @@
 <script src="js/app/app-core.js"></script>
 <script src="js/budget/budget-costs.js"></script>
 <script src="js/budget/budget.js"></script>
+<script src="js/planner/feedback-model.js"></script>
 <script src="js/planner/calendar.js"></script>
 <script src="js/planner/agenda-model.js"></script>
 <script src="js/planner/phone-render.js"></script>
 <script src="js/planner/settings-model.js"></script>
+<script src="js/planner/phone-load.js"></script>
 <script src="js/planner/phone.js"></script>
 <script src="js/budget/budget-events.js"></script>
 <script src="js/app/app-state.js"></script>
 <script src="js/app/app-init.js"></script>
 <script src="js/app/theme.js"></script>
 <script src="js/planner/phone-settings.js"></script>
+<script src="js/planner/phone-unsaved.js"></script>
 <script src="js/sheets/trip-sort.js"></script>
 <script src="js/sheets/sheets-model.js"></script>
 <script src="js/sheets/sheets-auth.js"></script>

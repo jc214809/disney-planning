@@ -20,21 +20,29 @@ function doTripSwitch(value) {
   loadFromSheet();
 }
 
+// Save the open trip, then switch. A failed save keeps you on the trip with its changes (the old banner switched anyway and lost them).
+async function saveThenSwitch(value) {
+  if (await saveToSheet()) doTripSwitch(value);
+}
+
+// Asks what to do with unsaved changes before opening another trip: the phone bottom sheet, or the desktop banner. Both run the
+// same two actions (save then switch, or discard and switch); not choosing either (Stay) leaves the trip as it is.
+function promptUnsavedSwitch(value) {
+  const onSave = () => saveThenSwitch(value);
+  const onDiscard = () => doTripSwitch(value);
+  if (phoneMode()) showPhoneUnsavedSheet(currentSheetName, value, onSave, onDiscard); // js/planner/phone-unsaved.js
+  else showUnsavedBanner(onSave, onDiscard);
+}
+
 function onTripSelectChange(value) {
   if (value === currentSheetName) return;
-  const previousValue = currentSheetName;
-
-  if (stateDirty) {
-    // Revert the select visually while the user decides
-    for (const sel of tripSelects()) sel.value = previousValue;
-
-    showUnsavedBanner(
-      async () => { await saveToSheet(); doTripSwitch(value); },
-      ()       => { doTripSwitch(value); },
-    );
-  } else {
+  if (!stateDirty) {
     doTripSwitch(value);
+    return;
   }
+  // Revert the select visually while the user decides
+  for (const sel of tripSelects()) sel.value = currentSheetName;
+  promptUnsavedSwitch(value);
 }
 
 function wireSheetsPanel() {

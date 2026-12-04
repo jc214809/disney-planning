@@ -216,4 +216,7 @@ async function collectSheets(page) {
   return { 'sheets.html': dom.html, 'calls.json': JSON.stringify(json, null, 1) + '\n' };
 }
 
-module.exports = { SHEETS_STATES, installFake, collectSheets };
+// For the phone feedback states (scripts/screenshot-phone-feedback.js), which drive the same flows at phone size.
+const phoneHelpers = { sheets, signedIn, signIn, selectTrip, fail, settle, TRIP_MARCH };
+
+module.exports = { SHEETS_STATES, installFake, collectSheets, phoneHelpers };

@@ -43,6 +43,17 @@ function daysBetween(from, to) {
   return Math.round((Date.UTC(b.y, b.m, b.d) - Date.UTC(a.y, a.m, a.d)) / 86400000);
 }
 
+// The first `max` dates of start..end ('YYYY-MM-DD'), for the loading skeleton's day headings; [] for a missing or backwards range.
+function datesInRange(start, end, max) {
+  if (!start || !end || start > end) return [];
+  const a = parseAgendaDate(start);
+  const out = [];
+  for (let i = 0; i < max && i <= daysBetween(start, end); i++) {
+    out.push(new Date(Date.UTC(a.y, a.m, a.d + i)).toISOString().slice(0, 10));
+  }
+  return out;
+}
+
 /**
  * The summary card's countdown: { number, label, short }.
  * Before the trip: "19" / "days to go" / "19 days". During: "Day 2" / "of 5". After: "Done". No dates: "—".
@@ -138,5 +149,5 @@ function buildAgenda(data, ctx) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { buildAgenda, countdownInfo, formatDayHeading, formatTripRange, daysBetween, pickChip, priceText };
+  module.exports = { buildAgenda, countdownInfo, formatDayHeading, formatTripRange, daysBetween, datesInRange, pickChip, priceText };
 }

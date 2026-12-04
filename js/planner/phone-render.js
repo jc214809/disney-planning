@@ -17,11 +17,13 @@ function stepperHtml(item, max) {
 }
 
 // A Single Pass ride. The price is plain text for now; the price-by-day sheet (step 6) turns it into a button.
-function singleHtml(item, max) {
+// lastSeen: the schedule failed to load and these are the prices from an earlier load, so each says so.
+function singleHtml(item, max, lastSeen) {
   const price = item.price || '—';
+  const mark = lastSeen && item.price;
   return `<div class="ph-lr${item.available ? '' : ' is-sold-out'}">`
     + `<span class="ph-lr-name">${escHtml(item.name)}${item.available ? '' : '<small>Sold out</small>'}</span>`
-    + `<span class="ph-price" aria-label="${escHtml(`${item.name}: ${price}`)}">${escHtml(price)}</span>${stepperHtml(item, max)}</div>`;
+    + `<span class="ph-price" aria-label="${escHtml(`${item.name}: ${price}${mark ? ', last seen' : ''}`)}">${escHtml(price)}${mark ? '<small>last seen</small>' : ''}</span>${stepperHtml(item, max)}</div>`;
 }
 
 function multiHtml(multi, travelers) {
@@ -36,7 +38,7 @@ function premierHtml(p) {
 }
 
 function parkBodyHtml(park, ctx) {
-  const rows = park.singles.map(s => singleHtml(s, ctx.travelers)).join('')
+  const rows = park.singles.map(s => singleHtml(s, ctx.travelers, ctx.lastSeen)).join('')
     + (park.multi ? multiHtml(park.multi, ctx.travelers) : '')
     + park.premier.map(premierHtml).join('');
   return `<div class="ph-ll"${ctx.isOpen(park) ? '' : ' hidden'}>${rows}</div>`;
@@ -44,7 +46,7 @@ function parkBodyHtml(park, ctx) {
 
 // One park: its hours and notes, and (when it has Lightning Lane data) a row that expands to the picks.
 function parkHtml(park, ctx) {
-  const sub = [park.hours, ...park.notes].map(escHtml).join(' · ');
+  const sub = [ctx.lastSeen ? 'Hours unavailable' : park.hours, ...park.notes].map(escHtml).join(' · ');
   const text = `<span class="ph-dot"></span><span class="ph-ptext"><span class="ph-pn">${escHtml(park.name)}</span><span class="ph-ph">${sub}</span></span>`;
   if (!park.hasLl) return `<section class="ph-park" data-park="${park.slug}"><div class="ph-prow">${text}</div></section>`;
   const chip = park.chip ? `<span class="ph-chip">${escHtml(park.chip)}</span>` : '';
@@ -74,7 +76,7 @@ function dayHtml(day, ctx) {
   const sub = `Day ${day.number}${day.llTotal > 0 ? ` · LL ${fmtMoneyText(day.llTotal)}` : ''}`;
   const parks = day.parks.length
     ? `<div class="ph-parks">${day.parks.map(p => parkHtml(p, ctx)).join('')}</div>`
-    : '<p class="ph-none">No park hours for this day.</p>';
+    : `<p class="ph-none">${ctx.failed ? 'Park hours unavailable right now.' : 'No park hours for this day.'}</p>`;
   return `<section class="ph-day" data-date="${escHtml(day.date)}"><h2 class="ph-dh"><b>${escHtml(day.heading)}</b><span>${escHtml(sub)}</span></h2>`
     + `${day.featured ? featuredHtml(day.featured, day.date === ctx.today) : ''}${day.ticketed.map(ticketedHtml).join('')}${parks}`
     + `${day.notes.map(noteHtml).join('')}</section>`;
@@ -101,6 +103,29 @@ function noDataHtml() {
   return '<div class="ph-empty"><h2>No data found</h2><p>No park data came back for these dates. Try different dates on the Trips tab.</p></div>';
 }
 
+// ── Loading and error states (step 4c). Copy comes from feedback-model.js. ────
+const ALERT_ICON = '<svg class="ph-alert-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5h.01"/></svg>';
+const INFO_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
+
+// The schedule failed: what happened, that picks are safe, and Retry. copy = { title, body }.
+function loadErrorHtml(copy) {
+  return `<section class="ph-alert" role="alert">${ALERT_ICON}<span class="ph-alert-text"><b>${escHtml(copy.title)}</b><span>${escHtml(copy.body)}</span></span>`
+    + '<button type="button" class="ph-alert-btn" data-act="retry-load">Retry</button></section>';
+}
+
+// A quiet one-line note (the special-events JSON failed; everything else works) with a Try again link.
+function eventsNoteHtml(text) {
+  return `<div class="ph-quiet" role="status">${INFO_ICON}<span>${escHtml(text)} <button type="button" class="ph-link" data-act="retry-events">Try again</button></span></div>`;
+}
+
+// While the schedule loads: a status line and a skeleton card per day heading (the saved trip's name, dates and totals stay in the summary card).
+function skeletonHtml(headings, copy) {
+  const bar = (w, h) => `<span class="ph-sk" style="width:${w};height:${h}px"></span>`;
+  const days = headings.map(h => `<h2 class="ph-dh"><b>${escHtml(h)}</b>${bar('70px', 12)}</h2>`
+    + `<div class="ph-sk-card" aria-hidden="true">${bar('50%', 14)}${bar('80%', 12)}${bar('60%', 12)}</div>`).join('');
+  return `<div class="ph-loading" role="status"><span class="ph-pulse" aria-hidden="true"></span>${escHtml(copy.banner)}</div>${days}<p class="ph-foot">${escHtml(copy.foot)}</p>`;
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = { escHtml, agendaHtml, emptyAgendaHtml, noDataHtml, fmtMoneyText };
+  module.exports = { escHtml, agendaHtml, emptyAgendaHtml, noDataHtml, fmtMoneyText, loadErrorHtml, eventsNoteHtml, skeletonHtml };
 }

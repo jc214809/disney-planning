@@ -1,0 +1,26 @@
+// Shared by the phone harness files (screenshot-phone.js, screenshot-phone-feedback.js): the trip fixture, the assertion reporter and the
+// helper that loads the trip on the Plan tab.
+
+const PHONE_TRIP = {
+  startDate: '2026-12-22', endDate: '2026-12-26', travelers: 2, flights: 0, flightsMode: 'person', arriveAt: '', departAt: '', transport: 0,
+  annualPass: false, ticketPerPersonPerDay: 120, activeParkFilters: ['Magic Kingdom', 'EPCOT', 'Hollywood Studios', 'Animal Kingdom'],
+  hotels: [{ id: 1, resort: 'Yacht Club Resort', checkIn: '2026-12-22', checkOut: '2026-12-26', ratePerNight: 600, rateMode: 'night', rateValue: 600 }],
+  mears: { enabled: false, under3: 0, ages3to9: 0, ages10plus: 0, ways: 2 },
+  cruise: { enabled: false, ship: '', sailDate: '', nights: 0, cabinCost: 0, portFees: 0, onboard: 0 },
+  dining: [], showPremierPass: false,
+  llspRiders: [['Seven Dwarfs Mine Train|2026-12-22', 2]], llmpIncluded: [['Magic Kingdom|2026-12-22', true]],
+};
+
+// Phone assertions: [label, condition] pairs; prints each failure and sets the exit code.
+function report(name, checks) {
+  const failed = checks.filter(([, ok]) => !ok).map(([label]) => label);
+  if (failed.length) { console.error(`FAIL: ${name}: ${failed.join('; ')}`); process.exitCode = 1; } else console.log(`PASS: ${name}`);
+}
+
+async function loadPhoneTrip(page, applyTripFixture) {
+  await page.evaluate(() => { document.getElementById('trip-name-text').textContent = 'Christmas Week'; });
+  await applyTripFixture(page, PHONE_TRIP);
+  await page.waitForSelector('.phone-agenda .ph-day');
+}
+
+module.exports = { PHONE_TRIP, report, loadPhoneTrip };

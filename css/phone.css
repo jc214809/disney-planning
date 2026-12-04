@@ -26,8 +26,7 @@
 
   /* ── Tab visibility: Plan shows the agenda; Budget shows the budget panel; Trips shows the header/Sheets controls ── */
   body:not([data-phone-tab="plan"]) .phone-summary,
-  body:not([data-phone-tab="plan"]) .phone-agenda,
-  body:not([data-phone-tab="plan"]) #status { display: none; }
+  body:not([data-phone-tab="plan"]) .phone-agenda { display: none; }
   body[data-phone-tab="plan"] #trip-name-bar { display: none; }
   body[data-phone-tab="plan"] header,
   body[data-phone-tab="budget"] header { padding: 0; margin: 0; border: 0; background: none; }
@@ -50,8 +49,8 @@
     box-shadow: none;
   }
 
-  #status { order: 2; margin: 0 16px 8px; padding: 0; color: var(--c-muted); }
-  #status.error { color: var(--c-accent); background: var(--c-accent-soft); border: 1px solid var(--c-border); padding: 10px 12px; }
+  /* The agenda shows its own loading and error banners (css/phone-feedback.css); the status line stays in the DOM for the settings sheet. */
+  #status { display: none !important; } /* setStatus sets an inline display */
 
   /* ── Summary card ── */
   .phone-summary {

@@ -1,11 +1,13 @@
 // ── Special Events (scraped from mousesavers.com weekly) ─────────────────────
 let specialEventsData = null;
 let specialEventsReady = Promise.resolve();
+let specialEventsFailed = false; // the last fetch failed: the phone agenda shows a quiet note with Try again
 
 const EVENTS_DATA_URL = 'https://raw.githubusercontent.com/jc214809/disney-planning/data/events-data.json';
 
 function loadSpecialEvents() {
   specialEventsReady = (async () => {
+    specialEventsFailed = false;
     try {
       const res = await fetch(EVENTS_DATA_URL);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -13,6 +15,7 @@ function loadSpecialEvents() {
     } catch (e) {
       console.warn('Could not load events data:', e.message);
       specialEventsData = { byDate: {} };
+      specialEventsFailed = true;
     }
   })();
   return specialEventsReady;
@@ -40,8 +43,10 @@ async function fetchSchedule(parkId, year, month) {
   return res.json();
 }
 
-// Returns map of date string -> park name -> { park, date, openTime, closeTime, specialEvents, llsp, llmp, llpp }
-async function loadPlannerData(startDate, endDate) {
+// Returns map of date string -> park name -> { park, date, openTime, closeTime, specialEvents, llsp, llmp, llpp }.
+// `outcome` (optional) is filled with { total, failed }: how many park-month schedule requests were made and how many failed
+// (a failed request leaves that park-month empty rather than throwing, so the caller needs this to tell "no data" from "no answer").
+async function loadPlannerData(startDate, endDate, outcome = {}) {
   const start = new Date(startDate + 'T12:00:00');
   const end   = new Date(endDate   + 'T12:00:00');
 
@@ -54,12 +59,14 @@ async function loadPlannerData(startDate, endDate) {
   }
 
   const results = {}; // date -> park -> data
+  outcome.total = PARKS.length * months.size;
+  outcome.failed = 0;
 
   await Promise.all(PARKS.map(async park => {
     const schedules = await Promise.all(
       [...months].map(m => {
         const [y, mo] = m.split('-');
-        return fetchSchedule(park.id, y, mo).catch(err => ({ error: err.message, schedule: [] }));
+        return fetchSchedule(park.id, y, mo).catch(err => { outcome.failed++; return { error: err.message, schedule: [] }; });
       })
     );
 

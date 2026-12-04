@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { escHtml, agendaHtml, emptyAgendaHtml, noDataHtml } = require('../js/planner/phone-render.js');
+const { escHtml, agendaHtml, emptyAgendaHtml, noDataHtml, loadErrorHtml, eventsNoteHtml, skeletonHtml } = require('../js/planner/phone-render.js');
 
 const park = (over = {}) => ({
   name: 'Magic Kingdom', slug: 'mk', hours: '9 AM – 9 PM', notes: [], singles: [], multi: null, premier: [], chip: '', hasLl: true, picks: false, ...over,
@@ -61,4 +61,41 @@ test('a day with no parks says so; empty states render', () => {
   assert.ok(agendaHtml([day({ parks: [] })], ctx()).includes('No park hours for this day.'));
   assert.ok(emptyAgendaHtml().includes('Go to Trips'));
   assert.ok(noDataHtml().includes('No data found'));
+});
+
+test('last-seen prices are marked and the hours say unavailable', () => {
+  const single = { name: 'Ride', key: 'Ride|2026-12-22', price: '$17', available: true, riders: 0 };
+  const html = agendaHtml([day({ parks: [park({ singles: [single] })] })], ctx({ lastSeen: true }));
+  assert.ok(html.includes('$17<small>last seen</small>'));
+  assert.ok(html.includes('aria-label="Ride: $17, last seen"'));
+  assert.ok(html.includes('Hours unavailable'));
+  assert.ok(!html.includes('9 AM'));
+  const fresh = agendaHtml([day({ parks: [park({ singles: [single] })] })], ctx());
+  assert.ok(!fresh.includes('last seen') && fresh.includes('9 AM – 9 PM'));
+});
+
+test('a failed load with no days of park data says so instead of "No park hours"', () => {
+  assert.ok(agendaHtml([day({ parks: [] })], ctx({ failed: true })).includes('Park hours unavailable right now.'));
+});
+
+test('the error banner is an alert with a Retry button, and escapes its text', () => {
+  const html = loadErrorHtml({ title: 'T <b>', body: 'B & C' });
+  assert.match(html, /role="alert"/);
+  assert.match(html, /data-act="retry-load">Retry</);
+  assert.ok(html.includes('T &lt;b&gt;') && html.includes('B &amp; C'));
+});
+
+test('the events note is quiet (status, not alert) and offers Try again', () => {
+  const html = eventsNoteHtml("Special events couldn't load right now.");
+  assert.match(html, /role="status"/);
+  assert.ok(!html.includes('role="alert"'));
+  assert.match(html, /data-act="retry-events">Try again</);
+});
+
+test('the skeleton has a status line, a card per day heading and the saved-data note, with no interactive controls', () => {
+  const html = skeletonHtml(['Tuesday, Dec 22', 'Wednesday, Dec 23'], { banner: 'Loading…', foot: 'Saved picks are loaded.' });
+  assert.match(html, /role="status"[^>]*>.*Loading…/);
+  assert.equal((html.match(/ph-sk-card/g) || []).length, 2);
+  assert.ok(html.includes('Tuesday, Dec 22') && html.includes('Saved picks are loaded.'));
+  assert.ok(!html.includes('<button') && !html.includes('data-act'));
 });

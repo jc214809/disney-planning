@@ -21,7 +21,7 @@ function agendaContext() {
   return {
     eventsFor: getEventsForDate, riders: llspRiders, included: llmpIncluded, travelers: budget.travelers,
     tierOnDate: hotelTierOnDate, showPremier: showPremierPass, parks: activeParkFilters, fmtTime: formatTime,
-    today: localDate(new Date()),
+    today: localDate(new Date()), failed: phoneLoad.failed, lastSeen: phoneLoad.lastSeen,
     isOpen: (day, park) => parkOpen.get(`${day.date}|${park.name}`) ?? (park.picks || `${day.date}|${park.name}` === defaultOpenKey),
   };
 }
@@ -38,24 +38,21 @@ function firstLlPark(days) {
 function renderPhoneAgenda(data = lastPlannerData) {
   const el = phoneEl('.phone-agenda');
   if (!el) return;
-  el.removeAttribute('aria-busy');
-  if (!data) {
-    el.innerHTML = emptyAgendaHtml();
-  } else {
-    const ctx = agendaContext();
-    const days = buildAgenda(data, ctx);
-    defaultOpenKey = firstLlPark(days);
-    el.innerHTML = days.length ? agendaHtml(days, ctx) : noDataHtml();
-  }
+  if (phoneLoad.status === 'loading') el.setAttribute('aria-busy', 'true');
+  else el.removeAttribute('aria-busy');
+  if (phoneLoad.status === 'loading') el.innerHTML = loadingHtml();
+  else if (phoneLoad.status === 'error') el.innerHTML = phoneNoticesHtml(false);
+  else el.innerHTML = phoneNoticesHtml(Boolean(data)) + agendaBodyHtml(data);
   renderPhoneSummary();
 }
 
-// A load is in flight: dim the stale agenda (the page's status line says "Loading park data…"). Step 4c replaces this.
-function setPhoneAgendaBusy(busy) {
-  const el = phoneEl('.phone-agenda');
-  if (!el) return;
-  if (busy) el.setAttribute('aria-busy', 'true');
-  else el.removeAttribute('aria-busy');
+// The days (or the empty state) for the loaded data; null: nothing loaded yet.
+function agendaBodyHtml(data) {
+  if (!data) return emptyAgendaHtml();
+  const ctx = agendaContext();
+  const days = buildAgenda(data, ctx);
+  defaultOpenKey = firstLlPark(days);
+  return days.length ? agendaHtml(days, ctx) : noDataHtml();
 }
 
 // ── Summary card ──────────────────────────────────────────────────────────────
@@ -66,25 +63,30 @@ function summaryText(root, name, text) {
 
 // Countdown and "dates · guests" line; before a trip is loaded the card says so instead of counting down the default dates.
 function summaryWhen() {
-  if (lastPlannerData === null) return { count: { number: '', label: 'No trip loaded', short: '' }, meta: 'Sign in to load a trip' };
+  if (lastPlannerData === null && phoneLoad.status !== 'loading') return { count: { number: '', label: 'No trip loaded', short: '' }, meta: 'Sign in to load a trip' };
   const start = document.getElementById('start-date').value;
   const end = document.getElementById('end-date').value;
   const guests = `${budget.travelers} guest${budget.travelers === 1 ? '' : 's'}`;
   return { count: countdownInfo(start, end, localDate(new Date())), meta: `${formatTripRange(start, end)} · ${guests}` };
 }
 
-function renderPhoneSummary(costs) {
-  if (costs) phoneCosts = costs;
-  const root = phoneEl('.phone-summary');
-  if (!root) return;
+// The text for each `.ps-*` element. While the schedule loads the saved trip's name, dates and totals are already here; the slot says so.
+function summaryTexts() {
   const { count, meta } = summaryWhen();
   const total = fmtMoney(phoneCosts?.total ?? 0);
-  const texts = {
+  return {
+    slot: phoneLoad.status === 'loading' ? 'Loading…' : '',
     name: document.getElementById('trip-name-text')?.textContent.trim() || 'Your trip',
     number: count.number, label: count.label, short: count.short, meta,
     total, 'total-short': total, 'per-person': `${fmtMoney(phoneCosts?.perPerson ?? 0)} / person`,
   };
-  for (const [name, text] of Object.entries(texts)) summaryText(root, name, text);
+}
+
+function renderPhoneSummary(costs) {
+  if (costs) phoneCosts = costs;
+  const root = phoneEl('.phone-summary');
+  if (!root) return;
+  for (const [name, text] of Object.entries(summaryTexts())) summaryText(root, name, text);
 }
 
 function updateSummaryCollapse() {
@@ -129,22 +131,32 @@ function onRidersClick(btn) {
   setLlspRiders(btn.dataset.key, Math.min(max, Math.max(0, next)));
 }
 
+function toggleParkRow(btn) {
+  const open = btn.getAttribute('aria-expanded') !== 'true';
+  parkOpen.set(btn.dataset.pkey, open);
+  btn.setAttribute('aria-expanded', String(open));
+  btn.nextElementSibling.hidden = !open;
+}
+
+function ridersClick(btn, agenda) {
+  rememberParkOpen(btn);
+  onRidersClick(btn);
+  rerenderKeepingFocus(agenda);
+}
+
+// What each data-act button in the agenda does. retry-load / retry-events: the error banner and the events note (phone-load.js).
+const AGENDA_CLICKS = {
+  'goto-trips': () => setPhoneTab('trips'),
+  'retry-load': () => load(),
+  'retry-events': () => retryEvents(),
+  'toggle-park': toggleParkRow,
+  riders: ridersClick,
+};
+
 function onAgendaClick(e) {
   const btn = e.target.closest('[data-act]');
   if (!btn || btn.disabled) return;
-  const agenda = e.currentTarget;
-  if (btn.dataset.act === 'goto-trips') setPhoneTab('trips');
-  if (btn.dataset.act === 'toggle-park') {
-    const open = btn.getAttribute('aria-expanded') !== 'true';
-    parkOpen.set(btn.dataset.pkey, open);
-    btn.setAttribute('aria-expanded', String(open));
-    btn.nextElementSibling.hidden = !open;
-  }
-  if (btn.dataset.act === 'riders') {
-    rememberParkOpen(btn);
-    onRidersClick(btn);
-    rerenderKeepingFocus(agenda);
-  }
+  AGENDA_CLICKS[btn.dataset.act]?.(btn, e.currentTarget);
 }
 
 // A pick keeps its park expanded even if it brings the park's picks back to none.
