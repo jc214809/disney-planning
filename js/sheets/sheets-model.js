@@ -25,6 +25,26 @@ function rowsToState(rows) {
   return state;
 }
 
+// Saved-trip format version. A tab saved without `stateVersion` is v1.
+const STATE_VERSION = 2;
+
+// One step per version: MIGRATIONS[n] upgrades a vN state to v(N+1). A later PR adds a field + default here.
+const MIGRATIONS = {
+  1: state => ({ ...state }),
+};
+
+// Upgrade a loaded state to STATE_VERSION. Pure; never mutates its input; a current-version state comes back equal.
+function migrateState(state) {
+  let current = { ...state };
+  let version = Number(current.stateVersion) || 1;
+  while (version < STATE_VERSION && MIGRATIONS[version]) {
+    current = MIGRATIONS[version](current);
+    version++;
+  }
+  if (version >= STATE_VERSION) current.stateVersion = Math.max(version, Number(state.stateVersion) || 0);
+  return current;
+}
+
 // The cells below the rows just written, to clear (saved state shrinks when fields are removed).
 function staleRowsRange(sheetName, rowCount) {
   return `'${sheetName}'!A${rowCount + 1}:B1000`;
@@ -44,5 +64,5 @@ function sheetsErrorMessage(e) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { OFF_SITE_RESORT, stateToRows, rowsToState, staleRowsRange, starterState, sheetsErrorMessage };
+  module.exports = { OFF_SITE_RESORT, stateToRows, rowsToState, staleRowsRange, starterState, sheetsErrorMessage, STATE_VERSION, migrateState };
 }

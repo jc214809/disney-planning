@@ -59,3 +59,27 @@ test('sheetsErrorMessage prefers the gapi error message, then Error.message', ()
   assert.equal(m.sheetsErrorMessage({ result: {}, message: 'Network down' }), 'Network down');
   assert.equal(m.sheetsErrorMessage(new Error('boom')), 'boom');
 });
+
+test('migrateState upgrades v1 trips (no stateVersion) to v2 and keeps their fields', () => {
+  assert.deepEqual(m.migrateState({}), { stateVersion: 2 });
+  assert.deepEqual(m.migrateState({ travelers: 3 }), { travelers: 3, stateVersion: 2 });
+  const withMears = { travelers: 4, transport: 0, mears: { enabled: true, under3: 0, ages3to9: 1, ages10plus: 3, ways: 2 } };
+  assert.deepEqual(m.migrateState(withMears), { ...withMears, stateVersion: 2 });
+  const mearsOff = { travelers: 2, transport: 80, mears: { enabled: false, under3: 0, ages3to9: 0, ages10plus: 0, ways: 2 } };
+  assert.deepEqual(m.migrateState(mearsOff), { ...mearsOff, stateVersion: 2 });
+});
+
+test('migrateState does not mutate its input and is idempotent on v2', () => {
+  const v1 = { travelers: 3, hotels: [{ id: 1 }] };
+  const snapshot = JSON.parse(JSON.stringify(v1));
+  const v2 = m.migrateState(v1);
+  assert.deepEqual(v1, snapshot);
+  assert.deepEqual(m.migrateState(v2), v2);
+  const saved = { stateVersion: 2, travelers: 2 };
+  assert.deepEqual(m.migrateState(saved), saved);
+});
+
+test('migrateState survives a stateVersion round trip through the sheet rows', () => {
+  const rows = m.stateToRows({ stateVersion: m.STATE_VERSION, travelers: 2 });
+  assert.deepEqual(m.migrateState(m.rowsToState(rows)), { stateVersion: 2, travelers: 2 });
+});

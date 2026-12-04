@@ -143,8 +143,8 @@ async function loadFromSheet() {
       return;
     }
 
-    // Blank defaults underneath, so a key the tab was saved without doesn't keep the previous trip's value
-    applyAppState({ ...blankAppState(), ...rowsToState(rows) });
+    // Old (v1) tabs are upgraded first. Blank defaults underneath, so a key the tab was saved without doesn't keep the previous trip's value
+    applyAppState({ ...blankAppState(), ...migrateState(rowsToState(rows)) });
     clearDirty();
     setSheetsStatus(`Loaded "${currentSheetName}".`);
   } catch (e) {

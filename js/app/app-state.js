@@ -1,6 +1,8 @@
 // ── Google Sheets state serialization ────────────────────────────────────────
+// Saved-trip format version (STATE_VERSION and migrateState live in sheets-model.js). applyAppState ignores the key.
 function getAppState() {
   return {
+    stateVersion:          STATE_VERSION,
     startDate:             document.getElementById('start-date').value,
     endDate:               document.getElementById('end-date').value,
     travelers:             budget.travelers,
@@ -30,6 +32,7 @@ function blankAppState() {
   end.setDate(start.getDate() + 6);
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   return {
+    stateVersion: STATE_VERSION,
     startDate: ymd(start), endDate: ymd(end),
     travelers: 1, flights: 0, flightsMode: 'person', arriveAt: '', departAt: '',
     transport: 0, annualPass: false, ticketPerPersonPerDay: 0,
