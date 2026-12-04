@@ -204,6 +204,12 @@ function setStatus(msg, isError = false) {
 // drops its result. Taken before validation so an invalid-date call also cancels loads still in flight.
 let loadSeq = 0;
 
+// Schedules that loaded fully this page session, by date range: shown as "last seen" if the same range fails to load later.
+const scheduleCache = createScheduleCache();
+
+// The status line for a schedule load that had failed requests (the phone shows its own banner; the settings sheet reads this text).
+const failedLoadStatus = shown => `${loadErrorCopy(shown).title}.${shown.lastSeen ? ' Showing prices from your last load.' : ''}`;
+
 async function load() {
   const seq = ++loadSeq;
   const start = document.getElementById('start-date').value;
@@ -212,10 +218,11 @@ async function load() {
   if (start > end)    { setStatus('Start date must be before end date.', true); return; }
   setStatus('Loading park data…');
   document.getElementById('planner').innerHTML = '';
-  setPhoneAgendaBusy(true);
+  setPhoneLoading();
   try {
     // Wait for events JSON so it can't lose a race with the schedule fetch
-    const [data] = await Promise.all([loadPlannerData(start, end), specialEventsReady]);
+    const outcome = {};
+    const [data] = await Promise.all([loadPlannerData(start, end, outcome), specialEventsReady]);
     // Keep a column for every date in the range, even when the schedule API
     // returned nothing, so special events (parties, etc.) still show.
     for (const d = new Date(start + 'T12:00:00'), last = new Date(end + 'T12:00:00'); d <= last; d.setDate(d.getDate() + 1)) {
@@ -223,11 +230,14 @@ async function load() {
       if (!data[key]) data[key] = {};
     }
     if (seq !== loadSeq) return;
-    renderPlanner(data);
-    setStatus('');
+    const shown = resolveSchedule(scheduleCache, rangeKey(start, end), data, outcome);
+    setPhoneLoadResult(shown);
+    renderPlanner(shown.data);
+    if (shown.failed) setStatus(failedLoadStatus(shown), true);
+    else setStatus('');
   } catch (err) {
     if (seq !== loadSeq) return;
-    setPhoneAgendaBusy(false);
+    setPhoneLoadError();
     setStatus(`Error loading data: ${err.message}`, true);
   }
 }

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildAgenda, countdownInfo, formatDayHeading, formatTripRange, daysBetween, pickChip, priceText } = require('../js/planner/agenda-model.js');
+const { buildAgenda, countdownInfo, formatDayHeading, formatTripRange, daysBetween, datesInRange, pickChip, priceText } = require('../js/planner/agenda-model.js');
 const { llspCost, llmpCost, computeCosts } = require('../js/budget/budget-costs.js');
 const { processParkSchedules } = require('../js/planner/planner-data.js');
 
@@ -130,4 +130,12 @@ test('event price text', () => {
   assert.equal(priceText({ priceAdult: 100, priceChild: 100 }), '$100.00 adult');
   assert.equal(priceText({ priceAdult: null, priceNote: 'Included' }), 'Included');
   assert.equal(priceText({ priceAdult: null }), '');
+});
+
+test('datesInRange lists the first days of a trip, across month ends, and nothing for a bad range', () => {
+  assert.deepEqual(datesInRange('2026-12-22', '2026-12-26', 3), ['2026-12-22', '2026-12-23', '2026-12-24']);
+  assert.deepEqual(datesInRange('2026-12-30', '2027-01-01', 5), ['2026-12-30', '2026-12-31', '2027-01-01']);
+  assert.deepEqual(datesInRange('2026-12-22', '2026-12-22', 3), ['2026-12-22']);
+  assert.deepEqual(datesInRange('2026-12-26', '2026-12-22', 3), []);
+  assert.deepEqual(datesInRange('', '2026-12-22', 3), []);
 });

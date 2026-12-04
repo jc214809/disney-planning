@@ -17,6 +17,7 @@ function clearDirty() {
   const saveBtn = document.getElementById('sheets-save-btn');
   if (saveBtn) saveBtn.classList.remove('dirty');
   dismissUnsavedBanner();
+  hideSaveFailedToast(); // phone: the save-failed toast has nothing left to say
 }
 
 function dismissUnsavedBanner() {
@@ -73,8 +74,10 @@ function offerRenameIfSuggested() {
   }
 }
 
+// Resolves true when the save went through, false when it did not (the state stays dirty, so nothing is lost; callers that
+// were about to leave the trip must not).
 async function saveToSheet() {
-  if (!currentSpreadsheetId || !currentSheetName) return;
+  if (!currentSpreadsheetId || !currentSheetName) return false;
   setSheetsStatus('Saving…');
 
   const state = getAppState();
@@ -88,8 +91,11 @@ async function saveToSheet() {
     resortTripSelects(currentSheetName);
     setSheetsStatus(`Saved to "${currentSheetName}".`);
     offerRenameIfSuggested();
+    return true;
   } catch (e) {
     setSheetsStatus('Save failed: ' + sheetsErrorMessage(e), true);
+    showSaveFailedToast(); // phone only (css/phone-feedback.css); js/planner/phone-unsaved.js
+    return false;
   }
 }
 

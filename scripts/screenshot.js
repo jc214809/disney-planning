@@ -405,7 +405,7 @@ async function settlePage(page, state) {
 // clears it when its render lands), then for any font file the new text needed (Inter comes in unicode-range subsets, so text
 // the page did not have at open can pull one in) and two frames. The sheets states keep a short fixed settle for their own async work.
 async function settleState(page, state) {
-  await page.waitForFunction(() => !document.getElementById('status').textContent.startsWith('Loading'), null, { timeout: 20000 });
+  if (!state.holdsLoad) await page.waitForFunction(() => !document.getElementById('status').textContent.startsWith('Loading'), null, { timeout: 20000 }); // holdsLoad: the state leaves a load pending on purpose
   await page.evaluate(async () => {
     await document.fonts.ready;
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));

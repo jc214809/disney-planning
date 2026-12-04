@@ -51,8 +51,8 @@ ids**, so the desktop `--dump` (`.fields.html` lists every id) stays identical.
   `tests/phone-render.test.js`. Load order: after `calendar.js`, before `budget-events.js`.
 
 **Data in**: `renderPlanner(data)` (and its empty path) calls `renderPhoneAgenda(data)` right after setting `lastPlannerData`, so
-the grid and the agenda always come from the same `load()` result (the `loadSeq` stale guard applies to both). `load()` marks the
-agenda busy (dimmed) until the render lands. `recalcTotals()` calls `renderPhoneSummary(costs)`, so the summary total is the cost
+the grid and the agenda always come from the same `load()` result (the `loadSeq` stale guard applies to both). `load()` shows the
+loading skeleton until the render lands (step 4c). `recalcTotals()` calls `renderPhoneSummary(costs)`, so the summary total is the cost
 bar's total. A day's "LL $" uses `llspCost` / `llmpCost` from `budget-costs.js` on that day's slice of the pick maps.
 
 **Picks out**: the stepper (Single Pass riders) and the Multi Pass box call `setLlspRiders(key, n)` / `setLlmpIncluded(key, date,
@@ -70,8 +70,8 @@ as rows, park-specific free events in that park's sub-line, and non-park free ev
 to its picks when it has any, or is the trip's first park with LL data, until the user toggles it.
 
 **Hooks for later steps**: the price chip is plain text (step 6 makes it open the price-by-day sheet); the featured card has no
-"Add to budget" button (step 10); `.ps-slot[data-slot="save-state"]` is the saved/unsaved indicator (step 4c); the summary
-trip button goes to the Trips tab (step 4b turns it into the settings sheet); `setPhoneAgendaBusy` is the loading hook.
+"Add to budget" button (step 10); `.ps-slot[data-slot="save-state"]` shows "Loading..." while the schedule loads (step 4c; there is no saved/unsaved text); the summary
+trip button goes to the Trips tab (step 4b turns it into the settings sheet); `setPhoneLoading` (4c) is the loading hook.
 
 **Harness**: `scripts/screenshot-phone.js` states, run with `@phone`: `plan`, `plan:scrolled`, `plan:pick` (asserts a phone pick
 reaches `getAppState()`, `markDirty`, the totals and the grid), `tab:budget`, `tab:trips` (4b adds the settings and theme states below). `VIEWPORT_ONLY=1` captures just the
@@ -105,6 +105,52 @@ state on open and every field writes through the path the old control uses.
 
 **Harness** (`@phone`): `settings`, `settings:error`, `settings:dates`, `settings:controls`, `settings:name`, `theme:pick` assert the
 above (the dates state counts `load()` calls; the name state stubs `renameCurrentTab`); `tab:trips` shows the picker.
+
+## Loading, error and unsaved-changes states (step 4c)
+
+Phone only (under 1000px) except where noted. Files: `js/planner/feedback-model.js` (pure: `rangeKey`, `createScheduleCache`, `resolveSchedule`,
+`loadErrorCopy`, `unsavedCopy`, the loading / events / save-failed copy; `tests/feedback-model.test.js`), `js/planner/phone-load.js` (agenda
+loading/error state), `js/planner/phone-unsaved.js` (toast and unsaved sheet), `css/phone-feedback.css`, builders `skeletonHtml` / `loadErrorHtml` /
+`eventsNoteHtml` in `phone-render.js`, `datesInRange` in `agenda-model.js`, static markup in `index.html` (no ids). Load order: `feedback-model.js`
+before `calendar.js` (its top level uses `createScheduleCache`), `phone-load.js` before `phone.js`.
+
+**Loading**: `load()` calls `setPhoneLoading()`, which sets `phoneLoad.status = 'loading'` and re-renders the agenda as a status line plus a skeleton card
+for each of the first 3 trip days (and `aria-busy`). The summary card is not behind the skeleton: it shows the name, countdown, dates, guests and the
+budget totals from the applied trip (`setPhoneLoading` runs `recalcTotals()` on phone, since `applyAppState` had not totalled yet) and "Loading..." in
+`.ps-slot[data-slot="save-state"]`. Lightning Lane totals need prices, so they count as $0 until the schedule lands. The shimmer and pulse are only
+animated under `prefers-reduced-motion: no-preference`.
+
+**Schedule failure**: a failed park-month request does not throw (it leaves that month empty), so `loadPlannerData(start, end, outcome)` in `api.js` fills
+`outcome = { total, failed }` and `load()` passes it to `resolveSchedule`. Every request answered: the data is cached (in memory, per `start|end`, this page
+session only; no persistence) and shown. Any failed: the cached copy of that exact range if there is one (`lastSeen`), else whatever partial data came back;
+`phoneLoad.failed` is set either way. The agenda then shows a `role="alert"` banner with Retry (`data-act="retry-load"` runs `load()`); with `lastSeen`,
+park rows say "Hours unavailable" and each Single Pass price shows "last seen" under it; with no cache the days say "Park hours unavailable right now."
+`lastPlannerData` is the shown data, so the budget keeps pricing the picks from the last-seen prices. A thrown `load()` error (`setPhoneLoadError`) shows the
+banner alone. `#status` is now hidden on phone (the banner replaces it) but still filled, because the settings sheet reads it. Desktop: the status line also
+reports a failed schedule load ("Couldn't load park hours and prices.", plus "Showing prices from your last load." when the cache was used); before this
+step it was silent, and the desktop grid then shows the cached data. Nothing else on desktop changed.
+
+**Events failure**: `loadSpecialEvents()` sets `specialEventsFailed` (api.js). The agenda shows a quiet `role="status"` note above the days with Try again
+(`retry-events`: refetch, then `renderPlanner(lastPlannerData)`); the schedule and picks work as normal.
+
+**Save failure**: `saveToSheet()` now resolves `true`/`false`. On failure it also calls `showSaveFailedToast()` (a `role="alert"` toast above the tab bar:
+"Couldn't save to Google Sheets / Your changes are still here. Nothing was lost." + Retry, which calls `saveToSheet()` again). The state stays dirty;
+`clearDirty()` hides the toast. The toast is `display: none` on desktop, where the Sheets status line is the only message, as before.
+
+**Unsaved changes on trip switch**: `onTripSelectChange` (sheets-ui.js) reverts the select and calls `promptUnsavedSwitch(value)`, which hands the same two
+actions to the phone sheet (`showPhoneUnsavedSheet`) or the desktop banner (`showUnsavedBanner`): save then switch (`saveThenSwitch`), or discard and switch.
+"Stay" (also Escape, backdrop, or growing past the breakpoint) just closes the sheet. **Behaviour change on desktop too**: if the save fails, the switch no
+longer happens (it used to switch anyway and drop the changes); you stay on the trip, still dirty. The sheet (`role="alertdialog"`, focus on Save and open,
+Tab trapped) does not list what changed (the mockup's "2 Lightning Lane picks, dining on Dec 24" needs a saved-vs-current diff the app does not keep), it
+says "You changed this trip since the last save."
+
+**Colours**: there is no danger role, so errors use `accent` / `accent-soft`, the toast uses `head` / `head-ink` with a `countdown` button, the discard
+button is an accent outline. Skeleton blocks are `border`.
+
+**Harness** (`@phone`, `scripts/screenshot-phone-feedback.js`): `loading` (schedule held pending; `fn.holdsLoad` stops `settleState` waiting for it), `error`,
+`error:retry`, `error:last-seen`, `events:error`, `events:retry`, `sheets:save-failed`, `sheets:save-retry`, `sheets:unsaved-sheet`, `sheets:unsaved-save`,
+`sheets:unsaved-discard`, `sheets:unsaved-stay`, `sheets:unsaved-save-fails` all assert their outcome (the dump exits non-zero on failure). They are in
+`DUMP_VARIANTS` with `@phone`. The `sheets:*` ones are Sheets-fake states (they dump the sheets DOM and call log; run one alone for a screenshot).
 
 ## Saved-trip versions
 

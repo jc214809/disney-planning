@@ -12,29 +12,12 @@
 //   settings:controls  asserts travelers, park chip, Premier Pass and Cruise reach getAppState()/the totals/the desktop controls
 //   settings:name   asserts a rename goes through the Rename flow (stubbed here), and a failed rename shows an inline error
 //   theme:pick      Trips tab: picks Park Day, asserts <html data-theme>, localStorage and the checked radio, and that it survives a reload
+//   loading, error, error:retry, error:last-seen, events:error, sheets:save-failed, sheets:save-retry, sheets:unsaved-sheet|-save|-discard|-stay|-save-fails
+//                   step 4c: loading skeleton, error banners, save-failed toast, unsaved-changes sheet (scripts/screenshot-phone-feedback.js)
 // These are phone states: the default dump runs them only through DUMP_VARIANTS (with @phone), not at desktop size.
 
-const PHONE_TRIP = {
-  startDate: '2026-12-22', endDate: '2026-12-26', travelers: 2, flights: 0, flightsMode: 'person', arriveAt: '', departAt: '', transport: 0,
-  annualPass: false, ticketPerPersonPerDay: 120, activeParkFilters: ['Magic Kingdom', 'EPCOT', 'Hollywood Studios', 'Animal Kingdom'],
-  hotels: [{ id: 1, resort: 'Yacht Club Resort', checkIn: '2026-12-22', checkOut: '2026-12-26', ratePerNight: 600, rateMode: 'night', rateValue: 600 }],
-  mears: { enabled: false, under3: 0, ages3to9: 0, ages10plus: 0, ways: 2 },
-  cruise: { enabled: false, ship: '', sailDate: '', nights: 0, cabinCost: 0, portFees: 0, onboard: 0 },
-  dining: [], showPremierPass: false,
-  llspRiders: [['Seven Dwarfs Mine Train|2026-12-22', 2]], llmpIncluded: [['Magic Kingdom|2026-12-22', true]],
-};
-
-// Phone assertions: [label, condition] pairs; prints each failure and sets the exit code.
-function report(name, checks) {
-  const failed = checks.filter(([, ok]) => !ok).map(([label]) => label);
-  if (failed.length) { console.error(`FAIL: ${name}: ${failed.join('; ')}`); process.exitCode = 1; } else console.log(`PASS: ${name}`);
-}
-
-async function loadPhoneTrip(page, applyTripFixture) {
-  await page.evaluate(() => { document.getElementById('trip-name-text').textContent = 'Christmas Week'; });
-  await applyTripFixture(page, PHONE_TRIP);
-  await page.waitForSelector('.phone-agenda .ph-day');
-}
+const { PHONE_TRIP, report, loadPhoneTrip } = require('./phone-common');
+const { phoneFeedbackStates, PHONE_FEEDBACK_STATES } = require('./screenshot-phone-feedback');
 
 async function pickOnPhone(page) {
   // markDirty only flags a signed-in trip, so count its calls instead (the same function the desktop grid calls).
@@ -281,6 +264,7 @@ function phoneStates({ applyTripFixture }) {
         ['survives a reload', reloaded.attr === 'park-day' && reloaded.checked === 'park-day'],
       ]);
     },
+    ...phoneFeedbackStates({ applyTripFixture }),
     async 'tab:trips'(page) {
       await loadPhoneTrip(page, applyTripFixture);
       await page.evaluate(() => {
@@ -294,6 +278,6 @@ function phoneStates({ applyTripFixture }) {
   };
 }
 
-const PHONE_STATES = ['plan', 'plan:scrolled', 'plan:pick', 'tab:budget', 'tab:trips', 'settings', 'settings:error', 'settings:dates', 'settings:controls', 'settings:name', 'theme:pick'];
+const PHONE_STATES = ['plan', 'plan:scrolled', 'plan:pick', 'tab:budget', 'tab:trips', 'settings', 'settings:error', 'settings:dates', 'settings:controls', 'settings:name', 'theme:pick', ...PHONE_FEEDBACK_STATES];
 
 module.exports = { phoneStates, PHONE_STATES, PHONE_TRIP };
