@@ -3,7 +3,7 @@
 Scrapes Walt Disney World special event pricing and dates from mousesavers.com
 and writes events-data.json.
 
-Run manually: EVENT_URL=<url> python3 scrape-events.py
+Run manually: EVENT_URL=<url> python3 scraper/scrape-events.py
 Or via GitHub Actions weekly.
 """
 

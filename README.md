@@ -60,10 +60,10 @@ Everything runs in the browser. There is no server, no database, no back end of 
 ```
 index.html      — The page structure (all the HTML elements)
 css/*.css       — All the visual styling (colors, layout, fonts), one stylesheet per panel (see "The stylesheets" below)
-app-*.js, budget*.js, calendar.js — The main app logic, split by area (see "The app scripts" below)
-api.js          — Talks to the themeparks.wiki API and events data
-planner-data.js — Turns the schedule responses into the date/park map (pure, tested)
-sheets-*.js     — Google Sheets sync (sign-in, save, load, trips), split by area (see "The Sheets scripts" below)
+js/app/, js/budget/ — The main app logic, split by area (see "The app scripts" below)
+js/planner/     — calendar.js, api.js (talks to the themeparks.wiki API and events data) and planner-data.js (turns the schedule responses into the date/park map; pure, tested)
+js/sheets/      — Google Sheets sync (sign-in, save, load, trips), split by area (see "The Sheets scripts" below), plus trip-sort.js
+data/           — dining-data.json (the dining reservation dropdown data)
 config.js       — YOUR secret credentials (never committed to git)
 ```
 
@@ -71,11 +71,11 @@ Plus supporting files:
 
 ```
 config.example.js   — A safe template showing what config.js should look like
-scrape-events.py    — Python script that fetches event pricing from mousesavers.com
-scrape_events_data.py   — the scraper's event tables (add or change an event here)
-scrape_events_report.py — the scraper's date pruning and change report
+scraper/scrape-events.py — Python script that fetches event pricing from mousesavers.com
+scraper/scrape_events_data.py   — the scraper's event tables (add or change an event here)
+scraper/scrape_events_report.py — the scraper's date pruning and change report
 icons/              — Park logo SVGs (Magic Kingdom, EPCOT, etc.)
-MOUSETOOLS.md       — Reference doc for the MouseTools Python library (future use)
+docs/MOUSETOOLS.md  — Reference doc for the MouseTools Python library (future use)
 .github/workflows/  — GitHub Actions automation (runs the scraper weekly)
 ```
 
@@ -134,7 +134,7 @@ The skeleton of the entire page. Every button, input, and panel lives here. Key 
 - **`.controls`** — The date pickers (Start / End), the Load button, park filter toggles (Magic Kingdom, EPCOT, etc.), the Lightning Lane Premier Pass checkbox, and the Budget button. All on one row.
 - **`#budget-panel`** — Hidden by default, slides open when you click Budget. Contains the Travel, Hotels, and Tickets sections.
 - **`#trip-name-bar`** — Shown only when signed in to Google. Displays the current trip name with a pencil icon to rename it, a trash icon to delete it, a status message, and a Save button.
-- **`#planner`** — Empty `<div>` that `calendar.js` fills in with the calendar grid when you load dates.
+- **`#planner`** — Empty `<div>` that `js/planner/calendar.js` fills in with the calendar grid when you load dates.
 - **`.cost-summary-bar`** — Sticky bar at the bottom of the page showing live cost totals.
 - **`#new-trip-modal`** — A popup dialog for creating a new trip (date pickers, hotel selector, traveler count, trip name).
 - **`#delete-trip-modal`** — A confirmation popup that asks "Are you sure?" before deleting a trip tab from Google Sheets.
@@ -144,24 +144,24 @@ The skeleton of the entire page. Every button, input, and panel lives here. Key 
 All visual styling, split per panel into plain CSS files (no preprocessors, each under 600 lines). `index.html` links them in this order, which is the cascade order: `base.css` (Google Fonts `@import`, root rules, header), `budget.css` (budget toggle and panel), `hotel.css` (hotel rows, datetime-local and cruise fields), `planner.css` (status, calendar grid, Lightning Lane, special events), `cost-bar.css` (cost summary bar, header top row), `sheets.css` (Sheets panel, unsaved and rename banners), `trips.css` (trip selector, trip name bar, New Trip modal), `dining.css`, `signin.css`. A new file needs its own `<link>` (`tests/stylesheets.test.js` checks). Key things to know:
 
 - **`.modal-backdrop[hidden] { display: none }`** (`css/trips.css`) — This is a critical rule. CSS `display: flex` on `.modal-backdrop` would normally override the HTML `hidden` attribute and show the modal even when it's supposed to be hidden. This rule fixes that by making `[hidden]` always win.
-- **`--num-rows`** (set inline by `calendar.js`) — A CSS custom property set per park group. Controls how tall the park's left-side label column is. It's calculated dynamically in JavaScript based on how many rows are actually shown (events row is skipped if there's nothing to show).
+- **`--num-rows`** (set inline by `js/planner/calendar.js`) — A CSS custom property set per park group. Controls how tall the park's left-side label column is. It's calculated dynamically in JavaScript based on how many rows are actually shown (events row is skipped if there's nothing to show).
 - **`#sheets-save-btn.dirty`** (`css/sheets.css`) — When you've made unsaved changes, the Save button turns amber and pulses with a glow animation. This is the visual "hey, save your work" signal.
 - **`.unsaved-banner`** (`css/sheets.css`) — The amber warning strip that appears when you try to switch trips with unsaved changes. It has "Save & Switch" and "Discard" buttons.
 
-### The app scripts (`app-constants.js` ... `app-init.js`)
+### The app scripts (`js/app/app-constants.js` ... `js/app/app-init.js`)
 
 The brain of the app. Everything about what you see in the calendar, how the budget is calculated, and how app state is serialized/restored lives in these eight classic scripts. They used to be one `app.js`; they were split by area with no code changes, so they share globals and **load order matters** (each name must exist before a top-level statement uses it). `index.html` loads them in this order, after `api.js` and before `trip-sort.js` and the `sheets-*.js` scripts:
 
 | File | Owns |
 |---|---|
-| `app-constants.js` | `DCL_SHIPS`, `RESORT_GROUPS`, `PARK_ICONS` tables |
-| `app-core.js` | Dining data fetch and filter, shared state (`budget`, `llspRiders`, `llmpIncluded`, `lastPlannerData`), small helpers |
-| `budget-costs.js` | Pure cost arithmetic with no DOM (`computeCosts` and one function per cost line: `hotelsCost`, `flightsCost`, `ticketsCost`, `llspCost`, `llmpCost`, `cruiseCost`, `diningCost`; the hotel/dining helpers `nightsBetween`, `overlappingHotelIds`, `hotelEffectiveRate`, `diningMealPrice`, `diningSubtotal`); unit-tested in `tests/budget-costs.test.js` |
-| `budget.js` | Hotel and dining rows (`renderDining` builds each row from small `dining*Field` helpers), `getTripDays`, `recalcTotals` |
-| `calendar.js` | `renderPlanner`, `setStatus`, `load`, park/Premier/cruise toggle listeners |
-| `budget-events.js` | Budget panel open/close and all budget input listeners (hotels, dining, cruise, flights, transport, Mears, tickets, planner and cost-bar clicks) |
-| `app-state.js` | `getAppState`, `blankAppState`, `applyAppState` (runs the `APP_STATE_SECTIONS` table: one small apply function per saved-state section) |
-| `app-init.js` | Initial date defaults and first `loadSpecialEvents()` / `recalcTotals()` |
+| `js/app/app-constants.js` | `DCL_SHIPS`, `RESORT_GROUPS`, `PARK_ICONS` tables |
+| `js/app/app-core.js` | Dining data fetch and filter, shared state (`budget`, `llspRiders`, `llmpIncluded`, `lastPlannerData`), small helpers |
+| `js/budget/budget-costs.js` | Pure cost arithmetic with no DOM (`computeCosts` and one function per cost line: `hotelsCost`, `flightsCost`, `ticketsCost`, `llspCost`, `llmpCost`, `cruiseCost`, `diningCost`; the hotel/dining helpers `nightsBetween`, `overlappingHotelIds`, `hotelEffectiveRate`, `diningMealPrice`, `diningSubtotal`); unit-tested in `tests/budget-costs.test.js` |
+| `js/budget/budget.js` | Hotel and dining rows (`renderDining` builds each row from small `dining*Field` helpers), `getTripDays`, `recalcTotals` |
+| `js/planner/calendar.js` | `renderPlanner`, `setStatus`, `load`, park/Premier/cruise toggle listeners |
+| `js/budget/budget-events.js` | Budget panel open/close and all budget input listeners (hotels, dining, cruise, flights, transport, Mears, tickets, planner and cost-bar clicks) |
+| `js/app/app-state.js` | `getAppState`, `blankAppState`, `applyAppState` (runs the `APP_STATE_SECTIONS` table: one small apply function per saved-state section) |
+| `js/app/app-init.js` | Initial date defaults and first `loadSpecialEvents()` / `recalcTotals()` |
 
 **Key data structures:**
 
@@ -200,7 +200,7 @@ The app tracks what tier your hotel is (Value / Moderate / Deluxe). This affects
 - Resort guests (any tier): Early Entry time shown on Hours row
 - Deluxe guests: Extended Evening Hours badge highlighted with a ⭐
 
-### `api.js`
+### `js/planner/api.js`
 
 Handles all network requests. Two jobs:
 
@@ -247,21 +247,21 @@ This file lives on a special `data` branch of the repo (separate from `main`). I
 
 `getEventsForDate(date)` just does a lookup into `byDate` — instant, no network call needed after the file is loaded.
 
-### `planner-data.js`
+### `js/planner/planner-data.js`
 
 Pure response processing for `loadPlannerData()`, with no DOM or network access, so it is unit-tested in Node (`tests/planner-data.test.js`) and also loads as a plain browser script before `api.js` (the same pattern as `trip-sort.js`). `processParkSchedules(results, park, schedules, startDate, endDate)` takes one park's month payloads and adds, for each `OPERATING` entry in range, a record to `results[date][parkName]`: hours, the same-date non-`OPERATING` entries as `specialEvents`, and the `llsp` / `llmp` / `llpp` Lightning Lane lists from the entry's `purchases` (see Step 4 under "How the Calendar Works"). Missing fields become `null`/`false`/`'Unknown'` rather than errors.
 
-### The Sheets scripts (`sheets-model.js` ... `sheets-ui.js`)
+### The Sheets scripts (`js/sheets/sheets-model.js` ... `js/sheets/sheets-ui.js`)
 
 Handles everything Google: sign-in, finding/creating the spreadsheet, loading/saving trip data, renaming and deleting tabs, and the trip switcher dropdown. It used to be one `sheets.js`; it is five classic scripts that share globals (state such as `currentSheetName` is declared in `sheets-auth.js`), loaded by `index.html` after `trip-sort.js` in this order: `sheets-model.js`, `sheets-auth.js`, `sheets-data.js`, `sheets-trips.js`, `sheets-ui.js`. Nothing runs at load except `sheets-ui.js` registering `initSheetsUI` on `DOMContentLoaded`, so only the call-time order of names matters. The async Google scripts come last and their `onload` calls `gapiLoaded()` / `gisLoaded()` from `sheets-auth.js`.
 
 | File | Owns |
 |---|---|
-| `sheets-model.js` | Pure, Node-tested (`tests/sheets-model.test.js`): `stateToRows` / `rowsToState` (the key/value sheet format), `staleRowsRange`, `starterState` (New Trip), `sheetsErrorMessage` |
-| `sheets-auth.js` | `SCOPES`, `WORKBOOK_NAME`, the shared state `let`s, gapi/GIS bootstrap, `signIn` / `signOut`, silent reconnect, user menu, `findOrCreateWorkbook` |
-| `sheets-data.js` | `markDirty` / `clearDirty` and the unsaved banner, `saveToSheet`, `loadFromSheet`, `renameCurrentTab` |
-| `sheets-trips.js` | Status line, trip-name bar and edit row, `loadSheetTabs`, `populateSheetDropdown`, `deleteCurrentTab`, the New Trip modal and `createNewTab` |
-| `sheets-ui.js` | `initSheetsUI` (one `wire*` step per area) and trip switching |
+| `js/sheets/sheets-model.js` | Pure, Node-tested (`tests/sheets-model.test.js`): `stateToRows` / `rowsToState` (the key/value sheet format), `staleRowsRange`, `starterState` (New Trip), `sheetsErrorMessage` |
+| `js/sheets/sheets-auth.js` | `SCOPES`, `WORKBOOK_NAME`, the shared state `let`s, gapi/GIS bootstrap, `signIn` / `signOut`, silent reconnect, user menu, `findOrCreateWorkbook` |
+| `js/sheets/sheets-data.js` | `markDirty` / `clearDirty` and the unsaved banner, `saveToSheet`, `loadFromSheet`, `renameCurrentTab` |
+| `js/sheets/sheets-trips.js` | Status line, trip-name bar and edit row, `loadSheetTabs`, `populateSheetDropdown`, `deleteCurrentTab`, the New Trip modal and `createNewTab` |
+| `js/sheets/sheets-ui.js` | `initSheetsUI` (one `wire*` step per area) and trip switching |
 
 The naming and default-tab rules (`tripTabName`, `newTripFormName`, `chooseDefaultTab`) are pure and live in `trip-sort.js`.
 
@@ -463,7 +463,7 @@ These events come from `events-data.json`, a file that is automatically updated 
 
 The event tables named above (`PER_DATE_EVENTS`, `DATE_RANGE_EVENTS`, `LINEUP_EVENTS`, `SINGLE_DATE_EVENTS`, `FIXED_EVENTS`, `IGNORED_HEADINGS`) live in `scrape_events_data.py`; `prune_past` and the change report (`diff_events`, `build_report`) live in `scrape_events_report.py`. In `scrape-events.py`, `scrape()` fetches the page, then runs one step per kind of event (`scrape_per_date`, `scrape_date_range`, `scrape_single_date`, `scrape_fixed`, `scrape_lineup`), each adding to an `EventIndex` (the `byDate` lookup plus the per-event list). The workflow still runs `python3 scrape-events.py` from the repo root, which is what lets it import its sibling modules.
 
-`scrape-events.py` is a Python script that reads pricing and date information from [mousesavers.com](https://mousesavers.com) — a well-known Disney fan site that maintains up-to-date event calendars and pricing.
+`scraper/scrape-events.py` is a Python script that reads pricing and date information from [mousesavers.com](https://mousesavers.com) — a well-known Disney fan site that maintains up-to-date event calendars and pricing.
 
 The scraper handles two types of events:
 
@@ -508,7 +508,7 @@ The output is a single JSON file:
 A GitHub Actions workflow runs the scraper automatically every Monday. The workflow:
 
 0. Runs the tests (`python3 -m unittest`); a failure stops the run before anything is published
-1. Runs `scrape-events.py` with the mousesavers.com URL
+1. Runs `scraper/scrape-events.py` with the mousesavers.com URL
 2. Writes `events-data.json` (dates more than 60 days in the past are dropped; the scraper fails instead of writing if it finds fewer than 8 events)
 3. Switches to a special orphan branch called `data` (separate from your code on `main`)
 4. Commits and force-pushes just that one JSON file to the `data` branch

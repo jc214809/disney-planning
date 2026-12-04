@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const t = require('../trip-sort.js');
+const t = require('../js/sheets/trip-sort.js');
 
 test.beforeEach(() => t.tripStartDates.clear());
 

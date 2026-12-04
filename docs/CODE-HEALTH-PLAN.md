@@ -274,3 +274,9 @@ Start with 2a, 2b and 2c. 2d after 2c; 2e any time a slot is free.
   constant tables.
 - **Type checking:** `// @ts-check` plus a `jsconfig.json`, checked with `tsc --noEmit`
   in CI, starting with `trip-sort.js` and the 2b module.
+- **Move files into folders:** done (branch `move-into-folders`, `git mv` only). The JS moved to
+  `js/app/`, `js/budget/`, `js/planner/` and `js/sheets/`, the scraper to `scraper/`,
+  `dining-data.json` to `data/` and `MOUSETOOLS.md` to `docs/`; `index.html`, `config.js`,
+  `css/` and `icons/` stayed. The scraper still runs from the repo root and writes
+  `events-data.json` there, so the workflows only changed the scrape command. The
+  `--dump` output is identical before and after.

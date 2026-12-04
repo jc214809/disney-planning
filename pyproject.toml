@@ -29,6 +29,6 @@ max-statements = 50
 quote-style = "single"
 
 [tool.coverage.run]
-# Only the scraper is measured (it is loaded by path from the test, since its filename has a hyphen).
-source = ["."]
+# Only the scraper is measured (scrape-events.py is loaded by path from the test, since its filename has a hyphen).
+source = ["scraper"]
 omit = ["tests/*", "node_modules/*"]

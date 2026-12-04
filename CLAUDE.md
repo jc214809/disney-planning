@@ -10,32 +10,34 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 
 - No frameworks, no build step: open `index.html` in a browser.
 - `config.js` (gitignored) holds `GOOGLE_CLIENT_ID` / `GOOGLE_API_KEY`; copy from `config.example.js`.
-- Scraper: `EVENT_URL=<url> python3 scrape-events.py` → writes `events-data.json`. Runs weekly via `.github/workflows/scrape-events.yml`, output published on the `data` branch.
+- Scraper: `EVENT_URL=<url> python3 scraper/scrape-events.py` → writes `events-data.json`. Runs weekly via `.github/workflows/scrape-events.yml`, output published on the `data` branch.
 - Deploy: `.github/workflows/deploy.yml`.
 
 ## File map
 
 | File | Owns |
 |---|---|
-| `app-constants.js` | Resort, ship and park-icon tables |
-| `app-core.js` | Dining data, shared state (`budget`, LL maps), small helpers |
-| `budget-costs.js` | Pure cost arithmetic (`computeCosts`, one function per cost line, hotel/dining helpers), Node-testable |
-| `budget.js` | Hotel/dining rows, `recalcTotals` (writes `computeCosts`'s result into the cost bar) |
-| `calendar.js` | `renderPlanner`, `load`, park/Premier/cruise toggles |
-| `budget-events.js` | Budget panel and all budget input listeners |
-| `app-state.js` | `getAppState` / `blankAppState` / `applyAppState` (a table of one small apply function per state section) |
-| `app-init.js` | Initial dates and first render |
-| `api.js` | Disney API fetches + special-events JSON (raw.githubusercontent `data` branch) |
-| `sheets-model.js` | Pure Sheets rules: state <-> sheet rows, starter state, error text (Node-testable) |
-| `sheets-auth.js` | Google OAuth (gapi + GIS) sign-in/out, reconnect, workbook lookup, shared Sheets state |
-| `sheets-data.js` | Dirty flag + unsaved banner, Save, Load, Rename (saves first) |
-| `sheets-trips.js` | Trip dropdowns and name bar, tab list on sign-in, Delete, New Trip modal |
-| `sheets-ui.js` | Sheets event wiring (runs on `DOMContentLoaded`), trip switching |
-| `scrape-events.py` | mousesavers.com special-event scraper: HTML/date parsing, one `scrape_*` step per event kind, `main` |
-| `scrape_events_data.py` | Scraper's static tables (`PER_DATE_EVENTS`, `DATE_RANGE_EVENTS`, `LINEUP_EVENTS`, `SINGLE_DATE_EVENTS`, `FIXED_EVENTS`, `IGNORED_HEADINGS`, `MONTH_NUMS`); add events here |
-| `scrape_events_report.py` | Scraper's `prune_past`, `diff_events`, `build_report` (the change report) |
-| `planner-data.js` | Pure themeparks.wiki schedule-response processing (`processParkSchedules`), Node-testable; loaded before `api.js` |
-| `trip-sort.js` | Pure trip-tab naming/dating, default-tab choice and year-grouped dropdown ordering (Node-testable) |
+| `js/app/app-constants.js` | Resort, ship and park-icon tables |
+| `js/app/app-core.js` | Dining data, shared state (`budget`, LL maps), small helpers |
+| `js/budget/budget-costs.js` | Pure cost arithmetic (`computeCosts`, one function per cost line, hotel/dining helpers), Node-testable |
+| `js/budget/budget.js` | Hotel/dining rows, `recalcTotals` (writes `computeCosts`'s result into the cost bar) |
+| `js/planner/calendar.js` | `renderPlanner`, `load`, park/Premier/cruise toggles |
+| `js/budget/budget-events.js` | Budget panel and all budget input listeners |
+| `js/app/app-state.js` | `getAppState` / `blankAppState` / `applyAppState` (a table of one small apply function per state section) |
+| `js/app/app-init.js` | Initial dates and first render |
+| `js/planner/api.js` | Disney API fetches + special-events JSON (raw.githubusercontent `data` branch) |
+| `js/sheets/sheets-model.js` | Pure Sheets rules: state <-> sheet rows, starter state, error text (Node-testable) |
+| `js/sheets/sheets-auth.js` | Google OAuth (gapi + GIS) sign-in/out, reconnect, workbook lookup, shared Sheets state |
+| `js/sheets/sheets-data.js` | Dirty flag + unsaved banner, Save, Load, Rename (saves first) |
+| `js/sheets/sheets-trips.js` | Trip dropdowns and name bar, tab list on sign-in, Delete, New Trip modal |
+| `js/sheets/sheets-ui.js` | Sheets event wiring (runs on `DOMContentLoaded`), trip switching |
+| `scraper/scrape-events.py` | mousesavers.com special-event scraper: HTML/date parsing, one `scrape_*` step per event kind, `main` |
+| `scraper/scrape_events_data.py` | Scraper's static tables (`PER_DATE_EVENTS`, `DATE_RANGE_EVENTS`, `LINEUP_EVENTS`, `SINGLE_DATE_EVENTS`, `FIXED_EVENTS`, `IGNORED_HEADINGS`, `MONTH_NUMS`); add events here |
+| `scraper/scrape_events_report.py` | Scraper's `prune_past`, `diff_events`, `build_report` (the change report) |
+| `js/planner/planner-data.js` | Pure themeparks.wiki schedule-response processing (`processParkSchedules`), Node-testable; loaded before `api.js` |
+| `js/sheets/trip-sort.js` | Pure trip-tab naming/dating, default-tab choice and year-grouped dropdown ordering (Node-testable) |
+| `data/dining-data.json` | Dining dropdown data, fetched by `app-core.js` |
+| `docs/MOUSETOOLS.md` | Reference for the MouseTools Python library (future use) |
 | `css/*.css` | All styling, linked in `index.html` in cascade order: `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar, header top row), `sheets` (Sheets panel, unsaved/rename banners), `trips` (trip selector/name bar, New Trip modal), `dining`, `signin` |
 | `pyproject.toml`, `eslint.config.mjs` | Ruff and ESLint config (tool settings only) |
 | `tests/stylesheets.test.js` | Every tracked `css/*.css` is linked exactly once in `index.html`; every linked stylesheet exists |
@@ -46,7 +48,7 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 
 ## Gotchas
 
-- The `app-*.js`, `budget*.js` and `calendar.js` files are classic scripts sharing globals, loaded in the order listed in `index.html` (constants, core, budget-costs, budget, calendar, budget-events, app-state, app-init). Their top-level statements run at load in that order; a new top-level statement must only use names from files before it (or from `api.js`). Cross-file names are declared per file in `eslint.config.mjs`.
+- The `js/app/`, `js/budget/` and `js/planner/calendar.js` files are classic scripts sharing globals, loaded in the order listed in `index.html` (constants, core, budget-costs, budget, calendar, budget-events, app-state, app-init). Their top-level statements run at load in that order; a new top-level statement must only use names from files before it (or from `api.js`). Cross-file names are declared per file in `eslint.config.mjs`.
 - The app fetches `events-data.json` from the `data` branch on raw.githubusercontent.com — local scraper output is NOT picked up until the workflow (or a manual push) updates that branch.
 - Tests: `npm test` (Node tests for `trip-sort.js`, `planner-data.js` and `budget-costs.js` + Python unittests for the scraper); the scrape and deploy workflows run them. `node scripts/screenshot.js blank-trip` asserts an empty tab resets the planner; `state-roundtrip` asserts `getAppState` -> `applyAppState` -> `getAppState` is lossless; `stale-load` asserts an older, slower `load()` cannot overwrite a newer one (`load()` drops a result whose `loadSeq` number is no longer the latest). Front-end changes: open `index.html` and check the browser console. Scraper changes: also run it against the live page and diff the JSON (macOS python.org builds can fail SSL verification locally — fetch via curl and patch `fetch_html`).
 - The scraper takes each section's year from the page text (`section_year`), not from today's date; it exits non-zero if fewer than `MIN_EVENTS` events are found, so the workflow fails (and the `data` branch keeps the last good file) when the page layout changes.

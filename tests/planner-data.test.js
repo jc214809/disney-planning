@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { processParkSchedules } = require('../planner-data.js');
+const { processParkSchedules } = require('../js/planner/planner-data.js');
 
 // All fixtures are small, synthetic responses shaped like themeparks.wiki schedule payloads.
 const PARK = { name: 'Magic Kingdom', id: 'p1' };
