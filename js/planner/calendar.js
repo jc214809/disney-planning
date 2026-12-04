@@ -240,6 +240,7 @@ function toggleParkFilter(park) {
   if (on) activeParkFilters.add(park);
   else activeParkFilters.delete(park);
   document.querySelector(`.park-toggle[data-park="${park}"]`)?.classList.toggle('active', on);
+  if (typeof markDirty === 'function') markDirty();
   if (document.getElementById('planner').innerHTML) load();
 }
 
@@ -253,6 +254,7 @@ document.getElementById('load-btn').addEventListener('click', load);
 // Shared by the desktop checkboxes and the phone settings sheet.
 function setPremierPass(on) {
   showPremierPass = on;
+  if (typeof markDirty === 'function') markDirty();
   if (document.getElementById('planner').innerHTML) load();
 }
 

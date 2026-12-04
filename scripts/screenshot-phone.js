@@ -140,7 +140,7 @@ async function settingsControlsCheck(page) {
       totalChanged: document.getElementById('cs-total-val').textContent !== totalBefore,
       meta: document.querySelector('.phone-summary .ps-meta').textContent,
       summary: document.querySelector('.phone-summary .ps-total').textContent, costBar: document.getElementById('cs-total-val').textContent,
-      loadCalls: window.loadCalls,
+      loadCalls: window.loadCalls, dirtyCalls: window.dirtyCalls,
       agendaParks: [...document.querySelectorAll('.phone-agenda .ph-day:first-child .ph-park')].map(p => p.dataset.park),
     };
   }, before);
@@ -259,7 +259,7 @@ function phoneStates({ applyTripFixture }) {
         ['Animal Kingdom off in state, chip and desktop button', !r.parks.includes('Animal Kingdom') && r.chip === 'false' && !r.deskChipActive],
         ['Premier Pass in state and desktop checkbox', r.premier === true && r.deskPremier === true],
         ['Cruise in state and desktop checkbox', r.cruise === true && r.deskCruise === true],
-        ['planner reloaded for park/Premier', r.loadCalls >= 2], ['agenda drops the hidden park', !r.agendaParks.includes('ak')],
+        ['planner reloaded for park/Premier', r.loadCalls >= 2], ['park chip, Premier and Cruise each flag the trip unsaved (+ travelers)', r.dirtyCalls >= 4], ['agenda drops the hidden park', !r.agendaParks.includes('ak')],
       ]);
     },
     async 'settings:name'(page) {
