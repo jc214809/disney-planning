@@ -13,6 +13,14 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 - Scraper: `EVENT_URL=<url> python3 scraper/scrape-events.py` → writes `events-data.json`. Runs weekly via `.github/workflows/scrape-events.yml`, output published on the `data` branch.
 - Deploy: `.github/workflows/deploy.yml` publishes the `develop` branch (the UI-redesign beta) to GitHub Pages; redesign PRs target `develop`, and `main` does not deploy until `develop` merges back.
 
+## Topic notes
+
+Read before changing that area.
+
+| Note | Read before |
+|---|---|
+| `docs/dev/redesign.md` | Changing the redesign UI (themes, colour roles, `css/theme.css`) |
+
 ## File map
 
 | File | Owns |
@@ -38,7 +46,10 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 | `js/sheets/trip-sort.js` | Pure trip-tab naming/dating, default-tab choice and year-grouped dropdown ordering (Node-testable) |
 | `data/dining-data.json` | Dining dropdown data, fetched by `app-core.js` |
 | `docs/MOUSETOOLS.md` | Reference for the MouseTools Python library (future use) |
-| `css/*.css` | All styling, linked in `index.html` in cascade order: `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar, header top row), `sheets` (Sheets panel, unsaved/rename banners), `trips` (trip selector/name bar, New Trip modal), `dining`, `signin` |
+| `css/theme.css` | `--c-*` colour roles for the three themes (`castle` default, `main-street`, `park-day`); linked first |
+| `js/app/theme.js` | `THEMES`, `resolveTheme`, `setTheme` (Node-testable); `index.html`'s head script sets `data-theme` before paint from a copy of this list |
+| `tests/theme.test.js` | Themes define the same roles, WCAG contrast of text pairs, head-script list matches `THEMES`, `resolveTheme`/`setTheme` |
+| `css/*.css` | All styling, linked in `index.html` in cascade order: `theme` (colour-role variables, first), `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar, header top row), `sheets` (Sheets panel, unsaved/rename banners), `trips` (trip selector/name bar, New Trip modal), `dining`, `signin` |
 | `pyproject.toml`, `eslint.config.mjs` | Ruff and ESLint config (tool settings only) |
 | `tests/stylesheets.test.js` | Every tracked `css/*.css` is linked exactly once in `index.html`; every linked stylesheet exists |
 | `tests/file-length.test.js` | 600-line source-file cap (the allowlist is empty) |
@@ -55,6 +66,10 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 - The scraper takes each section's year from the page text (`section_year`), not from today's date; it exits non-zero if fewer than `MIN_EVENTS` events are found, so the workflow fails (and the `data` branch keeps the last good file) when the page layout changes.
 - Stylesheets are separate `<link>`s in `index.html` in cascade order. A new CSS file needs a `<link>` (`tests/stylesheets.test.js` checks), and moving rules between files can change the cascade; the `@import` for Inter must stay first in `css/base.css`.
 - `config.js` must never be committed; only `config.example.js` is tracked.
+
+## Themes
+
+Three light themes, picked per device (localStorage `theme`): `castle` (default), `main-street`, `park-day`. Colours come from `--c-*` roles in `css/theme.css`; the old stylesheets are not tokenized, new redesign CSS must use only `var(--c-…)` colours. Details: `docs/dev/redesign.md`.
 
 ## Lint and structure checks
 
