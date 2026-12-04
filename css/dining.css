@@ -1,0 +1,187 @@
+/* ── Dining section ── */
+.budget-dining-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px 20px;
+  border-top: 1px solid rgba(51,65,85,0.4);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.dining-row {
+  position: relative;
+  border: 1px solid rgba(51,65,85,0.5);
+  border-radius: 8px;
+  padding: 7px 34px 7px 10px;
+  margin-bottom: 6px;
+  background: rgba(15,23,42,0.3);
+}
+
+.dining-row-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.dining-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dining-field-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 16px;
+  margin-bottom: 1px;
+}
+
+.dining-field-name { flex: 1; min-width: 220px; }
+.dining-field-date { min-width: 130px; }
+.dining-field-meal { min-width: 90px; }
+.dining-field-adults { min-width: 60px; }
+.dining-field-children { min-width: 60px; }
+.dining-field-cost { min-width: 110px; }
+.dining-field-child-cost { min-width: 110px; }
+.dining-field-subtotal { min-width: 60px; }
+
+.dining-name-select,
+.dining-date-input,
+.dining-meal-select,
+.dining-adults-input,
+.dining-children-input {
+  height: 28px;
+  background: rgba(30,41,59,0.8);
+  border: 1px solid rgba(51,65,85,0.8);
+  border-radius: 8px;
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 0.78rem;
+  padding: 0 8px;
+  outline: none;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.dining-name-select:focus,
+.dining-date-input:focus,
+.dining-meal-select:focus,
+.dining-adults-input:focus,
+.dining-children-input:focus {
+  border-color: rgba(99,155,255,0.5);
+}
+
+.dining-field-cost .budget-dollar-wrap,
+.dining-field-child-cost .budget-dollar-wrap {
+  height: 28px;
+  box-sizing: border-box;
+}
+
+.dining-field-cost .budget-dollar-wrap input,
+.dining-field-child-cost .budget-dollar-wrap input {
+  width: 70px;
+}
+
+.dining-subtotal {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #7dd3fc;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dining-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(51,65,85,0.4);
+  margin-bottom: 2px;
+}
+
+.dining-filter-select {
+  height: 26px;
+  background: rgba(30,41,59,0.8);
+  border: 1px solid rgba(51,65,85,0.8);
+  border-radius: 6px;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 0.72rem;
+  padding: 0 6px;
+  outline: none;
+  cursor: pointer;
+}
+
+.dining-filter-select:focus {
+  border-color: rgba(99,155,255,0.5);
+  color: #e2e8f0;
+}
+
+.dining-filter-check {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  color: #64748b;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.dining-filter-check input[type="checkbox"] {
+  accent-color: #639bff;
+  cursor: pointer;
+}
+
+
+.dining-note {
+  font-size: 0.63rem;
+  color: #475569;
+  margin-bottom: 5px;
+  line-height: 1.3;
+}
+
+.dining-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.58rem;
+  font-weight: 700;
+  border-radius: 4px;
+  padding: 1px 4px;
+  letter-spacing: 0.04em;
+}
+
+.dining-badge-char {
+  font-size: 0.72rem;
+}
+
+.dining-badge-adr {
+  background: rgba(124,58,237,0.2);
+  border: 1px solid rgba(124,58,237,0.35);
+  color: #c4b5fd;
+}
+
+.dining-menu-link {
+  color: #475569;
+  text-decoration: none;
+  font-size: 0.72rem;
+  font-weight: 700;
+  transition: color 0.15s;
+  margin-left: 2px;
+}
+
+.dining-menu-link:hover { color: #93c5fd; }
+
+

@@ -1,5 +1,5 @@
-// Source files stay at most MAX_LINES long. Today's offenders are held at their current length
-// (a file may shrink but not grow); when one shrinks, lower its cap. See docs/CODE-HEALTH-PLAN.md.
+// Source files stay at most MAX_LINES long. The allowlist is empty and must stay that way: split
+// an over-long file instead of adding it. See docs/CODE-HEALTH-PLAN.md.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
@@ -7,9 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const MAX_LINES = 600;
-const ALLOWLIST = {
-  'style.css': 2512,
-};
+const ALLOWLIST = {};
 
 const repoRoot = path.resolve(__dirname, '..');
 

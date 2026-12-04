@@ -1,0 +1,82 @@
+/* ── Sign-in modal ── */
+.modal-signin {
+  padding: 48px 36px 40px;
+}
+
+.signin-state {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+/* signin-prompt shown as flex by default via showSigninModal() */
+#signin-prompt  { display: flex; }
+#signin-connected { display: none; }
+
+.modal-signin-icon {
+  font-size: 2.8rem;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.modal-signin .modal-title {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.modal-signin-sub {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #94a3b8;
+  max-width: 260px;
+  line-height: 1.5;
+}
+
+.modal-btn-signin {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border: none;
+  border-radius: 8px;
+  color: #1e293b;
+  font-size: 0.92rem;
+  font-family: inherit;
+  font-weight: 600;
+  padding: 11px 24px;
+  cursor: pointer;
+  margin-top: 6px;
+  transition: box-shadow 0.15s, opacity 0.15s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.modal-btn-signin:hover:not(:disabled) {
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+}
+
+.modal-btn-signin:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.modal-signin-note {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #475569;
+  max-width: 260px;
+}
+
+.signin-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 3px solid rgba(99,155,255,0.3);
+}
+
+.modal-signin-connected {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #6ee7b7;
+  font-weight: 600;
+}
