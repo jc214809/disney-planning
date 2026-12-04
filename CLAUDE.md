@@ -19,7 +19,9 @@ Read before changing that area.
 
 | Note | Read before |
 |---|---|
-| `docs/dev/redesign.md` | Changing the redesign UI (themes, colour roles, `css/theme.css`, the phone layout and Plan agenda, the desktop week strip + day detail) |
+| `docs/dev/redesign.md` | Changing the redesign UI (themes, colour roles, `css/theme.css`, the phone layout and Plan agenda, the desktop week strip + day detail); has the full file rows and stylesheet list |
+| `docs/dev/sheets.md` | Changing Google Sheets sync, trips or saved-trip state (full `js/sheets/` rows) |
+| `docs/dev/screenshot-harness.md` | Changing `scripts/screenshot*.js`, or running a visual check / before-after dump (states, variants, dump contents, assertion states) |
 
 ## File map
 
@@ -34,43 +36,24 @@ Read before changing that area.
 | `js/app/app-state.js` | `getAppState` / `blankAppState` / `applyAppState` (a table of one small apply function per state section) |
 | `js/app/app-init.js` | Initial dates and first render |
 | `js/planner/api.js` | Disney API fetches + special-events JSON (raw.githubusercontent `data` branch) |
-| `js/sheets/sheets-model.js` | Pure Sheets rules: state <-> sheet rows, starter state, error text, `STATE_VERSION` + `migrateState` (saved-trip versions: `docs/dev/redesign.md`) (Node-tested) |
-| `js/sheets/sheets-auth.js` | Google OAuth (gapi + GIS) sign-in/out, reconnect, workbook lookup, shared Sheets state |
-| `js/sheets/sheets-data.js` | Dirty flag + unsaved banner, Save, Load, Rename (saves first) |
-| `js/sheets/sheets-trips.js` | Trip dropdowns and name bar, tab list on sign-in, Delete, New Trip modal |
-| `js/sheets/sheets-ui.js` | Sheets event wiring (runs on `DOMContentLoaded`), trip switching |
+| `js/sheets/sheets-*.js` | Sheets: pure model (`STATE_VERSION` + `migrateState`), OAuth, Save/Load/Rename, trip UI, wiring (`docs/dev/sheets.md`) |
 | `scraper/scrape-events.py` | mousesavers.com special-event scraper: HTML/date parsing, one `scrape_*` step per event kind, `main` |
 | `scraper/scrape_events_data.py` | Scraper's static tables (`PER_DATE_EVENTS`, `DATE_RANGE_EVENTS`, `LINEUP_EVENTS`, `SINGLE_DATE_EVENTS`, `FIXED_EVENTS`, `IGNORED_HEADINGS`, `MONTH_NUMS`); add events here |
 | `scraper/scrape_events_report.py` | Scraper's `prune_past`, `diff_events`, `build_report` (the change report) |
 | `js/planner/planner-data.js` | Pure themeparks.wiki schedule-response processing (`processParkSchedules`), Node-testable; loaded before `api.js` |
-| `js/planner/agenda-model.js` | Pure phone-agenda model: `buildAgenda` (days, parks, picks, LL totals from the planner data and pick maps), `countdownInfo`, date formatting (Node-testable) |
-| `js/planner/phone-render.js` | Pure HTML strings for the phone agenda (`agendaHtml`, empty states); escapes all text (Node-testable) |
-| `js/planner/phone.js` | Phone layout DOM side: renders the agenda and summary card, tab switching, pick clicks, scroll collapse |
-| `js/planner/desk-model.js` | Pure desktop model: selected day, week-strip paging, day cards, park chips, budget lines (Node-testable) |
-| `js/planner/desk-render.js` | Pure HTML strings for the desktop week strip, day detail and budget column (Node-testable) |
-| `js/planner/desk.js` | Desktop Layout 2 DOM side (top bar, strip, day, budget column); picks use `setLlspRiders` / `setLlmpIncluded` |
-| `js/planner/settings-controller.js` | Shared settings controller (fields, validation, writes) for the phone sheet and the desktop panel |
-| `js/planner/desk-settings.js` | Desktop settings panel scrim and Theme menu (fields: `settings-controller.js`) |
-| `js/planner/settings-model.js` | Pure rules for the phone settings sheet: date-range validation, traveler stepper limits, `debounce`, theme-card markup (Node-testable) |
-| `js/planner/feedback-model.js` | Pure rules and copy for phone loading/error/unsaved states: `createScheduleCache` + `resolveSchedule` (in-memory last-seen prices), `loadErrorCopy`, `unsavedCopy` (Node-testable) |
-| `js/planner/phone-load.js` | Plan agenda loading/error state (`phoneLoad`, `setPhoneLoading` / `setPhoneLoadResult` / `setPhoneLoadError`), skeleton, banners, events-note retry |
-| `js/planner/phone-unsaved.js` | Phone save-failed toast and unsaved-changes bottom sheet (`showPhoneUnsavedSheet`; opened by `promptUnsavedSwitch` in `sheets-ui.js`) |
-| `js/planner/phone-settings.js` | Phone trip settings sheet (opened from the summary card) and Trips-tab theme picker; writes through the existing setters (`setTravelers`, `toggleParkFilter`, `setPremierPass`, `setCruiseEnabled`, `onTripDatesChange` + `load()`) |
+| `js/planner/agenda-model.js`, `phone-render.js`, `phone.js` | Phone agenda: model, HTML strings, DOM side |
+| `js/planner/desk-model.js`, `desk-render.js`, `desk.js` | Desktop Layout 2: model, HTML strings, DOM side |
+| `js/planner/settings-controller.js`, `desk-settings.js`, `settings-model.js`, `phone-settings.js` | Settings (phone sheet, desktop panel), theme picker |
+| `js/planner/feedback-model.js`, `phone-load.js`, `phone-unsaved.js` | Phone loading/error/unsaved states |
 | `js/sheets/trip-sort.js` | Pure trip-tab naming/dating, default-tab choice and year-grouped dropdown ordering (Node-testable) |
 | `data/dining-data.json` | Dining dropdown data, fetched by `app-core.js` |
 | `docs/MOUSETOOLS.md` | Reference for the MouseTools Python library (future use) |
-| `css/theme.css` | `--c-*` colour roles for the three themes (`castle` default, `main-street`, `park-day`); linked first |
-| `js/app/theme.js` | `THEMES`, `resolveTheme`, `setTheme` (Node-testable); `index.html`'s head script sets `data-theme` before paint from a copy of this list |
-| `tests/theme.test.js` | Themes define the same roles, WCAG contrast of text pairs, head-script list matches `THEMES`, `resolveTheme`/`setTheme` |
-| `css/*.css` | All styling, linked in `index.html` in cascade order: `theme` (colour-role variables, first), `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar, header top row), `sheets` (Sheets panel, unsaved/rename banners), `trips` (trip selector/name bar, New Trip modal), `dining`, `signin`, `phone` (phone shell, under 1000px), `phone-agenda` (phone Plan agenda), `switch` (settings switches, shared), `switch` (settings switches, shared), `phone-settings` (settings sheet, theme picker), `desk` (desktop Layout 2, 1000px+), `desk-settings` (desktop settings panel), `phone-feedback` (skeleton, error banners, toast, unsaved sheet) |
+| `css/theme.css`, `js/app/theme.js`, `tests/theme.test.js` | Themes: `--c-*` colour roles, `THEMES`, `resolveTheme`, `setTheme` |
+| `css/*.css` | All styling, linked in `index.html` in cascade order (`theme` first); per-file list in `docs/dev/redesign.md` |
 | `pyproject.toml`, `eslint.config.mjs` | Ruff and ESLint config (tool settings only) |
 | `tests/stylesheets.test.js` | Every tracked `css/*.css` is linked exactly once in `index.html`; every linked stylesheet exists |
 | `tests/file-length.test.js` | 600-line source-file cap (the allowlist is empty) |
-| `scripts/screenshot.js` | Playwright UI-state screenshots and `--dump` (see Front-end verification) |
-| `scripts/screenshot-desktop.js` | Desktop Layout 2 states (`desk`, `desk:day\|week\|pick\|line\|empty\|settings\|error\|dates\|controls\|theme`); run at the default desktop size |
-| `scripts/screenshot-phone.js` | Phone states (`plan`, `plan:scrolled`, `plan:pick`, `tab:budget`, `tab:trips`, `settings*`, `theme:pick`); run with `@phone` |
-| `scripts/screenshot-phone-feedback.js`, `scripts/phone-common.js` | Phone 4c states (`loading`, `error*`, `events:*`, `sheets:save-*`, `sheets:unsaved-*`) and the shared trip fixture / `report` |
-| `scripts/screenshot-variants.js` | Harness `@viewport` / `#theme` suffix parsing, `THEME`, `DUMP_VARIANTS` (extra default-dump entries) |
+| `scripts/screenshot*.js`, `scripts/phone-common.js` | Playwright UI-state screenshots and `--dump` (`docs/dev/screenshot-harness.md`) |
 | `.github/workflows/checks.yml` | CI: `npm ci`, `npm test`, `npm run lint` on PRs and pushes to `main` |
 | `docs/CODE-HEALTH-PLAN.md` | The lint/structure plan, baseline and phase 2 work list |
 
@@ -78,14 +61,10 @@ Read before changing that area.
 
 - The `js/app/`, `js/budget/` and `js/planner/calendar.js` files are classic scripts sharing globals, loaded in the order listed in `index.html` (constants, core, budget-costs, budget, feedback-model, calendar, agenda-model, phone-render, settings-model, phone-load, phone, desk-model, desk-render, desk, budget-events, app-state, app-init; theme, settings-controller, phone-settings, desk-settings and phone-unsaved load later). Their top-level statements run at load in that order; a new top-level statement must only use names from files before it (or from `api.js`). Cross-file names are declared per file in `eslint.config.mjs`.
 - The app fetches `events-data.json` from the `data` branch on raw.githubusercontent.com — local scraper output is NOT picked up until the workflow (or a manual push) updates that branch.
-- Tests: `npm test` (Node tests for `trip-sort.js`, `planner-data.js`, `budget-costs.js`, `agenda-model.js`, `phone-render.js`, `settings-model.js`, `feedback-model.js`, `desk-model.js` and `desk-render.js` + Python unittests for the scraper); the scrape and deploy workflows run them. `node scripts/screenshot.js blank-trip` asserts an empty tab resets the planner; `state-roundtrip` asserts `getAppState` -> `applyAppState` -> `getAppState` is lossless; `sheets:load-missing-keys` asserts a saved tab missing keys loads them as blank defaults, not the previously open trip's values (`loadFromSheet` applies `{ ...blankAppState(), ...rowsToState(rows) }`); `stale-load` asserts an older, slower `load()` cannot overwrite a newer one (`load()` drops a result whose `loadSeq` number is no longer the latest). Front-end changes: open `index.html` and check the browser console. Scraper changes: also run it against the live page and diff the JSON (macOS python.org builds can fail SSL verification locally — fetch via curl and patch `fetch_html`).
+- Tests: `npm test` (Node tests for the pure `*-model.js` / `*-render.js` / `planner-data.js` / `budget-costs.js` / `trip-sort.js` files + Python unittests for the scraper); the scrape and deploy workflows run them. Front-end changes: open `index.html` and check the browser console; the `blank-trip`, `state-roundtrip`, `sheets:load-missing-keys` and `stale-load` screenshot states assert behaviour (`docs/dev/screenshot-harness.md`). Scraper changes: also run it against the live page and diff the JSON (macOS python.org builds can fail SSL verification locally — fetch via curl and patch `fetch_html`).
 - The scraper takes each section's year from the page text (`section_year`), not from today's date; it exits non-zero if fewer than `MIN_EVENTS` events are found, so the workflow fails (and the `data` branch keeps the last good file) when the page layout changes.
 - Stylesheets are separate `<link>`s in `index.html` in cascade order. A new CSS file needs a `<link>` (`tests/stylesheets.test.js` checks), and moving rules between files can change the cascade; the `@import` for Inter must stay first in `css/base.css`.
 - `config.js` must never be committed; only `config.example.js` is tracked.
-
-## Themes
-
-Three light themes, picked per device (localStorage `theme`): `castle` (default), `main-street`, `park-day`. Colours come from `--c-*` roles in `css/theme.css`; the old stylesheets are not tokenized, new redesign CSS must use only `var(--c-…)` colours. Details: `docs/dev/redesign.md`.
 
 ## Lint and structure checks
 
@@ -93,9 +72,4 @@ Three light themes, picked per device (localStorage `theme`): `castle` (default)
 
 ## Front-end verification
 
-`scripts/screenshot.js` (Playwright, dev-only — `npm install` once) drives common UI states headlessly and saves a screenshot, so visual checks don't require re-deriving DOM quirks (e.g. the budget panel needs both `hidden = false` and `.open`) each session.
-
-- Requires the local server on port 8765 (`python3 -m http.server 8765` — Google OAuth is registered to that origin, [[Local dev port is always 8765]]).
-- `node scripts/screenshot.js <state> [outfile]` — states: `full`, `budget`, `budget:cruise`, `budget:mears`, `trip-state` / `trip-state:pass` (a saved-trip fixture applied through `applyAppState`), `budget-interactions` (scripted input on the budget listeners), `events-sept`, `events-dec` (the events-* states load a date range and print the Notes/Events rows; `EVENTS_JSON=<file>` serves a local events file, `BASE_URL=<url>` checks the deployed site). Add new states to the `STATES` map in the script as new panels/toggles need covering.
-- `<state>[@viewport][#theme]` names a variant of any state: `@phone` (390x844), `@tablet` (820x1180) or `@desktop` (1280x900, the default), and `#castle` / `#main-street` / `#park-day` (sets localStorage `theme` before the app loads; `THEME=<name>` is the default for every run and a `#theme` suffix overrides it; no visible effect until the app reads `theme`). Works for single runs (`node scripts/screenshot.js full@phone out.png`) and `DUMP_ONLY` (`DUMP_ONLY=budget@tablet#park-day`); output files keep the full name (`full@phone.png`, `sheets-signin@phone.calls.json`; `:` still becomes `-`). The default dump also runs `full@phone`, `budget@phone`, `trip-state@phone`, `sheets:signin@phone` and `full#castle` / `full#main-street` / `full#park-day` (about 7 extra states, ~15 s); the table is `DUMP_VARIANTS` in `scripts/screenshot-variants.js`, which also holds the viewport/theme parsing.
-- `node scripts/screenshot.js --dump <dir>` (`DUMP_ONLY=a,b` limits it to those states) runs every state on a fresh page with the clock fixed to 2026-12-02 and writes each screenshot plus `<state>.planner.html`, `.budget.html`, `.events.html`, `.cost.html` (the cost bar) and `.fields.html` (values/checked/hidden state of controls, which outerHTML misses) (`stale-load` writes only `<state>.result.txt`, and a failed assertion state (`blank-trip`, `state-roundtrip`, `stale-load`, `sheets:load-missing-keys`) makes the dump exit non-zero; the `sheets:*` states run against a fake `gapi`/GIS in `scripts/sheets-fake*.js` and write `<state>.sheets.html` and `<state>.calls.json`, the ordered log of every Google call plus the fake spreadsheet's final contents). The dump is deterministic: the harness answers themeparks.wiki from a built-in fixture (`scheduleFixture`), stubs Google's scripts, runs each state in its own Chromium process (text anti-aliasing depended on earlier pages), reopens a page that lost a script to a `http.server` connection reset, waits for dining data, events, fonts and any planner load before capturing, and turns animations off, so only app changes (and a different `EVENTS_JSON`) alter it. Any change to the app scripts, `api.js`, the `sheets-*.js` files, `index.html` or `css/*.css` that should not alter the page: dump before and after (same `EVENTS_JSON=<file>`) and `diff -r` the two directories.
+Read `docs/dev/screenshot-harness.md` before a visual check or dump. Local server on port 8765 (`python3 -m http.server 8765`; Google OAuth is registered to that origin). `node scripts/screenshot.js <state> [outfile]`; `--dump <dir>` before and after a no-visual-change edit, then `diff -r`.
