@@ -141,12 +141,16 @@ The skeleton of the entire page. Every button, input, and panel lives here. Key 
 
 ### The stylesheets (`css/*.css`)
 
-All visual styling, split per panel into plain CSS files (no preprocessors, each under 600 lines). `index.html` links them in this order, which is the cascade order: `base.css` (Google Fonts `@import`, root rules, header), `budget.css` (budget toggle and panel), `hotel.css` (hotel rows, datetime-local and cruise fields), `planner.css` (status, calendar grid, Lightning Lane, special events), `cost-bar.css` (cost summary bar, header top row), `sheets.css` (Sheets panel, unsaved and rename banners), `trips.css` (trip selector, trip name bar, New Trip modal), `dining.css`, `signin.css`. A new file needs its own `<link>` (`tests/stylesheets.test.js` checks). Key things to know:
+All visual styling, split per panel into plain CSS files (no preprocessors, each under 600 lines). `index.html` links them in this order, which is the cascade order: `theme.css` (the `--c-*` colour roles for the themes, linked first), `base.css` (Google Fonts `@import`, root rules, header), `budget.css` (budget toggle and panel), `hotel.css` (hotel rows, datetime-local and cruise fields), `planner.css` (status, calendar grid, Lightning Lane, special events), `cost-bar.css` (cost summary bar, header top row), `sheets.css` (Sheets panel, unsaved and rename banners), `trips.css` (trip selector, trip name bar, New Trip modal), `dining.css`, `signin.css`. A new file needs its own `<link>` (`tests/stylesheets.test.js` checks). Key things to know:
 
 - **`.modal-backdrop[hidden] { display: none }`** (`css/trips.css`) — This is a critical rule. CSS `display: flex` on `.modal-backdrop` would normally override the HTML `hidden` attribute and show the modal even when it's supposed to be hidden. This rule fixes that by making `[hidden]` always win.
 - **`--num-rows`** (set inline by `js/planner/calendar.js`) — A CSS custom property set per park group. Controls how tall the park's left-side label column is. It's calculated dynamically in JavaScript based on how many rows are actually shown (events row is skipped if there's nothing to show).
 - **`#sheets-save-btn.dirty`** (`css/sheets.css`) — When you've made unsaved changes, the Save button turns amber and pulses with a glow animation. This is the visual "hey, save your work" signal.
 - **`.unsaved-banner`** (`css/sheets.css`) — The amber warning strip that appears when you try to switch trips with unsaved changes. It has "Save & Switch" and "Discard" buttons.
+
+### Themes (`css/theme.css`, `js/app/theme.js`)
+
+The redesign has three light themes: Castle Morning (`castle`, the default), Main Street (`main-street`) and Park Day (`park-day`). `css/theme.css` defines the same 16 colour roles (`--c-bg`, `--c-surface`, `--c-ink`, `--c-primary`, ...) for each under `[data-theme="..."]` (castle is also `:root`). The choice is saved per device in localStorage `theme`; a small inline script in `index.html`'s `<head>` sets `data-theme` on `<html>` before first paint, and `js/app/theme.js` holds `THEMES`, `resolveTheme` and `setTheme` for the (future) theme picker. The older stylesheets keep their hardcoded colours; only new redesign CSS uses the roles. See `docs/dev/redesign.md`.
 
 ### The app scripts (`js/app/app-constants.js` ... `js/app/app-init.js`)
 

@@ -6,6 +6,15 @@
 <title>Disney Trip Planner</title>
 <link rel="icon" type="image/svg+xml" href="icons/favicon-transparent.svg">
 <link rel="apple-touch-icon" href="icons/icon-192.svg">
+<script>
+// Sets the saved theme before first paint. Keep this list in sync with THEMES in js/app/theme.js (tests/theme.test.js checks).
+(function () {
+  var themes = ['castle', 'main-street', 'park-day'], t = 'castle';
+  try { var v = localStorage.getItem('theme'); if (themes.indexOf(v) !== -1) t = v; } catch (e) { /* storage blocked: keep default */ }
+  document.documentElement.dataset.theme = t;
+})();
+</script>
+<link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/budget.css">
 <link rel="stylesheet" href="css/hotel.css">
@@ -474,6 +483,7 @@
 <script src="js/budget/budget-events.js"></script>
 <script src="js/app/app-state.js"></script>
 <script src="js/app/app-init.js"></script>
+<script src="js/app/theme.js"></script>
 <script src="js/sheets/trip-sort.js"></script>
 <script src="js/sheets/sheets-model.js"></script>
 <script src="js/sheets/sheets-auth.js"></script>
