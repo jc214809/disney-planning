@@ -4,7 +4,14 @@
 //   plan:pick       asserts a pick made on the phone agenda (stepper + Multi Pass box) reaches getAppState(), markDirty, the budget
 //                   total and the desktop grid's controls, and that Multi Pass stays one per day (exits 1 on mismatch)
 //   tab:budget      the same trip, Budget tab (the existing budget panel, full screen)
-//   tab:trips       the same trip, Trips tab (the existing header / Sheets controls)
+//   tab:trips       the same trip, Trips tab (the existing header / Sheets controls, and the theme picker)
+//   settings        the trip settings sheet open (a signed-in trip, so the name field shows); asserts focus moved into it
+//   settings:error  an end date before the start: asserts the inline error, aria-invalid and that no load ran / dates unchanged
+//   settings:dates  asserts two quick date edits reload the planner once with the new range, getAppState() has the new dates,
+//                   and Escape closes the sheet and returns focus to the summary button
+//   settings:controls  asserts travelers, park chip, Premier Pass and Cruise reach getAppState()/the totals/the desktop controls
+//   settings:name   asserts a rename goes through the Rename flow (stubbed here), and a failed rename shows an inline error
+//   theme:pick      Trips tab: picks Park Day, asserts <html data-theme>, localStorage and the checked radio, and that it survives a reload
 // These are phone states: the default dump runs them only through DUMP_VARIANTS (with @phone), not at desktop size.
 
 const PHONE_TRIP = {
@@ -64,6 +71,123 @@ async function samedayExclusion(page) {
   return page.evaluate(() => Object.fromEntries(getAppState().llmpIncluded));
 }
 
+async function openSettings(page, { named = false } = {}) {
+  if (named) await page.evaluate(() => { signedIn = true; currentSheetName = 'Christmas Week'; }); // as after sign-in: shows the name field
+  await page.click('.ps-trip');
+  await page.waitForSelector('.phone-sheet:not([hidden])');
+}
+
+async function settingsOpen(page, applyTripFixture, opts) {
+  await loadPhoneTrip(page, applyTripFixture);
+  await openSettings(page, opts);
+}
+
+// Counts load() calls (the sheet calls the global, so a wrapper on window sees them) and markDirty calls.
+async function countCalls(page) {
+  await page.evaluate(() => {
+    window.loadCalls = 0; window.dirtyCalls = 0;
+    const load0 = window.load, dirty0 = window.markDirty;
+    window.load = (...a) => { window.loadCalls++; return load0(...a); };
+    window.markDirty = (...a) => { window.dirtyCalls++; return dirty0(...a); };
+  });
+}
+
+async function settingsErrorCheck(page) {
+  await countCalls(page);
+  await page.fill('.phone-sheet [data-field="end"]', '2026-12-20');
+  await page.waitForTimeout(700); // past the reload delay: nothing may load
+  return page.evaluate(() => ({
+    error: document.querySelector('.phone-sheet [data-field="date-error"]').textContent,
+    invalid: document.querySelector('.phone-sheet [data-field="end"]').getAttribute('aria-invalid'),
+    loadCalls: window.loadCalls, start: getAppState().startDate, end: getAppState().endDate,
+  }));
+}
+
+async function settingsDatesCheck(page) {
+  await countCalls(page);
+  await page.fill('.phone-sheet [data-field="start"]', '2026-12-21');
+  await page.fill('.phone-sheet [data-field="end"]', '2026-12-28'); // two edits inside the delay: one load
+  await page.waitForFunction(() => document.querySelectorAll('.phone-agenda .ph-day').length === 8, null, { timeout: 15000 });
+  await page.waitForFunction(() => !document.querySelector('.phone-sheet [data-field="load-note"]').textContent);
+  const r = await page.evaluate(() => ({
+    loadCalls: window.loadCalls, dirtyCalls: window.dirtyCalls, start: getAppState().startDate, end: getAppState().endDate,
+    gridDays: document.querySelectorAll('.cal-header-cell').length, firstDay: document.querySelector('.phone-agenda .ph-day').dataset.date,
+    meta: document.querySelector('.phone-summary .ps-meta').textContent,
+  }));
+  await page.keyboard.press('Escape');
+  r.closed = await page.evaluate(() => document.querySelector('.phone-sheet').hidden);
+  r.focusBack = await page.evaluate(() => document.activeElement.classList.contains('ps-trip'));
+  return r;
+}
+
+async function settingsControlsCheck(page) {
+  await countCalls(page);
+  const before = await page.evaluate(() => document.getElementById('cs-total-val').textContent);
+  await page.click('.phone-sheet [data-step="1"]');
+  await page.click('.phone-sheet .pk[data-park="Animal Kingdom"]');
+  await page.click('.phone-sheet [data-field="premier"]');
+  await page.click('.phone-sheet [data-field="cruise"]');
+  await page.waitForTimeout(800); // the two reloads land
+  return page.evaluate((totalBefore) => {
+    const s = getAppState();
+    return {
+      travelers: s.travelers, stepper: document.querySelector('.phone-sheet [data-field="travelers"]').textContent,
+      budgetInput: document.getElementById('b-travelers').value, parks: s.activeParkFilters,
+      chip: document.querySelector('.phone-sheet .pk[data-park="Animal Kingdom"]').getAttribute('aria-pressed'),
+      deskChipActive: document.querySelector('.park-toggle[data-park="Animal Kingdom"]').classList.contains('active'),
+      premier: s.showPremierPass, deskPremier: document.getElementById('toggle-premier').checked,
+      cruise: s.cruise.enabled, deskCruise: document.getElementById('toggle-cruise').checked,
+      totalChanged: document.getElementById('cs-total-val').textContent !== totalBefore,
+      meta: document.querySelector('.phone-summary .ps-meta').textContent,
+      summary: document.querySelector('.phone-summary .ps-total').textContent, costBar: document.getElementById('cs-total-val').textContent,
+      loadCalls: window.loadCalls,
+      agendaParks: [...document.querySelectorAll('.phone-agenda .ph-day:first-child .ph-park')].map(p => p.dataset.park),
+    };
+  }, before);
+}
+
+async function settingsNameCheck(page) {
+  await page.evaluate(() => {
+    window.renames = [];
+    window.renameCurrentTab = async () => { // stands in for the Sheets Rename flow (covered by the sheets:rename states)
+      const name = document.getElementById('sheets-tab-name').value;
+      window.renames.push(name);
+      if (name !== 'Fail Trip') { currentSheetName = name; setTripNameDisplay(name); } else setSheetsStatus('Failed: network down', true);
+    };
+  });
+  await page.fill('.phone-sheet [data-field="name"]', 'Summer Trip');
+  await page.keyboard.press('Tab');
+  await page.waitForFunction(() => window.renames.length === 1);
+  const ok = await page.evaluate(() => ({
+    summary: document.querySelector('.phone-summary .ps-name').textContent, current: currentSheetName,
+    noError: document.querySelector('.phone-sheet [data-field="name-error"]').hidden,
+  }));
+  await page.fill('.phone-sheet [data-field="name"]', 'Fail Trip');
+  await page.keyboard.press('Tab');
+  await page.waitForFunction(() => window.renames.length === 2);
+  await page.waitForFunction(() => !document.querySelector('.phone-sheet [data-field="name-error"]').hidden);
+  const bad = await page.evaluate(() => ({
+    error: document.querySelector('.phone-sheet [data-field="name-error"]').textContent,
+    field: document.querySelector('.phone-sheet [data-field="name"]').value, current: currentSheetName,
+  }));
+  return { ok, bad, renames: await page.evaluate(() => window.renames) };
+}
+
+async function themePickCheck(page) {
+  await page.click('.phone-theme-options input[value="park-day"]');
+  const read = () => page.evaluate(() => ({
+    attr: document.documentElement.dataset.theme, stored: localStorage.getItem('theme'),
+    checked: document.querySelector('.phone-theme-options input:checked')?.value,
+    cards: [...document.querySelectorAll('.phone-theme-options .pt-name')].map(el => el.textContent),
+    focus: document.activeElement.value,
+  }));
+  const after = await read();
+  await page.reload();
+  await page.waitForSelector('.phone-theme-options input', { state: 'attached' }); // the reload lands on the Plan tab
+  const reloaded = await read();
+  return { after, reloaded };
+}
+
 function phoneStates({ applyTripFixture }) {
   return {
     async plan(page) { await loadPhoneTrip(page, applyTripFixture); },
@@ -92,6 +216,71 @@ function phoneStates({ applyTripFixture }) {
       await loadPhoneTrip(page, applyTripFixture);
       await page.click('.phone-tab[data-tab="budget"]');
     },
+    async settings(page) {
+      await settingsOpen(page, applyTripFixture, { named: true });
+      const r = await page.evaluate(() => ({
+        focus: document.activeElement.dataset.field, modal: document.querySelector('.phone-sheet').getAttribute('aria-modal'),
+        name: document.querySelector('.phone-sheet [data-field="name"]').value,
+        nameShown: !document.querySelector('.phone-sheet [data-field="name-row"]').hidden,
+        start: document.querySelector('.phone-sheet [data-field="start"]').value, end: document.querySelector('.phone-sheet [data-field="end"]').value,
+        travelers: document.querySelector('.phone-sheet [data-field="travelers"]').textContent, scrollLocked: getComputedStyle(document.body).overflow,
+      }));
+      report('settings sheet opens filled from state', [
+        ['focus moved into the sheet', r.focus === 'title'], ['aria-modal', r.modal === 'true'],
+        ['name shown for a saved trip', r.nameShown && r.name === 'Christmas Week'],
+        ['dates from the trip', r.start === '2026-12-22' && r.end === '2026-12-26'], ['travelers 2', r.travelers === '2'],
+        ['page scroll locked', r.scrollLocked === 'hidden'],
+      ]);
+    },
+    async 'settings:error'(page) {
+      await settingsOpen(page, applyTripFixture);
+      const r = await settingsErrorCheck(page);
+      report('invalid date range shows an error and does not load', [
+        ['inline message', r.error === 'Last day is before first day'], ['end field aria-invalid', r.invalid === 'true'], ['no load()', r.loadCalls === 0],
+        ['trip dates unchanged', r.start === '2026-12-22' && r.end === '2026-12-26'],
+      ]);
+    },
+    async 'settings:dates'(page) {
+      await settingsOpen(page, applyTripFixture);
+      const r = await settingsDatesCheck(page);
+      report('a date change reloads the planner once with the new range', [
+        ['one load() for two edits', r.loadCalls === 1], ['getAppState has the new dates', r.start === '2026-12-21' && r.end === '2026-12-28'],
+        ['grid and agenda show 8 days', r.gridDays === 8 && r.firstDay === '2026-12-21'], ['markDirty called', r.dirtyCalls >= 1],
+        ['summary dates updated', r.meta.includes('21')], ['Escape closed the sheet', r.closed === true],
+        ['focus returned to the summary button', r.focusBack === true],
+      ]);
+    },
+    async 'settings:controls'(page) {
+      await settingsOpen(page, applyTripFixture);
+      const r = await settingsControlsCheck(page);
+      report('settings controls drive the existing state', [
+        ['travelers 3 in state, stepper and budget input', r.travelers === 3 && r.stepper === '3' && r.budgetInput === '3'],
+        ['totals changed, summary = cost bar', r.totalChanged && r.summary === r.costBar], ['summary says 3 guests', r.meta.includes('3 guests')],
+        ['Animal Kingdom off in state, chip and desktop button', !r.parks.includes('Animal Kingdom') && r.chip === 'false' && !r.deskChipActive],
+        ['Premier Pass in state and desktop checkbox', r.premier === true && r.deskPremier === true],
+        ['Cruise in state and desktop checkbox', r.cruise === true && r.deskCruise === true],
+        ['planner reloaded for park/Premier', r.loadCalls >= 2], ['agenda drops the hidden park', !r.agendaParks.includes('ak')],
+      ]);
+    },
+    async 'settings:name'(page) {
+      await settingsOpen(page, applyTripFixture, { named: true });
+      const r = await settingsNameCheck(page);
+      report('renaming goes through the Rename flow', [
+        ['Rename flow called with the new name', r.renames[0] === 'Summer Trip'],
+        ['summary shows the new name', r.ok.summary === 'Summer Trip' && r.ok.current === 'Summer Trip' && r.ok.noError],
+        ['failed rename shows the status and restores the name', r.bad.error === 'Failed: network down' && r.bad.field === 'Summer Trip' && r.bad.current === 'Summer Trip'],
+      ]);
+    },
+    async 'theme:pick'(page) {
+      await loadPhoneTrip(page, applyTripFixture);
+      await page.click('.phone-tab[data-tab="trips"]');
+      const { after, reloaded } = await themePickCheck(page);
+      report('theme picker sets and saves the theme', [
+        ['three themes by name', after.cards.join('|') === 'Castle Morning|Main Street|Park Day'], ['html data-theme', after.attr === 'park-day'],
+        ['localStorage theme', after.stored === 'park-day'], ['checked radio and focus kept', after.checked === 'park-day' && after.focus === 'park-day'],
+        ['survives a reload', reloaded.attr === 'park-day' && reloaded.checked === 'park-day'],
+      ]);
+    },
     async 'tab:trips'(page) {
       await loadPhoneTrip(page, applyTripFixture);
       await page.evaluate(() => {
@@ -105,6 +294,6 @@ function phoneStates({ applyTripFixture }) {
   };
 }
 
-const PHONE_STATES = ['plan', 'plan:scrolled', 'plan:pick', 'tab:budget', 'tab:trips'];
+const PHONE_STATES = ['plan', 'plan:scrolled', 'plan:pick', 'tab:budget', 'tab:trips', 'settings', 'settings:error', 'settings:dates', 'settings:controls', 'settings:name', 'theme:pick'];
 
 module.exports = { phoneStates, PHONE_STATES, PHONE_TRIP };

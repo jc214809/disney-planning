@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="css/signin.css">
 <link rel="stylesheet" href="css/phone.css">
 <link rel="stylesheet" href="css/phone-agenda.css">
+<link rel="stylesheet" href="css/phone-settings.css">
 </head>
 <body data-phone-tab="plan">
 
@@ -359,7 +360,7 @@
 <section class="phone-summary" aria-label="Trip summary">
   <div class="ps-card">
     <div class="ps-top">
-      <button type="button" class="ps-trip" aria-label="Switch trip">
+      <button type="button" class="ps-trip" aria-label="Trip settings" aria-haspopup="dialog">
         <span class="ps-name">Your trip</span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>
@@ -459,6 +460,54 @@
   <button type="button" class="phone-tab" data-tab="trips"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Trips</button>
 </nav>
 
+<!-- Phone trip settings sheet and theme picker (under 1000px; css/phone-settings.css, js/planner/phone-settings.js). No ids on purpose. -->
+<div class="phone-theme">
+  <h2 class="pt-title">Theme</h2>
+  <div class="phone-theme-options" role="radiogroup" aria-label="Theme"></div>
+  <p class="pt-note">Saved on this device.</p>
+</div>
+
+<div class="phone-sheet-backdrop" hidden></div>
+<section class="phone-sheet" role="dialog" aria-modal="true" aria-label="Trip settings" hidden>
+  <span class="pst-grab" aria-hidden="true"></span>
+  <div class="pst-head">
+    <h2 class="pst-title" data-field="title" tabindex="-1">Trip settings</h2>
+    <button type="button" class="pst-done" data-act="close">Done</button>
+  </div>
+
+  <div class="pst-body">
+    <div data-field="name-row" hidden>
+      <label class="pst-field"><span class="pst-lab">TRIP NAME</span><input type="text" class="pst-in" data-field="name" spellcheck="false" autocomplete="off" enterkeyhint="done"></label>
+      <p class="pst-error" data-field="name-error" role="alert" hidden></p>
+    </div>
+
+    <div class="pst-dates">
+      <label class="pst-field"><span class="pst-lab">FIRST DAY</span><input type="date" class="pst-in" data-field="start"></label>
+      <label class="pst-field"><span class="pst-lab">LAST DAY</span><input type="date" class="pst-in" data-field="end"></label>
+    </div>
+    <p class="pst-error" data-field="date-error" role="alert" hidden></p>
+    <p class="pst-hint" data-field="load-note" role="status"></p>
+    <p class="pst-hint">Hours and prices reload a moment after both dates are valid.</p>
+
+    <div class="pst-rows">
+      <div class="pst-row"><span class="pst-row-text"><b>Travelers</b><small>Used for flights, tickets, Lightning Lane</small></span>
+        <span class="pst-step"><button type="button" data-step="-1" aria-label="Fewer travelers">−</button><span data-field="travelers" aria-live="polite">1</span><button type="button" data-step="1" aria-label="More travelers">+</button></span></div>
+      <div class="pst-row pst-row-col"><b>Parks to show</b>
+        <div class="pst-chips">
+          <button type="button" class="pk" data-park="Magic Kingdom" aria-pressed="true">Magic Kingdom</button>
+          <button type="button" class="pk" data-park="EPCOT" aria-pressed="true">EPCOT</button>
+          <button type="button" class="pk" data-park="Hollywood Studios" aria-pressed="true">Hollywood Studios</button>
+          <button type="button" class="pk" data-park="Animal Kingdom" aria-pressed="true">Animal Kingdom</button>
+        </div>
+      </div>
+      <label class="pst-row"><span class="pst-row-text"><b>Premier Pass</b><small>Adds a Premier Pass you can pick on each park day</small></span><input type="checkbox" role="switch" data-field="premier"></label>
+      <label class="pst-row"><span class="pst-row-text"><b>Cruise</b><small>Adds cruise costs to the budget</small></span><input type="checkbox" role="switch" data-field="cruise"></label>
+    </div>
+
+    <p class="pst-hint pst-foot">Theme lives on the Trips tab, since it is saved per device.</p>
+  </div>
+</section>
+
 <!-- New Trip Modal -->
 <div id="new-trip-modal" class="modal-backdrop" hidden>
   <div class="modal">
@@ -514,11 +563,13 @@
 <script src="js/planner/calendar.js"></script>
 <script src="js/planner/agenda-model.js"></script>
 <script src="js/planner/phone-render.js"></script>
+<script src="js/planner/settings-model.js"></script>
 <script src="js/planner/phone.js"></script>
 <script src="js/budget/budget-events.js"></script>
 <script src="js/app/app-state.js"></script>
 <script src="js/app/app-init.js"></script>
 <script src="js/app/theme.js"></script>
+<script src="js/planner/phone-settings.js"></script>
 <script src="js/sheets/trip-sort.js"></script>
 <script src="js/sheets/sheets-model.js"></script>
 <script src="js/sheets/sheets-auth.js"></script>
