@@ -19,7 +19,7 @@ Read before changing that area.
 
 | Note | Read before |
 |---|---|
-| `docs/dev/redesign.md` | Changing the redesign UI (themes, colour roles, `css/theme.css`, the phone layout and Plan agenda) |
+| `docs/dev/redesign.md` | Changing the redesign UI (themes, colour roles, `css/theme.css`, the phone layout and Plan agenda, the desktop week strip + day detail) |
 
 ## File map
 
@@ -46,6 +46,11 @@ Read before changing that area.
 | `js/planner/agenda-model.js` | Pure phone-agenda model: `buildAgenda` (days, parks, picks, LL totals from the planner data and pick maps), `countdownInfo`, date formatting (Node-testable) |
 | `js/planner/phone-render.js` | Pure HTML strings for the phone agenda (`agendaHtml`, empty states); escapes all text (Node-testable) |
 | `js/planner/phone.js` | Phone layout DOM side: renders the agenda and summary card, tab switching, pick clicks, scroll collapse |
+| `js/planner/desk-model.js` | Pure desktop model: selected day, week-strip paging, day cards, park chips, budget lines (Node-testable) |
+| `js/planner/desk-render.js` | Pure HTML strings for the desktop week strip, day detail and budget column (Node-testable) |
+| `js/planner/desk.js` | Desktop Layout 2 DOM side (top bar, strip, day, budget column); picks use `setLlspRiders` / `setLlmpIncluded` |
+| `js/planner/settings-controller.js` | Shared settings controller (fields, validation, writes) for the phone sheet and the desktop panel |
+| `js/planner/desk-settings.js` | Desktop settings panel scrim and Theme menu (fields: `settings-controller.js`) |
 | `js/planner/settings-model.js` | Pure rules for the phone settings sheet: date-range validation, traveler stepper limits, `debounce`, theme-card markup (Node-testable) |
 | `js/planner/feedback-model.js` | Pure rules and copy for phone loading/error/unsaved states: `createScheduleCache` + `resolveSchedule` (in-memory last-seen prices), `loadErrorCopy`, `unsavedCopy` (Node-testable) |
 | `js/planner/phone-load.js` | Plan agenda loading/error state (`phoneLoad`, `setPhoneLoading` / `setPhoneLoadResult` / `setPhoneLoadError`), skeleton, banners, events-note retry |
@@ -57,11 +62,12 @@ Read before changing that area.
 | `css/theme.css` | `--c-*` colour roles for the three themes (`castle` default, `main-street`, `park-day`); linked first |
 | `js/app/theme.js` | `THEMES`, `resolveTheme`, `setTheme` (Node-testable); `index.html`'s head script sets `data-theme` before paint from a copy of this list |
 | `tests/theme.test.js` | Themes define the same roles, WCAG contrast of text pairs, head-script list matches `THEMES`, `resolveTheme`/`setTheme` |
-| `css/*.css` | All styling, linked in `index.html` in cascade order: `theme` (colour-role variables, first), `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar, header top row), `sheets` (Sheets panel, unsaved/rename banners), `trips` (trip selector/name bar, New Trip modal), `dining`, `signin`, `phone` (phone shell, under 1000px), `phone-agenda` (phone Plan agenda), `phone-settings` (settings sheet, theme picker), `phone-feedback` (skeleton, error banners, toast, unsaved sheet) |
+| `css/*.css` | All styling, linked in `index.html` in cascade order: `theme` (colour-role variables, first), `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar, header top row), `sheets` (Sheets panel, unsaved/rename banners), `trips` (trip selector/name bar, New Trip modal), `dining`, `signin`, `phone` (phone shell, under 1000px), `phone-agenda` (phone Plan agenda), `switch` (settings switches, shared), `switch` (settings switches, shared), `phone-settings` (settings sheet, theme picker), `desk` (desktop Layout 2, 1000px+), `desk-settings` (desktop settings panel), `phone-feedback` (skeleton, error banners, toast, unsaved sheet) |
 | `pyproject.toml`, `eslint.config.mjs` | Ruff and ESLint config (tool settings only) |
 | `tests/stylesheets.test.js` | Every tracked `css/*.css` is linked exactly once in `index.html`; every linked stylesheet exists |
 | `tests/file-length.test.js` | 600-line source-file cap (the allowlist is empty) |
 | `scripts/screenshot.js` | Playwright UI-state screenshots and `--dump` (see Front-end verification) |
+| `scripts/screenshot-desktop.js` | Desktop Layout 2 states (`desk`, `desk:day\|week\|pick\|line\|empty\|settings\|error\|dates\|controls\|theme`); run at the default desktop size |
 | `scripts/screenshot-phone.js` | Phone states (`plan`, `plan:scrolled`, `plan:pick`, `tab:budget`, `tab:trips`, `settings*`, `theme:pick`); run with `@phone` |
 | `scripts/screenshot-phone-feedback.js`, `scripts/phone-common.js` | Phone 4c states (`loading`, `error*`, `events:*`, `sheets:save-*`, `sheets:unsaved-*`) and the shared trip fixture / `report` |
 | `scripts/screenshot-variants.js` | Harness `@viewport` / `#theme` suffix parsing, `THEME`, `DUMP_VARIANTS` (extra default-dump entries) |
@@ -70,9 +76,9 @@ Read before changing that area.
 
 ## Gotchas
 
-- The `js/app/`, `js/budget/` and `js/planner/calendar.js` files are classic scripts sharing globals, loaded in the order listed in `index.html` (constants, core, budget-costs, budget, feedback-model, calendar, agenda-model, phone-render, settings-model, phone-load, phone, budget-events, app-state, app-init; theme, phone-settings and phone-unsaved load later). Their top-level statements run at load in that order; a new top-level statement must only use names from files before it (or from `api.js`). Cross-file names are declared per file in `eslint.config.mjs`.
+- The `js/app/`, `js/budget/` and `js/planner/calendar.js` files are classic scripts sharing globals, loaded in the order listed in `index.html` (constants, core, budget-costs, budget, feedback-model, calendar, agenda-model, phone-render, settings-model, phone-load, phone, desk-model, desk-render, desk, budget-events, app-state, app-init; theme, settings-controller, phone-settings, desk-settings and phone-unsaved load later). Their top-level statements run at load in that order; a new top-level statement must only use names from files before it (or from `api.js`). Cross-file names are declared per file in `eslint.config.mjs`.
 - The app fetches `events-data.json` from the `data` branch on raw.githubusercontent.com — local scraper output is NOT picked up until the workflow (or a manual push) updates that branch.
-- Tests: `npm test` (Node tests for `trip-sort.js`, `planner-data.js`, `budget-costs.js`, `agenda-model.js`, `phone-render.js`, `settings-model.js` and `feedback-model.js` + Python unittests for the scraper); the scrape and deploy workflows run them. `node scripts/screenshot.js blank-trip` asserts an empty tab resets the planner; `state-roundtrip` asserts `getAppState` -> `applyAppState` -> `getAppState` is lossless; `sheets:load-missing-keys` asserts a saved tab missing keys loads them as blank defaults, not the previously open trip's values (`loadFromSheet` applies `{ ...blankAppState(), ...rowsToState(rows) }`); `stale-load` asserts an older, slower `load()` cannot overwrite a newer one (`load()` drops a result whose `loadSeq` number is no longer the latest). Front-end changes: open `index.html` and check the browser console. Scraper changes: also run it against the live page and diff the JSON (macOS python.org builds can fail SSL verification locally — fetch via curl and patch `fetch_html`).
+- Tests: `npm test` (Node tests for `trip-sort.js`, `planner-data.js`, `budget-costs.js`, `agenda-model.js`, `phone-render.js`, `settings-model.js`, `feedback-model.js`, `desk-model.js` and `desk-render.js` + Python unittests for the scraper); the scrape and deploy workflows run them. `node scripts/screenshot.js blank-trip` asserts an empty tab resets the planner; `state-roundtrip` asserts `getAppState` -> `applyAppState` -> `getAppState` is lossless; `sheets:load-missing-keys` asserts a saved tab missing keys loads them as blank defaults, not the previously open trip's values (`loadFromSheet` applies `{ ...blankAppState(), ...rowsToState(rows) }`); `stale-load` asserts an older, slower `load()` cannot overwrite a newer one (`load()` drops a result whose `loadSeq` number is no longer the latest). Front-end changes: open `index.html` and check the browser console. Scraper changes: also run it against the live page and diff the JSON (macOS python.org builds can fail SSL verification locally — fetch via curl and patch `fetch_html`).
 - The scraper takes each section's year from the page text (`section_year`), not from today's date; it exits non-zero if fewer than `MIN_EVENTS` events are found, so the workflow fails (and the `data` branch keeps the last good file) when the page layout changes.
 - Stylesheets are separate `<link>`s in `index.html` in cascade order. A new CSS file needs a `<link>` (`tests/stylesheets.test.js` checks), and moving rules between files can change the cascade; the `@import` for Inter must stay first in `css/base.css`.
 - `config.js` must never be committed; only `config.example.js` is tracked.

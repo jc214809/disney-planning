@@ -17,7 +17,7 @@ const THEMES = ['castle', 'main-street', 'park-day'];
 // Entries the default --dump runs in addition to every plain state. Keep this small: each is its own Chromium process.
 const DUMP_VARIANTS = [
   'full@phone', 'budget@phone', 'trip-state@phone', 'sheets:signin@phone',
-  'full#castle', 'full#main-street', 'full#park-day',
+  'full#castle', 'full#main-street', 'full#park-day', 'desk#main-street', 'desk#park-day',
   'plan@phone', 'plan:scrolled@phone', 'plan:pick@phone', 'tab:budget@phone', 'tab:trips@phone',
   'settings@phone', 'settings:error@phone', 'settings:dates@phone', 'settings:controls@phone', 'settings:name@phone', 'theme:pick@phone',
   'plan@phone#main-street', 'plan@phone#park-day', 'plan@tablet',

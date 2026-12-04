@@ -1,0 +1,108 @@
+/**
+ * HTML for the desktop Layout 2 (week strip, day detail, budget column), built from the models in desk-model.js and agenda-model.js.
+ * Pure strings (no DOM), Node-testable. desk.js puts the result into the page and handles the clicks (data-act attributes below).
+ * Colours come only from role variables in css/desk.css, never from here. See docs/dev/redesign.md.
+ */
+
+// escHtml and fmtMoneyText are browser globals from phone-render.js, and a require() under Node.
+const deskFns = () => (typeof require === 'function' ? require('./phone-render.js') : { escHtml, fmtMoneyText });
+const dkEsc = s => deskFns().escHtml(s);
+const dkMoney = n => deskFns().fmtMoneyText(n);
+
+const DESK_ARROW_LEFT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+const DESK_ARROW_RIGHT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+
+const dkChipHtml = c => `<span class="dk-chip dk-chip-${c.kind}">${dkEsc(c.name)}${c.price ? ` · ${dkEsc(c.price)}` : ''}</span>`;
+
+function dkCardHtml(card) {
+  const chips = card.chips.map(c => `<span class="dk-chip dk-chip-${c.kind}">${dkEsc(c.name)}</span>`).join('')
+    + (card.more ? `<span class="dk-chip dk-chip-inc">+${card.more} more</span>` : '');
+  return `<button type="button" class="dk-card" data-act="select-day" data-date="${dkEsc(card.date)}" aria-pressed="${card.selected}"${card.today ? ' aria-current="date"' : ''}>`
+    + `<span class="dk-card-top"><span class="dk-dow">${card.weekday}</span><span class="dk-card-date">${dkEsc(card.label)}</span></span>`
+    + `${chips}<span class="dk-card-ll dk-ll-${card.ll.tone}">${dkEsc(card.ll.text)}</span></button>`;
+}
+
+const dkPageBtn = (dir, label, glyph, disabled) =>
+  `<button type="button" class="dk-page" data-act="page" data-dir="${dir}" aria-label="${label}"${disabled ? ' disabled' : ''}>${glyph}</button>`;
+
+/** cards: the visible day cards; paging: null (one strip fits) or { canPrev, canNext }. */
+function weekStripHtml(cards, paging) {
+  const strip = `<div class="dk-cards">${cards.map(dkCardHtml).join('')}</div>`;
+  if (!paging) return strip;
+  return `${dkPageBtn(-1, 'Earlier days', DESK_ARROW_LEFT, !paging.canPrev)}${strip}${dkPageBtn(1, 'Later days', DESK_ARROW_RIGHT, !paging.canNext)}`;
+}
+
+function dkStepperHtml(item, max) {
+  const n = dkEsc(item.name);
+  const btn = (delta, label, glyph, disabled) =>
+    `<button type="button" data-act="riders" data-key="${dkEsc(item.key)}" data-delta="${delta}" aria-label="${label} riders for ${n}"${disabled ? ' disabled' : ''}>${glyph}</button>`;
+  return `<span class="dk-step" role="group" aria-label="Riders for ${n}">${btn(-1, 'Fewer', '−', item.riders <= 0)}`
+    + `<output>${item.riders}</output>${btn(1, 'More', '+', item.riders >= max)}</span>`;
+}
+
+// A Single Pass ride. The price is a plain slot for now; step 6 turns it into the price-by-day button.
+function dkSingleHtml(item, max) {
+  const price = item.price || '—';
+  return `<div class="dk-ride${item.available ? '' : ' is-sold-out'}"><span class="dk-ride-name">${dkEsc(item.name)}${item.available ? '' : '<small>Sold out</small>'}</span>`
+    + `<div class="dk-ride-row"><span class="dk-price" data-slot="price-by-day" aria-label="${dkEsc(`${item.name}: ${price}`)}">${dkEsc(price)}</span>${dkStepperHtml(item, max)}</div></div>`;
+}
+
+function dkMultiHtml(multi, travelers) {
+  const price = multi.price ? `${dkEsc(multi.price)} × ${travelers}` : '—';
+  return `<label class="dk-multi${multi.included ? ' is-on' : ''}${multi.available ? '' : ' is-sold-out'}">`
+    + `<input type="checkbox" data-act="multi" data-key="${dkEsc(multi.key)}" data-date="${dkEsc(multi.date)}"${multi.included ? ' checked' : ''}>`
+    + `<span>Multi Pass${multi.available ? '' : ' <small>Sold out</small>'}</span><b>${price}</b></label>`;
+}
+
+const dkPremierRow = p => `<div class="dk-premier"><span>Premier Pass${p.available ? '' : ' <small>Sold out</small>'}</span><b>${dkEsc(p.price || '—')}</b></div>`;
+
+function dkParkPanelHtml(park, chips, travelers) {
+  const body = park.singles.map(s => dkSingleHtml(s, travelers)).join('') + park.premier.map(dkPremierRow).join('');
+  return `<section class="dk-park${park.picks ? ' has-picks' : ''}" data-park="${park.slug}" aria-label="${dkEsc(park.name)}">`
+    + `<h3 class="dk-park-name"><span class="dk-dot" aria-hidden="true"></span>${dkEsc(park.name)}</h3><span class="dk-hours">${dkEsc(park.hours)}</span>`
+    + `${chips.map(dkChipHtml).join('')}<hr>${body || '<p class="dk-none">No Lightning Lane prices yet.</p>'}`
+    + `${park.multi ? dkMultiHtml(park.multi, travelers) : ''}</section>`;
+}
+
+/**
+ * view: { header: { heading, sub }, dayChips, parks: [{ park, chips }], travelers, canPrevDay, canNextDay }
+ */
+function dayDetailHtml(view) {
+  const navBtn = (dir, label, glyph, disabled) =>
+    `<button type="button" class="dk-nav" data-act="day" data-dir="${dir}" aria-label="${label}"${disabled ? ' disabled' : ''}>${glyph}</button>`;
+  const parks = view.parks.length
+    ? `<div class="dk-parks">${view.parks.map(p => dkParkPanelHtml(p.park, p.chips, view.travelers)).join('')}</div>`
+    : '<p class="dk-none">No park hours for this day.</p>';
+  return `<div class="dk-day-head"><h2 class="dk-h1" data-field="day-heading" tabindex="-1">${dkEsc(view.header.heading)}</h2><span class="dk-sub">${dkEsc(view.header.sub)}</span>`
+    + `<span class="dk-navs">${navBtn(-1, 'Previous day', DESK_ARROW_LEFT, !view.canPrevDay)}${navBtn(1, 'Next day', DESK_ARROW_RIGHT, !view.canNextDay)}</span></div>`
+    + `${view.dayChips.length ? `<div class="dk-day-chips">${view.dayChips.map(dkChipHtml).join('')}</div>` : ''}${parks}`;
+}
+
+/**
+ * view: { total, perPerson, travelers, lines: [{ key, name, sub, amount, target }] }. Each line opens the budget panel at its field
+ * for now; step 7 swaps that for an inline editor, and the price-by-day popover (step 6) hooks the Lightning Lane line.
+ */
+function budgetColumnHtml(view) {
+  const lines = view.lines.map(l => `<button type="button" class="dk-line" data-act="budget-line" data-line="${l.key}" data-target="${dkEsc(l.target)}">`
+    + `<span class="dk-line-text"><span>${dkEsc(l.name)}</span><small>${dkEsc(l.sub)}</small></span><b>${dkMoney(l.amount)}</b></button>`).join('');
+  return `<div class="dk-total-row"><span class="dk-kicker">BUDGET</span><span class="dk-total">${dkMoney(view.total)}</span></div>`
+    + `<span class="dk-per">${dkMoney(view.perPerson)} per person · ${view.travelers} guest${view.travelers === 1 ? '' : 's'}</span>`
+    + `<div class="dk-lines">${lines}</div>`;
+}
+
+// Shown when no trip is loaded yet (signed out, or before the first load).
+function deskEmptyHtml() {
+  return '<div class="dk-empty"><h2>No trip loaded yet</h2>'
+    + '<p>Pick your dates to see park hours, Lightning Lane prices and events day by day, or sign in to open a saved trip.</p>'
+    + '<button type="button" class="dk-empty-btn" data-act="open-settings">Pick your dates</button></div>';
+}
+
+// Shown when a load found no days at all.
+function deskNoDataHtml() {
+  return '<div class="dk-empty"><h2>No data found</h2><p>No park data came back for these dates. Try different dates in Trip settings.</p>'
+    + '<button type="button" class="dk-empty-btn" data-act="open-settings">Change dates</button></div>';
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { weekStripHtml, dayDetailHtml, budgetColumnHtml, deskEmptyHtml, deskNoDataHtml, dkCardHtml };
+}

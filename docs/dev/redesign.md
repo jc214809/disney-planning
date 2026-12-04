@@ -26,7 +26,7 @@ Read before changing the redesign UI. The redesign is built on the `develop` bra
   `tests/theme.test.js` fails if they drift.
 - `js/app/theme.js` (classic script, also `require`-able) exports `THEMES`, `DEFAULT_THEME`, `resolveTheme(value)` and
   `setTheme(name)` (applies the attribute and saves to localStorage; storage failures are logged, the theme still applies).
-  The theme picker (phone: Trips tab, see "Settings sheet and theme picker (step 4b)") calls `setTheme`. It is phone-only for now (no desktop picker, to keep the desktop page unchanged; step 5 adds the account-menu one).
+  The theme picker (phone: Trips tab, see "Settings sheet and theme picker (step 4b)") calls `setTheme`. The desktop one is the top bar's Theme menu (step 5).
 
 ## Contrast
 
@@ -37,7 +37,7 @@ change palette values just to pass without the owner's say.
 
 ## Phone layout (step 4a)
 
-Applies below **1000px** viewport width (tablet uses it too); at 1000px and wider the desktop page is unchanged. Every phone
+Applies below **1000px** viewport width (tablet uses it too); at 1000px and wider the page is the desktop Layout 2 (step 5, below). Every phone
 rule sits inside `@media (max-width: 999px)` (the phone elements are `display: none` outside it), and the phone markup has **no
 ids**, so the desktop `--dump` (`.fields.html` lists every id) stays identical.
 
@@ -80,7 +80,7 @@ viewport (a full-page capture puts the fixed tab bar mid-page).
 ## Settings sheet and theme picker (step 4b)
 
 Phone only (under 1000px). Files: `js/planner/settings-model.js` (pure: `validateTripRange`, `steppedTravelers`, `debounce`,
-`themeOptionsHtml`; `tests/settings-model.test.js`), `js/planner/phone-settings.js` (DOM), `css/phone-settings.css`, static markup in
+`themeOptionsHtml`; `tests/settings-model.test.js`), `js/planner/settings-controller.js` (shared DOM controller, also used by the desktop panel), `js/planner/phone-settings.js` (sheet backdrop/scroll lock, theme picker), `css/phone-settings.css`, static markup in
 `index.html` (`.phone-sheet`, `.phone-sheet-backdrop`, `.phone-theme`; no ids, so the desktop per-id dumps are unchanged).
 
 **Settings sheet**: the summary card's trip-name button (`.ps-trip`, `aria-haspopup="dialog"`) calls `openTripSettings()`. A bottom
@@ -105,6 +105,61 @@ state on open and every field writes through the path the old control uses.
 
 **Harness** (`@phone`): `settings`, `settings:error`, `settings:dates`, `settings:controls`, `settings:name`, `theme:pick` assert the
 above (the dates state counts `load()` calls; the name state stubs `renameCurrentTab`); `tab:trips` shows the picker.
+
+## Desktop Layout 2: week strip + day detail (step 5)
+
+At **1000px and wider** (`@media (min-width: 1000px)`; the new elements are `display: none` below it, so the phone page is untouched and
+the `@phone` dump files do not change). Role colours only. Static markup in `index.html` with **no ids** (`.desk-bar`, `.desk`,
+`.desk-settings`, `.desk-scrim`), so the per-id desktop dumps list nothing new.
+
+**Files**
+- `js/planner/desk-model.js` (pure, `tests/desk-model.test.js`): `keepSelectedDate`, `weekOffsetFor` / `pagedOffset` / `adjacentDate`
+  (the strip shows `DESK_WEEK_SIZE` = 5 cards), `deskDayCard`, `deskParkChips`, `deskDayChips`, `deskDayHeader`, `deskBudgetLines`. Every
+  top-level name starts with `desk`/`dk` because the scripts share one global scope.
+- `js/planner/desk-render.js` (pure, `tests/desk-render.test.js`): `weekStripHtml`, `dayDetailHtml`, `budgetColumnHtml`, empty states.
+- `js/planner/desk.js` (DOM): top bar, strip, day detail, budget column, clicks. `js/planner/desk-settings.js`: settings panel and Theme
+  menu. `css/desk.css`, `css/desk-settings.css` (linked after the phone files). Load order: desk-model, desk-render, desk after `phone.js`
+  (they use `agendaContext()`); desk-settings after `phone-settings.js`.
+
+**Data in**: `renderPlanner(data)` (both paths) calls `renderDesktop(data)` next to `renderPhoneAgenda(data)`, so strip, agenda and the
+hidden grid come from the same `load()` result. The days are `buildAgenda(data, agendaContext())`, the phone's model, so a day's LL total
+and every price agree with the phone. `recalcTotals()` calls `renderDeskBudget(costs)`: the budget column and the top bar refresh with the
+cost bar's numbers. The selected day survives reloads while it is still a trip day, else it is today (if a trip day) or the first day.
+A load in flight dims the view (`body:has(#status.loading:not(:empty))`); load errors show in the legacy `#status` line.
+
+**Picks out**: the stepper and Multi Pass box call `setLlspRiders` / `setLlmpIncluded` (as on the phone and the old grid), then
+`renderPlanner(lastPlannerData)` rebuilds every layout from the maps; focus returns to the control used (`data-act` + key/date/dir).
+Moving between days only re-renders the desktop view. The Single Pass price is `.dk-price[data-slot="price-by-day"]`, plain text for now.
+
+**Budget column**: lines (`deskBudgetLines`): Hotels, Tickets, Flights, Lightning Lane (single + multi), Dining, Getting around, and Cruise
+only when switched on. A line is a button (`data-act="budget-line"`, `data-target`) that opens the existing budget panel at that field
+via `focusBudgetTarget` (budget-events.js, shared with the cost bar). Not built: "Who's going" and "Events & extras" lines.
+
+**Settings panel**: the top bar's name / dates / guests / Premier / Cruise buttons (and the empty state's "Pick your dates") open it
+(`role="dialog"`, `aria-modal`; focus to its title, Tab trapped, Escape / Done / scrim close and return focus to the opener). Same rules and
+writes as the phone sheet: valid range -> `#start-date` / `#end-date`, `onTripDatesChange()`, `load()` after `RELOAD_DELAY_MS`; invalid range
+-> inline error, `aria-invalid`, nothing changes; travelers `setTravelers`; chips `toggleParkFilter`; `setPremierPass` / `setCruiseEnabled`;
+name (signed in with an open tab only) goes through `renameCurrentTab()`. The fields and behaviour are **one shared controller**,
+`js/planner/settings-controller.js` (`createSettingsController({ root, show, hide, afterName })`, used by `phone-settings.js` and
+`desk-settings.js`; each layout keeps its own markup with the same `data-field` names and passes only its reveal/hide and summary refresh).
+A settings rule change goes in the controller (or `settings-model.js`) once. The Premier/Cruise switches are `css/switch.css`, shared by
+`.pst-row` (phone) and `.dst-row` (desktop).
+
+**Theme menu**: `<details class="dk-theme">` in the top bar, radios named `desk-theme` (`themeOptionsHtml(themes, current, group)`;
+the phone picker keeps `phone-theme`). Picking calls `setTheme` and refreshes both pickers.
+
+**Hidden, not deleted, on desktop**: `#planner` (the old grid is still rendered; the phone layout, the budget panel and the harness read its
+controls), `.controls` (date inputs, Load, Premier/Cruise checkboxes: the settings panel writes to them), `#park-toggles`, `#cost-summary-bar`.
+`#trip-name-bar` (Save and status) and the legacy header (logo, Budget, + New Trip, trip select, sign-in, trip-name slot) stay, restyled
+with the theme's header colours. Still old-dark: the budget panel and modals (steps 7+).
+
+**Hooks for later steps**: price-by-day popover on `.dk-price[data-slot="price-by-day"]` (step 6); inline budget-line editors replace
+the `budget-line` click (step 7); `.dk-slot[data-slot="save-state"]` is the saved/unsaved indicator (step 4c); events "Add to budget" (step 10).
+
+**Harness** (`scripts/screenshot-desktop.js`, default desktop size, so they are in the default dump; `desk` also as `desk#main-street` and
+`desk#park-day`): `desk`, `desk:day`, `desk:week`, `desk:pick` (asserts the pick reaches `getAppState()`, `markDirty`, and that the budget
+column, cost bar and phone summary show one total), `desk:line`, `desk:empty`, `desk:settings`, `desk:error`, `desk:dates`, `desk:controls`,
+`desk:theme`. The old-grid states `events-sept` / `events-dec` call `load()` directly and wait for the grid `attached` (it is hidden).
 
 ## Loading, error and unsaved-changes states (step 4c)
 

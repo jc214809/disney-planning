@@ -37,11 +37,12 @@ function debounce(fn, ms) {
 const escAttrText = text => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 // Radio cards for the theme picker. `themes` is THEMES ({ slug: label }); each card's swatch carries data-theme so the theme's
-// own colour roles (css/theme.css) paint it whatever theme is active.
-function themeOptionsHtml(themes, current) {
+// own colour roles (css/theme.css) paint it whatever theme is active. `group` is the radios' name: the phone picker and the desktop
+// menu are both in the page, so each needs its own group.
+function themeOptionsHtml(themes, current, group = 'phone-theme') {
   return Object.entries(themes).map(([slug, label]) => `
     <label class="pt-card${slug === current ? ' is-current' : ''}">
-      <input type="radio" name="phone-theme" value="${escAttrText(slug)}"${slug === current ? ' checked' : ''}>
+      <input type="radio" name="${escAttrText(group)}" value="${escAttrText(slug)}"${slug === current ? ' checked' : ''}>
       <span class="pt-swatch" data-theme="${escAttrText(slug)}" aria-hidden="true"><i></i><i></i><i></i></span>
       <span class="pt-name">${escAttrText(label)}</span>
     </label>`).join('');
