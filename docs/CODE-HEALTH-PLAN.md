@@ -265,8 +265,11 @@ Start with 2a, 2b and 2c. 2d after 2c; 2e any time a slot is free.
 
 ## Later, Joel's call
 
-- **`style.css`** (2,512 lines): split per panel into several stylesheets, held at its
-  cap until then.
+- **`style.css`** (2,512 lines): done. Split byte-for-byte into `css/base.css` (170),
+  `budget.css` (207), `hotel.css` (582), `planner.css` (522), `cost-bar.css` (218),
+  `sheets.css` (255), `trips.css` (289), `dining.css` (187) and `signin.css` (82), linked in
+  that order from `index.html`; the file-length allowlist is now empty and
+  `tests/stylesheets.test.js` guards the links.
 - **A JS formatter** (Prettier or `eslint-stylistic`), which would undo the aligned
   constant tables.
 - **Type checking:** `// @ts-check` plus a `jsconfig.json`, checked with `tsc --noEmit`

@@ -59,7 +59,7 @@ Everything runs in the browser. There is no server, no database, no back end of 
 
 ```
 index.html      — The page structure (all the HTML elements)
-style.css       — All the visual styling (colors, layout, fonts)
+css/*.css       — All the visual styling (colors, layout, fonts), one stylesheet per panel (see "The stylesheets" below)
 app-*.js, budget*.js, calendar.js — The main app logic, split by area (see "The app scripts" below)
 api.js          — Talks to the themeparks.wiki API and events data
 planner-data.js — Turns the schedule responses into the date/park map (pure, tested)
@@ -139,14 +139,14 @@ The skeleton of the entire page. Every button, input, and panel lives here. Key 
 - **`#new-trip-modal`** — A popup dialog for creating a new trip (date pickers, hotel selector, traveler count, trip name).
 - **`#delete-trip-modal`** — A confirmation popup that asks "Are you sure?" before deleting a trip tab from Google Sheets.
 
-### `style.css`
+### The stylesheets (`css/*.css`)
 
-All visual styling. Written in plain CSS — no preprocessors. Key things to know:
+All visual styling, split per panel into plain CSS files (no preprocessors, each under 600 lines). `index.html` links them in this order, which is the cascade order: `base.css` (Google Fonts `@import`, root rules, header), `budget.css` (budget toggle and panel), `hotel.css` (hotel rows, datetime-local and cruise fields), `planner.css` (status, calendar grid, Lightning Lane, special events), `cost-bar.css` (cost summary bar, header top row), `sheets.css` (Sheets panel, unsaved and rename banners), `trips.css` (trip selector, trip name bar, New Trip modal), `dining.css`, `signin.css`. A new file needs its own `<link>` (`tests/stylesheets.test.js` checks). Key things to know:
 
-- **`.modal-backdrop[hidden] { display: none }`** — This is a critical rule. CSS `display: flex` on `.modal-backdrop` would normally override the HTML `hidden` attribute and show the modal even when it's supposed to be hidden. This rule fixes that by making `[hidden]` always win.
-- **`--num-rows`** — A CSS custom property set per park group. Controls how tall the park's left-side label column is. It's calculated dynamically in JavaScript based on how many rows are actually shown (events row is skipped if there's nothing to show).
-- **`#sheets-save-btn.dirty`** — When you've made unsaved changes, the Save button turns amber and pulses with a glow animation. This is the visual "hey, save your work" signal.
-- **`.unsaved-banner`** — The amber warning strip that appears when you try to switch trips with unsaved changes. It has "Save & Switch" and "Discard" buttons.
+- **`.modal-backdrop[hidden] { display: none }`** (`css/trips.css`) — This is a critical rule. CSS `display: flex` on `.modal-backdrop` would normally override the HTML `hidden` attribute and show the modal even when it's supposed to be hidden. This rule fixes that by making `[hidden]` always win.
+- **`--num-rows`** (set inline by `calendar.js`) — A CSS custom property set per park group. Controls how tall the park's left-side label column is. It's calculated dynamically in JavaScript based on how many rows are actually shown (events row is skipped if there's nothing to show).
+- **`#sheets-save-btn.dirty`** (`css/sheets.css`) — When you've made unsaved changes, the Save button turns amber and pulses with a glow animation. This is the visual "hey, save your work" signal.
+- **`.unsaved-banner`** (`css/sheets.css`) — The amber warning strip that appears when you try to switch trips with unsaved changes. It has "Save & Switch" and "Discard" buttons.
 
 ### The app scripts (`app-constants.js` ... `app-init.js`)
 
