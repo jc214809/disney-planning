@@ -265,7 +265,7 @@ Handles everything Google: sign-in, finding/creating the spreadsheet, loading/sa
 
 The naming and default-tab rules (`tripTabName`, `newTripFormName`, `chooseDefaultTab`) are pure and live in `trip-sort.js`.
 
-To check a change here without a Google account, `node scripts/screenshot.js --dump <dir>` runs the `sheets:*` states against an in-memory fake `gapi`/GIS (`scripts/sheets-fake-page.js`, scenarios in `scripts/sheets-fake.js`); `<state>.calls.json` lists every Google call in order, so a refactor that changes what is sent to Google shows up in `diff -r`.
+To check a change here without a Google account, `node scripts/screenshot.js --dump <dir>` runs the `sheets:*` states against an in-memory fake `gapi`/GIS (`scripts/sheets-fake-page.js`, scenarios in `scripts/sheets-fake.js`); `<state>.calls.json` lists every Google call in order, so a refactor that changes what is sent to Google shows up in `diff -r`. `sheets:load-missing-keys` is an assertion state (exits 1 on failure): `loadFromSheet` applies `{ ...blankAppState(), ...rowsToState(rows) }`, so a tab saved before a key existed loads that key blank instead of keeping the previously open trip's value (which a later Save would write into the tab).
 
 See the [Google Sheets Sync](#how-google-sheets-sync-works) section below for the full breakdown.
 

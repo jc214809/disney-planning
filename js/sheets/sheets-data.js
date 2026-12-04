@@ -143,7 +143,8 @@ async function loadFromSheet() {
       return;
     }
 
-    applyAppState(rowsToState(rows));
+    // Blank defaults underneath, so a key the tab was saved without doesn't keep the previous trip's value
+    applyAppState({ ...blankAppState(), ...rowsToState(rows) });
     clearDirty();
     setSheetsStatus(`Loaded "${currentSheetName}".`);
   } catch (e) {
