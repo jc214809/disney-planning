@@ -67,7 +67,7 @@ test('last-seen prices are marked and the hours say unavailable', () => {
   const single = { name: 'Ride', key: 'Ride|2026-12-22', price: '$17', available: true, riders: 0 };
   const html = agendaHtml([day({ parks: [park({ singles: [single] })] })], ctx({ lastSeen: true }));
   assert.ok(html.includes('$17<small>last seen</small>'));
-  assert.ok(html.includes('aria-label="Ride: $17, last seen"'));
+  assert.ok(html.includes('aria-label="Ride: $17, last seen. Compare prices by day"'));
   assert.ok(html.includes('Hours unavailable'));
   assert.ok(!html.includes('9 AM'));
   const fresh = agendaHtml([day({ parks: [park({ singles: [single] })] })], ctx());
@@ -98,4 +98,28 @@ test('the skeleton has a status line, a card per day heading and the saved-data 
   assert.equal((html.match(/ph-sk-card/g) || []).length, 2);
   assert.ok(html.includes('Tuesday, Dec 22') && html.includes('Saved picks are loaded.'));
   assert.ok(!html.includes('<button') && !html.includes('data-act'));
+});
+
+test('the price chips are buttons that open the price-by-day sheet, for a ride and for the Multi Pass', () => {
+  const single = { name: 'Ride', key: 'Ride|2026-12-22', park: 'Magic Kingdom', date: '2026-12-22', price: '$17', available: true, riders: 0 };
+  const multi = { key: 'Magic Kingdom|2026-12-22', park: 'Magic Kingdom', date: '2026-12-22', price: '$26', available: true, included: false };
+  const html = agendaHtml([day({ parks: [park({ singles: [single], multi })] })], ctx());
+  assert.match(html, /<button type="button" class="ph-price" data-act="compare" data-kind="ride" data-park="Magic Kingdom" data-name="Ride" data-date="2026-12-22" aria-haspopup="dialog" aria-label="Ride: \$17\. Compare prices by day">\$17<\/button>/);
+  assert.match(html, /data-act="compare" data-kind="multi" data-park="Magic Kingdom" data-name="" data-date="2026-12-22" aria-haspopup="dialog" aria-label="Multi Pass \$26 per guest\. Compare prices by day">\$26 × 2<\/button>/);
+  // the Multi Pass checkbox keeps its own label (a button cannot sit inside it)
+  assert.match(html, /<label class="ph-lr-pick"><input type="checkbox" data-act="multi"/);
+  assert.ok(!/<label[^>]*>(?:(?!<\/label>).)*<button/.test(html));
+});
+
+test('last-seen prices mark the Multi Pass chip too', () => {
+  const multi = { key: 'Magic Kingdom|2026-12-22', park: 'Magic Kingdom', date: '2026-12-22', price: '$26', available: true, included: false };
+  const html = agendaHtml([day({ parks: [park({ multi })] })], ctx({ lastSeen: true }));
+  assert.ok(html.includes('$26 × 2<small>last seen</small>'));
+  assert.ok(html.includes('per guest, last seen. Compare prices by day'));
+});
+
+test('a ride with no price still opens the sheet (the chip says so)', () => {
+  const single = { name: 'Ride', key: 'Ride|d', park: 'EPCOT', date: 'd', price: null, available: true, riders: 0 };
+  const html = agendaHtml([day({ parks: [park({ singles: [single] })] })], ctx());
+  assert.match(html, /aria-label="Ride: no price\. Compare prices by day">—<\/button>/);
 });

@@ -40,24 +40,35 @@ function dkStepperHtml(item, max) {
     + `<output>${item.riders}</output>${btn(1, 'More', '+', item.riders >= max)}</span>`;
 }
 
-// A Single Pass ride. The price is a plain slot for now; step 6 turns it into the price-by-day button.
-function dkSingleHtml(item, max) {
-  const price = item.price || '—';
-  return `<div class="dk-ride${item.available ? '' : ' is-sold-out'}"><span class="dk-ride-name">${dkEsc(item.name)}${item.available ? '' : '<small>Sold out</small>'}</span>`
-    + `<div class="dk-ride-row"><span class="dk-price" data-slot="price-by-day" aria-label="${dkEsc(`${item.name}: ${price}`)}">${dkEsc(price)}</span>${dkStepperHtml(item, max)}</div></div>`;
+// The price is a button that opens the price-by-day popover (price-compare.js). The green "cheapest" price and the hint under the ride
+// ("Fri $15 cheapest") come from rideHint (price-model.js): hint = { cheapest, text }.
+function dkPriceButton(item, label, text, cls = '') {
+  const kind = item.name ? 'ride' : 'multi';
+  return `<button type="button" class="dk-price${cls}" data-slot="price-by-day" data-act="compare" data-kind="${kind}" data-park="${dkEsc(item.park)}" data-name="${dkEsc(item.name || '')}"`
+    + ` data-date="${dkEsc(item.date)}" aria-haspopup="dialog" aria-label="${dkEsc(label)}">${dkEsc(text)}</button>`;
 }
 
+function dkSingleHtml(item, max, hint = { cheapest: false, text: '' }) {
+  const price = item.price || '—';
+  const label = `${item.name}: ${price}${hint.text ? `, ${hint.text}` : ''}. Compare prices by day`;
+  return `<div class="dk-ride${item.available ? '' : ' is-sold-out'}"><span class="dk-ride-name">${dkEsc(item.name)}${item.available ? '' : '<small>Sold out</small>'}</span>`
+    + `<div class="dk-ride-row">${dkPriceButton(item, label, price, hint.cheapest ? ' is-cheapest' : '')}${dkStepperHtml(item, max)}</div>`
+    + `${hint.text ? `<span class="dk-hint">${dkEsc(hint.text)}</span>` : ''}</div>`;
+}
+
+// The Multi Pass row: the checkbox and name are one label, the price beside it is the price-by-day button.
 function dkMultiHtml(multi, travelers) {
-  const price = multi.price ? `${dkEsc(multi.price)} × ${travelers}` : '—';
-  return `<label class="dk-multi${multi.included ? ' is-on' : ''}${multi.available ? '' : ' is-sold-out'}">`
+  const price = multi.price ? `${multi.price} × ${travelers}` : '—';
+  return `<div class="dk-multi${multi.included ? ' is-on' : ''}${multi.available ? '' : ' is-sold-out'}"><label class="dk-multi-pick">`
     + `<input type="checkbox" data-act="multi" data-key="${dkEsc(multi.key)}" data-date="${dkEsc(multi.date)}"${multi.included ? ' checked' : ''}>`
-    + `<span>Multi Pass${multi.available ? '' : ' <small>Sold out</small>'}</span><b>${price}</b></label>`;
+    + `<span>Multi Pass${multi.available ? '' : ' <small>Sold out</small>'}</span></label>`
+    + `${dkPriceButton(multi, `Multi Pass ${multi.price || 'no price'} per guest. Compare prices by day`, price)}</div>`;
 }
 
 const dkPremierRow = p => `<div class="dk-premier"><span>Premier Pass${p.available ? '' : ' <small>Sold out</small>'}</span><b>${dkEsc(p.price || '—')}</b></div>`;
 
-function dkParkPanelHtml(park, chips, travelers) {
-  const body = park.singles.map(s => dkSingleHtml(s, travelers)).join('') + park.premier.map(dkPremierRow).join('');
+function dkParkPanelHtml(park, chips, travelers, hints = {}) {
+  const body = park.singles.map(s => dkSingleHtml(s, travelers, hints[s.name])).join('') + park.premier.map(dkPremierRow).join('');
   return `<section class="dk-park${park.picks ? ' has-picks' : ''}" data-park="${park.slug}" aria-label="${dkEsc(park.name)}">`
     + `<h3 class="dk-park-name"><span class="dk-dot" aria-hidden="true"></span>${dkEsc(park.name)}</h3><span class="dk-hours">${dkEsc(park.hours)}</span>`
     + `${chips.map(dkChipHtml).join('')}<hr>${body || '<p class="dk-none">No Lightning Lane prices yet.</p>'}`
@@ -65,13 +76,13 @@ function dkParkPanelHtml(park, chips, travelers) {
 }
 
 /**
- * view: { header: { heading, sub }, dayChips, parks: [{ park, chips }], travelers, canPrevDay, canNextDay }
+ * view: { header: { heading, sub }, dayChips, parks: [{ park, chips, hints: ride name -> rideHint result }], travelers, canPrevDay, canNextDay }
  */
 function dayDetailHtml(view) {
   const navBtn = (dir, label, glyph, disabled) =>
     `<button type="button" class="dk-nav" data-act="day" data-dir="${dir}" aria-label="${label}"${disabled ? ' disabled' : ''}>${glyph}</button>`;
   const parks = view.parks.length
-    ? `<div class="dk-parks">${view.parks.map(p => dkParkPanelHtml(p.park, p.chips, view.travelers)).join('')}</div>`
+    ? `<div class="dk-parks">${view.parks.map(p => dkParkPanelHtml(p.park, p.chips, view.travelers, p.hints)).join('')}</div>`
     : '<p class="dk-none">No park hours for this day.</p>';
   return `<div class="dk-day-head"><h2 class="dk-h1" data-field="day-heading" tabindex="-1">${dkEsc(view.header.heading)}</h2><span class="dk-sub">${dkEsc(view.header.sub)}</span>`
     + `<span class="dk-navs">${navBtn(-1, 'Previous day', DESK_ARROW_LEFT, !view.canPrevDay)}${navBtn(1, 'Next day', DESK_ARROW_RIGHT, !view.canNextDay)}</span></div>`

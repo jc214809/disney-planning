@@ -68,21 +68,13 @@ function createSettingsController(opts) {
     opener = null;
   }
 
-  function focusable() {
-    return [...panel().querySelectorAll('button, input, summary, [tabindex="0"]')].filter(el => !el.disabled && el.offsetParent !== null);
-  }
-
   function onKeydown(e) {
     if (e.key === 'Escape') {
       field('name').value = currentSheetName || ''; // Escape abandons an unsaved rename
       close();
       e.stopPropagation();
     } else if (e.key === 'Tab') {
-      const items = focusable();
-      const first = items[0], last = items[items.length - 1];
-      const here = document.activeElement;
-      if (e.shiftKey && (here === first || here === field('title'))) { last.focus(); e.preventDefault(); }
-      else if (!e.shiftKey && here === last) { first.focus(); e.preventDefault(); }
+      trapDialogTab(e, panel(), field('title')); // dialog-focus.js
     }
   }
 

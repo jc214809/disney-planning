@@ -222,7 +222,12 @@
   .dk-ride { display: flex; flex-direction: column; gap: 6px; }
   .dk-ride-name { font-size: 14px; font-weight: 700; }
   .dk-ride-row { display: flex; align-items: center; gap: 8px; }
-  .dk-price { font-size: 16px; font-weight: 800; }
+  /* The price opens the price-by-day popover; green when this is the ride's cheapest day (and the hint says where it is cheaper) */
+  .dk-price { padding: 4px 6px; margin: -4px -6px; border: 0; border-radius: 8px; background: none; color: var(--c-ink); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+  .dk-price:hover { background: var(--c-raised); }
+  .dk-price:focus-visible, .dk-multi-pick:has(input:focus-visible) { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+  .dk-price.is-cheapest { color: var(--c-good); }
+  .dk-hint { font-size: 12px; font-weight: 700; color: var(--c-good); }
   .is-sold-out .dk-ride-name, .is-sold-out .dk-price { color: var(--c-muted); }
   .is-sold-out small { margin-left: 6px; font-size: 11px; font-weight: 700; color: var(--c-accent); }
 
@@ -242,11 +247,11 @@
     background: var(--c-raised);
     font-size: 13px;
     font-weight: 700;
-    cursor: pointer;
   }
 
+  .dk-multi-pick { display: flex; align-items: center; gap: 8px; cursor: pointer; }
   .dk-multi.is-on { background: var(--c-sel); }
-  .dk-multi b { margin-left: auto; white-space: nowrap; }
+  .dk-multi .dk-price { margin-left: auto; margin-right: -6px; font-size: 13px; white-space: nowrap; }
   .dk-multi span { white-space: nowrap; }
   .dk-multi input { width: 18px; height: 18px; margin: 0; accent-color: var(--c-primary); }
   .dk-premier { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--c-muted); font-weight: 600; }

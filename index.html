@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="css/desk.css">
 <link rel="stylesheet" href="css/desk-settings.css">
 <link rel="stylesheet" href="css/phone-feedback.css">
+<link rel="stylesheet" href="css/price-compare.css">
 </head>
 <body data-phone-tab="plan">
 
@@ -539,6 +540,10 @@
   </div>
 </section>
 
+<!-- Price by day (step 6, js/planner/price-compare.js): phone bottom sheet / desktop popover, filled when a Lightning Lane price is tapped -->
+<div class="pc-backdrop" hidden></div>
+<section class="pc" role="dialog" aria-modal="true" aria-label="Prices by day" hidden></section>
+
 <div class="desk-scrim" hidden></div>
 <section class="desk-settings" role="dialog" aria-modal="true" aria-label="Trip settings" hidden>
   <div class="dst-head">
@@ -643,6 +648,8 @@
 <script src="js/planner/settings-model.js"></script>
 <script src="js/planner/phone-load.js"></script>
 <script src="js/planner/phone.js"></script>
+<script src="js/planner/price-model.js"></script>
+<script src="js/planner/price-render.js"></script>
 <script src="js/planner/desk-model.js"></script>
 <script src="js/planner/desk-render.js"></script>
 <script src="js/planner/desk.js"></script>
@@ -650,9 +657,11 @@
 <script src="js/app/app-state.js"></script>
 <script src="js/app/app-init.js"></script>
 <script src="js/app/theme.js"></script>
+<script src="js/planner/dialog-focus.js"></script>
 <script src="js/planner/settings-controller.js"></script>
 <script src="js/planner/phone-settings.js"></script>
 <script src="js/planner/desk-settings.js"></script>
+<script src="js/planner/price-compare.js"></script>
 <script src="js/planner/phone-unsaved.js"></script>
 <script src="js/sheets/trip-sort.js"></script>
 <script src="js/sheets/sheets-model.js"></script>

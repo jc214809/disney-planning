@@ -69,3 +69,22 @@ test('empty and no-data states each offer the way forward', () => {
   assert.match(r.deskEmptyHtml(), /No trip loaded yet[\s\S]*data-act="open-settings"/);
   assert.match(r.deskNoDataHtml(), /No data found[\s\S]*data-act="open-settings"/);
 });
+
+test('the price is a button that opens the price-by-day popover; the hint and the green cheapest price come from the ride hint', () => {
+  const item = { name: 'Seven Dwarfs', key: 'Seven Dwarfs|2026-12-22', park: 'Magic Kingdom', date: '2026-12-22', price: '$17', available: true, riders: 0 };
+  const hinted = r.dayDetailHtml(view({ parks: [{ park: park({ singles: [item] }), chips: [], hints: { 'Seven Dwarfs': { cheapest: false, text: 'Fri $15 cheapest' } } }] }));
+  assert.match(hinted, /<button type="button" class="dk-price" data-slot="price-by-day" data-act="compare" data-kind="ride" data-park="Magic Kingdom" data-name="Seven Dwarfs" data-date="2026-12-22" aria-haspopup="dialog" aria-label="Seven Dwarfs: \$17, Fri \$15 cheapest\. Compare prices by day">\$17<\/button>/);
+  assert.match(hinted, /<span class="dk-hint">Fri \$15 cheapest<\/span>/);
+  const best = r.dayDetailHtml(view({ parks: [{ park: park({ singles: [item] }), chips: [], hints: { 'Seven Dwarfs': { cheapest: true, text: '' } } }] }));
+  assert.match(best, /class="dk-price is-cheapest"/);
+  assert.ok(!best.includes('dk-hint'));
+  const plain = r.dayDetailHtml(view({ parks: [{ park: park({ singles: [item] }), chips: [] }] }));
+  assert.ok(!plain.includes('dk-hint') && !plain.includes('is-cheapest'));
+});
+
+test('the Multi Pass price is its own button beside the checkbox label', () => {
+  const multi = { key: 'Magic Kingdom|2026-12-22', park: 'Magic Kingdom', date: '2026-12-22', price: '$26', available: true, included: true };
+  const html = r.dayDetailHtml(view({ parks: [{ park: park({ singles: [], multi }), chips: [] }] }));
+  assert.match(html, /<label class="dk-multi-pick"><input type="checkbox" data-act="multi"[^>]* checked><span>Multi Pass<\/span><\/label><button type="button" class="dk-price" data-slot="price-by-day" data-act="compare" data-kind="multi"/);
+  assert.match(html, /\$26 × 2<\/button>/);
+});

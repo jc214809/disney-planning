@@ -98,7 +98,7 @@ function parkNotes(rec, events, ctx) {
   return notes;
 }
 
-const llItem = (r, key, riders) => ({ name: r.name, key, price: r.price, available: r.available, riders: riders.get(key) ?? 0 });
+const llItem = (r, key, riders, park, date) => ({ name: r.name, key, park, date, price: r.price, available: r.available, riders: riders.get(key) ?? 0 });
 
 // The label on a park row summarising its picks: "Multi Pass", "Multi Pass + 2" (two single-pass riders), "2 Single", or ''.
 function pickChip(multi, singles) {
@@ -110,10 +110,10 @@ function pickChip(multi, singles) {
 function buildPark(name, rec, date, events, ctx) {
   const early = rec.specialEvents.find(e => e.description === 'Early Entry');
   const open = ctx.tierOnDate(date) !== '' && early ? early.openTime : rec.openTime;
-  const singles = rec.llsp.map(r => llItem(r, `${r.name}|${date}`, ctx.riders));
+  const singles = rec.llsp.map(r => llItem(r, `${r.name}|${date}`, ctx.riders, name, date));
   const mp = rec.llmp[0];
   const mpKey = `${name}|${date}`;
-  const multi = mp ? { key: mpKey, date, price: mp.price, available: mp.available, included: ctx.included.get(mpKey) ?? false } : null;
+  const multi = mp ? { key: mpKey, park: name, date, price: mp.price, available: mp.available, included: ctx.included.get(mpKey) ?? false } : null;
   const premier = ctx.showPremier ? rec.llpp.map(r => ({ price: r.price, available: r.available })) : [];
   return {
     name, slug: AGENDA_PARK_SLUGS[name], hours: `${ctx.fmtTime(open)} – ${ctx.fmtTime(rec.closeTime)}`,

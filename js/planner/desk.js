@@ -54,23 +54,31 @@ function renderDeskBudget(costs) {
 }
 
 // ── Week strip and day detail ─────────────────────────────────────────────────
-function deskDayView(days, idx) {
+// Each ride's price-by-day hint for the selected day ("Fri $15 cheapest"), by ride name.
+function deskRideHints(park, date, cheap) {
+  return Object.fromEntries(park.singles.map(s => [s.name, rideHint(cheap, park.name, s.name, date)]));
+}
+
+function deskDayView(days, idx, cheap) {
   const day = days[idx];
   return {
     header: deskDayHeader(day, days.length), dayChips: deskDayChips(day), travelers: budget.travelers,
-    parks: day.parks.map(park => ({ park, chips: deskParkChips(day, park) })), canPrevDay: idx > 0, canNextDay: idx < days.length - 1,
+    parks: day.parks.map(park => ({ park, chips: deskParkChips(day, park), hints: deskRideHints(park, day.date, cheap) })),
+    canPrevDay: idx > 0, canNextDay: idx < days.length - 1,
   };
 }
 
-function paintDesktop(days, ctx) {
+function paintDesktop(days, ctx, data) {
+  const cheap = cheapestByRide(data);
+  const cheapestDate = cheapestLlDay(cheap);
   const dates = days.map(d => d.date);
   deskSelected = keepSelectedDate(dates, deskSelected, ctx.today);
   const idx = dates.indexOf(deskSelected);
   deskOffset = weekOffsetFor(dates.length, idx, deskOffset);
-  const cards = days.slice(deskOffset, deskOffset + DESK_WEEK_SIZE).map(d => deskDayCard(d, deskSelected, ctx.today));
+  const cards = days.slice(deskOffset, deskOffset + DESK_WEEK_SIZE).map(d => deskDayCard(d, deskSelected, ctx.today, cheapestDate));
   const paging = dates.length > DESK_WEEK_SIZE ? { canPrev: deskOffset > 0, canNext: deskOffset + DESK_WEEK_SIZE < dates.length } : null;
   deskEl('.dk-week').innerHTML = weekStripHtml(cards, paging);
-  deskEl('.dk-day').innerHTML = dayDetailHtml(deskDayView(days, idx));
+  deskEl('.dk-day').innerHTML = dayDetailHtml(deskDayView(days, idx, cheap));
 }
 
 // Rebuilds the week strip, day detail and budget column from the loaded planner data (null: nothing loaded yet).
@@ -79,7 +87,7 @@ function renderDesktop(data = lastPlannerData) {
   if (!week) return;
   const days = data ? buildAgenda(data, agendaContext()) : [];
   if (days.length) {
-    paintDesktop(days, agendaContext());
+    paintDesktop(days, agendaContext(), data);
   } else {
     week.innerHTML = '';
     deskEl('.dk-day').innerHTML = data ? deskNoDataHtml() : deskEmptyHtml();
@@ -121,6 +129,13 @@ function onDeskPage(dir) {
   deskSelected = dates[deskOffset]; // paging selects the first day on the new page, so the detail follows the strip
 }
 
+// "Go to Fri 25" in the price-by-day popover: select that day on the strip and move focus to its heading.
+function deskGoToDay(date) {
+  deskSelected = date;
+  renderDesktop();
+  deskEl('.dk-h1')?.focus();
+}
+
 const DESK_ACTIONS = {
   'select-day': btn => { deskSelected = btn.dataset.date; },
   day: btn => { deskSelected = adjacentDate(deskDates(), deskSelected, Number(btn.dataset.dir)); },
@@ -133,6 +148,7 @@ function onDeskClick(e) {
   if (!btn || btn.disabled) return;
   const act = btn.dataset.act;
   if (act === 'open-settings') { openDeskSettings(btn); return; }
+  if (act === 'compare') { openPriceCompare(btn); return; } // price-compare.js
   if (act === 'budget-line') { openBudgetPanel(); focusBudgetTarget(btn.dataset.target); return; }
   if (!DESK_ACTIONS[act]) return;
   const was = focusSignature(btn);

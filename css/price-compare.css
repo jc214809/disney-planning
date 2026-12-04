@@ -1,0 +1,145 @@
+/* Price by day (step 6; js/planner/price-compare.js): the dialog that shows one ride's (or one park's Multi Pass) price on every trip day.
+   A bottom sheet under 1000px, a popover beside the price at 1000px and wider. Redesign CSS: role colours only (var(--c-*)).
+   See docs/dev/redesign.md. */
+
+.pc, .pc-backdrop { display: none; }
+
+body.pc-open { overflow: hidden; }
+
+.pc:not([hidden]) {
+  position: fixed;
+  z-index: 710; /* above the tab bar (600), the backdrop (650) and the settings sheet (700), below the modals (1000) */
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  background: var(--c-surface);
+  color: var(--c-ink);
+}
+
+.pc-backdrop:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 700; background: color-mix(in srgb, var(--c-ink) 45%, transparent); }
+
+.pc-head { display: flex; align-items: flex-start; gap: 10px; flex: none; }
+.pc-titles { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pc-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: var(--c-muted); }
+.pc-title { margin: 0; font-size: 20px; font-weight: 800; }
+.pc-title:focus { outline: none; }
+.pc-title:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 4px; border-radius: 6px; }
+
+.pc-x {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border: 1px solid var(--c-border);
+  border-radius: 22px;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  cursor: pointer;
+}
+
+.pc-banner { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; font-size: 13px; }
+.pc-banner svg { flex: none; }
+.pc-good { background: var(--c-good-soft); color: var(--c-good); border: 1px solid color-mix(in srgb, var(--c-good) 35%, var(--c-good-soft)); }
+.pc-info { background: var(--c-raised); color: var(--c-muted); border: 1px solid var(--c-border); }
+.pc-seen { flex: none; margin: 0; font-size: 12px; font-weight: 600; color: var(--c-accent); }
+
+.pc-cols, .pc-row { display: grid; grid-template-columns: var(--pc-cols); gap: 10px; align-items: center; }
+.pc-cols { flex: none; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: var(--c-muted); }
+.pc-rows { flex: 1 1 auto; min-height: 0; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+
+.pc-row { min-height: 56px; border-top: 1px solid var(--c-border); }
+.pc-row.is-viewing { margin: 0 -8px; padding: 0 8px; border-top-color: transparent; border-radius: 12px; background: var(--c-sel); }
+.pc-day b { display: block; font-size: 14px; }
+.pc-day small { font-size: 12px; font-weight: 600; color: var(--c-muted); }
+.pc-row.is-cheapest .pc-day small, .pc-row.is-cheapest .pc-price { color: var(--c-good); }
+.pc-row.is-sold-out .pc-day small { color: var(--c-accent); }
+
+.pc-bar { height: 12px; min-width: 4px; border-radius: 6px; background: color-mix(in srgb, var(--c-primary) 28%, var(--c-bg)); }
+.pc-row.is-viewing .pc-bar { background: var(--c-primary); }
+.pc-row.is-cheapest .pc-bar { background: var(--c-good); }
+.pc-row.is-empty .pc-bar { background: none; }
+
+.pc-price { display: flex; flex-direction: column; align-items: flex-end; font-size: 15px; font-weight: 800; text-align: right; }
+.pc-price small { font-size: 10px; font-weight: 600; color: var(--c-muted); }
+.pc-row.is-empty .pc-price { color: var(--c-muted); }
+
+.pc-ctl { display: flex; justify-content: flex-end; }
+.pc-step { display: flex; align-items: center; overflow: hidden; border: 1px solid var(--c-border); border-radius: 10px; }
+.pc-step button { width: 36px; height: 36px; border: 0; background: var(--c-raised); color: var(--c-ink); font: inherit; font-size: 18px; cursor: pointer; }
+.pc-step button:disabled { color: var(--c-muted); opacity: 0.5; cursor: default; }
+.pc-step output { width: 28px; text-align: center; font-weight: 700; }
+.pc-box { width: 22px; height: 22px; margin: 0 14px 0 0; accent-color: var(--c-primary); cursor: pointer; }
+
+.pc button:focus-visible, .pc input:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+.pc-step button:focus-visible { outline-offset: -2px; }
+
+.pc-foot { flex: none; display: flex; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid var(--c-border); }
+.pc-total { display: flex; flex-direction: column; font-size: 12px; font-weight: 600; color: var(--c-muted); }
+.pc-total b { font-size: 20px; font-weight: 800; color: var(--c-ink); }
+.pc-go { margin-left: auto; padding: 8px 4px; border: 0; background: none; color: var(--c-primary); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: underline; }
+.pc-done { height: 48px; padding: 0 22px; border: 0; border-radius: 14px; background: var(--c-primary); color: var(--c-on-primary); font: inherit; font-weight: 800; cursor: pointer; }
+.pc-go + .pc-done { margin-left: 0; }
+.pc-total + .pc-done { margin-left: auto; }
+
+/* Phone: bottom sheet */
+@media (max-width: 999px) {
+  .pc { --pc-cols: 76px minmax(0, 1fr) 52px 108px; }
+
+  .pc:not([hidden]) {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: calc(100vh - 80px);
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 10px 16px calc(24px + env(safe-area-inset-bottom));
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -8px 24px color-mix(in srgb, var(--c-ink) 22%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pc:not([hidden]) { animation: pc-up 0.22s ease-out; }
+    @keyframes pc-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  }
+
+  .pc-grab { align-self: center; flex: none; width: 40px; height: 5px; border-radius: 3px; background: var(--c-border); }
+  .pc-go { display: none; }
+}
+
+/* Desktop: popover beside the price, with an arrow pointing at it */
+@media (min-width: 1000px) {
+  .pc { --pc-cols: 92px minmax(0, 1fr) 56px 112px; }
+
+  .pc:not([hidden]) {
+    width: 480px;
+    max-height: calc(100vh - 32px);
+    padding: 18px 20px;
+    border: 1px solid var(--c-border);
+    border-radius: 20px;
+    box-shadow: 0 24px 60px color-mix(in srgb, var(--c-ink) 28%, transparent);
+  }
+
+  .pc-backdrop:not([hidden]) { background: color-mix(in srgb, var(--c-ink) 25%, transparent); }
+  .pc-grab { display: none; }
+
+  .pc::before {
+    content: '';
+    position: absolute;
+    top: var(--pc-arrow, 44px);
+    width: 16px;
+    height: 16px;
+    background: var(--c-surface);
+    border: 0 solid var(--c-border);
+    transform: rotate(45deg);
+  }
+
+  .pc[data-side="right"]::before { left: -9px; border-width: 0 0 1px 1px; }
+  .pc[data-side="left"]::before { right: -9px; border-width: 1px 1px 0 0; }
+  .pc-title { font-size: 20px; }
+  .pc-x { width: 40px; height: 40px; }
+  .pc-done { height: 42px; padding: 0 18px; border-radius: 12px; }
+}

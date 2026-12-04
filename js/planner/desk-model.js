@@ -62,8 +62,12 @@ const deskWeekday = day => day.heading.slice(0, 3).toUpperCase();
 // "Dec 22" from "Tuesday, Dec 22".
 const deskDate = day => day.heading.split(', ')[1] || day.heading;
 
-function deskDayCard(day, selected, today) {
-  const { chips, more } = deskCardChips(day);
+// `cheapestDate`: the trip's cheapest Lightning Lane day (cheapestLlDay in price-model.js), which gets a "Cheapest LL day" chip that is never
+// the one folded into "+N more".
+function deskDayCard(day, selected, today, cheapestDate = '') {
+  const cheapest = day.date === cheapestDate;
+  const { chips, more } = deskCardChips(day, cheapest ? 1 : 2);
+  if (cheapest) chips.push(deskChip({ name: 'Cheapest LL day' }, 'inc'));
   return { date: day.date, weekday: deskWeekday(day), label: deskDate(day), chips, more, ll: deskCardLl(day), selected: day.date === selected, today: day.date === today };
 }
 

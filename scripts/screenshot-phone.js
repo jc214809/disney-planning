@@ -14,10 +14,13 @@
 //   theme:pick      Trips tab: picks Park Day, asserts <html data-theme>, localStorage and the checked radio, and that it survives a reload
 //   loading, error, error:retry, error:last-seen, events:error, sheets:save-failed, sheets:save-retry, sheets:unsaved-sheet|-save|-discard|-stay|-save-fails
 //                   step 4c: loading skeleton, error banners, save-failed toast, unsaved-changes sheet (scripts/screenshot-phone-feedback.js)
+//   compare, compare:pick, compare:keys, compare:last-seen
+//                   step 6: the price-by-day sheet (scripts/screenshot-phone-compare.js)
 // These are phone states: the default dump runs them only through DUMP_VARIANTS (with @phone), not at desktop size.
 
 const { PHONE_TRIP, report, loadPhoneTrip } = require('./phone-common');
 const { phoneFeedbackStates, PHONE_FEEDBACK_STATES } = require('./screenshot-phone-feedback');
+const { phoneCompareStates, PHONE_COMPARE_STATES } = require('./screenshot-phone-compare');
 
 async function pickOnPhone(page) {
   // markDirty only flags a signed-in trip, so count its calls instead (the same function the desktop grid calls).
@@ -265,6 +268,7 @@ function phoneStates({ applyTripFixture }) {
       ]);
     },
     ...phoneFeedbackStates({ applyTripFixture }),
+    ...phoneCompareStates({ applyTripFixture }),
     async 'tab:trips'(page) {
       await loadPhoneTrip(page, applyTripFixture);
       await page.evaluate(() => {
@@ -278,6 +282,6 @@ function phoneStates({ applyTripFixture }) {
   };
 }
 
-const PHONE_STATES = ['plan', 'plan:scrolled', 'plan:pick', 'tab:budget', 'tab:trips', 'settings', 'settings:error', 'settings:dates', 'settings:controls', 'settings:name', 'theme:pick', ...PHONE_FEEDBACK_STATES];
+const PHONE_STATES = ['plan', 'plan:scrolled', 'plan:pick', 'tab:budget', 'tab:trips', 'settings', 'settings:error', 'settings:dates', 'settings:controls', 'settings:name', 'theme:pick', ...PHONE_FEEDBACK_STATES, ...PHONE_COMPARE_STATES];
 
 module.exports = { phoneStates, PHONE_STATES, PHONE_TRIP };

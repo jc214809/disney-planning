@@ -16,21 +16,31 @@ function stepperHtml(item, max) {
     + `<output>${item.riders}</output>${btn(1, 'More', '+', item.riders >= max)}</span>`;
 }
 
-// A Single Pass ride. The price is plain text for now; the price-by-day sheet (step 6) turns it into a button.
-// lastSeen: the schedule failed to load and these are the prices from an earlier load, so each says so.
-function singleHtml(item, max, lastSeen) {
-  const price = item.price || '—';
-  const mark = lastSeen && item.price;
-  return `<div class="ph-lr${item.available ? '' : ' is-sold-out'}">`
-    + `<span class="ph-lr-name">${escHtml(item.name)}${item.available ? '' : '<small>Sold out</small>'}</span>`
-    + `<span class="ph-price" aria-label="${escHtml(`${item.name}: ${price}${mark ? ', last seen' : ''}`)}">${escHtml(price)}${mark ? '<small>last seen</small>' : ''}</span>${stepperHtml(item, max)}</div>`;
+// The price chip is a button that opens the price-by-day sheet (price-compare.js). An item with a name is a ride; without one, the park's Multi Pass.
+function priceButtonHtml(item, label, text, extra = '') {
+  const kind = item.name ? 'ride' : 'multi';
+  return `<button type="button" class="ph-price" data-act="compare" data-kind="${kind}" data-park="${escHtml(item.park)}" data-name="${escHtml(item.name || '')}" data-date="${escHtml(item.date)}"`
+    + ` aria-haspopup="dialog" aria-label="${escHtml(label)}">${escHtml(text)}${extra}</button>`;
 }
 
-function multiHtml(multi, travelers) {
-  const price = multi.price ? `${escHtml(multi.price)} × ${travelers}` : '—';
-  return `<label class="ph-lr${multi.available ? '' : ' is-sold-out'}">`
+// A Single Pass ride.
+// lastSeen: the schedule failed to load and these are the prices from an earlier load, so each says so.
+function singleHtml(item, max, lastSeen) {
+  const mark = lastSeen && item.price;
+  const label = `${item.name}: ${item.price || 'no price'}${mark ? ', last seen' : ''}. Compare prices by day`;
+  return `<div class="ph-lr${item.available ? '' : ' is-sold-out'}">`
+    + `<span class="ph-lr-name">${escHtml(item.name)}${item.available ? '' : '<small>Sold out</small>'}</span>`
+    + `${priceButtonHtml(item, label, item.price || '—', mark ? '<small>last seen</small>' : '')}${stepperHtml(item, max)}</div>`;
+}
+
+// The Multi Pass row: the checkbox and name are one label, the price beside it is the price-by-day button.
+function multiHtml(multi, travelers, lastSeen) {
+  const price = multi.price ? `${multi.price} × ${travelers}` : '—';
+  const mark = lastSeen && multi.price;
+  return `<div class="ph-lr${multi.available ? '' : ' is-sold-out'}"><label class="ph-lr-pick">`
     + `<input type="checkbox" data-act="multi" data-key="${escHtml(multi.key)}" data-date="${escHtml(multi.date)}"${multi.included ? ' checked' : ''}>`
-    + `<span class="ph-lr-name">Multi Pass${multi.available ? '' : '<small>Sold out</small>'}</span><span class="ph-sub">${price}</span></label>`;
+    + `<span class="ph-lr-name">Multi Pass${multi.available ? '' : '<small>Sold out</small>'}</span></label>`
+    + `${priceButtonHtml(multi, `Multi Pass ${multi.price || 'no price'} per guest${mark ? ', last seen' : ''}. Compare prices by day`, price, mark ? '<small>last seen</small>' : '')}</div>`;
 }
 
 function premierHtml(p) {
@@ -39,7 +49,7 @@ function premierHtml(p) {
 
 function parkBodyHtml(park, ctx) {
   const rows = park.singles.map(s => singleHtml(s, ctx.travelers, ctx.lastSeen)).join('')
-    + (park.multi ? multiHtml(park.multi, ctx.travelers) : '')
+    + (park.multi ? multiHtml(park.multi, ctx.travelers, ctx.lastSeen) : '')
     + park.premier.map(premierHtml).join('');
   return `<div class="ph-ll"${ctx.isOpen(park) ? '' : ' hidden'}>${rows}</div>`;
 }
