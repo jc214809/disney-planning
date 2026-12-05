@@ -76,11 +76,18 @@ function starterState(startDate, endDate, guests) {
   return { startDate, endDate, travelers: g.ages10plus + g.ages3to9 + g.under3, guests: g, hotels: [] };
 }
 
+// Save guard: the data on screen may only be written to the tab it was loaded from (or created for). `loaded` is the tab the screen's data
+// came from (null while a load is half-applied or before any load), `current` the tab the app points at. A mismatch silently overwrote another
+// trip once (a failed load left the app pointing at the new tab with the old trip's data).
+function canSaveTo(loaded, current) {
+  return Boolean(current) && loaded === current;
+}
+
 // Message to show for a failed gapi call (gapi rejects with { result: { error } }) or a plain Error.
 function sheetsErrorMessage(e) {
   return e.result?.error?.message || e.message;
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { stateToRows, rowsToState, staleRowsRange, sheetRange, starterState, sheetsErrorMessage, STATE_VERSION, migrateState };
+  module.exports = { stateToRows, rowsToState, staleRowsRange, sheetRange, canSaveTo, starterState, sheetsErrorMessage, STATE_VERSION, migrateState };
 }

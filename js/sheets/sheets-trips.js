@@ -27,7 +27,12 @@ async function loadSheetTabs() {
   showTripName(defaultTab);
 
   setSheetsStatus('Ready.');
-  if (currentSheetName) await loadFromSheet();
+  // A saved tab that fails to load must not stay open: the screen shows no trip's data, so nothing may be saved to it
+  if (currentSheetName && !(await loadFromSheet())) {
+    currentSheetName = null;
+    for (const sel of tripSelects()) sel.value = '';
+    refreshTripsUi();
+  }
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
