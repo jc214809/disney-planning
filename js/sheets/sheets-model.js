@@ -59,7 +59,13 @@ function migrateState(state) {
 
 // The cells below the rows just written, to clear (saved state shrinks when fields are removed).
 function staleRowsRange(sheetName, rowCount) {
-  return `'${sheetName}'!A${rowCount + 1}:B1000`;
+  return sheetRange(sheetName, `A${rowCount + 1}:B1000`);
+}
+
+// An A1 range on a named tab. The name is quoted, and an apostrophe inside it is doubled ("Foster's Birthday" -> 'Foster''s Birthday'!A1);
+// an unescaped one is a Google parse error. Build every range with this, never by hand.
+function sheetRange(sheetName, a1) {
+  return `'${String(sheetName).replace(/'/g, "''")}'!${a1}`;
 }
 
 // App state for a brand-new trip from the New Trip form: its dates and who's going (`guests` = { ages10plus, ages3to9, under3 }, at
@@ -76,5 +82,5 @@ function sheetsErrorMessage(e) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { stateToRows, rowsToState, staleRowsRange, starterState, sheetsErrorMessage, STATE_VERSION, migrateState };
+  module.exports = { stateToRows, rowsToState, staleRowsRange, sheetRange, starterState, sheetsErrorMessage, STATE_VERSION, migrateState };
 }

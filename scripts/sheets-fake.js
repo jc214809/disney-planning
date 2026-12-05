@@ -135,6 +135,50 @@ async function loadV3Transport(page) {
   if (failed.length) { console.error(`FAIL: v3 trips split transport into Mears and other: ${failed.join('; ')}`); process.exitCode = 1; } else console.log('PASS: v3 trips split transport into Mears and other');
 }
 
+// A tab whose name has an apostrophe: A1 ranges must double it ('Foster''s Birthday'!A1), and the fake rejects an unescaped one like Google does.
+const TRIP_FOSTER = "Foster's Birthday";
+const TRIP_CURLY = 'Gretchen\u2019s Birthday'; // a curly apostrophe (phone smart punctuation) is not a quote: left alone
+const FOSTER_TABS = [...TABS, { title: TRIP_CURLY, rows: rowsFor({ startDate: '2027-09-01', endDate: '2027-09-03', travelers: 2 }) }, { title: TRIP_FOSTER, rows: rowsFor({ startDate: '2027-08-01', endDate: '2027-08-05', travelers: 2, flights: 111 }) }];
+const fosterRows = (page) => page.evaluate((t) => window.__fake.snapshot().spreadsheet.find((s) => s.title === t)?.rows, TRIP_FOSTER);
+const statusText = (page) => page.evaluate(() => document.getElementById('sheets-status')?.textContent || '');
+
+function reportApostrophe(label, checks, extra) {
+  const failed = checks.filter(([, ok]) => !ok).map(([name]) => name);
+  console.log(JSON.stringify(extra));
+  if (failed.length) { console.error(`FAIL: ${label}: ${failed.join('; ')}`); process.exitCode = 1; } else console.log(`PASS: ${label}`);
+}
+
+async function apostropheSave(page) {
+  await saveChangedTrip(page);
+  const rows = await fosterRows(page);
+  const status = await statusText(page);
+  reportApostrophe('saving a trip named with an apostrophe', [
+    ['status says Saved', status.startsWith('Saved')], ['the tab holds the new dates', JSON.stringify(rows).includes('2027-01-10')],
+  ], { status });
+}
+
+async function apostropheLoad(page) {
+  await selectTrip(page, TRIP_FOSTER);
+  const state = await page.evaluate(() => getAppState());
+  const status = await statusText(page);
+  reportApostrophe('loading a trip named with an apostrophe', [
+    ['status says Loaded', status.startsWith('Loaded')], ['its dates are applied', state.startDate === '2027-08-01' && state.travelers === 2],
+  ], { status });
+}
+
+async function apostropheRename(page) {
+  await selectTrip(page, TRIP_FOSTER);
+  await editName(page, "Foster's Party");
+  await submitRename(page);
+  await settle(page);
+  const titles = await page.evaluate(() => window.__fake.snapshot().spreadsheet.map((s) => s.title));
+  const status = await statusText(page);
+  const current = await page.evaluate(() => currentSheetName);
+  reportApostrophe('renaming a trip to a name with an apostrophe', [
+    ['the tab has the new name', titles.includes("Foster's Party") && !titles.includes(TRIP_FOSTER)], ['status says renamed', status.includes('renamed')], ['it is the open trip', current === "Foster's Party"],
+  ], { status });
+}
+
 // A small valid image (an orange disc), so the avatar photo really loads in the harness.
 const PICTURE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#e8590c"/><circle cx="32" cy="26" r="12" fill="#fff"/><circle cx="32" cy="62" r="22" fill="#fff"/></svg>')}`;
 const USERINFO = { email: 'test@example.com', name: 'Test User', given_name: 'Test', picture: PICTURE };
@@ -235,6 +279,7 @@ const SHEETS_STATES = {
   'sheets:signout': signedIn({}, signOutUi),
 
   'sheets:save': signedIn({}, saveChangedTrip),
+  'sheets:save-apostrophe': signedIn({ tabs: FOSTER_TABS, localStorage: { sheets_tab_name: TRIP_FOSTER } }, apostropheSave),
   'sheets:save-update-error': signedIn({}, async (page) => { await fail(page, 'sheets.values.update'); await saveChangedTrip(page); }),
   'sheets:save-clear-error': signedIn({}, async (page) => { await fail(page, 'sheets.values.clear'); await saveChangedTrip(page); }),
   'sheets:rename-prompt-yes': signedIn({}, async (page) => { await saveChangedTrip(page); await goTripsTab(page); await tap(page, '.rename-prompt-yes'); await settle(page); }),
@@ -245,6 +290,7 @@ const SHEETS_STATES = {
   'sheets:load-missing-keys': signedIn({ tabs: LOAD_MISSING_KEYS_TABS, localStorage: { sheets_tab_name: TRIP_FULL } }, loadMissingKeys),
   'sheets:load-v3-transport': signedIn({ tabs: V3_TABS, localStorage: { sheets_tab_name: TRIP_V3_MEARS } }, loadV3Transport),
   'sheets:load-v2-guests': signedIn({ tabs: V2_TABS, localStorage: { sheets_tab_name: TRIP_V2_MEARS } }, loadV2Guests),
+  'sheets:load-apostrophe': signedIn({ tabs: FOSTER_TABS }, apostropheLoad),
   'sheets:load-error': signedIn({}, async (page) => { await fail(page, 'sheets.values.get'); await selectTrip(page, TRIP_MARCH); }),
   'sheets:switch-dirty': signedIn({}, async (page) => { await page.evaluate(() => markDirty()); await selectTrip(page, TRIP_MARCH); }),
   'sheets:switch-dirty-save': sheets({}, async (page) => { await dirtyThenSwitch(page); await tap(page, '.unsaved-btn-save'); await settle(page); }),
@@ -255,6 +301,12 @@ const SHEETS_STATES = {
   'sheets:rename': signedIn({}, async (page) => { await editName(page, 'Renamed Trip'); await submitRename(page); }),
   // the same-name path in renameCurrentTab itself (the dialog closes without calling it): set the name and call it, as before
   'sheets:rename-same-name': signedIn({}, async (page) => { await page.evaluate((n) => { document.getElementById('sheets-tab-name').value = n; return renameCurrentTab(); }, TRIP_DEC); }),
+  'sheets:rename-apostrophe': signedIn({ tabs: FOSTER_TABS }, apostropheRename),
+  'sheets:save-curly-apostrophe': signedIn({ tabs: FOSTER_TABS, localStorage: { sheets_tab_name: TRIP_CURLY } }, async (page) => {
+    await saveChangedTrip(page);
+    const status = await statusText(page);
+    reportApostrophe('saving a trip named with a curly apostrophe', [['status says Saved', status.startsWith('Saved')]], { status });
+  }),
   'sheets:rename-collision': signedIn({}, async (page) => { await editName(page, TRIP_MARCH); await submitRename(page); }),
   'sheets:rename-error': signedIn({}, async (page) => { await fail(page, 'sheets.values.update'); await editName(page, 'Renamed Trip'); await submitRename(page); }),
   'sheets:rename-tab-missing': signedIn({}, async (page) => {

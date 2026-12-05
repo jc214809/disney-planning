@@ -25,3 +25,4 @@ The buttons (sign in / out, Save, Rename, Delete, New Trip, trip tap) live in `t
 local-only trips). `saveToSheet` returns false while a save is already running. **New Trip** saves the open trip first when it has unsaved changes (the starter state would otherwise replace them without a
 prompt, as it used to) and aborts, staying in the sheet, if that save fails; it validates the dates with `validateTripRange`, saves `guests` (`starterState(start, end, guests)`; `travelers` is their total) and no
 hotel. localStorage keys are unchanged (`sheets_spreadsheet_id`, `sheets_user_email`, `sheets_tab_name`, the reconnect keys; `theme`); nothing else about a trip is stored on the device.
+- Always build A1 ranges with `sheetRange(name, a1)` (`sheets-model.js`): it doubles a straight apostrophe (`Foster's` -> `'Foster''s'!A1`; a curly ’ is left alone). Never interpolate a tab name into a range by hand. Harness: `sheets:*-apostrophe`.
