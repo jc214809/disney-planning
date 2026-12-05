@@ -8,10 +8,11 @@ Read before changing the redesign UI. The redesign is built on the `develop` bra
   `castle` = Castle Morning (default), `main-street` = Main Street, `park-day` = Park Day.
 - `css/theme.css` defines the colour roles as custom properties under `:root, [data-theme="castle"]`,
   `[data-theme="main-street"]` and `[data-theme="park-day"]`. It is linked first in `index.html`, before `css/base.css`.
-- Roles (all 16 in every theme, named `--c-<role>` in kebab-case): `bg`, `surface`, `raised`, `border`, `ink`, `muted`,
-  `primary`, `on-primary`, `accent`, `accent-soft`, `good`, `good-soft`, `head`, `head-ink`, `sel`, `countdown`.
-  Values are copied from the design canvas palettes. The Park Day palette had no `countdown`; `#fbd38d` is the
-  design canvas's own fallback for light themes.
+- Roles (all 17 in every theme, named `--c-<role>` in kebab-case): `bg`, `surface`, `raised`, `border`, `ink`, `muted`,
+  `primary`, `on-primary`, `accent`, `accent-soft`, `good`, `good-soft`, `head`, `head-ink`, `sel`, `countdown`, `head-btn` (desktop header button fill: see-through
+  head-ink on castle and main-street, solid `#1a5354` on park-day).
+  Values are copied from the design canvas palettes. The Park Day palette had no `countdown`; `#fbd38d` (the
+  design canvas's fallback for light themes) was chosen by the owner.
 - **The old CSS is not tokenized** (it has hundreds of hardcoded colours and stays as is). **New redesign CSS must use
   only `var(--c-…)` colours**, no hex/rgb literals.
 - Adding a role means adding it to all three themes (`tests/theme.test.js` checks the role sets match).
@@ -32,7 +33,7 @@ Read before changing the redesign UI. The redesign is built on the `develop` bra
 
 `tests/theme.test.js` checks WCAG contrast per theme: 4.5:1 for text pairs (ink on bg/surface/raised/sel, muted on
 surface/bg, on-primary on primary, head-ink and countdown on head, good on good-soft/surface, accent on
-accent-soft/surface) and 3:1 for primary on surface. Failures are listed in the test's `EXCEPTIONS` with a reason; do not
+accent-soft/surface, and head-ink on head-btn on park-day) and 3:1 for primary on surface. Failures are listed in the test's `EXCEPTIONS` with a reason; do not
 change palette values just to pass without the owner's say.
 
 ## Phone layout (step 4a)
