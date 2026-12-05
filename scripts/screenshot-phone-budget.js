@@ -248,7 +248,7 @@ async function ticketsEdit(page) {
 function ticketsReport(s) {
   report('ticket edits reach state, the amount, the summary and the cost bar', [
     ['$200 x 2 guests x 5 days = $2,000', all(s.price.app.ticketPerPersonPerDay === 200, s.price.amount === '$2,000', s.price.math === '$200 × 2 guests × 5 park days')],
-    ['Annual Pass: $0, price field disabled', all(s.pass.app.annualPass === true, s.pass.amount === '$0', s.disabled === true, s.pass.summary === s.pass.costBar)],
+    ['Annual Pass: the logo (no dollar text), price field disabled', all(s.pass.app.annualPass === true, s.pass.amount === '', s.disabled === true, s.pass.summary === s.pass.costBar)],
     ['turning it off clears the price, as the old panel does', all(s.off.app.annualPass === false, s.off.app.ticketPerPersonPerDay === 0, s.off.amount === '$0')],
   ]);
 }

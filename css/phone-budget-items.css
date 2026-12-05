@@ -53,6 +53,7 @@
 .pb-res-name b { font-size: 16px; font-weight: 800; }
 .pb-res-name small { font-size: 13px; color: var(--c-muted); }
 .pb-res-amt { font-size: 18px; font-weight: 800; }
+.pb-char { display: inline-block; height: 0.8em; width: auto; margin-left: 6px; vertical-align: -0.02em; color: var(--c-accent); }
 .pb-badges { display: flex; flex-wrap: wrap; gap: 6px; }
 .pb-badge { padding: 3px 6px; border-radius: 6px; background: var(--c-accent-soft); color: var(--c-accent); font-size: 11px; font-weight: 800; }
 .pb-res-foot { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--c-border); font-size: 13px; color: var(--c-muted); }

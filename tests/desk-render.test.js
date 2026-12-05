@@ -117,3 +117,15 @@ test('a ticketed event chip in the day detail carries its budget control; free c
   assert.match(added, /dk-feature-btns/);
   assert.ok(!added.includes('extra-add'));
 });
+
+test('the budget column shows the Annual Pass logo (with alt text) instead of the Tickets amount', () => {
+  const line = logo => ({ key: 'tickets', name: 'Tickets', sub: 'Annual Pass', amount: 0, logo, target: 'b-tickets' });
+  const on = r.budgetColumnHtml({ total: 0, perPerson: 0, travelers: 1, lines: [line(true)] });
+  assert.match(on, /<b><img src="icons\/annual-pass.png" class="ap-logo" alt="Annual Pass"><\/b>/);
+  assert.match(r.budgetColumnHtml({ total: 0, perPerson: 0, travelers: 1, lines: [line(false)] }), /<b>\$0<\/b>/);
+});
+
+test('the park name and its hours share one header line', () => {
+  const html = r.dayDetailHtml(view({ parks: [{ park: park(), chips: [] }] }));
+  assert.match(html, /<div class="dk-park-head"><h3 class="dk-park-name">.*<\/h3><span class="dk-hours">[^<]*<\/span><\/div>/);
+});

@@ -4,7 +4,7 @@
  * trips-ui.js puts the result into the page and handles the clicks (data-tr attributes below). Colours come only from role variables
  * in css/phone-trips.css and css/desk-account.css. See docs/dev/redesign.md ("Trips and account").
  *
- * view = { phase: 'signed-in' | 'reconnect' | 'signed-out', ready: both Google scripts loaded, email, initials,
+ * view = { phase: 'signed-in' | 'reconnect' | 'signed-out', ready: both Google scripts loaded, email, name, firstName, picture, initials (tripAccountView),
  *          groups: { years: [{ year, names }], undated: [name] } (tripGroups), current: open trip name, startText(name): its start date }
  */
 
@@ -17,12 +17,16 @@ const TR_DOTS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentCo
 // The label of the sign-in button: "Sign in with Google", or "Reconnect · email" when the session expired.
 const trSignInLabel = view => (view.phase === 'reconnect' ? `Reconnect${view.email ? ` · ${view.email}` : ''}` : 'Sign in with Google');
 
+// The avatar's contents: the initials, with the Google profile photo laid over them (trips-ui.js removes a photo that fails to load).
+const trAvatarInner = view => `${trEsc(view.initials)}${view.picture ? `<img class="tr-av-img" src="${trEsc(view.picture)}" alt="" referrerpolicy="no-referrer">` : ''}`;
+
 // ── Phone Trips tab ───────────────────────────────────────────────────────────
 // Signed in: the account card. Signed out: only the "not signed in" card and the Google button (no trips, nothing implied saved).
 function phoneAccountHtml(view) {
   if (view.phase === 'signed-in') {
-    return `<div class="tr-card tr-account"><span class="tr-av" aria-hidden="true">${trEsc(view.initials)}</span>`
-      + `<span class="tr-acct-text"><b>${trEsc(view.email || 'Signed in')}</b><small>Google · trips sync to Sheets</small></span>`
+    return `<div class="tr-card tr-account"><span class="tr-av" aria-hidden="true">${trAvatarInner(view)}</span>`
+      + `<span class="tr-acct-text"><b>${trEsc(view.name || view.email || 'Signed in')}</b>${view.name && view.email ? `<small>${trEsc(view.email)}</small>` : ''}`
+      + '<small>Google · trips sync to Sheets</small></span>'
       + '<button type="button" class="tr-btn tr-ghost" data-tr="sign-out">Sign out</button></div>';
   }
   return '<div class="tr-card tr-out"><span class="tr-av tr-av-out" aria-hidden="true">?</span>'
@@ -88,5 +92,5 @@ function saveBarHtml(state, tripName) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { phoneAccountHtml, phoneTripListHtml, deskTripMenuHtml, deskSaveHtml, saveBarHtml, trSignInLabel };
+  module.exports = { trAvatarInner, phoneAccountHtml, phoneTripListHtml, deskTripMenuHtml, deskSaveHtml, saveBarHtml, trSignInLabel };
 }

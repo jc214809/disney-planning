@@ -285,7 +285,7 @@ async function ticketsEdit(page) {
 function ticketsReport(s) {
   report('desktop ticket edits reach state, the amount, the rail, the column and the cost bar', [
     ['$200 x 2 guests x 5 days = $2,000', all(s.price.app.ticketPerPersonPerDay === 200, s.price.amount === '$2,000', agrees(s.price, 'tickets'))],
-    ['Annual Pass: $0 in the header and the rail (the cost bar cell is blank), price disabled', all(s.pass.app.annualPass === true, s.pass.amount === '$0', s.pass.railAmt.tickets === '$0', s.disabled, totalsAgree(s.pass))],
+    ['Annual Pass: the logo (no dollar text) in the header and the rail (the cost bar cell is blank), price disabled', all(s.pass.app.annualPass === true, s.pass.amount === '', s.pass.railAmt.tickets === '', s.disabled, totalsAgree(s.pass))],
     ['off again clears the price, as the old panel does', all(s.off.app.annualPass === false, s.off.app.ticketPerPersonPerDay === 0, agrees(s.off, 'tickets'))],
   ]);
 }

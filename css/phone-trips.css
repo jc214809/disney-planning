@@ -30,7 +30,8 @@ header { padding: 0; margin: 0; border: 0; background: none; }
   .tr-account-slot { display: flex; flex-direction: column; gap: 12px; }
   .tr-card { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--c-border); border-radius: 16px; background: var(--c-surface); color: var(--c-ink); }
   .tr-card .tr-btn { margin-left: auto; flex: none; }
-  .tr-av { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--c-accent); color: var(--c-surface); font-size: 13px; font-weight: 800; }
+  .tr-av { position: relative; flex: none; width: 36px; height: 36px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--c-accent); color: var(--c-surface); font-size: 13px; font-weight: 800; }
+  .tr-av .tr-av-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .tr-av-out { background: var(--c-raised); color: var(--c-muted); border: 1px dashed var(--c-border); }
   .tr-acct-text { display: flex; flex-direction: column; min-width: 0; }
   .tr-acct-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }

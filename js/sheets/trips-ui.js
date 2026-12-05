@@ -27,10 +27,10 @@ function trSavedEmail() {
 }
 
 function tripsViewState() {
-  const email = accountInfo?.email || trSavedEmail();
+  const account = tripAccountView(accountInfo, trSavedEmail());
   const names = tripNames();
   return {
-    phase: tripsPhase({ signedIn, reconnect: reconnectPending }), ready: gapiReady && gisReady, email, initials: tripInitials(email),
+    phase: tripsPhase({ signedIn, reconnect: reconnectPending }), ready: gapiReady && gisReady, ...account,
     groups: tripGroups(names), current: names.includes(currentSheetName) ? currentSheetName : '', startText: tripStartText,
     loading: signedIn && !currentSpreadsheetId,
   };
@@ -78,14 +78,23 @@ function renderDeskName(view) {
   if (!switcher) trQuery('.dk-trips').hidden = true;
 }
 
+// The avatar button: the photo and first name when signed in, a person icon only when not.
+function renderDeskAvatar(acct, view, out) {
+  const btn = acct.querySelector('.dk-av');
+  btn.classList.toggle('is-out', out);
+  btn.setAttribute('aria-label', out ? 'Menu' : `Account${view.name ? `: ${view.name}` : ''}`);
+  trSetHtml(btn.querySelector('.dk-av-pic'), out ? '' : trAvatarInner(view));
+  acct.querySelector('[data-field="first-name"]').textContent = out ? '' : (view.firstName || view.email);
+}
+
 function renderDeskAccount(view) {
   const acct = trQuery('.dk-acct');
   const out = view.phase !== 'signed-in';
   const signIn = acct.querySelector('.dk-signin');
   signIn.hidden = !(out && view.ready);
   signIn.textContent = view.phase === 'reconnect' ? 'Reconnect' : 'Sign in';
-  acct.querySelector('[data-field="initials"]').textContent = out ? '?' : view.initials;
-  acct.querySelector('[data-field="email"]').textContent = out ? 'Not signed in' : (view.email || 'Signed in');
+  renderDeskAvatar(acct, view, out);
+  acct.querySelector('[data-field="email"]').textContent = out ? (view.email ? `Not signed in · ${view.email}` : 'Not signed in') : (view.email || view.name || 'Signed in');
   const menuSignIn = acct.querySelector('.dk-menu [data-tr="sign-in"]');
   menuSignIn.hidden = !(out && view.ready);
   menuSignIn.textContent = trSignInLabel(view);
@@ -228,7 +237,7 @@ const TR_ACTIONS = {
   rename: el => openRename(trOpener(el)),
   delete: el => { const opener = trOpener(el); closeTripMenus(); openDeleteTripModal(opener); },
   save: () => saveToSheet(),
-  settings: el => { const opener = trOpener(el); closeTripMenus(); openDeskSettings(opener); },
+  settings: el => { const opener = trOpener(el); closeTripMenus(); if (dbIsOpen()) dbHide(); openDeskSettings(opener); }, // the budget editor closes first (desk-budget.js)
   'nt-cancel': () => closeNewTripModal(),
   'nt-step': el => ntStepGuests(el.dataset.who, Number(el.dataset.dir)),
   'nt-create': () => createNewTab(),
@@ -242,7 +251,13 @@ function onTripsClick(e) {
   if (el && !el.disabled) TR_ACTIONS[el.dataset.tr]?.(el);
 }
 
+// A profile photo that fails to load is removed: the initials under it show instead.
+function onAvatarError(e) {
+  if (e.target.matches?.('img.tr-av-img')) e.target.remove();
+}
+
 function wireTripsUi() {
+  document.addEventListener('error', onAvatarError, true);
   document.addEventListener('click', onTripsClick);
   document.addEventListener('keydown', onMenuKeydown, true);
   for (const sheet of document.querySelectorAll('.tr-sheet')) sheet.addEventListener('keydown', onSheetKeydown);

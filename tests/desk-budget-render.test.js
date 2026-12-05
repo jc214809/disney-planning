@@ -28,7 +28,7 @@ test('the Cruise off panel offers to add it and has the dialog header', () => {
 });
 
 const res = (over = {}) => ({
-  id: 5, name: '1900 <Park> Fare', sub: 'Grand Floridian · Dinner · 6:00 PM', amount: 138, party: '2 adults × $69', badges: ['Characters'],
+  id: 5, name: '1900 <Park> Fare', sub: 'Grand Floridian · Dinner · 6:00 PM', amount: 138, party: '2 adults × $69', badges: ['Reservation needed'], characters: true,
   edit: { restaurantId: 'r1', meal: 'Dinner', date: '2026-12-24T18:00', adults: 2, children: 0, cost: 69, childCost: 44 }, ...over,
 });
 const restaurants = [{ id: 'r1', name: '1900 Park Fare', location: 'Grand Floridian' }, { id: 'r2', name: "'Ohana", location: 'Polynesian' }];
@@ -42,7 +42,9 @@ test('a reservation has every field inline, each naming its reservation, the sam
   assert.match(html, /data-live="res-5">\$138</);
   assert.match(html, /data-act="dining-remove" data-id="5"/);
   assert.ok(html.includes('1900 &lt;Park&gt; Fare'), 'text is escaped');
-  assert.match(html, /class="pb-badge">Characters/);
+  assert.match(html, /class="pb-badge">Reservation needed/);
+  assert.match(html, /&lt;Park&gt; Fare<svg class="pb-char" role="img" aria-label="Character dining"/); // the icon right after the name, no Characters chip
+  assert.ok(!html.includes('>Characters<'));
 });
 
 const addView = (over = {}) => ({
@@ -75,4 +77,9 @@ test('dining: a heading row per day with + Add, Nothing booked, the open add pan
   assert.match(html, /data-act="close"/);
   const closed = r.dbDiningHtml({ head, days, other: [], adding: { open: false, date: '', html: '' } });
   assert.ok(!/db-add"/.test(closed) && !/Other dates/.test(closed));
+});
+
+test('the rail shows the Annual Pass logo for a Tickets row that asks for it', () => {
+  const html = r.dbRailHtml({ total: 0, perPerson: 0, travelers: 2, rows: [{ key: 'tickets', name: 'Tickets', amount: 0, logo: true, off: false }], current: 'tickets' });
+  assert.match(html, /data-rail="amt-tickets"><img src="icons\/annual-pass.png" class="ap-logo" alt="Annual Pass"><\/b>/);
 });

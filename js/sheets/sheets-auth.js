@@ -68,7 +68,7 @@ function silentReconnect(savedId, savedEmail) {
     }
     try {
       gapi.client.setToken({ access_token: resp.access_token });
-      await autoReconnect(savedId);
+      await autoReconnect(savedId); // reads the Google profile (loadUserProfile) exactly as an interactive sign-in does
     } catch (_) {
       showReconnectPrompt();
     }
@@ -172,10 +172,12 @@ async function loadUserProfile() {
     const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
       headers: { Authorization: 'Bearer ' + gapi.client.getToken().access_token },
     });
+    if (!res.ok) throw new Error('userinfo ' + res.status);
     const info = await res.json();
     if (info.email) localStorage.setItem('sheets_user_email', info.email);
     renderAuthButton(info);
   } catch (_) {
+    console.warn('Could not read the Google profile; showing the remembered email'); // the UI falls back to the sheets_user_email key
     renderAuthButton();
   }
 }

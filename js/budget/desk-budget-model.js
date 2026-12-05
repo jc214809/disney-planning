@@ -25,7 +25,7 @@ function dbRailRows(lines) {
   return DB_ITEMS.map(key => {
     const line = byKey.get(key);
     if (key === 'cruise') return { key, name: 'Cruise', amount: line ? line.amount : 0, off: !line };
-    return { key, name: line.name, amount: line.amount, off: false };
+    return { key, name: line.name, amount: line.amount, logo: Boolean(line.logo), off: false };
   });
 }
 

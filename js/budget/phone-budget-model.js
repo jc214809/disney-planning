@@ -72,7 +72,7 @@ const pbPickCount = (riders, included, premier = new Map()) => [...riders.values
  */
 function pbOverviewRows(lines, picks) {
   return lines.map(line => ({
-    key: line.key, name: line.name, amount: line.amount,
+    key: line.key, name: line.name, amount: line.amount, logo: Boolean(line.logo),
     sub: line.key === 'll' ? `Set on Plan · ${pbPlural(picks, 'pick')}` : line.sub,
   }));
 }
@@ -145,7 +145,7 @@ function pbDiningMath(dining) {
 function pbHeader(key, budget, costs, days) {
   const maths = {
     hotels: () => ['Hotels', costs.hotels, pbHotelsMath(budget.hotels)],
-    tickets: () => ['Tickets', costs.tickets, pbTicketsMath(budget, days)],
+    tickets: () => ['Tickets', costs.tickets, pbTicketsMath(budget, days), budget.annualPass],
     flights: () => ['Flights', costs.flights, pbFlightsMath(budget)],
     ll: () => ['Lightning Lane', costs.llsp + costs.llmp + (costs.llpp || 0), pbLlMath(costs)],
     dining: () => ['Dining', costs.dining, pbDiningMath(budget.dining)],
@@ -154,8 +154,8 @@ function pbHeader(key, budget, costs, days) {
     cruise: () => ['Cruise', costs.cruise, pbCruiseMath(budget.cruise)],
     guests: () => ["Who's going", null, 'Set once for the trip. Every cost below uses it.'],
   };
-  const [title, amount, math] = maths[key]();
-  return { title, amount, math };
+  const [title, amount, math, logo] = maths[key]();
+  return { title, amount, math, logo: Boolean(logo) };
 }
 
 // ── Hotels ────────────────────────────────────────────────────────────────────
@@ -244,10 +244,9 @@ function pbReservation(res, restaurant, travelers) {
   const sub = [restaurant?.location, res.meal, pbTimeText(res.date)].filter(Boolean).join(' · ');
   const badges = [];
   if (restaurant?.reservations) badges.push('Reservation needed');
-  if (restaurant?.characters) badges.push('Characters');
   return {
     id: res.id, name: restaurant?.name || res._nameInput || 'Choose a restaurant', sub, amount: diningSubtotal(res),
-    party: pbPartyText(res, travelers), badges, chosen: Boolean(restaurant),
+    party: pbPartyText(res, travelers), badges, characters: Boolean(restaurant?.characters), chosen: Boolean(restaurant),
   };
 }
 
@@ -282,7 +281,7 @@ function pbDiningSearch(restaurants, filter, adults) {
   matches.sort((a, b) => a.name.localeCompare(b.name));
   return matches.slice(0, PB_SEARCH_LIMIT).map(r => {
     const price = diningMealPrice(r, filter.meal).adult;
-    return { id: r.id, name: r.name, sub: [r.location, r.type, price ? `${pbMoney(price)} adult` : 'No price yet'].filter(Boolean).join(' · '), estimate: price * adults };
+    return { id: r.id, name: r.name, characters: Boolean(r.characters), sub: [r.location, r.type, price ? `${pbMoney(price)} adult` : 'No price yet'].filter(Boolean).join(' · '), estimate: price * adults };
   });
 }
 

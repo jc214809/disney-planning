@@ -135,7 +135,9 @@ async function loadV3Transport(page) {
   if (failed.length) { console.error(`FAIL: v3 trips split transport into Mears and other: ${failed.join('; ')}`); process.exitCode = 1; } else console.log('PASS: v3 trips split transport into Mears and other');
 }
 
-const USERINFO = { email: 'test@example.com', name: 'Test User', given_name: 'Test', picture: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' };
+// A small valid image (an orange disc), so the avatar photo really loads in the harness.
+const PICTURE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#e8590c"/><circle cx="32" cy="26" r="12" fill="#fff"/><circle cx="32" cy="62" r="22" fill="#fff"/></svg>')}`;
+const USERINFO = { email: 'test@example.com', name: 'Test User', given_name: 'Test', picture: PICTURE };
 const RECONNECT = { sheets_spreadsheet_id: WORKBOOK_ID, sheets_user_email: 'test@example.com', sheets_tab_name: TRIP_MARCH };
 
 const settle = (page) => page.waitForTimeout(300);

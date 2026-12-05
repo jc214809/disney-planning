@@ -5,9 +5,16 @@
  */
 
 // escHtml is a browser global from phone-render.js, and a require() under Node.
-const prFns = () => (typeof require === 'function' ? require('../planner/phone-render.js') : { escHtml });
+const prFns = () => (typeof require === 'function' ? require('../planner/phone-render.js') : { escHtml, apLogoHtml });
 const prEsc = s => prFns().escHtml(s);
+const prAmount = (n, logo) => (logo ? prFns().apLogoHtml() : prMoney(n)); // the Annual Pass logo stands in for the Tickets amount
 const prMoney = n => `$${Math.round(n || 0).toLocaleString('en-US')}`;
+
+// The character-dining mark (icons/character-dining.svg, a Mickey-head silhouette) shown right after a restaurant's name instead of a "Characters" chip.
+const PR_CHARACTER = '<svg class="pb-char" role="img" aria-label="Character dining" viewBox="50 10 560 460" fill="currentColor"><title>Character dining</title>'
+  + '<circle cx="288" cy="318" r="152"/><circle cx="368" cy="100" r="86"/><circle cx="512" cy="282" r="86"/>'
+  + '<path d="M146 290H112C92 292 76 306 76 336C80 378 122 408 168 424L214 446Z"/><ellipse cx="73" cy="283" rx="17" ry="29" transform="rotate(-18 73 283)"/></svg>';
+const prRestaurantName = (name, characters) => prEsc(name) + (characters ? PR_CHARACTER : '');
 
 const PR_BACK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
 const PR_CHEVRON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -20,7 +27,7 @@ const prNum = n => (n ? String(n) : '');
 function prTileHtml(row) {
   return `<button type="button" class="pb-tile" data-act="open" data-item="${row.key}">`
     + `<span class="pb-tile-lab"><span class="pb-sw" data-key="${row.key}"></span>${prEsc(row.name)}</span>`
-    + `<b>${prMoney(row.amount)}</b><small>${prEsc(row.sub)}</small></button>`;
+    + `<b>${prAmount(row.amount, row.logo)}</b><small>${prEsc(row.sub)}</small></button>`;
 }
 
 // The Who's going entry above the tiles: opens the guests editor.
@@ -39,7 +46,7 @@ function pbOverviewHtml(o) {
  * (desk-budget.js): a dialog heading with the math beside it and a Close button instead of Back.
  */
 function prHeadHtml(head, back) {
-  const amount = head.amount == null ? '' : `<span class="pb-amount" data-live="amount">${prMoney(head.amount)}</span>`; // Who's going has no amount
+  const amount = head.amount == null ? '' : `<span class="pb-amount" data-live="amount">${prAmount(head.amount, head.logo)}</span>`; // Who's going has no amount
   const math = `<span class="pb-math" data-live="math">${prEsc(head.math)}</span>`;
   if (back === null) {
     return `<header class="pb-head"><div class="pb-title-row"><h2 class="pb-title" tabindex="-1">${prEsc(head.title)}</h2>${math}${amount}`
@@ -149,7 +156,7 @@ function pbLlHtml(v) {
 // ── Dining ────────────────────────────────────────────────────────────────────
 function prReservationHtml(r) {
   const badges = r.badges.map(b => `<span class="pb-badge">${prEsc(b)}</span>`).join('');
-  return `<section class="pb-card pb-res"><div class="pb-res-top"><span class="pb-res-name"><b>${prEsc(r.name)}</b><small>${prEsc(r.sub)}</small></span><b class="pb-res-amt">${prMoney(r.amount)}</b></div>`
+  return `<section class="pb-card pb-res"><div class="pb-res-top"><span class="pb-res-name"><b>${prRestaurantName(r.name, r.characters)}</b><small>${prEsc(r.sub)}</small></span><b class="pb-res-amt">${prMoney(r.amount)}</b></div>`
     + (badges ? `<div class="pb-badges">${badges}</div>` : '')
     + `<div class="pb-res-foot"><span>${prEsc(r.party)}</span><button type="button" class="pb-edit" data-act="dining-edit" data-id="${r.id}" aria-label="Edit ${prEsc(r.name)}">Edit</button></div></section>`;
 }
@@ -189,7 +196,7 @@ function pbDiningEditHtml(v) {
 const prChip = (act, value, text, on) => `<button type="button" class="pb-chip" data-act="${act}" data-value="${prEsc(value)}" aria-pressed="${on}">${prEsc(text)}</button>`;
 
 function prResultHtml(r) {
-  return `<button type="button" class="pb-pick" data-act="dining-pick" data-id="${prEsc(r.id)}"><span><b>${prEsc(r.name)}</b><small>${prEsc(r.sub)}</small></span><b class="pb-pick-amt">${prMoney(r.estimate)}</b></button>`;
+  return `<button type="button" class="pb-pick" data-act="dining-pick" data-id="${prEsc(r.id)}"><span><b>${prRestaurantName(r.name, r.characters)}</b><small>${prEsc(r.sub)}</small></span><b class="pb-pick-amt">${prMoney(r.estimate)}</b></button>`;
 }
 
 /** The add sheet's result list (replaced in place as the search changes). */
@@ -296,6 +303,6 @@ if (typeof module !== 'undefined') {
     pbOverviewHtml, pbHotelsHtml, pbTicketsHtml, pbFlightsHtml, pbLlHtml, pbDiningHtml, pbDiningEditHtml, pbDiningAddHtml,
     pbDiningResultsHtml, pbTransportHtml, pbCruiseHtml, pbGuestsHtml, pbExtrasHtml,
     // the pieces the desktop editor's own markup (desk-budget-render.js) is built from
-    prEsc, prMoney, prEditor, prCard, prField, prMoneyIn, prChip, prOption, PR_CLOSE,
+    prEsc, prMoney, prAmount, prRestaurantName, prEditor, prCard, prField, prMoneyIn, prChip, prOption, PR_CLOSE,
   };
 }

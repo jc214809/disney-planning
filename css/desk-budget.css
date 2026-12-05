@@ -110,10 +110,12 @@
   .db-res-name { font-size: 15px; font-weight: 800; }
   .db-res-top small { font-size: 12px; color: var(--c-muted); }
   .db-res-amt { margin-left: auto; font-size: 16px; font-weight: 800; }
-  .db-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-  .db-grid > :nth-child(1), .db-grid > :nth-child(3) { grid-column: span 4; }
-  .db-grid > :nth-child(2) { grid-column: span 2; }
-  .db-grid > :nth-child(6), .db-grid > :nth-child(7) { grid-column: span 3; }
+  /* Rows: Restaurant alone; Meal + Date and time; Adults, Children (narrow) + Adult price, Child price (wider). The DOM order is the visual order. */
+  .db-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
+  .db-grid > :nth-child(1) { grid-column: span 12; }
+  .db-grid > :nth-child(2), .db-grid > :nth-child(3) { grid-column: span 6; }
+  .db-grid > :nth-child(4), .db-grid > :nth-child(5) { grid-column: span 2; }
+  .db-grid > :nth-child(6), .db-grid > :nth-child(7) { grid-column: span 4; }
   .db-res .pb-in { height: 38px; padding: 0 10px; border-radius: 10px; font-size: 13px; }
   .db-res .pb-lab { font-size: 11px; }
   .db-res-foot { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--c-muted); }

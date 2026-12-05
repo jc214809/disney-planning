@@ -99,19 +99,28 @@
   .pst-step button { width: 42px; height: 42px; border: 0; background: var(--c-raised); color: var(--c-ink); font: inherit; font-size: 19px; cursor: pointer; }
   .pst-step span { width: 34px; text-align: center; font-weight: 800; }
 
-  .pst-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pst-chips { display: flex; gap: 6px; width: 100%; } /* the four parks stay on one line: icon + short label (MK / EPCOT / HS / AK) */
   .pk {
+    flex: 1 1 0;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
     height: 38px;
-    padding: 0 12px;
+    padding: 0 6px;
     border: 1px solid var(--c-border);
     border-radius: 19px;
     background: var(--c-surface);
     color: var(--c-muted);
     font: inherit;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
+    white-space: nowrap;
     cursor: pointer;
   }
+  .pk img { flex: none; width: 18px; height: 18px; opacity: 0.45; }
+  .pk[aria-pressed="true"] img { opacity: 1; }
   .pk[aria-pressed="true"] { border-color: var(--c-primary); background: color-mix(in srgb, var(--c-primary) 12%, var(--c-surface)); color: var(--c-ink); }
 
   .phone-sheet button:focus-visible, .phone-sheet input:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }

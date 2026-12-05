@@ -168,3 +168,12 @@ h1 {
   color: #e2e8f0;
 }
 
+
+/* The Annual Pass logo stands in for the Tickets amount (phone Budget tile and editor header, desktop budget column and editor rail) */
+.ap-logo {
+  display: inline-block;
+  height: 1.15em;
+  width: auto;
+  vertical-align: middle;
+  border-radius: 3px;
+}

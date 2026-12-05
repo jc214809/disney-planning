@@ -15,9 +15,16 @@ let deskCosts = null;    // last computeCosts result, passed in by recalcTotals
 const deskEl = selector => document.querySelector(selector);
 
 // ── Top bar ───────────────────────────────────────────────────────────────────
-function deskCountText(start, end) {
+// The countdown beside the trip name: a big number with its label ("34 days to go"; "Day 2 of 7"; "Trip complete" once it is over).
+function renderDeskCount(el, start, end) {
   const c = countdownInfo(start, end, localDate(new Date()));
-  return c.number === 'Done' ? c.label : `${c.number} ${c.label}`;
+  el.replaceChildren();
+  if (c.number === 'Done') { el.textContent = c.label; return; }
+  const num = document.createElement('b');
+  num.textContent = c.number;
+  const label = document.createElement('span');
+  label.textContent = ` ${c.label}`;
+  el.append(num, label);
 }
 
 function setDeskText(name, text) {
@@ -31,13 +38,13 @@ function renderDeskBar() {
   const end = document.getElementById('end-date').value;
   const texts = {
     name: document.getElementById('trip-name-text')?.textContent.trim() || 'Your trip',
-    count: loaded ? deskCountText(start, end) : '',
     dates: loaded ? formatTripRange(start, end) : 'Pick dates',
     guests: `${budget.travelers} guest${budget.travelers === 1 ? '' : 's'}`,
-    premier: `Premier Pass: ${showPremierPass ? 'on' : 'off'}`,
-    cruise: `Cruise: ${budget.cruise.enabled ? 'on' : 'off'}`,
   };
   for (const [name, text] of Object.entries(texts)) setDeskText(name, text);
+  const count = deskEl('.desk-bar [data-bar="count"]');
+  if (loaded) renderDeskCount(count, start, end);
+  else count.replaceChildren();
 }
 
 // ── Budget column ─────────────────────────────────────────────────────────────

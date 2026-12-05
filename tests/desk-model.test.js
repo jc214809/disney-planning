@@ -166,3 +166,11 @@ test('a day card carries the day\'s flight lines', () => {
   assert.deepEqual(m.deskDayCard(d1, '2026-12-22', '2026-12-22').flights, []);
   assert.deepEqual(m.deskDayCard({ ...d1, flights: ['Lands 10:05 AM'] }, '2026-12-22', '2026-12-22').flights, ['Lands 10:05 AM']);
 });
+
+test('the Tickets budget line asks for the Annual Pass logo only while the pass is on', () => {
+  const b = BUDGET();
+  const costs = computeCosts(b, 5, { riders: new Map(), included: new Map(), plannerData: plannerWithDays() });
+  const logos = budget => m.deskBudgetLines(costs, budget, 5).map(l => [l.key, l.logo]).filter(([, logo]) => logo);
+  assert.deepEqual(logos({ ...b, annualPass: true }), [['tickets', true]]);
+  assert.deepEqual(logos(b), []);
+});

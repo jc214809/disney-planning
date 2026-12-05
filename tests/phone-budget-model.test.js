@@ -73,13 +73,13 @@ test('pbParkDays: one button per trip day, off for the skipped ones, with the co
 test('headers give the amount and the one-line math for each item', () => {
   const b = baseBudget({ hotels: [hotel(1, '2026-12-22', '2026-12-26', 390)], flights: 420, ticketPerPersonPerDay: 150 });
   const costs = { hotels: 1560, tickets: 1500, flights: 840, llsp: 36, llmp: 106, dining: 0, transport: 64, cruise: 0 };
-  assert.deepEqual(m.pbHeader('hotels', b, costs, 5), { title: 'Hotels', amount: 1560, math: '4 nights × $390' });
+  assert.deepEqual(m.pbHeader('hotels', b, costs, 5), { title: 'Hotels', amount: 1560, math: '4 nights × $390', logo: false });
   assert.equal(m.pbHeader('tickets', b, costs, 5).math, '$150 × 2 guests × 5 park days');
   const party = { ...b, guests: { ages10plus: 2, ages3to9: 1, under3: 1 }, travelers: 4 };
   assert.equal(m.pbHeader('tickets', party, costs, 4).math, '$150 × 2 adults × 4 park days + $150 × 1 child × 4', 'under 3 are free; a child with no price of their own pays the adult price');
   assert.equal(m.pbHeader('tickets', { ...party, ticketChildPerDay: 120 }, costs, 4).math, '$150 × 2 adults × 4 park days + $120 × 1 child × 4');
   assert.equal(m.pbHeader('flights', party, costs, 5).math, '$420 per person × 4 seats', 'under 3 still need a seat');
-  assert.deepEqual(m.pbHeader('guests', party, costs, 5), { title: "Who's going", amount: null, math: 'Set once for the trip. Every cost below uses it.' });
+  assert.deepEqual(m.pbHeader('guests', party, costs, 5), { title: "Who's going", amount: null, math: 'Set once for the trip. Every cost below uses it.', logo: false });
   assert.equal(m.pbHeader('tickets', { ...b, annualPass: true }, costs, 5).math, 'Annual Pass · $0 for this trip');
   assert.equal(m.pbHeader('flights', b, costs, 5).math, '$420 per person × 2 seats');
   assert.equal(m.pbHeader('flights', { ...b, flightsMode: 'total' }, costs, 5).math, 'Price for the whole party');
@@ -141,7 +141,8 @@ test('dining days group by trip day, keep empty days, and gather other dates; am
   assert.deepEqual(g.days.map(d => d.items.length), [0, 1]);
   const r = g.days[1].items[0];
   assert.deepEqual([r.name, r.sub, r.amount, r.party], ['Chef Mickey\'s', 'Contemporary · Dinner · 6:00 PM', 138, '2 adults × $69']);
-  assert.deepEqual(r.badges, ['Reservation needed', 'Characters']);
+  assert.deepEqual(r.badges, ['Reservation needed']);
+  assert.equal(r.characters, true);
   assert.equal(g.other.length, 1);
   assert.equal(g.other[0].name, 'Choose a restaurant');
   assert.equal(g.other[0].party, '1 adult × $10, 1 child × $5');
@@ -221,5 +222,15 @@ test('extras header math, party text and the event / custom split', () => {
   assert.deepEqual(groups.events.map(x => x.id), [3, 2]);
   assert.deepEqual(groups.custom.map(x => x.id), [1]);
   const head = m.pbHeader('extras', { extras: [{ kind: 'custom' }] }, { extras: 20 }, 0);
-  assert.deepEqual(head, { title: 'Events & extras', amount: 20, math: '1 extra' });
+  assert.deepEqual(head, { title: 'Events & extras', amount: 20, math: '1 extra', logo: false });
+});
+
+test('the Tickets header and overview row carry the Annual Pass logo flag only while the pass is on', () => {
+  const base = { hotels: [], mears: { enabled: false }, travelers: 2, guests: { ages10plus: 2, ages3to9: 0, under3: 0 }, ticketPerPersonPerDay: 0, ticketChildPerDay: 0, skippedParkDays: [] };
+  const b = { ...base, annualPass: true };
+  assert.equal(m.pbHeader('tickets', b, { tickets: 0 }, 3).logo, true);
+  assert.equal(m.pbHeader('tickets', { ...b, annualPass: false }, { tickets: 0 }, 3).logo, false);
+  assert.equal(m.pbHeader('hotels', b, { hotels: 0 }, 3).logo, false);
+  const rows = m.pbOverviewRows([{ key: 'tickets', name: 'Tickets', sub: '', amount: 0, logo: true }, { key: 'hotels', name: 'Hotels', sub: '', amount: 5 }], 0);
+  assert.deepEqual(rows.map(r => r.logo), [true, false]);
 });

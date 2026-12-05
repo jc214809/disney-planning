@@ -5,7 +5,7 @@
  */
 
 // escHtml and fmtMoneyText are browser globals from phone-render.js, and a require() under Node.
-const deskFns = () => (typeof require === 'function' ? require('./phone-render.js') : { escHtml, fmtMoneyText, eventBudgetHtml });
+const deskFns = () => (typeof require === 'function' ? require('./phone-render.js') : { escHtml, fmtMoneyText, eventBudgetHtml, apLogoHtml });
 const dkEsc = s => deskFns().escHtml(s);
 const dkMoney = n => deskFns().fmtMoneyText(n);
 
@@ -82,7 +82,7 @@ function dkParkPanelHtml(park, chips, travelers, hints = {}) {
   const body = park.singles.map(s => dkSingleHtml(s, travelers, hints[s.name])).join('');
   const premier = park.premier.map(pp => dkPremierRow(pp, travelers)).join('') + (park.warning ? `<p class="dk-warn" role="status">${dkEsc(park.warning)}</p>` : '');
   return `<section class="dk-park${park.picks ? ' has-picks' : ''}" data-park="${park.slug}" aria-label="${dkEsc(park.name)}">`
-    + `<h3 class="dk-park-name"><span class="dk-dot" aria-hidden="true"></span>${dkEsc(park.name)}</h3><span class="dk-hours">${dkEsc(park.hours)}</span>`
+    + `<div class="dk-park-head"><h3 class="dk-park-name"><span class="dk-dot" aria-hidden="true"></span>${dkEsc(park.name)}</h3><span class="dk-hours">${dkEsc(park.hours)}</span></div>`
     + `${chips.map(dkChipHtml).join('')}<hr>${body || '<p class="dk-none">No Lightning Lane prices yet.</p>'}`
     + `${premier}${park.multi ? dkMultiHtml(park.multi, travelers) : ''}</section>`;
 }
@@ -107,7 +107,7 @@ function dayDetailHtml(view) {
  */
 function budgetColumnHtml(view) {
   const lines = view.lines.map(l => `<button type="button" class="dk-line" data-act="budget-line" data-line="${l.key}" data-target="${dkEsc(l.target)}">`
-    + `<span class="dk-line-text"><span>${dkEsc(l.name)}</span><small>${dkEsc(l.sub)}</small></span><b>${dkMoney(l.amount)}</b></button>`).join('');
+    + `<span class="dk-line-text"><span>${dkEsc(l.name)}</span><small>${dkEsc(l.sub)}</small></span><b>${l.logo ? deskFns().apLogoHtml() : dkMoney(l.amount)}</b></button>`).join('');
   return `<div class="dk-total-row"><span class="dk-kicker">BUDGET</span><span class="dk-total">${dkMoney(view.total)}</span></div>`
     + `<span class="dk-per">${dkMoney(view.perPerson)} per person · ${view.travelers} guest${view.travelers === 1 ? '' : 's'}</span>`
     + `<div class="dk-lines">${lines}</div>`;

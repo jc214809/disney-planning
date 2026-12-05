@@ -92,12 +92,13 @@ test('Lightning Lane lists picks by day with a link to Plan, and says so when no
 });
 
 test('dining: a heading with + Add per day, Nothing booked, reservation cards with Edit, other dates', () => {
-  const item = { id: 3, name: 'Chef <Mickey>', sub: 'Contemporary · Dinner', amount: 138, party: '2 adults × $69', badges: ['Characters'], chosen: true };
+  const item = { id: 3, name: 'Chef <Mickey>', sub: 'Contemporary · Dinner', amount: 138, party: '2 adults × $69', badges: [], characters: true, chosen: true };
   const html = r.pbDiningHtml({ head: head({ title: 'Dining' }), groups: { days: [{ date: '2026-12-23', heading: 'Wed, Dec 23', items: [] }, { date: '2026-12-24', heading: 'Thu, Dec 24', items: [item] }], other: [item] } });
   assert.match(html, /data-act="dining-add" data-date="2026-12-23" aria-label="Add a meal on Wed, Dec 23"/);
   assert.match(html, /Nothing booked/);
   assert.match(html, /data-act="dining-edit" data-id="3"/);
-  assert.match(html, /Characters/);
+  assert.match(html, /Chef &lt;Mickey&gt;<svg class="pb-char" role="img" aria-label="Character dining"/);
+  assert.ok(!html.includes('>Characters<'));
   assert.match(html, /Other dates/);
   assert.ok(html.includes('Chef &lt;Mickey&gt;'));
 });
@@ -214,4 +215,11 @@ test('with nothing to show the editor says so and still offers "Add your own ext
   const html = r.pbExtrasHtml({ head: head({ title: 'Events & extras', amount: 0, math: 'Nothing added yet' }), party: '2 adults', suggestions: [], groups: { events: [], custom: [] } });
   assert.ok(html.includes('pb-empty-card'));
   assert.match(html, /data-act="extra-add-custom"/);
+});
+
+test('the overview tile and the editor header show the Annual Pass logo instead of the amount', () => {
+  const tile = r.pbOverviewHtml({ rows: [{ key: 'tickets', name: 'Tickets', amount: 0, sub: 'Annual Pass', logo: true }], bar: [], barLabel: '', guests: '' });
+  assert.match(tile, /<b><img src="icons\/annual-pass.png" class="ap-logo" alt="Annual Pass"><\/b>/);
+  const head = r.pbTicketsHtml({ head: { title: 'Tickets', amount: 0, math: 'x', logo: true }, annualPass: true, price: 0, childPrice: 0, hasChildren: false, parkDays: { days: [], text: '' } });
+  assert.match(head, /data-live="amount"><img src="icons\/annual-pass.png" class="ap-logo" alt="Annual Pass">/);
 });

@@ -109,3 +109,22 @@ test('phone Save bar: trip name (escaped) and a Save button; while saving the bu
   const busy = r.saveBarHtml('saving', 'A');
   assert.match(busy, /data-tr="save" disabled>Saving…/);
 });
+
+test('account view: name, first name and photo from Google; the remembered email until it arrives; initials from the name', () => {
+  const info = { email: 'a@b.c', name: 'Test User', given_name: 'Test', picture: 'https://lh3.googleusercontent.com/x' };
+  assert.deepEqual(m.tripAccountView(info, ''), { email: 'a@b.c', name: 'Test User', firstName: 'Test', picture: info.picture, initials: 'TU' });
+  assert.deepEqual(m.tripAccountView(null, 'joel.clark@example.com'), { email: 'joel.clark@example.com', name: '', firstName: '', picture: '', initials: 'JC' });
+  assert.equal(m.tripAccountView({ name: 'Cher' }, '').initials, 'CH'); // no email scope: the name still gives the avatar
+  assert.equal(m.tripAccountView({ name: 'Cher' }, '').firstName, 'Cher');
+  assert.equal(m.tripAccountView({ name: 'A B', picture: 'javascript:alert(1)' }, '').picture, '');
+  assert.equal(m.tripAccountView(undefined, '').initials, '?');
+});
+
+test('the avatar shows the photo over the initials, and the phone card shows name and email', () => {
+  const v = m.tripAccountView({ email: 'a@b.c', name: 'Test User', picture: 'https://x.test/p.png' }, '');
+  assert.match(r.trAvatarInner(v), /^TU<img class="tr-av-img" src="https:\/\/x.test\/p.png" alt=""/);
+  assert.equal(r.trAvatarInner(m.tripAccountView({ email: 'ab@b.c' }, '')), 'AB'); // no photo: initials only
+  const card = r.phoneAccountHtml({ ...view(), ...v });
+  assert.match(card, /<img class="tr-av-img"/);
+  assert.match(card, /<b>Test User<\/b><small>a@b\.c<\/small>/);
+});

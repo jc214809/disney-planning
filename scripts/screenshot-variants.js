@@ -30,6 +30,7 @@ const DUMP_VARIANTS = [
   'pb:cruise@phone', 'pb:dining-edit@phone', 'pb:dining-add@phone', 'pb:nav@phone', 'pb:edit-hotels@phone', 'pb:edit-dining@phone', 'pb:edit-flights@phone',
   'pb:edit-tickets@phone', 'pb:edit-transport@phone', 'pb:edit-cruise@phone', 'pb:edit-ll@phone', 'pb:edit-guests@phone', 'pb:overview@phone#main-street', 'pb:overview@phone#park-day',
   'premier@phone', 'parkdays@phone', 'extras@phone', 'extras:card@phone', 'extras:added@phone', 'extras:editor@phone', 'flights@phone', 'compare@phone', 'compare:pick@phone', 'compare:keys@phone', 'compare:last-seen@phone', 'compare@phone#main-street', 'desk:compare#main-street',
+  'account:signed-in@phone', 'account:signed-out@phone', 'account:reconnect@phone', 'settings:parks@phone', 'budget:logo@phone', 'dining:characters@phone',
   'db:hotels#park-day', 'db:dining#park-day',
 ];
 
