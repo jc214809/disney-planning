@@ -31,6 +31,8 @@
 <link rel="stylesheet" href="css/desk.css">
 <link rel="stylesheet" href="css/desk-settings.css">
 <link rel="stylesheet" href="css/phone-feedback.css">
+<link rel="stylesheet" href="css/phone-budget.css">
+<link rel="stylesheet" href="css/phone-budget-items.css">
 <link rel="stylesheet" href="css/price-compare.css">
 </head>
 <body data-phone-tab="plan">
@@ -405,6 +407,11 @@
 
 <main class="phone-agenda" aria-label="Day-by-day plan"></main>
 
+<!-- Phone Budget tab: overview + one editor per item, and the Dining add sheet (under 1000px; css/phone-budget*.css, js/budget/phone-budget.js). No ids on purpose. -->
+<main class="phone-budget" aria-label="Budget"><div class="pb-screen"></div></main>
+<div class="pb-backdrop" hidden></div>
+<section class="pb-sheet" role="dialog" aria-modal="true" aria-label="Add a meal" hidden></section>
+
 <!-- Trip name bar — shown above the calendar when signed in -->
 <div id="trip-name-bar" hidden>
   <div class="park-toggles" id="park-toggles">
@@ -653,6 +660,10 @@
 <script src="js/planner/desk-model.js"></script>
 <script src="js/planner/desk-render.js"></script>
 <script src="js/planner/desk.js"></script>
+<script src="js/budget/phone-budget-model.js"></script>
+<script src="js/budget/phone-budget-render.js"></script>
+<script src="js/budget/phone-budget.js"></script>
+<script src="js/budget/budget-setters.js"></script>
 <script src="js/budget/budget-events.js"></script>
 <script src="js/app/app-state.js"></script>
 <script src="js/app/app-init.js"></script>

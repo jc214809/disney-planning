@@ -1,0 +1,141 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const m = require('../js/budget/phone-budget-model.js');
+const { computeCosts } = require('../js/budget/budget-costs.js');
+const { deskBudgetLines } = require('../js/planner/desk-model.js');
+
+const hotel = (id, checkIn, checkOut, rateValue, extra = {}) => ({ id, resort: 'Yacht Club Resort', checkIn, checkOut, rateValue, rateMode: 'night', ...extra });
+const baseBudget = (over = {}) => ({
+  travelers: 2, hotels: [], flights: 0, flightsMode: 'person', transport: 0, ticketPerPersonPerDay: 0, annualPass: false,
+  mears: { enabled: false, under3: 0, ages3to9: 0, ages10plus: 0, ways: 2 }, dining: [],
+  cruise: { enabled: false, ship: '', sailDate: '', nights: 0, cabinCost: 0, portFees: 0, onboard: 0 }, ...over,
+});
+const parkDay = ({ llsp = [], llmp = [] } = {}) => ({ llsp, llmp });
+const data = {
+  '2026-12-22': { 'Magic Kingdom': parkDay({ llsp: [{ name: 'TRON', priceAmount: 1800 }], llmp: [{ priceAmount: 2600 }] }) },
+  '2026-12-23': { EPCOT: parkDay({ llmp: [{ priceAmount: 2700 }] }) },
+  '2026-12-24': { EPCOT: parkDay() },
+  '2026-12-25': { EPCOT: parkDay() },
+};
+
+test('overview rows come from the shared budget lines and the amounts are computeCosts results', () => {
+  const b = baseBudget({ hotels: [hotel(1, '2026-12-22', '2026-12-26', 390)], flights: 420, ticketPerPersonPerDay: 150 });
+  const costs = computeCosts(b, 5, { riders: new Map(), included: new Map(), plannerData: null });
+  const rows = m.pbOverviewRows(deskBudgetLines(costs, b, 5), 3);
+  assert.deepEqual(rows.map(r => r.key), ['hotels', 'tickets', 'flights', 'll', 'dining', 'transport']);
+  assert.equal(rows.find(r => r.key === 'hotels').amount, 1560);
+  assert.equal(rows.find(r => r.key === 'tickets').amount, 1500);
+  assert.equal(rows.find(r => r.key === 'll').sub, 'Set on Plan · 3 picks');
+  const withCruise = m.pbOverviewRows(deskBudgetLines({ ...costs, cruise: 2950 }, baseBudget({ cruise: { ...b.cruise, enabled: true } }), 5), 0);
+  assert.equal(withCruise[withCruise.length - 1].key, 'cruise');
+});
+
+test('the bar skips empty items, weights by amount, and its label gives rounded shares', () => {
+  const rows = [{ key: 'hotels', name: 'Hotels', amount: 750 }, { key: 'tickets', name: 'Tickets', amount: 250 }, { key: 'flights', name: 'Flights', amount: 0 }];
+  assert.deepEqual(m.pbBarSegments(rows), [{ key: 'hotels', flex: 75000 }, { key: 'tickets', flex: 25000 }]);
+  assert.equal(m.pbBarLabel(rows), 'Hotels 75%, Tickets 25%');
+  assert.equal(m.pbBarLabel([{ key: 'hotels', name: 'Hotels', amount: 0 }]), 'Nothing in the budget yet');
+});
+
+test('pick count counts Single Pass rides with riders and Multi Pass days', () => {
+  assert.equal(m.pbPickCount(new Map([['a|d', 2], ['b|d', 0]]), new Map([['MK|d', true], ['EP|d', false]])), 2);
+});
+
+test('headers give the amount and the one-line math for each item', () => {
+  const b = baseBudget({ hotels: [hotel(1, '2026-12-22', '2026-12-26', 390)], flights: 420, ticketPerPersonPerDay: 150 });
+  const costs = { hotels: 1560, tickets: 1500, flights: 840, llsp: 36, llmp: 106, dining: 0, transport: 64, cruise: 0 };
+  assert.deepEqual(m.pbHeader('hotels', b, costs, 5), { title: 'Hotels', amount: 1560, math: '4 nights × $390' });
+  assert.equal(m.pbHeader('tickets', b, costs, 5).math, '$150 × 2 guests × 5 days');
+  assert.equal(m.pbHeader('tickets', { ...b, annualPass: true }, costs, 5).math, 'Annual Pass · $0 for this trip');
+  assert.equal(m.pbHeader('flights', b, costs, 5).math, '$420 per person × 2 seats');
+  assert.equal(m.pbHeader('flights', { ...b, flightsMode: 'total' }, costs, 5).math, 'Price for the whole party');
+  const ll = m.pbHeader('ll', b, costs, 5);
+  assert.equal(ll.amount, 142);
+  assert.equal(ll.math, 'Picked on Plan · Multi Pass $106 · Single Pass $36');
+  assert.equal(m.pbHeader('dining', b, costs, 5).math, 'No reservations yet');
+  assert.equal(m.pbHeader('transport', b, costs, 5).math, 'Not added');
+  assert.equal(m.pbHeader('transport', { ...b, transport: 50 }, costs, 5).math, 'Entered by hand');
+  assert.equal(m.pbHeader('transport', { ...b, mears: { ...b.mears, enabled: true, ways: 1 } }, costs, 5).math, 'Mears · one way');
+  assert.equal(m.pbHeader('cruise', { ...b, cruise: { ...b.cruise, ship: 'Disney Wish' } }, costs, 5).math, 'Disney Wish · cabin + port fees + onboard');
+  assert.equal(m.pbHeader('hotels', baseBudget(), costs, 5).math, 'No stays added');
+  assert.equal(m.pbHeader('hotels', baseBudget({ hotels: [hotel(1, '2026-12-22', '2026-12-24', 100), hotel(2, '2026-12-24', '2026-12-26', 100)] }), costs, 5).math, '4 nights across 2 stays');
+});
+
+test('hotel nights: covered, gap and overlap, and the last trip day is not a night', () => {
+  const full = m.pbNightCoverage('2026-12-22', '2026-12-26', [hotel(1, '2026-12-22', '2026-12-26', 1)]);
+  assert.equal(full.nights.length, 4);
+  assert.deepEqual(full.nights.map(n => n.count), [1, 1, 1, 1]);
+  assert.equal(full.nights[0].label, 'TUE 22');
+  assert.deepEqual([full.text, full.tone], ['All 4 covered', 'ok']);
+  const gap = m.pbNightCoverage('2026-12-22', '2026-12-26', [hotel(1, '2026-12-22', '2026-12-24', 1)]);
+  assert.deepEqual([gap.text, gap.tone], ['2 of 4 covered', 'gap']);
+  const over = m.pbNightCoverage('2026-12-22', '2026-12-26', [hotel(1, '2026-12-22', '2026-12-25', 1), hotel(2, '2026-12-24', '2026-12-26', 1)]);
+  assert.deepEqual([over.text, over.tone], ['1 night counted twice', 'overlap']);
+  assert.deepEqual(m.pbNightCoverage('', '', []).nights, []);
+  const blank = m.pbNightCoverage('2026-12-22', '2026-12-24', [hotel(1, '', '', 1)]);
+  assert.equal(blank.tone, 'gap');
+});
+
+test('Lightning Lane groups price each pick with the budget functions and total the same as computeCosts', () => {
+  const riders = new Map([['TRON|2026-12-22', 2]]);
+  const included = new Map([['Magic Kingdom|2026-12-22', true], ['EPCOT|2026-12-23', true], ['EPCOT|2026-12-99', true]]);
+  const g = m.pbLlGroups(data, { riders, included, travelers: 2 });
+  assert.equal(g.loaded, true);
+  assert.deepEqual(g.days.map(d => d.heading), ['Tue, Dec 22', 'Wed, Dec 23']);
+  assert.equal(g.days[0].items[0].title, 'Multi Pass · Magic Kingdom');
+  assert.equal(g.days[0].items[0].detail, '2 riders × $26');
+  assert.equal(g.days[0].items[1].detail, 'Single Pass · 2 riders × $18');
+  assert.equal(g.days[0].total, 52 + 36);
+  assert.equal(g.idle, 'Thu 24 – Fri 25');
+  const costs = computeCosts(baseBudget(), 4, { riders, included, plannerData: data });
+  assert.equal(g.days.reduce((s, d) => s + d.total, 0), costs.llsp + costs.llmp);
+  assert.deepEqual(m.pbLlGroups(null, { riders, included, travelers: 2 }), { loaded: false, days: [], idle: '' });
+});
+
+const restaurants = [
+  { id: 'a', name: 'Chef Mickey\'s', location: 'Contemporary', type: 'Buffet', cuisine: 'American', characters: true, reservations: true, priceRange: '$$$', pricing: { mode: 'flatRate', meals: { dinner: { adult: 69, child: 40 } } } },
+  { id: 'b', name: 'Cape May Cafe', location: 'Beach Club', type: 'Buffet', cuisine: 'Seafood', characters: false, priceRange: '$$' },
+];
+
+test('dining days group by trip day, keep empty days, and gather other dates; amounts are diningSubtotal', () => {
+  const dining = [
+    { id: 1, restaurantId: 'a', date: '2026-12-24T18:00', meal: 'Dinner', adults: 2, children: 0, costPerPerson: 69, childCostPerPerson: 40 },
+    { id: 2, restaurantId: null, _nameInput: '', date: '2027-01-01T12:00', meal: 'Lunch', adults: 1, children: 1, costPerPerson: 10, childCostPerPerson: 5 },
+  ];
+  const g = m.pbDiningDays(['2026-12-23', '2026-12-24'], dining, restaurants, 2);
+  assert.deepEqual(g.days.map(d => d.items.length), [0, 1]);
+  const r = g.days[1].items[0];
+  assert.deepEqual([r.name, r.sub, r.amount, r.party], ['Chef Mickey\'s', 'Contemporary · Dinner · 6:00 PM', 138, '2 adults × $69']);
+  assert.deepEqual(r.badges, ['Reservation needed', 'Characters']);
+  assert.equal(g.other.length, 1);
+  assert.equal(g.other[0].name, 'Choose a restaurant');
+  assert.equal(g.other[0].party, '1 adult × $10, 1 child × $5');
+  assert.equal(m.pbTimeText('2026-12-24T00:05'), '12:05 AM');
+  assert.equal(m.pbTimeText('2026-12-24'), '');
+});
+
+test('dining search filters by text, characters and place, and prices the chosen meal for the party', () => {
+  assert.deepEqual(m.pbDiningSearch(restaurants, { meal: 'Dinner' }, 2).map(r => r.name), ['Cape May Cafe', 'Chef Mickey\'s']);
+  const chef = m.pbDiningSearch(restaurants, { meal: 'Dinner' }, 2).find(r => r.id === 'a');
+  assert.deepEqual([chef.estimate, chef.sub], [138, 'Contemporary · Buffet · $69 adult']);
+  assert.deepEqual(m.pbDiningSearch(restaurants, { meal: 'Dinner', characters: true }, 1).map(r => r.id), ['a']);
+  assert.deepEqual(m.pbDiningSearch(restaurants, { meal: 'Dinner', where: 'Beach Club' }, 1).map(r => r.id), ['b']);
+  assert.deepEqual(m.pbDiningSearch(restaurants, { meal: 'Dinner', query: 'seaf' }, 1).map(r => r.id), ['b']);
+  assert.deepEqual(m.pbDiningSearch(restaurants, { meal: 'Dinner', query: 'nothing' }, 1), []);
+  assert.equal(m.pbDiningSearch(restaurants, { meal: 'Dinner' }, 2).find(r => r.id === 'b').estimate, 50, 'price-range midpoint for a restaurant without flat rates');
+  assert.equal(m.pbDiningSearch(Array.from({ length: 60 }, (_, i) => ({ id: String(i), name: `R${i}` })), { meal: 'Dinner' }, 1).length, m.PB_SEARCH_LIMIT);
+});
+
+test('Mears rows give each age group its count, price and per-way cost', () => {
+  const rows = m.pbMearsRows({ under3: 1, ages3to9: 2, ages10plus: 3 });
+  assert.deepEqual(rows.map(r => [r.field, r.count, r.perWay]), [['ages10plus', 3, 48], ['ages3to9', 2, 26], ['under3', 1, 0]]);
+});
+
+test('date helpers: runs, ranges and labels', () => {
+  assert.deepEqual(m.pbDatesBetween('2026-12-30', '2027-01-02'), ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02']);
+  assert.deepEqual(m.pbDatesBetween('2026-12-05', '2026-12-01'), []);
+  assert.deepEqual(m.pbRuns(['2026-12-24', '2026-12-25', '2026-12-28']), [['2026-12-24', '2026-12-25'], ['2026-12-28', '2026-12-28']]);
+  assert.equal(m.pbRunText(['2026-12-24', '2026-12-24']), 'Thu 24');
+  assert.equal(m.pbDayLabel('2026-12-24'), 'Thu, Dec 24');
+  assert.equal(m.pbMoney(1234.5), '$1,235');
+});

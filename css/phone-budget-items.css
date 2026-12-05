@@ -1,0 +1,153 @@
+/* Phone Budget editors (step 7a), the pieces specific to one item: hotel nights, Lightning Lane list, dining days and reservations,
+   the Dining add sheet, Mears rows, cruise rows. Shell and shared controls are css/phone-budget.css. Phone only (under 1000px);
+   colours come only from var(--c-*). See docs/dev/redesign.md. */
+
+@media (max-width: 999px) {
+  /* ── Hotels: nights covered ── */
+  .pb-row-head { display: flex; align-items: center; }
+  .pb-status { margin-left: auto; font-size: 12px; font-weight: 800; color: var(--c-good); }
+  .pb-status[data-tone="gap"] { color: var(--c-muted); }
+  .pb-status[data-tone="overlap"] { color: var(--c-accent); }
+  .pb-nights { display: flex; gap: 4px; }
+  .pb-night { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--c-muted); }
+  .pb-night-bar { width: 100%; height: 10px; border-radius: 5px; background: var(--c-border); }
+  .pb-night-bar[data-count="1"] { background: var(--c-good); }
+  .pb-night-bar[data-count="2"] { background: var(--c-accent); }
+
+  /* ── Day headings (Lightning Lane, Dining) ── */
+  .pb-dh { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 4px 6px; font-size: 14px; font-weight: 800; }
+  .pb-dh span { margin-left: auto; font-size: 14px; }
+  .pb-dh.is-quiet { color: var(--c-muted); font-weight: 700; }
+  .pb-empty { margin: 0; padding: 0 4px 4px; font-size: 13px; color: var(--c-muted); }
+
+  .pb-li { display: flex; align-items: center; gap: 10px; min-height: 52px; border-top: 1px solid var(--c-border); font-size: 14px; }
+  .pb-li.is-first { border-top: 0; }
+  .pb-li small { display: block; font-size: 12px; color: var(--c-muted); }
+  .pb-li b { margin-left: auto; }
+
+  /* ── Dining ── */
+  .pb-day-add, .pb-edit {
+    margin-left: auto;
+    border: 1px solid var(--c-border);
+    background: var(--c-raised);
+    color: var(--c-primary);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .pb-day-add { height: 36px; padding: 0 10px; border-radius: 10px; }
+  .pb-edit { height: 40px; padding: 0 12px; border-radius: 10px; color: var(--c-ink); }
+  .pb-res { gap: 10px; }
+  .pb-res-top { display: flex; align-items: flex-start; gap: 10px; }
+  .pb-res-name { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .pb-res-name b { font-size: 16px; font-weight: 800; }
+  .pb-res-name small { font-size: 13px; color: var(--c-muted); }
+  .pb-res-amt { font-size: 18px; font-weight: 800; }
+  .pb-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pb-badge { padding: 3px 6px; border-radius: 6px; background: var(--c-accent-soft); color: var(--c-accent); font-size: 11px; font-weight: 800; }
+  .pb-res-foot { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--c-border); font-size: 13px; color: var(--c-muted); }
+  .pb-total-row { display: flex; align-items: center; font-size: 15px; font-weight: 700; }
+  .pb-total-row b { margin-left: auto; font-size: 18px; }
+
+  /* ── Dining add sheet ── */
+  .pb-backdrop:not([hidden]) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 650;
+    background: color-mix(in srgb, var(--c-ink) 45%, transparent);
+  }
+
+  .pb-sheet:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: 48px;
+    z-index: 700;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
+    background: var(--c-surface);
+    color: var(--c-ink);
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -8px 24px color-mix(in srgb, var(--c-ink) 22%, transparent);
+  }
+
+  .pb-sheet-grab { align-self: center; flex: none; width: 40px; height: 5px; border-radius: 3px; background: var(--c-border); }
+  .pb-sheet-head { display: flex; align-items: center; flex: none; }
+  .pb-kicker { display: block; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: var(--c-muted); }
+  .pb-sheet-title { margin: 0; font-size: 20px; font-weight: 800; }
+  .pb-sheet-title:focus { outline: none; }
+  .pb-close { margin-left: auto; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--c-border); border-radius: 22px; background: var(--c-surface); color: var(--c-ink); cursor: pointer; }
+
+  .pb-search { display: flex; align-items: center; flex: none; height: 48px; padding: 0 12px; border: 1px solid var(--c-border); border-radius: 14px; background: var(--c-bg); }
+  .pb-search input { flex: 1; min-width: 0; border: 0; background: none; color: var(--c-ink); font-size: 15px; outline: none; }
+  .pb-chips { display: flex; flex: none; flex-wrap: wrap; gap: 6px; }
+
+  .pb-chip {
+    flex: none;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--c-border);
+    border-radius: 18px;
+    background: var(--c-surface);
+    color: var(--c-ink);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .pb-chip[aria-pressed="true"] { background: var(--c-ink); border-color: var(--c-ink); color: var(--c-surface); }
+  .pb-where { max-width: 160px; }
+  .pb-priced { display: flex; flex: none; align-items: center; font-size: 12px; font-weight: 700; color: var(--c-muted); }
+  .pb-priced span:last-child { margin-left: auto; }
+  .pb-results { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+
+  .pb-pick {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 68px;
+    padding: 0;
+    border: 0;
+    border-top: 1px solid var(--c-border);
+    background: none;
+    color: var(--c-ink);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .pb-pick small { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: var(--c-muted); }
+  .pb-pick-amt { margin-left: auto; font-size: 15px; }
+
+  /* ── Transport ── */
+  .pb-opt { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 14px; border: 1px solid var(--c-border); border-radius: 14px; background: var(--c-surface); cursor: pointer; }
+  .pb-opt.is-on { border: 2px solid var(--c-primary); padding: 0 13px; }
+  .pb-opt small { display: block; font-size: 12px; font-weight: 500; color: var(--c-muted); }
+  .pb-opt input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--c-primary); }
+  .pb-rrs { display: flex; flex-direction: column; }
+  .pb-rr { display: flex; align-items: center; gap: 10px; min-height: 52px; border-top: 1px solid var(--c-border); font-size: 14px; }
+  .pb-rr:first-child { border-top: 0; }
+  .pb-rr > span:first-child { flex: 1; }
+  .pb-rr small { display: block; font-size: 12px; color: var(--c-muted); }
+  .pb-rr.is-total { font-weight: 800; }
+  .pb-rr b { min-width: 52px; text-align: right; }
+  .pb-step { display: inline-flex; align-items: center; gap: 4px; }
+  .pb-step output { min-width: 24px; text-align: center; font-weight: 800; }
+  .pb-step button { width: 36px; height: 36px; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-surface); color: var(--c-ink); font-size: 18px; font-weight: 700; cursor: pointer; }
+  .pb-step button:disabled { opacity: 0.4; cursor: default; }
+
+  /* ── Cruise ── */
+  .pb-sail { grid-template-columns: minmax(0, 1fr) 110px; }
+  .pb-mr { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 10px; align-items: center; min-height: 56px; border-top: 1px solid var(--c-border); }
+  .pb-mr:first-child { border-top: 0; }
+  .pb-mr-lab { font-weight: 700; }
+  .pb-mr.is-total { font-weight: 800; }
+  .pb-mr.is-total b { text-align: right; font-size: 18px; }
+}

@@ -100,14 +100,14 @@ function updateSummaryCollapse() {
 // ── Tabs ──────────────────────────────────────────────────────────────────────
 const phoneMode = () => window.matchMedia(PHONE_QUERY).matches;
 
-// Plan: the agenda. Budget: the existing budget panel, full screen. Trips: the existing header/Sheets controls.
+// Plan: the agenda. Budget: the phone Budget screens (phone-budget.js). Trips: the existing header/Sheets controls.
 function setPhoneTab(tab) {
   document.body.dataset.phoneTab = tab;
   for (const btn of document.querySelectorAll('.phone-tab')) {
     if (btn.dataset.tab === tab) btn.setAttribute('aria-current', 'page');
     else btn.removeAttribute('aria-current');
   }
-  if (tab === 'budget') openBudgetPanel();
+  if (tab === 'budget') showPhoneBudget(); // js/budget/phone-budget.js
   else closeBudgetPanel();
   window.scrollTo(0, 0);
   updateSummaryCollapse();
@@ -183,13 +183,10 @@ function wirePhone() {
   for (const btn of document.querySelectorAll('.phone-tab')) btn.addEventListener('click', () => setPhoneTab(btn.dataset.tab));
   phoneEl('.ps-trip')?.addEventListener('click', () => openTripSettings()); // js/planner/phone-settings.js
   window.addEventListener('scroll', updateSummaryCollapse, { passive: true });
-  // The Budget screen is the budget panel: its close button and Escape return to Plan.
+  // The old budget panel's close button still returns to Plan; Escape on the Budget tab is handled by phone-budget.js.
   document.getElementById('budget-toggle-btn').addEventListener('click', () => { if (phoneMode()) setPhoneTab('plan'); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && phoneMode() && document.body.dataset.phoneTab === 'budget') setPhoneTab('plan'); });
   // Crossing the breakpoint: rebuild both layouts from the pick maps, so neither shows picks made in the other.
   window.matchMedia(PHONE_QUERY).addEventListener('change', () => { if (lastPlannerData) renderPlanner(lastPlannerData); });
-  // The flight times (budget panel) show on the first and last day. The listener sits on document so it runs after budget-events.js has stored the value.
-  document.addEventListener('change', e => { if ((e.target.id === 'b-arrive' || e.target.id === 'b-depart') && lastPlannerData) renderPlanner(lastPlannerData); });
   renderPhoneAgenda();
 }
 

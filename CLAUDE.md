@@ -32,7 +32,9 @@ Read before changing that area.
 | `js/budget/budget-costs.js` | Pure cost arithmetic (`computeCosts`, one function per cost line, hotel/dining helpers), Node-testable |
 | `js/budget/budget.js` | Hotel/dining rows, `recalcTotals` (writes `computeCosts`'s result into the cost bar) |
 | `js/planner/calendar.js` | `renderPlanner`, `load`, park/Premier/cruise toggles |
-| `js/budget/budget-events.js` | Budget panel and all budget input listeners |
+| `js/budget/budget-events.js` | Budget panel and its input listeners (they call the shared setters) |
+| `js/budget/budget-setters.js` | Shared budget setters (old panel + phone Budget editors write through these) |
+| `js/budget/phone-budget-model.js`, `phone-budget-render.js`, `phone-budget.js` | Phone Budget tab: model, HTML strings, DOM side (`docs/dev/redesign.md`) |
 | `js/app/app-state.js` | `getAppState` / `blankAppState` / `applyAppState` (a table of one small apply function per state section) |
 | `js/app/app-init.js` | Initial dates and first render |
 | `js/planner/api.js` | Disney API fetches + special-events JSON (raw.githubusercontent `data` branch) |
@@ -60,7 +62,7 @@ Read before changing that area.
 
 ## Gotchas
 
-- The `js/app/`, `js/budget/` and `js/planner/calendar.js` files are classic scripts sharing globals, loaded in the order listed in `index.html` (constants, core, budget-costs, budget, feedback-model, calendar, agenda-model, phone-render, settings-model, phone-load, phone, desk-model, desk-render, desk, budget-events, app-state, app-init; theme, settings-controller, phone-settings, desk-settings and phone-unsaved load later). Their top-level statements run at load in that order; a new top-level statement must only use names from files before it (or from `api.js`). Cross-file names are declared per file in `eslint.config.mjs`.
+- The `js/app/`, `js/budget/` and `js/planner/calendar.js` files are classic scripts sharing globals, loaded in the order listed in `index.html` (constants, core, budget-costs, budget, feedback-model, calendar, agenda-model, phone-render, settings-model, phone-load, phone, desk-model, desk-render, desk, phone-budget-model, phone-budget-render, phone-budget, budget-setters, budget-events, app-state, app-init; theme, settings-controller, phone-settings, desk-settings and phone-unsaved load later). Their top-level statements run at load in that order; a new top-level statement must only use names from files before it (or from `api.js`). Cross-file names are declared per file in `eslint.config.mjs`.
 - The app fetches `events-data.json` from the `data` branch on raw.githubusercontent.com — local scraper output is NOT picked up until the workflow (or a manual push) updates that branch.
 - Tests: `npm test` (Node tests for the pure `*-model.js` / `*-render.js` / `planner-data.js` / `budget-costs.js` / `trip-sort.js` files + Python unittests for the scraper); the scrape and deploy workflows run them. Front-end changes: open `index.html` and check the browser console; the `blank-trip`, `state-roundtrip`, `sheets:load-missing-keys` and `stale-load` screenshot states assert behaviour (`docs/dev/screenshot-harness.md`). Scraper changes: also run it against the live page and diff the JSON (macOS python.org builds can fail SSL verification locally — fetch via curl and patch `fetch_html`).
 - The scraper takes each section's year from the page text (`section_year`), not from today's date; it exits non-zero if fewer than `MIN_EVENTS` events are found, so the workflow fails (and the `data` branch keeps the last good file) when the page layout changes.

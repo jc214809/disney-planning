@@ -193,18 +193,23 @@ function renderDining() {
   list.innerHTML = budget.dining.map(res => diningRowHtml(res, tripStart, tripEnd)).join('');
 }
 
-function addDining() {
-  budget.dining.push({
+// A blank reservation (dinner for the whole party); the caller adds it to budget.dining.
+function newDiningReservation(date) {
+  return {
     id: nextDiningId++,
     restaurantId: null,
     _nameInput: '',
-    date: toDateTimeInputValue(document.getElementById('start-date').value || '', '18:00'),
+    date,
     meal: 'Dinner',
     adults: budget.travelers,
     children: 0,
     costPerPerson: 0,
     childCostPerPerson: 0,
-  });
+  };
+}
+
+function addDining() {
+  budget.dining.push(newDiningReservation(toDateTimeInputValue(document.getElementById('start-date').value || '', '18:00')));
   renderDining();
   recalcTotals();
   if (typeof markDirty === 'function') markDirty();
@@ -268,5 +273,6 @@ function recalcTotals() {
   renderCostBar(costs);
   renderTicketNote(budget.travelers, days);
   renderPhoneSummary(costs);
+  renderPhoneBudget(costs);
   renderDeskBudget(costs);
 }

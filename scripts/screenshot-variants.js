@@ -24,6 +24,9 @@ const DUMP_VARIANTS = [
   'loading@phone', 'error@phone', 'error:retry@phone', 'error:last-seen@phone', 'events:error@phone', 'events:retry@phone',
   'sheets:save-failed@phone', 'sheets:save-retry@phone', 'sheets:unsaved-sheet@phone', 'sheets:unsaved-save@phone', 'sheets:unsaved-discard@phone',
   'sheets:unsaved-stay@phone', 'sheets:unsaved-save-fails@phone',
+  'pb:overview@phone', 'pb:hotels@phone', 'pb:tickets@phone', 'pb:flights@phone', 'pb:ll@phone', 'pb:dining@phone', 'pb:transport@phone', 'pb:transport-other@phone',
+  'pb:cruise@phone', 'pb:dining-edit@phone', 'pb:dining-add@phone', 'pb:nav@phone', 'pb:edit-hotels@phone', 'pb:edit-dining@phone', 'pb:edit-flights@phone',
+  'pb:edit-tickets@phone', 'pb:edit-transport@phone', 'pb:edit-cruise@phone', 'pb:edit-ll@phone', 'pb:overview@phone#main-street', 'pb:overview@phone#park-day',
   'flights@phone', 'compare@phone', 'compare:pick@phone', 'compare:keys@phone', 'compare:last-seen@phone', 'compare@phone#main-street', 'desk:compare#main-street',
 ];
 
