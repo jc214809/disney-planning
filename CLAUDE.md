@@ -59,6 +59,7 @@ Read before changing that area.
 | `pyproject.toml`, `eslint.config.mjs` | Ruff and ESLint config (tool settings only) |
 | `tests/stylesheets.test.js` | Every tracked `css/*.css` is linked exactly once in `index.html`; every linked stylesheet exists |
 | `tests/file-length.test.js` | 600-line source-file cap (the allowlist is empty) |
+| `manifest.webmanifest`, `scripts/build-app-icons.js`, `tests/app-icon.test.js` | Home-screen name and icon: the head tags in `index.html`; the PNGs in `icons/` are rendered from `icons/icon-512.svg` by the script (rerun it after changing the SVG) |
 | `scripts/screenshot*.js`, `scripts/phone-common.js` | Playwright UI-state screenshots and `--dump` (`docs/dev/screenshot-harness.md`) |
 | `.github/workflows/checks.yml` | CI: `npm ci`, `npm test`, `npm run lint` on PRs and pushes to `main` |
 | `docs/CODE-HEALTH-PLAN.md` | The lint/structure plan, baseline and phase 2 work list |
