@@ -93,6 +93,7 @@
   button.ph-prow { cursor: pointer; }
   button.ph-prow:focus-visible { outline: 2px solid var(--c-primary); outline-offset: -2px; }
 
+  .ph-icon { width: 20px; height: 20px; flex: none; object-fit: contain; }
   .ph-dot { width: 10px; height: 10px; border-radius: 5px; flex: none; background: var(--c-primary); }
   [data-park="epcot"] .ph-dot { background: var(--c-good); }
   [data-park="hs"] .ph-dot { background: var(--c-accent); }

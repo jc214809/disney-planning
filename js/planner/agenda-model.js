@@ -7,6 +7,7 @@
 
 const AGENDA_PARKS = ['Magic Kingdom', 'EPCOT', 'Hollywood Studios', 'Animal Kingdom'];
 const AGENDA_PARK_SLUGS = { 'Magic Kingdom': 'mk', EPCOT: 'epcot', 'Hollywood Studios': 'hs', 'Animal Kingdom': 'ak' };
+const AGENDA_PARK_ICONS = { mk: 'icons/magic-kingdom.svg', epcot: 'icons/epcot.svg', hs: 'icons/hollywood-studios.svg', ak: 'icons/animal-kingdom.svg' };
 const AGENDA_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const AGENDA_WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -138,7 +139,7 @@ function buildPark(name, rec, date, events, ctx) {
   const multi = mp ? { key: mpKey, park: name, date, price: mp.price, available: mp.available, included: ctx.included.get(mpKey) ?? false } : null;
   const premier = premierItems(rec, name, date, ctx);
   return {
-    name, slug: AGENDA_PARK_SLUGS[name], hours: `${ctx.fmtTime(open)} – ${ctx.fmtTime(rec.closeTime)}`,
+    name, slug: AGENDA_PARK_SLUGS[name], icon: AGENDA_PARK_ICONS[AGENDA_PARK_SLUGS[name]], hours: `${ctx.fmtTime(open)} – ${ctx.fmtTime(rec.closeTime)}`,
     notes: parkNotes(rec, events, ctx), singles, multi, premier,
     chip: pickChip(multi, singles, premier), hasLl: singles.length > 0 || multi !== null || premier.length > 0,
     picks: Boolean(pickChip(multi, singles, premier)),

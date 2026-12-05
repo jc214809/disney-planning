@@ -106,7 +106,7 @@ function dkParkPanelHtml(park, chips, travelers, hints = {}) {
   const body = park.singles.map(s => dkSingleHtml(s, travelers, hints[s.name])).join('');
   const premier = park.premier.map(pp => dkPremierRow(pp, travelers)).join('') + (park.warning ? `<p class="dk-warn" role="status">${dkEsc(park.warning)}</p>` : '');
   return `<section class="dk-park${park.picks ? ' has-picks' : ''}" data-park="${park.slug}" aria-label="${dkEsc(park.name)}">`
-    + `<div class="dk-park-head"><h3 class="dk-park-name"><span class="dk-dot" aria-hidden="true"></span>${dkEsc(park.name)}</h3>${dkHoursHtml(park.hours)}</div>`
+    + `<div class="dk-park-head"><h3 class="dk-park-name">${park.icon ? `<img class="dk-icon" src="${dkEsc(park.icon)}" alt="">` : '<span class="dk-dot" aria-hidden="true"></span>'}${dkEsc(park.name)}</h3>${dkHoursHtml(park.hours)}</div>`
     + `<div class="dk-events">${chips.length ? chips.map(dkChipHtml).join('') : '<span class="dk-no-events">No events</span>'}</div>`
     + `<div class="dk-park-body"><hr>${body || '<p class="dk-none">No Lightning Lane prices yet.</p>'}`
     + `${premier}${park.multi ? dkMultiHtml(park.multi, travelers) : ''}</div></section>`;
