@@ -41,6 +41,18 @@ test('rowsToState round-trips stateToRows for state whose strings are not JSON',
   assert.deepEqual(m.rowsToState(m.stateToRows(state)), state);
 });
 
+test('sheetRange quotes the name and doubles apostrophes', () => {
+  assert.equal(m.sheetRange('Trip A', 'A1'), "'Trip A'!A1");
+  assert.equal(m.sheetRange("Foster's Birthday", 'A1:B1000'), "'Foster''s Birthday'!A1:B1000");
+  assert.equal(m.sheetRange("It's Foster's", 'A1'), "'It''s Foster''s'!A1");
+  assert.equal(m.sheetRange("'", 'A1'), "''''!A1");
+  assert.equal(m.sheetRange('Gretchen\u2019s Birthday', 'A1'), "'Gretchen\u2019s Birthday'!A1"); // a curly apostrophe is left alone
+});
+
+test('staleRowsRange escapes apostrophes in the tab name', () => {
+  assert.equal(m.staleRowsRange("Foster's Birthday", 2), "'Foster''s Birthday'!A3:B1000");
+});
+
 test('staleRowsRange starts just below the written rows', () => {
   assert.equal(m.staleRowsRange('Trip A', 12), "'Trip A'!A13:B1000");
 });

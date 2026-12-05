@@ -57,7 +57,7 @@ function showUnsavedBanner(onSave, onDiscard) {
 async function writeStateRows(rows) {
   await gapi.client.sheets.spreadsheets.values.update({
     spreadsheetId: currentSpreadsheetId,
-    range: `'${currentSheetName}'!A1`,
+    range: sheetRange(currentSheetName, 'A1'),
     valueInputOption: 'RAW',
     resource: { values: rows },
   });
@@ -147,7 +147,7 @@ async function loadFromSheet() {
     await ensureToken();
     const res = await gapi.client.sheets.spreadsheets.values.get({
       spreadsheetId: currentSpreadsheetId,
-      range: `'${currentSheetName}'!A1:B1000`,
+      range: sheetRange(currentSheetName, 'A1:B1000'),
     });
     const rows = res.result.values || [];
     if (rows.length < 2) {

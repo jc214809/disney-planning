@@ -24,7 +24,7 @@ const feedbackGlobals = { createScheduleCache: 'readonly', resolveSchedule: 'rea
 const deskGlobals = { renderDesktop: 'readonly', renderDeskBudget: 'readonly' };
 const sheetsGlobals = { markDirty: 'readonly', refreshSheetsTabName: 'readonly' };
 const sheetsModelGlobals = {
-  stateToRows: 'readonly', rowsToState: 'readonly', staleRowsRange: 'readonly',
+  stateToRows: 'readonly', rowsToState: 'readonly', staleRowsRange: 'readonly', sheetRange: 'readonly',
   starterState: 'readonly', sheetsErrorMessage: 'readonly', migrateState: 'readonly',
 };
 const tripSortGlobals = {

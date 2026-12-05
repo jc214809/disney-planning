@@ -138,7 +138,7 @@ async function loadTripStartDates(names) {
   try {
     const res = await gapi.client.sheets.spreadsheets.values.batchGet({
       spreadsheetId: currentSpreadsheetId,
-      ranges: names.map(n => `'${n.replace(/'/g, "''")}'!A1:B${START_DATE_ROWS}`),
+      ranges: names.map(n => sheetRange(n, `A1:B${START_DATE_ROWS}`)),
     });
     (res.result.valueRanges || []).forEach((vr, idx) => {
       const iso = startDateFromRows(vr.values);
