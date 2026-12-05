@@ -12,12 +12,13 @@
   --c-on-primary: #ffffff;
   --c-accent: #b83268;
   --c-accent-soft: #fbe6ee;
-  --c-good: #2f7d4f;
+  --c-good: #276d45;
   --c-good-soft: #e3f3ea;
   --c-head: #1e3a6e;
   --c-head-ink: #ffffff;
   --c-sel: #fdf3d7;
   --c-countdown: #f2c14e;
+  --c-head-btn: color-mix(in srgb, var(--c-head-ink) 12%, transparent);
 }
 
 [data-theme="main-street"] {
@@ -37,6 +38,7 @@
   --c-head-ink: #fff8ec;
   --c-sel: #fbe3e1;
   --c-countdown: #f6d58e;
+  --c-head-btn: color-mix(in srgb, var(--c-head-ink) 12%, transparent);
 }
 
 [data-theme="park-day"] {
@@ -50,11 +52,13 @@
   --c-on-primary: #ffffff;
   --c-accent: #b4235a;
   --c-accent-soft: #fbe7ef;
-  --c-good: #2f7d32;
+  --c-good: #2a702d;
   --c-good-soft: #e6f4e6;
   --c-head: #0f3d3e;
   --c-head-ink: #ffffff;
   --c-sel: #e3f1f1;
-  /* Not in the Park Day palette: the design canvas's own fallback colour for light themes. */
+  /* The owner chose this countdown colour (the Park Day palette had none). */
   --c-countdown: #fbd38d;
+  /* Solid, not see-through, on the desktop header buttons. */
+  --c-head-btn: #1a5354;
 }

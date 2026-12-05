@@ -14,7 +14,7 @@ function parseThemes() {
   const out = {};
   for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
     const key = selector.match(/\[data-theme="([^"]+)"\]/)[1];
-    out[key] = Object.fromEntries([...body.matchAll(/--c-([a-z-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)].map((m) => [m[1], m[2]]));
+    out[key] = Object.fromEntries([...body.matchAll(/--c-([a-z-]+):\s*([^;]+?)\s*;/g)].map((m) => [m[1], m[2]]));
   }
   return out;
 }
@@ -40,10 +40,7 @@ const PAIRS = [
 ];
 
 // Known failures, reported to the owner rather than changing palette values: "<theme> <fg>/<bg>" -> reason.
-const EXCEPTIONS = {
-  'castle good/good-soft': 'green text on its soft tint is just under 4.5:1 (4.39); owner to decide whether to darken --c-good',
-  'park-day good/good-soft': 'green text on its soft tint is just under 4.5:1 (4.499); owner to decide whether to darken --c-good',
-};
+const EXCEPTIONS = {};
 
 const themes = parseThemes();
 
@@ -54,8 +51,13 @@ test('css/theme.css defines castle, main-street and park-day', () => {
 test('every theme defines the same roles', () => {
   const roles = (t) => Object.keys(themes[t]).sort();
   const castle = roles('castle');
-  assert.equal(castle.length, 16);
+  assert.equal(castle.length, 17);
   for (const t of Object.keys(themes)) assert.deepEqual(roles(t), castle, `${t} roles differ from castle`);
+});
+
+test('park-day head-ink on its solid head-btn meets 4.5:1', () => {
+  const r = themes['park-day'];
+  assert.ok(contrast(r['head-ink'], r['head-btn']) >= 4.5);
 });
 
 test('the default theme is castle and is also the :root block', () => {
@@ -67,6 +69,7 @@ for (const [name, roles] of Object.entries(themes)) {
   for (const [fg, bg, min] of PAIRS) {
     const id = `${name} ${fg}/${bg}`;
     test(`contrast ${id} >= ${min}`, (t) => {
+      if (!/^#[0-9a-f]{6}$/i.test(roles[fg]) || !/^#[0-9a-f]{6}$/i.test(roles[bg])) return t.skip('non-hex colour');
       const ratio = contrast(roles[fg], roles[bg]);
       if (id in EXCEPTIONS) {
         t.diagnostic(`known exception: ${EXCEPTIONS[id]} (ratio ${ratio.toFixed(2)})`);

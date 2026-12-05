@@ -16,12 +16,16 @@
   header #trip-name-edit-btn, header #trip-delete-btn { color: color-mix(in srgb, var(--c-head-ink) 70%, transparent); }
   /* The legacy header buttons sit on the theme's header colour: same look as the top bar's buttons. */
   header .budget-toggle-btn, header #google-auth-btn, header #header-trip-select {
-    background-color: color-mix(in srgb, var(--c-head-ink) 12%, transparent);
+    background-color: var(--c-head-btn);
     border: 1px solid color-mix(in srgb, var(--c-head-ink) 24%, transparent);
     color: var(--c-head-ink);
   }
   header .budget-toggle-btn:disabled { opacity: 0.55; cursor: default; }
   header .budget-toggle-btn:not(:disabled):hover { background-color: color-mix(in srgb, var(--c-head-ink) 22%, transparent); color: var(--c-head-ink); }
+  /* Park Day: the buttons are solid, so the border is the same solid colour. */
+  [data-theme="park-day"] header .budget-toggle-btn, [data-theme="park-day"] header #google-auth-btn, [data-theme="park-day"] header #header-trip-select,
+  [data-theme="park-day"] .dk-hb { border-color: var(--c-head-btn); }
+  [data-theme="park-day"] header .budget-toggle-btn:not(:disabled):hover { background-color: color-mix(in srgb, var(--c-head-ink) 14%, var(--c-head-btn)); }
 
   /* The grid, its dates/park controls and the cost bar are replaced by the new view. They stay in the page (hidden) because the
      phone layout, the budget panel and the harness read their controls; dates, parks, Premier and Cruise are in the settings panel. */
@@ -70,7 +74,7 @@
     padding: 0 14px;
     border: 1px solid color-mix(in srgb, var(--c-head-ink) 24%, transparent);
     border-radius: 12px;
-    background: color-mix(in srgb, var(--c-head-ink) 12%, transparent);
+    background: var(--c-head-btn);
     color: var(--c-head-ink);
     font: inherit;
     font-size: 14px;
