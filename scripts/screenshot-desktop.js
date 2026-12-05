@@ -124,6 +124,26 @@ async function alignCheck(page) {
   return out;
 }
 
+// Park hours beside the name: in each park column, does the visible hours text sit on the park name's first line, and which form shows?
+// (The 13px hours baseline-align with the 17px name, so their offsetTop differs by a pixel or two: "same line" means the hours' top is within the
+// name's first line.) Resizes the viewport and restores it.
+async function hoursCheck(page, width) {
+  const size = page.viewportSize();
+  await page.setViewportSize({ width, height: size.height });
+  await page.waitForTimeout(150);
+  const r = await page.evaluate(() => [...document.querySelectorAll('.dk-park')].map(p => {
+    const name = p.querySelector('.dk-park-name').getBoundingClientRect();
+    const short = p.querySelector('.dk-hours-short');
+    const shown = short && getComputedStyle(short).display !== 'none' ? short : p.querySelector('.dk-hours-full');
+    const h = shown?.getBoundingClientRect();
+    const line = parseFloat(getComputedStyle(p.querySelector('.dk-park-name')).lineHeight) || 22;
+    return { park: p.dataset.park, sameLine: !!h && h.top >= name.top - 1 && h.top < name.top + line, form: shown?.className.replace('dk-hours-', ''), text: shown?.textContent,
+      column: p.querySelector('.dk-park-head').clientWidth };
+  }));
+  await page.setViewportSize(size);
+  return r;
+}
+
 async function dayCheck(page) {
   await page.click('.dk-card[data-date="2026-12-24"]');
   const viaCard = await deskSnapshot(page);
@@ -266,10 +286,14 @@ function deskStates({ applyTripFixture }) {
     async 'desk:day'(page) {
       await loadDeskTrip(page, applyTripFixture);
       const r = await dayCheck(page);
+      const narrow = await hoursCheck(page, 1280);
+      const wide = await hoursCheck(page, 1920);
       report('selecting a day updates the detail', [
         ['card click selects Dec 24 only', r.viaCard.cards.filter(([, p]) => p === 'true').map(([d]) => d).join() === '2026-12-24' && r.viaCard.heading === 'Thursday, Dec 24'],
         ['focus stays on the clicked card', r.viaCard.focus === '2026-12-24'], ['Next day goes to Dec 25 and keeps focus on the button', r.viaNext.heading === 'Friday, Dec 25' && r.viaNext.focus === '1'],
         ['Previous day stops at the first day', r.atStart.prevDisabled === true && r.atStart.heading === 'Tuesday, Dec 22'],
+        ['1280px: all four park hours share the name\'s line and show the short form', narrow.length === 4 && narrow.every(p => p.sameLine && p.form === 'short' && p.text === '9a–9p')],
+        ['1920px: all four show the full form on the name\'s line', wide.length === 4 && wide.every(p => p.sameLine && p.form === 'full' && p.text === '9:00 AM – 9:00 PM')],
       ]);
     },
     async 'desk:week'(page) {

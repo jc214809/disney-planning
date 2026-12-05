@@ -209,13 +209,23 @@
   }
 
   .dk-park.has-picks { border: 2px solid var(--c-primary); padding: 15px; }
-  .dk-park-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
+  .dk-park-head { container: dkpark / inline-size; /* the hours form follows the head's width (see .dk-hours-short); not on .dk-park, which would break its subgrid */ display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
   .dk-park-name { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; font-weight: 800; }
   .dk-dot { width: 12px; height: 12px; border-radius: 6px; background: var(--c-primary); flex: none; }
   .dk-park[data-park="epcot"] .dk-dot { background: var(--c-good); }
   .dk-park[data-park="hs"] .dk-dot { background: var(--c-accent); }
   .dk-park[data-park="ak"] .dk-dot { background: var(--c-head); }
   .dk-hours { font-size: 13px; font-weight: 600; color: var(--c-muted); white-space: nowrap; }
+  /* The park column picks the hours form: full beside the name, then short ("9a-9p") before the hours would wrap under it, with the name allowed to
+     take two lines; below the last width the head wraps as before. Widths are the head's width, measured with the longest name
+     (Disney's Hollywood Studios): the full form needs about 320px. */
+  .dk-hours-short { display: none; }
+  @container dkpark (max-width: 320px) {
+    .dk-hours-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* visually hidden, still read aloud */
+    .dk-hours-short { display: inline; }
+    .dk-park-name { flex: 1 1 0; min-width: 0; } /* zero basis: the name shrinks onto two lines before the hours wrap under it */
+  }
+  @container dkpark (max-width: 150px) { .dk-park-name { flex: 0 1 auto; } }
   .dk-events { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
   .dk-no-events { font-size: 12px; color: var(--c-muted); opacity: 0.8; }
   .dk-park-body { display: flex; flex-direction: column; gap: 12px; }
