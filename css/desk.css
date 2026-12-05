@@ -194,10 +194,14 @@
   .dk-day-chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .dk-parks { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
 
+  /* Each park spans three rows of .dk-parks (header, events, body) and lines its own rows up with them (subgrid), so the events row is as
+     tall as the busiest park's and the ride rows and Multi Pass start at the same height in every park. */
   .dk-park {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr); /* without this the single column grows to the widest chip and runs past the card's padding */
+    row-gap: 12px;
     padding: 16px;
     border: 1px solid var(--c-border);
     border-radius: 18px;
@@ -212,6 +216,9 @@
   .dk-park[data-park="hs"] .dk-dot { background: var(--c-accent); }
   .dk-park[data-park="ak"] .dk-dot { background: var(--c-head); }
   .dk-hours { font-size: 13px; font-weight: 600; color: var(--c-muted); white-space: nowrap; }
+  .dk-events { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .dk-no-events { font-size: 12px; color: var(--c-muted); opacity: 0.8; }
+  .dk-park-body { display: flex; flex-direction: column; gap: 12px; }
   .dk-park hr { width: 100%; height: 1px; margin: 0; border: 0; background: var(--c-border); }
   .dk-none { margin: 0; font-size: 13px; color: var(--c-muted); }
 
