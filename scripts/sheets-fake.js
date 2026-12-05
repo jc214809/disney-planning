@@ -141,6 +141,8 @@ async function loadV3Transport(page) {
 const TRIP_FOSTER = "Foster's Birthday";
 const TRIP_CURLY = 'Gretchen\u2019s Birthday'; // a curly apostrophe (phone smart punctuation) is not a quote: left alone
 const FOSTER_TABS = [...TABS, { title: TRIP_CURLY, rows: rowsFor({ startDate: '2027-09-01', endDate: '2027-09-03', travelers: 2 }) }, { title: TRIP_FOSTER, rows: rowsFor({ startDate: '2027-08-01', endDate: '2027-08-05', travelers: 2, flights: 111 }) }];
+const TRIP_MARKUP = "Fred's <b>Trip</b> & Co"; // user text with markup characters must show literally
+const MARKUP_TABS = [...TABS, { title: TRIP_MARKUP, rows: rowsFor({ startDate: '2027-10-01', endDate: '2027-10-03', travelers: 2 }) }];
 const fosterRows = (page) => page.evaluate((t) => window.__fake.snapshot().spreadsheet.find((s) => s.title === t)?.rows, TRIP_FOSTER);
 const statusText = (page) => page.evaluate(() => document.getElementById('sheets-status')?.textContent || '');
 
@@ -179,6 +181,48 @@ async function apostropheRename(page) {
   reportApostrophe('renaming a trip to a name with an apostrophe', [
     ['the tab has the new name', titles.includes("Foster's Party") && !titles.includes(TRIP_FOSTER)], ['status says renamed', status.includes('renamed')], ['it is the open trip', current === "Foster's Party"],
   ], { status });
+}
+
+// ── A failed trip switch must not leave the app pointing at the tab it could not load (data-loss regression) ──
+const tabRows = (page, title) => page.evaluate((t) => window.__fake.snapshot().spreadsheet.find((s) => s.title === t)?.rows, title);
+const updateCount = (page) => page.evaluate(() => window.__fake.snapshot().calls.filter((c) => c.method === 'sheets.values.update').length);
+const openTripNow = (page) => page.evaluate(() => ({
+  current: currentSheetName, loaded: typeof loadedSheetName === 'undefined' ? undefined : loadedSheetName, dirty: stateDirty, stored: localStorage.getItem('sheets_tab_name'), select: document.getElementById('header-trip-select').value,
+}));
+
+// Opens the default trip A, edits it (unsaved), tries to open B with the load failing (Discard), then Saves.
+async function switchLoadFailsThenSave(page) {
+  const a = (await openTripNow(page)).current;
+  const aBefore = JSON.stringify(await tabRows(page, a));
+  const bBefore = JSON.stringify(await tabRows(page, TRIP_MARCH));
+  await page.evaluate(() => { applyAppState({ startDate: '2027-01-10', endDate: '2027-01-12', travelers: 5 }); markDirty(); });
+  await fail(page, 'sheets.values.get');
+  await selectTrip(page, TRIP_MARCH);
+  if (await page.locator('.unsaved-btn-discard:visible').count()) { await tap(page, '.unsaved-btn-discard'); await settle(page); }
+  const after = await openTripNow(page);
+  const status = await statusText(page);
+  const data = await page.evaluate(() => getAppState());
+  await page.evaluate(() => saveToSheet());
+  await settle(page);
+  const aRows = JSON.stringify(await tabRows(page, a));
+  reportApostrophe('a failed switch keeps the app on the open trip', [
+    ['current trip is still A', after.current === a], ['the trip list shows A', after.select === a], ['remembered tab is A', after.stored === a],
+    ['A stays dirty', after.dirty === true], ['load error shown', status.startsWith('Load failed')], ['A data intact on screen', data.startDate === '2027-01-10' && data.travelers === 5],
+    ['Save wrote A', aRows !== aBefore && aRows.includes('2027-01-10')], ['Save left B alone', JSON.stringify(await tabRows(page, TRIP_MARCH)) === bBefore],
+  ], { a, after, status });
+}
+
+// Forces the mismatch (current = B without a load): Save must refuse, and nothing is written.
+async function saveMismatchRefused(page) {
+  const writesBefore = await updateCount(page);
+  const bBefore = JSON.stringify(await tabRows(page, TRIP_MARCH));
+  await page.evaluate((b) => { currentSheetName = b; markDirty(); }, TRIP_MARCH);
+  const saved = await page.evaluate(() => saveToSheet());
+  const status = await statusText(page);
+  reportApostrophe('Save refuses when the screen is not the open tab', [
+    ['save returned false', saved === false], ['no values.update call', (await updateCount(page)) === writesBefore],
+    ['B untouched', JSON.stringify(await tabRows(page, TRIP_MARCH)) === bBefore], ['error status says not saved', status.startsWith('Not saved')],
+  ], { saved, status });
 }
 
 // A small valid image (an orange disc), so the avatar photo really loads in the harness.
@@ -253,6 +297,19 @@ async function openNewTrip(page) {
   await stepTo(page, 'ages10plus', 4);
   await stepTo(page, 'ages3to9', 1);
 }
+// The unsaved banner names the open trip: its markup characters show as text and make no element.
+async function markupBanner(page) {
+  await selectTrip(page, TRIP_MARKUP);
+  await page.evaluate(() => markDirty());
+  await selectTrip(page, TRIP_MARCH);
+  const banner = await page.evaluate(() => {
+    const msg = document.querySelector('.unsaved-banner-msg');
+    return { text: msg?.textContent || '', bold: msg?.querySelectorAll('b').length ?? -1 };
+  });
+  reportApostrophe('unsaved banner for a trip named with markup', [
+    ['shows the literal name', banner.text === `You have unsaved changes to ${TRIP_MARKUP}.`], ['contains no <b> element', banner.bold === 0],
+  ], banner);
+}
 async function dirtyThenSwitch(page) {
   await signIn(page);
   await page.evaluate(() => markDirty());
@@ -294,7 +351,18 @@ const SHEETS_STATES = {
   'sheets:load-v2-guests': signedIn({ tabs: V2_TABS, localStorage: { sheets_tab_name: TRIP_V2_MEARS } }, loadV2Guests),
   'sheets:load-apostrophe': signedIn({ tabs: FOSTER_TABS }, apostropheLoad),
   'sheets:load-error': signedIn({}, async (page) => { await fail(page, 'sheets.values.get'); await selectTrip(page, TRIP_MARCH); }),
+  'sheets:switch-load-fails-save': signedIn({}, switchLoadFailsThenSave),
+  'sheets:save-mismatch-refused': signedIn({}, saveMismatchRefused),
+  'sheets:reconnect-tab-load-fails': sheets({ localStorage: RECONNECT, fail: ['sheets.values.get'] }, async (page) => {
+    const now = await openTripNow(page);
+    const rowsBefore = JSON.stringify(await tabRows(page, TRIP_MARCH));
+    const saved = await page.evaluate(() => saveToSheet());
+    reportApostrophe('a saved tab that fails to load on reconnect is not open or saveable', [
+      ['no current trip', now.current === null], ['save refused', saved === false], ['tab untouched', JSON.stringify(await tabRows(page, TRIP_MARCH)) === rowsBefore],
+    ], { now });
+  }),
   'sheets:switch-dirty': signedIn({}, async (page) => { await page.evaluate(() => markDirty()); await selectTrip(page, TRIP_MARCH); }),
+  'sheets:switch-dirty-markup': signedIn({ tabs: MARKUP_TABS, localStorage: { sheets_tab_name: TRIP_MARKUP } }, markupBanner),
   'sheets:switch-dirty-save': sheets({}, async (page) => { await dirtyThenSwitch(page); await tap(page, '.unsaved-btn-save'); await settle(page); }),
   'sheets:switch-dirty-discard': sheets({}, async (page) => { await dirtyThenSwitch(page); await tap(page, '.unsaved-btn-discard'); await settle(page); }),
 

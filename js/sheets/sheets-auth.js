@@ -31,6 +31,7 @@ let gisReady             = false;
 let tokenClient          = null;
 let currentSpreadsheetId = null;
 let currentSheetName     = null;
+let loadedSheetName      = null;   // the tab whose data is on screen (set only after a successful load / create / rename); Save needs it to equal currentSheetName
 let signedIn             = false;
 let stateDirty           = false;
 let accountInfo          = null;   // Google userinfo of the signed-in account ({ email, name, picture }), when it could be read
@@ -130,6 +131,7 @@ function signOut() {
   accountInfo = null;
   currentSpreadsheetId = null;
   currentSheetName     = null;
+  loadedSheetName      = null;
   localStorage.removeItem('sheets_spreadsheet_id');
   localStorage.removeItem('sheets_tab_name');
   localStorage.removeItem('sheets_user_email');
