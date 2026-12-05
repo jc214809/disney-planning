@@ -15,7 +15,7 @@ let deskCosts = null;    // last computeCosts result, passed in by recalcTotals
 const deskEl = selector => document.querySelector(selector);
 
 // ── Top bar ───────────────────────────────────────────────────────────────────
-// The countdown beside the trip name: a big number with its label ("34 days to go"; "Day 2 of 7"; "Trip complete" once it is over).
+// The countdown beside the trip name: a big number beside a stack of its label and the trip dates ("34 days to go", "Dec 22 – 26"; "Day 2 of 7"; "Trip complete" once it is over).
 function renderDeskCount(el, start, end) {
   const c = countdownInfo(start, end, localDate(new Date()));
   el.replaceChildren();
@@ -23,8 +23,14 @@ function renderDeskCount(el, start, end) {
   const num = document.createElement('b');
   num.textContent = c.number;
   const label = document.createElement('span');
-  label.textContent = ` ${c.label}`;
-  el.append(num, label);
+  label.textContent = c.label;
+  const dates = document.createElement('span');
+  dates.className = 'dk-bar-dates';
+  dates.textContent = formatTripRange(start, end);
+  const stack = document.createElement('span');
+  stack.className = 'dk-bar-stack';
+  stack.append(label, dates);
+  el.append(num, stack);
 }
 
 function setDeskText(name, text) {
