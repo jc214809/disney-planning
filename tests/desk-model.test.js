@@ -110,7 +110,7 @@ test('budget lines carry the cost bar\'s numbers and a target in the budget pane
   assert.equal(lines.find(l => l.key === 'hotels').amount, costs.hotels);
   assert.equal(lines.find(l => l.key === 'll').amount, costs.llsp + costs.llmp);
   assert.equal(lines.reduce((sum, l) => sum + l.amount, 0), costs.total);
-  assert.equal(lines.find(l => l.key === 'tickets').sub, '$150 × 2 × 5 days');
+  assert.equal(lines.find(l => l.key === 'tickets').sub, '$150 × 2 guests × 5 park days');
   assert.equal(lines.find(l => l.key === 'flights').sub, '$420 × 2 seats');
   assert.equal(lines.find(l => l.key === 'transport').sub, 'Mears Connect');
   assert.equal(lines.find(l => l.key === 'dining').sub, '1 reservation');

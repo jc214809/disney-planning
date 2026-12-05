@@ -148,6 +148,8 @@ function signOut() {
       transport: 0,
       annualPass: false,
       ticketPerPersonPerDay: 0,
+      ticketChildPerDay: 0,
+      skippedParkDays: [],
       hotels: [],
       mears: { enabled: false, under3: 0, ages3to9: 0, ages10plus: 0, ways: 2 },
       cruise: { ship: '', sailDate: '', nights: 0, cabinCost: 0, portFees: 0, onboard: 0 },

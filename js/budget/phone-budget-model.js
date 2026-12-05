@@ -8,7 +8,7 @@
 // budget-costs.js is a classic script in the browser (its functions are globals) and a module under Node.
 const pbCosts = () => (typeof require === 'function'
   ? require('./budget-costs.js')
-  : { payingGuests, steppedGuests, llspCost, llmpCost, llppCost, splitLlKey, nightsBetween, overlappingHotelIds, hotelEffectiveRate, diningMealPrice, diningSubtotal });
+  : { payingGuests, steppedGuests, ticketsMath, llspCost, llmpCost, llppCost, splitLlKey, nightsBetween, overlappingHotelIds, hotelEffectiveRate, diningMealPrice, diningSubtotal });
 
 const pbMoney = n => `$${Math.round(n || 0).toLocaleString('en-US')}`;
 const pbPlural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -97,7 +97,21 @@ function pbHotelsMath(hotels) {
 
 function pbTicketsMath(b, days) {
   if (b.annualPass) return 'Annual Pass · $0 for this trip';
-  return `${pbMoney(b.ticketPerPersonPerDay)} × ${pbPlural(pbCosts().payingGuests(b), 'guest')} × ${pbPlural(days, 'day')}`;
+  return pbCosts().ticketsMath(b, days, pbMoney);
+}
+
+// ── Tickets: park days ────────────────────────────────────────────────────────
+/**
+ * One button per trip day for the Tickets editor: { days: [{ date, weekday, number, label, on }], text } where `text` is "4 of 5 trip days".
+ * `skipped` is the saved list of days that are not park days (dates outside start..end do not count).
+ */
+function pbParkDays(start, end, skipped) {
+  const off = new Set(skipped || []);
+  const days = pbDatesBetween(start, end).map(date => {
+    const u = pbUtc(date);
+    return { date, weekday: PB_WEEKDAYS[u.getUTCDay()].toUpperCase(), number: u.getUTCDate(), label: pbDayLabel(date), on: !off.has(date) };
+  });
+  return { days, text: `${days.filter(d => d.on).length} of ${pbPlural(days.length, 'trip day')}` };
 }
 
 function pbFlightsMath(b) {
@@ -118,7 +132,7 @@ function pbDiningMath(dining) {
 }
 
 /**
- * Title, amount and math for one editor. `costs` is computeCosts' result; `days` the trip length.
+ * Title, amount and math for one editor. `costs` is computeCosts' result; `days` the number of park days.
  * Returns { title, amount, math }.
  */
 function pbHeader(key, budget, costs, days) {
@@ -305,7 +319,7 @@ function pbGuestUses(b) {
 
 if (typeof module !== 'undefined') {
   module.exports = {
-    pbGuestsText, pbGuestRows, pbGuestUses,
+    pbParkDays, pbTicketsMath, pbGuestsText, pbGuestRows, pbGuestUses,
     pbMoney, pbPlural, pbDatesBetween, pbDayLabel, pbNightLabel, pbRuns, pbRunText, pbPickCount, pbOverviewRows, pbBarSegments, pbBarLabel,
     pbHeader, pbNightCoverage, pbLlGroups, pbTimeText, pbDiningDays, pbDiningSearch, pbMearsRows, PB_MEALS, PB_SEARCH_LIMIT,
   };

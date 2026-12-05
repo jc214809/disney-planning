@@ -95,11 +95,27 @@ function pbHotelsHtml(v) {
 }
 
 // ── Tickets and flights ───────────────────────────────────────────────────────
-/** v: { head, annualPass, price, days }. Park-day selection and the child price need new saved state, so they are not here yet. */
+function prParkDayHtml(d) {
+  return `<button type="button" class="pb-day" data-act="park-day" data-date="${prEsc(d.date)}" aria-pressed="${d.on}" aria-label="${prEsc(d.label)}">${prEsc(d.weekday)}<b>${d.number}</b></button>`;
+}
+
+// The park-day toggles: one button per trip day, pressed = a park day. `parkDays` is pbParkDays' result.
+function prParkDaysHtml(parkDays) {
+  const grid = parkDays.days.length ? `<div class="pb-days">${parkDays.days.map(prParkDayHtml).join('')}</div>` : '<p class="pb-hint">Pick the trip dates to choose park days.</p>';
+  return `<div class="pb-row-head"><span class="pb-lab">Park days</span><span class="pb-status" data-live="park-days">${prEsc(parkDays.text)}</span></div>${grid}`
+    + '<span class="pb-hint">Tap a day off for travel or pool days. Tickets are charged for the park days only.</span>';
+}
+
+/** v: { head, annualPass, price, childPrice, hasChildren, parkDays } (parkDays: pbParkDays' result). */
 function pbTicketsHtml(v) {
-  const days = `<p class="pb-hint">Every trip day counts as a park day (${v.days}).</p>`;
-  const price = prField('Price per guest per day', prMoneyIn(`data-field="ticket-price"${v.annualPass ? ' disabled' : ''}`, v.price, 'Price per guest per day'));
-  return prEditor('tickets', v.head, prSwitchRow('Annual Pass', 'Tickets cost $0 for this trip', 'data-field="annual-pass"', v.annualPass) + prCard(price + days));
+  const off = v.annualPass ? ' disabled' : '';
+  const adult = prField(v.hasChildren ? 'Price per adult per day · ages 10+' : 'Price per guest per day', prMoneyIn(`data-field="ticket-price"${off}`, v.price, 'Price per guest per day'));
+  const child = v.hasChildren
+    ? prField('Price per child per day · ages 3–9', prMoneyIn(`data-field="ticket-child-price"${off}`, v.childPrice, 'Price per child per day'))
+      + '<span class="pb-hint">Leave at $0 to charge children the adult price. Under 3 is free.</span>'
+    : '<span class="pb-hint">A child price (ages 3–9) appears here once Who\'s going has kids. Under 3 is free.</span>';
+  return prEditor('tickets', v.head, prSwitchRow('Annual Pass', 'Tickets cost $0 for this trip', 'data-field="annual-pass"', v.annualPass)
+    + prCard(prParkDaysHtml(v.parkDays)) + prCard(adult + child));
 }
 
 /** v: { head, mode, fare, travelers, arriveAt, departAt }. */

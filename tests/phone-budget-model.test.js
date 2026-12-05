@@ -61,13 +61,23 @@ test('Lightning Lane header and groups include Premier picks', () => {
   assert.equal(m.pbLlGroups(data, { riders: new Map(), included: new Map(), travelers: 2 }).days.length, 0);
 });
 
+test('pbParkDays: one button per trip day, off for the skipped ones, with the count; dates outside the trip are ignored', () => {
+  const p = m.pbParkDays('2026-12-22', '2026-12-25', ['2026-12-23', '2027-02-01']);
+  assert.deepEqual(p.days.map(d => [d.date, d.weekday, d.number, d.on]), [['2026-12-22', 'TUE', 22, true], ['2026-12-23', 'WED', 23, false], ['2026-12-24', 'THU', 24, true], ['2026-12-25', 'FRI', 25, true]]);
+  assert.equal(p.days[0].label, 'Tue, Dec 22');
+  assert.equal(p.text, '3 of 4 trip days');
+  assert.deepEqual(m.pbParkDays('', '', []), { days: [], text: '0 of 0 trip days' });
+  assert.equal(m.pbParkDays('2026-12-22', '2026-12-22', undefined).text, '1 of 1 trip day');
+});
+
 test('headers give the amount and the one-line math for each item', () => {
   const b = baseBudget({ hotels: [hotel(1, '2026-12-22', '2026-12-26', 390)], flights: 420, ticketPerPersonPerDay: 150 });
   const costs = { hotels: 1560, tickets: 1500, flights: 840, llsp: 36, llmp: 106, dining: 0, transport: 64, cruise: 0 };
   assert.deepEqual(m.pbHeader('hotels', b, costs, 5), { title: 'Hotels', amount: 1560, math: '4 nights × $390' });
-  assert.equal(m.pbHeader('tickets', b, costs, 5).math, '$150 × 2 guests × 5 days');
+  assert.equal(m.pbHeader('tickets', b, costs, 5).math, '$150 × 2 guests × 5 park days');
   const party = { ...b, guests: { ages10plus: 2, ages3to9: 1, under3: 1 }, travelers: 4 };
-  assert.equal(m.pbHeader('tickets', party, costs, 5).math, '$150 × 3 guests × 5 days', 'under 3 are free');
+  assert.equal(m.pbHeader('tickets', party, costs, 4).math, '$150 × 2 adults × 4 park days + $150 × 1 child × 4', 'under 3 are free; a child with no price of their own pays the adult price');
+  assert.equal(m.pbHeader('tickets', { ...party, ticketChildPerDay: 120 }, costs, 4).math, '$150 × 2 adults × 4 park days + $120 × 1 child × 4');
   assert.equal(m.pbHeader('flights', party, costs, 5).math, '$420 per person × 4 seats', 'under 3 still need a seat');
   assert.deepEqual(m.pbHeader('guests', party, costs, 5), { title: "Who's going", amount: null, math: 'Set once for the trip. Every cost below uses it.' });
   assert.equal(m.pbHeader('tickets', { ...b, annualPass: true }, costs, 5).math, 'Annual Pass · $0 for this trip');

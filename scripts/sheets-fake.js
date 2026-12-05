@@ -29,7 +29,7 @@ const TRIP_FULL = 'Full Trip';
 const TRIP_OLD = 'Old Trip';
 const FULL_STATE = {
   stateVersion: 3, startDate: '2030-01-01', endDate: '2030-01-05', travelers: 5, guests: { ages10plus: 2, ages3to9: 1, under3: 2 }, flights: 900, flightsMode: 'trip', arriveAt: '2030-01-01T10:00', departAt: '2030-01-05T18:00',
-  transport: 120, annualPass: true, ticketPerPersonPerDay: 150, activeParkFilters: ['EPCOT'],
+  transport: 120, annualPass: true, ticketPerPersonPerDay: 150, ticketChildPerDay: 100, skippedParkDays: ['2030-01-02'], activeParkFilters: ['EPCOT'],
   hotels: hotel('Yacht Club Resort', '2030-01-01', '2030-01-05'),
   mears: { enabled: true, under3: 2, ages3to9: 1, ages10plus: 2, ways: 1 },
   cruise: { enabled: true, ship: 'Wish', sailDate: '2030-01-05', nights: 4, cabinCost: 2000, portFees: 100, onboard: 50 },
@@ -42,6 +42,9 @@ const LOAD_MISSING_KEYS_TABS = [
   { title: TRIP_OLD, rows: rowsFor({ startDate: '2030-06-01', endDate: '2030-06-03', travelers: 2 }) },
 ];
 
+// The state the full tab saved, as loaded.
+const isFullTrip = s => s.hotels.length === 1 && s.travelers === 5 && s.guests.under3 === 2 && s.ticketChildPerDay === 100 && s.skippedParkDays.join() === '2030-01-02';
+
 // Opens the full trip, then the old one; every key the old tab lacks must show its blank default, not the full trip's value
 async function loadMissingKeys(page) {
   await selectTrip(page, TRIP_FULL);
@@ -52,7 +55,7 @@ async function loadMissingKeys(page) {
   // guests and the Mears ages (which mirror them) follow the old trip's travelers; the rest must be the blank defaults
   const leaked = Object.keys(blank).filter((k) => !['startDate', 'endDate', 'travelers', 'guests', 'mears'].includes(k) && JSON.stringify(state[k]) !== JSON.stringify(blank[k]));
   if (state.mears.enabled || state.mears.ways !== blank.mears.ways) leaked.push('mears');
-  const loadedFull = before.hotels.length === 1 && before.travelers === 5 && before.guests.under3 === 2;
+  const loadedFull = isFullTrip(before);
   const loadedOld = state.startDate === '2030-06-01' && state.travelers === 2 && JSON.stringify(state.guests) === JSON.stringify({ ages10plus: 2, ages3to9: 0, under3: 0 });
   console.log(JSON.stringify({ loadedFull, loadedOld, leaked }));
   if (!loadedFull || !loadedOld || leaked.length) { console.error('FAIL: a saved tab missing keys kept the previous trip\'s values'); process.exitCode = 1; }

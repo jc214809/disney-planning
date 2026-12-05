@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   nightsBetween, overlappingHotelIds, hotelEffectiveRate, hotelsCost, diningMealPrice, diningSubtotal, diningCost,
+  isoDatesBetween, parkDayCount, toggledParkDays, ticketsMath,
   flightsCost, ticketsCost, cruiseCost, splitLlKey, llspCost, llmpCost, llppCost, computeCosts,
   guestTotal, normalizeGuests, guestsFromTravelers, payingGuests, steppedGuests, GUESTS_MAX,
 } = require('../js/budget/budget-costs.js');
@@ -55,6 +56,49 @@ test('diningSubtotal falls back from adults to the legacy partySize to 1', () =>
   assert.equal(diningSubtotal({ partySize: 3, costPerPerson: 30 }), 90);
   assert.equal(diningSubtotal({ costPerPerson: 30 }), 30);
   assert.equal(diningCost([{ adults: 1, costPerPerson: 10 }, { adults: 2, costPerPerson: 5 }]), 20);
+});
+
+test('park days: every trip day except the skipped ones, ignoring skipped dates outside the range', () => {
+  assert.deepEqual(isoDatesBetween('2026-12-30', '2027-01-02'), ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02']);
+  assert.deepEqual(isoDatesBetween('2026-12-05', '2026-12-04'), []);
+  assert.deepEqual(isoDatesBetween('', '2026-12-04'), []);
+  assert.equal(parkDayCount('2026-12-22', '2026-12-26', []), 5);
+  assert.equal(parkDayCount('2026-12-22', '2026-12-26', undefined), 5);
+  assert.equal(parkDayCount('2026-12-22', '2026-12-26', ['2026-12-22', '2026-12-26']), 3);
+  assert.equal(parkDayCount('2026-12-22', '2026-12-26', ['2026-12-01', '2027-01-01']), 5, 'dates outside the trip are ignored');
+  assert.equal(parkDayCount('2026-12-22', '2026-12-26', ['2026-12-23', '2026-12-23']), 4);
+  assert.equal(parkDayCount('', '', ['2026-12-23']), 0);
+});
+
+test('toggledParkDays: sorted, no duplicates, the input is not changed', () => {
+  const start = ['2026-12-24'];
+  assert.deepEqual(toggledParkDays(start, '2026-12-23', false), ['2026-12-23', '2026-12-24']);
+  assert.deepEqual(toggledParkDays(start, '2026-12-24', false), ['2026-12-24']);
+  assert.deepEqual(toggledParkDays(start, '2026-12-24', true), []);
+  assert.deepEqual(toggledParkDays(undefined, '2026-12-24', false), ['2026-12-24']);
+  assert.deepEqual(start, ['2026-12-24']);
+});
+
+test('tickets: adults and children pay their own price per park day; no child price means the adult price; under 3 free', () => {
+  const party = { annualPass: false, ticketPerPersonPerDay: 150, ticketChildPerDay: 120, guests: { ages10plus: 2, ages3to9: 1, under3: 1 }, travelers: 4 };
+  assert.equal(ticketsCost(party, 4), 4 * (150 * 2 + 120));
+  assert.equal(ticketsCost({ ...party, ticketChildPerDay: 0 }, 4), 4 * 150 * 3, 'a child with no price of their own pays the adult price');
+  assert.equal(ticketsCost({ ...party, ticketChildPerDay: undefined }, 4), 4 * 150 * 3, 'older state without the key');
+  assert.equal(ticketsCost({ ...party, guests: { ages10plus: 2, ages3to9: 0, under3: 0 } }, 4), 4 * 150 * 2, 'the child price is unused without children');
+  assert.equal(ticketsCost({ ...party, annualPass: true }, 4), 0);
+  assert.equal(ticketsCost(party, 0), 0);
+  const money = n => `$${n}`;
+  assert.equal(ticketsMath(party, 4, money), '$150 × 2 adults × 4 park days + $120 × 1 child × 4');
+  assert.equal(ticketsMath({ ...party, guests: { ages10plus: 1, ages3to9: 2, under3: 0 } }, 1, money), '$150 × 1 adult × 1 park day + $120 × 2 children × 1');
+  assert.equal(ticketsMath({ ...party, guests: { ages10plus: 2, ages3to9: 0, under3: 0 } }, 5, money), '$150 × 2 guests × 5 park days');
+});
+
+test('computeCosts prices tickets by the park days it is given', () => {
+  const budget = { travelers: 2, guests: { ages10plus: 2, ages3to9: 0, under3: 0 }, hotels: [], flights: 0, flightsMode: 'person', transport: 0, ticketPerPersonPerDay: 100, annualPass: false, cruise: { enabled: false }, dining: [] };
+  const ll = { riders: new Map(), included: new Map(), plannerData: null };
+  assert.equal(computeCosts(budget, 5, ll).tickets, 1000);
+  assert.equal(computeCosts(budget, 3, ll).tickets, 600);
+  assert.equal(computeCosts(budget, 3, ll).total, 600);
 });
 
 test('flights, tickets and cruise lines', () => {

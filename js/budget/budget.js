@@ -223,14 +223,9 @@ function removeDining(id) {
 }
 
 // ── Budget date calculations ──────────────────────────────────────────────────
-function getTripDays() {
-  const start = document.getElementById('start-date').value;
-  const end   = document.getElementById('end-date').value;
-  if (!start || !end) return 0;
-  const s = new Date(start + 'T12:00:00');
-  const e = new Date(end   + 'T12:00:00');
-  const diff = Math.round((e - s) / 86400000);
-  return diff >= 0 ? diff + 1 : 0;
+// Trip days that are park days (the ones tickets are charged for); 0 without dates.
+function getParkDays() {
+  return parkDayCount(document.getElementById('start-date').value, document.getElementById('end-date').value, budget.skippedParkDays);
 }
 
 // ── recalcTotals ──────────────────────────────────────────────────────────────
@@ -249,7 +244,7 @@ function renderTicketNote(travelers, days) {
   const el = document.getElementById('b-ticket-days');
   if (!el) return;
   el.textContent = days > 0
-    ? `× ${travelers} traveler${travelers !== 1 ? 's' : ''} × ${days} day${days !== 1 ? 's' : ''}`
+    ? `× ${travelers} traveler${travelers !== 1 ? 's' : ''} × ${days} park day${days !== 1 ? 's' : ''}`
     : '';
 }
 
@@ -271,7 +266,7 @@ function renderCostBar(costs) {
 }
 
 function recalcTotals() {
-  const days  = getTripDays();
+  const days  = getParkDays();
   const costs = computeCosts(budget, days, { riders: llspRiders, included: llmpIncluded, plannerData: lastPlannerData, premier: llppIncluded, showPremier: showPremierPass });
   renderCostBar(costs);
   renderTicketNote(payingGuests(budget), days);

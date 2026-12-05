@@ -21,7 +21,7 @@ test('the overview has the bar (with its text alternative) and one tile button p
 });
 
 test('every editor has a Back button, a heading to focus and live amount/math', () => {
-  const html = r.pbTicketsHtml({ head: head({ title: 'Tickets' }), annualPass: false, price: 150, days: '5 days' });
+  const html = r.pbTicketsHtml({ head: head({ title: 'Tickets' }), annualPass: false, price: 150, parkDays: PARK_DAYS });
   assert.match(html, /data-act="back"/);
   assert.match(html, /<h1 class="pb-title" tabindex="-1">Tickets<\/h1>/);
   assert.match(html, /data-live="amount">\$1,560</);
@@ -46,11 +46,30 @@ test('hotels: a card per stay with wired fields, the overlap warning, and the ni
   assert.match(html, /data-count="2"/, 'three stays on a night show as an overlap');
 });
 
-test('tickets: Annual Pass disables the price; the park-day chips are not offered yet', () => {
-  const on = r.pbTicketsHtml({ head: head(), annualPass: true, price: 0, days: '5 days' });
+test('tickets: Annual Pass disables the price (the park days stay editable)', () => {
+  const on = r.pbTicketsHtml({ head: head(), annualPass: true, price: 0, parkDays: PARK_DAYS });
   assert.match(on, /data-field="annual-pass" checked/);
   assert.match(on, /data-field="ticket-price" disabled/);
-  assert.ok(!/aria-pressed/.test(on));
+  assert.match(on, /data-act="park-day"/);
+});
+
+const PARK_DAYS = { days: [
+  { date: '2026-12-22', weekday: 'TUE', number: 22, label: 'Tue, Dec 22', on: true },
+  { date: '2026-12-23', weekday: 'WED', number: 23, label: 'Wed, Dec 23', on: false },
+], text: '1 of 2 trip days' };
+
+test('tickets: a pressed button per park day, the count, and the child price only with children', () => {
+  const none = r.pbTicketsHtml({ head: head(), annualPass: false, price: 150, childPrice: 0, hasChildren: false, parkDays: PARK_DAYS });
+  assert.match(none, /data-act="park-day" data-date="2026-12-22" aria-pressed="true" aria-label="Tue, Dec 22">TUE<b>22<\/b>/);
+  assert.match(none, /data-act="park-day" data-date="2026-12-23" aria-pressed="false"/);
+  assert.match(none, /data-live="park-days">1 of 2 trip days</);
+  assert.ok(!/ticket-child-price/.test(none));
+  assert.match(none, /Price per guest per day/);
+  const kids = r.pbTicketsHtml({ head: head(), annualPass: false, price: 150, childPrice: 120, hasChildren: true, parkDays: PARK_DAYS });
+  assert.match(kids, /value="120" aria-label="Price per child per day" data-field="ticket-child-price"/);
+  assert.match(kids, /Price per adult per day/);
+  const empty = r.pbTicketsHtml({ head: head(), annualPass: false, price: 150, parkDays: { days: [], text: '0 of 0 trip days' } });
+  assert.ok(!/park-day"/.test(empty) && /Pick the trip dates/.test(empty));
 });
 
 test('flights: mode buttons, the fare label follows the mode, seats link to the guests editor, time fields', () => {
@@ -140,7 +159,7 @@ test('cruise: fields for ship, dates, nights and the three amounts, the live tot
 });
 
 test('a head with back === null is the desktop editor: a dialog heading, Close instead of Back, same live pieces and body', () => {
-  const html = r.pbTicketsHtml({ head: head({ title: 'Tickets', back: null }), annualPass: false, price: 150, days: '5 days' });
+  const html = r.pbTicketsHtml({ head: head({ title: 'Tickets', back: null }), annualPass: false, price: 150, parkDays: PARK_DAYS });
   assert.ok(!/data-act="back"/.test(html));
   assert.match(html, /<h2 class="pb-title" tabindex="-1">Tickets<\/h2>/);
   assert.match(html, /data-act="close" aria-label="Close budget editor"/);

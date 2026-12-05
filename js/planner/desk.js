@@ -47,7 +47,7 @@ function renderDeskBudget(costs) {
   renderDeskBar();
   const el = deskEl('.dk-budget');
   if (!el || !deskCosts) return;
-  const days = document.getElementById('start-date').value && document.getElementById('end-date').value ? getTripDays() : 0;
+  const days = document.getElementById('start-date').value && document.getElementById('end-date').value ? getParkDays() : 0;
   el.innerHTML = budgetColumnHtml({
     total: deskCosts.total, perPerson: deskCosts.perPerson, travelers: budget.travelers, lines: deskBudgetLines(deskCosts, budget, days),
   });
