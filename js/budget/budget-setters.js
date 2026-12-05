@@ -216,6 +216,68 @@ function addDiningFor(day, restaurantId, meal) {
   return res;
 }
 
+// ── Dining plans ──────────────────────────────────────────────────────────────
+// The one write path for budget.diningPlans and a reservation's "Pay with dining plan" (planId, credit, twoCredits). Every value passes through
+// normalizeDiningPlan (budget-costs.js), so a typed or stepped value is clamped the same way a saved one is.
+const DINING_PLAN_FIELDS = ['label', 'hotelId', 'type', 'adults', 'children', 'nights', 'adultPerNight', 'childPerNight'];
+
+// A new plan for the trip: Quick-Service, the Who's going adults and children (ages 3-9), the trip's nights, no prices (typed: Disney changes them yearly).
+function addDiningPlan() {
+  const nights = nightsBetween(document.getElementById('start-date').value, document.getElementById('end-date').value);
+  const plan = normalizeDiningPlan({ id: nextDiningPlanId(budget.diningPlans), type: 'quick', adults: budget.guests.ages10plus, children: budget.guests.ages3to9, nights });
+  budget.diningPlans.push(plan);
+  budgetChanged();
+  return plan;
+}
+
+// Sets one field of plan `id`. Linking a hotel stay (`hotelId`) also sets the nights to that stay's nights (a default: type another number to change it).
+// Returns the plan, or null for an unknown plan or field.
+function updateDiningPlan(id, field, value) {
+  const current = budget.diningPlans.find(p => p.id === id);
+  if (!current || !DINING_PLAN_FIELDS.includes(field)) return null;
+  const patch = { [field]: value };
+  const stay = field === 'hotelId' ? budget.hotels.find(h => h.id === Number(value)) : null;
+  if (stay && nightsBetween(stay.checkIn, stay.checkOut) > 0) patch.nights = nightsBetween(stay.checkIn, stay.checkOut);
+  const next = normalizeDiningPlan({ ...current, ...patch });
+  budget.diningPlans = budget.diningPlans.map(p => (p.id === id ? next : p));
+  budgetChanged();
+  return next;
+}
+
+// A step (+1 / -1) on a plan's adults or children; the limits clamp it.
+function stepDiningPlan(id, field, dir) {
+  const plan = budget.diningPlans.find(p => p.id === id);
+  if (plan && (field === 'adults' || field === 'children')) updateDiningPlan(id, field, plan[field] + dir);
+}
+
+function clearReservationPlan(res) {
+  delete res.planId;
+  delete res.credit;
+  delete res.twoCredits;
+}
+
+// Removing a plan frees every reservation it was paying: they go back to cash.
+function removeDiningPlan(id) {
+  budget.diningPlans = budget.diningPlans.filter(p => p.id !== id);
+  for (const res of budget.dining) if (res.planId === id) clearReservationPlan(res);
+  budgetChanged();
+}
+
+// "Pay with dining plan" on one reservation: `partial` is any of { planId, credit, twoCredits } (an empty / unknown planId clears it, back to cash). A newly
+// chosen plan takes the restaurant's usual credit kind (defaultCreditKind) until one is picked; only a table credit can be a 2-credit meal.
+function setReservationPlan(res, partial) {
+  const next = { planId: res.planId, credit: res.credit, twoCredits: res.twoCredits, ...partial };
+  const plan = budget.diningPlans.find(p => p.id === Number(next.planId));
+  if (!plan) clearReservationPlan(res);
+  else {
+    res.planId = plan.id;
+    res.credit = CREDIT_KINDS.includes(next.credit) ? next.credit : defaultCreditKind(diningData.find(d => d.id === res.restaurantId));
+    if (res.credit === 'table' && next.twoCredits) res.twoCredits = true;
+    else delete res.twoCredits;
+  }
+  budgetChanged();
+}
+
 // ── Events & extras ───────────────────────────────────────────────────────────
 // The one write path for budget.extras. An event extra shows on Plan (the event card says "In budget"), so Plan is re-rendered after a
 // change to one; a custom extra only moves the totals.

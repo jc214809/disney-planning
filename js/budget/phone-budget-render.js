@@ -176,7 +176,10 @@ function pbDiningHtml(v) {
 
 const prOption = (value, text, selected) => `<option value="${prEsc(value)}"${selected ? ' selected' : ''}>${prEsc(text)}</option>`;
 
-/** v: { head, res: reservation, restaurants: [{ id, name, location }], meals, notes }: one reservation's fields. */
+// The "Pay with dining plan" control (dining-plan-render.js; '' while the trip has no plan). Looked up at call time: that file also needs this one.
+const prPlanControl = view => (typeof require === 'function' ? require('./dining-plan-render.js').dpResPlanHtml : dpResPlanHtml)(view);
+
+/** v: { head, res: reservation, restaurants: [{ id, name, location }], meals, notes, plan (dpReservationView, null without plans) }: one reservation's fields. */
 function pbDiningEditHtml(v) {
   const r = v.res;
   const id = `data-id="${r.id}"`;
@@ -190,7 +193,7 @@ function pbDiningEditHtml(v) {
   const prices = `<div class="pb-two">${cost('Adult price', 'cost', r.costPerPerson)}${cost('Child price', 'child-cost', r.childCostPerPerson)}</div>`;
   const total = `<div class="pb-total-row"><span>Total</span><b data-live="subtotal">${prMoney(v.subtotal)}</b></div><p class="pb-hint" data-live="party">${prEsc(v.party)}</p>`;
   const note = v.note ? `<p class="pb-hint">${prEsc(v.note)}</p>` : '';
-  return prEditor('dining-edit', v.head, prCard(restaurant + meal + when + party + prices + total + note
+  return prEditor('dining-edit', v.head, prCard(restaurant + meal + when + party + prices + prPlanControl(v.plan) + total + note
     + `<button type="button" class="pb-danger" data-act="dining-remove" ${id}>Remove reservation</button>`), 'Dining');
 }
 
@@ -305,6 +308,6 @@ if (typeof module !== 'undefined') {
     pbOverviewHtml, pbHotelsHtml, pbTicketsHtml, pbFlightsHtml, pbLlHtml, pbDiningHtml, pbDiningEditHtml, pbDiningAddHtml,
     pbDiningResultsHtml, pbTransportHtml, pbCruiseHtml, pbGuestsHtml, pbExtrasHtml,
     // the pieces the desktop editor's own markup (desk-budget-render.js) is built from
-    prEsc, prMoney, prAmount, prRestaurantName, prEditor, prCard, prField, prMoneyIn, prChip, prOption, PR_CLOSE,
+    prEsc, prMoney, prAmount, prRestaurantName, prEditor, prCard, prField, prMoneyIn, prChip, prOption, prSeg, PR_CLOSE,
   };
 }

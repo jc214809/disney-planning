@@ -166,13 +166,14 @@ test('computeCosts totals every line and divides by travelers', () => {
     cruise: { enabled: true, cabinCost: 2400, portFees: 300, onboard: 250 },
     dining: [{ adults: 2, children: 2, costPerPerson: 40, childCostPerPerson: 25 }],
     extras: [{ id: 1, kind: 'event', name: 'Party', date: '2026-09-05', amount: 487.78 }, { id: 2, kind: 'custom', name: 'Spa', amount: 100.22 }],
+    diningPlans: [{ id: 1, label: 'Room 1', type: 'standard', adults: 2, children: 0, nights: 1, adultPerNight: 70, childPerNight: 0 }],
   };
   const ll = {
     riders: new Map([['Seven Dwarfs Mine Train|2026-09-05', 2]]), included: new Map([['Magic Kingdom|2026-09-05', true]]), plannerData,
   };
   const costs = computeCosts(budget, 5, ll);
   assert.deepEqual(costs, {
-    hotels: 200, flights: 1400, transport: 90, tickets: 2400, llsp: 30, llmp: 80, llpp: 0, cruise: 2950, dining: 130, extras: 588, total: 7868, perPerson: 1967,
+    hotels: 200, flights: 1400, transport: 90, tickets: 2400, llsp: 30, llmp: 80, llpp: 0, cruise: 2950, dining: 130, diningPlan: 140, extras: 588, total: 8008, perPerson: 2002,
   });
 });
 

@@ -68,8 +68,95 @@ function diningSubtotal(res) {
   return (res.costPerPerson || 0) * adults + (res.childCostPerPerson || 0) * children;
 }
 
-function diningCost(dining) {
-  return dining.reduce((sum, r) => sum + diningSubtotal(r), 0);
+// A reservation's cash cost: 0 when it is paid with a dining plan (the plan's cost covers it), else its subtotal.
+function diningCashCost(res, plans) {
+  return isPlanPaid(res, plans) ? 0 : diningSubtotal(res);
+}
+
+// `plans` (budget.diningPlans) excludes the plan-paid reservations; without it every reservation counts.
+function diningCost(dining, plans) {
+  return dining.reduce((sum, r) => sum + diningCashCost(r, plans), 0);
+}
+
+// ── Dining plan ───────────────────────────────────────────────────────────────
+// `diningPlans` is [{ id, label, hotelId?, type: 'quick' | 'standard', adults, children (ages 3-9), nights, adultPerNight, childPerNight }]: one plan per
+// room, each with its own party (it is NOT Who's going: people move between rooms for discounts). Prices are typed (Disney changes them every
+// year), never hard-coded. A plan's cost is nights x (adults x adult price + children x child price); it buys credits, per person per night:
+// Quick-Service plan = 2 quick-service + 1 snack; standard plan = 1 table-service + 1 quick-service + 1 snack.
+const DINING_PLAN_TYPES = ['quick', 'standard'];
+const CREDIT_KINDS = ['table', 'quick', 'snack'];
+const DINING_PLAN_CREDITS = { quick: { table: 0, quick: 2, snack: 1 }, standard: { table: 1, quick: 1, snack: 1 } };
+const DINING_PLAN_PEOPLE_MAX = 20;
+const DINING_PLAN_NIGHTS_MAX = 60;
+const PLAN_LABEL_MAX = 60;
+
+const clampWhole = (value, max) => Math.min(max, Math.max(0, Math.trunc(Number(value)) || 0));
+
+// One saved plan, cleaned up: a known type (Quick-Service when unknown), whole counts, prices of at least 0, a hotel link only when there is one.
+function normalizeDiningPlan(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const plan = {
+    id: Number(raw.id) || 0, label: typeof raw.label === 'string' ? raw.label.slice(0, PLAN_LABEL_MAX) : '',
+    type: DINING_PLAN_TYPES.includes(raw.type) ? raw.type : 'quick',
+    adults: clampWhole(raw.adults, DINING_PLAN_PEOPLE_MAX), children: clampWhole(raw.children, DINING_PLAN_PEOPLE_MAX), nights: clampWhole(raw.nights, DINING_PLAN_NIGHTS_MAX),
+    adultPerNight: Math.max(0, Number(raw.adultPerNight) || 0), childPerNight: Math.max(0, Number(raw.childPerNight) || 0),
+  };
+  if (Number(raw.hotelId) > 0) plan.hotelId = Number(raw.hotelId);
+  return plan;
+}
+
+const nextDiningPlanId = plans => (plans || []).reduce((max, p) => Math.max(max, Number(p.id) || 0), 0) + 1;
+
+// A saved list, cleaned: bad entries dropped, every id a unique positive number.
+function normalizeDiningPlans(list) {
+  const out = [];
+  for (const raw of Array.isArray(list) ? list : []) {
+    const plan = normalizeDiningPlan(raw);
+    if (!plan) continue;
+    if (!plan.id || out.some(p => p.id === plan.id)) plan.id = nextDiningPlanId(out);
+    out.push(plan);
+  }
+  return out;
+}
+
+const diningPlanCost = plan => plan.nights * (plan.adults * plan.adultPerNight + plan.children * plan.childPerNight);
+const diningPlansCost = plans => (plans || []).reduce((sum, p) => sum + diningPlanCost(p), 0);
+
+// The credits a plan buys: { table, quick, snack } = per person per night x (adults + children) x nights.
+function diningPlanCredits(plan) {
+  const perNight = DINING_PLAN_CREDITS[plan.type] || DINING_PLAN_CREDITS.quick;
+  const people = plan.adults + plan.children;
+  return Object.fromEntries(CREDIT_KINDS.map(kind => [kind, perNight[kind] * people * plan.nights]));
+}
+
+// A reservation paid by a plan: it names a plan that exists and a credit kind. (A plan that is gone leaves the reservation as cash.)
+const isPlanPaid = (res, plans) => Boolean(res.planId) && CREDIT_KINDS.includes(res.credit) && (plans || []).some(p => p.id === res.planId);
+
+const reservationParty = res => (res.adults ?? res.partySize ?? 1) + (res.children || 0);
+
+// What a plan-paid reservation uses: its party x 1 credit of its kind, or 2 table credits each for a signature / dinner-show restaurant (`twoCredits`).
+function reservationCredits(res) {
+  return reservationParty(res) * (res.credit === 'table' && res.twoCredits ? 2 : 1);
+}
+
+// Credits the plan's reservations use: { table, quick, snack }.
+function diningPlanUsed(plan, dining, plans) {
+  const used = { table: 0, quick: 0, snack: 0 };
+  for (const res of dining) if (res.planId === plan.id && isPlanPaid(res, plans)) used[res.credit] += reservationCredits(res);
+  return used;
+}
+
+// One row per credit kind: [{ kind, total, used, left }]; `left` goes negative when the reservations use more than the plan buys.
+function diningPlanBalance(plan, dining, plans) {
+  const total = diningPlanCredits(plan);
+  const used = diningPlanUsed(plan, dining, plans);
+  return CREDIT_KINDS.map(kind => ({ kind, total: total[kind], used: used[kind], left: total[kind] - used[kind] }));
+}
+
+// The credit kind a restaurant most likely uses: quick-service and snack places their own, everything else a table-service credit.
+function defaultCreditKind(restaurant) {
+  if (restaurant?.type === 'Quick Service') return 'quick';
+  return restaurant?.type === 'Snack' ? 'snack' : 'table';
 }
 
 // ── Who's going ───────────────────────────────────────────────────────────────
@@ -297,16 +384,19 @@ function computeCosts(budget, days, ll) {
   const llmp      = llmpCost(ll.included, ll.plannerData, payingGuests(budget));
   const llpp      = ll.showPremier && ll.premier ? llppCost(ll.premier, ll.plannerData, payingGuests(budget)) : 0;
   const cruise    = cruiseCost(budget.cruise);
-  const dining    = diningCost(budget.dining);
+  const dining    = diningCost(budget.dining, budget.diningPlans);
+  const diningPlan = diningPlansCost(budget.diningPlans);
   const extras    = extrasCost(budget.extras);
-  const total     = hotels + flights + transport + tickets + llsp + llmp + llpp + cruise + dining + extras;
+  const total     = hotels + flights + transport + tickets + llsp + llmp + llpp + cruise + dining + diningPlan + extras;
   const perPerson = budget.travelers > 0 ? total / budget.travelers : 0;
-  return { hotels, flights, transport, tickets, llsp, llmp, llpp, cruise, dining, extras, total, perPerson };
+  return { hotels, flights, transport, tickets, llsp, llmp, llpp, cruise, dining, diningPlan, extras, total, perPerson };
 }
 
 if (typeof module !== 'undefined') {
   module.exports = {
-    nightsBetween, overlappingHotelIds, hotelEffectiveRate, hotelsCost, diningMealPrice, diningSubtotal, diningCost,
+    nightsBetween, overlappingHotelIds, hotelEffectiveRate, hotelsCost, diningMealPrice, diningSubtotal, diningCost, diningCashCost,
+    DINING_PLAN_TYPES, CREDIT_KINDS, DINING_PLAN_CREDITS, DINING_PLAN_PEOPLE_MAX, DINING_PLAN_NIGHTS_MAX, PLAN_LABEL_MAX, normalizeDiningPlan, normalizeDiningPlans, nextDiningPlanId,
+    diningPlanCost, diningPlansCost, diningPlanCredits, isPlanPaid, reservationParty, reservationCredits, diningPlanUsed, diningPlanBalance, defaultCreditKind,
     GUEST_FIELDS, GUESTS_MAX, guestTotal, normalizeGuests, guestsFromTravelers, payingGuests, steppedGuests,
     isoDatesBetween, parkDayCount, toggledParkDays, ticketHeads, ticketPrices, ticketsMath,
     EXTRA_KINDS, eventExtraAmount, extrasCost, findEventExtra, nextExtraId, normalizeExtra, normalizeExtras,

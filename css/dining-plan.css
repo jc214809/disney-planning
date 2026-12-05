@@ -1,0 +1,13 @@
+/* Dining plan: the editor's plan cards, the credits summary and a reservation's "Pay with dining plan" control. Shared by the phone Budget
+   tab and the desktop budget editor (same markup). Colours are --c-* roles only. */
+
+.pb-sw[data-key="diningPlan"], .pb-seg[data-key="diningPlan"] { background: color-mix(in srgb, var(--c-countdown) 55%, var(--c-head)); }
+
+/* Credits left per kind: a plain number while there is some left, the warning colour (negative) when a plan is overdrawn. */
+.pb-credit b { white-space: nowrap; }
+.pb-credit.is-over b, .pb-over { color: var(--c-accent); font-weight: 800; }
+
+/* A reservation's "Pay with dining plan": the plan, the credit kind, the 2-credit toggle and what it uses / leaves. */
+.pb-plan-pay { display: grid; gap: 10px; padding-top: 10px; border-top: 1px solid var(--c-border); }
+.pb-check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: var(--c-ink); }
+.pb-check input { width: 20px; height: 20px; accent-color: var(--c-primary); }

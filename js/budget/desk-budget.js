@@ -48,8 +48,8 @@ function dbAdding() {
 }
 
 function dbDiningScreen() {
-  const groups = pbDiningDays(pbDatesBetween(...pbTripDates()), budget.dining, diningData, budget.travelers);
-  const { days, other } = dbDiningGroups(groups, budget.dining, value => toDateTimeInputValue(value, '18:00'));
+  const groups = pbDiningDays(pbDatesBetween(...pbTripDates()), budget.dining, diningData, budget.travelers, budget.diningPlans);
+  const { days, other } = dbDiningGroups(groups, budget.dining, value => toDateTimeInputValue(value, '18:00'), pbResPlanView);
   const restaurants = [...diningData].sort((a, b) => a.name.localeCompare(b.name));
   const card = r => dbReservationHtml(r, restaurants, PB_MEALS);
   return dbDiningHtml({ head: pbHead('dining'), days: days.map(d => ({ ...d, items: d.items.map(card) })), other: other.map(card), adding: dbAdding() });

@@ -407,6 +407,7 @@ Fields and the default an older trip gets (each implemented by its own PR; the t
 | `ticketChildPerDay` | `0` (**implemented in step 11**, same way: `0` means children pay the adult price) |
 | `otherTransport` | `0` if `mears.enabled`, else the old `transport`. **Implemented in step 12 as `MIGRATIONS[3]` (v3 -> v4)**: in v3 the one `transport` amount was Mears' computed price while Mears was on, else a hand-entered amount. v4: Mears' cost is never stored, it is computed (`mearsTotal`, `transportCost` in `budget-costs.js`) from the Mears ages and ways while `mears.enabled`; `computeCosts`' transport line = Mears + `otherTransport`. `transport` is still saved, as that sum, so an older app version reads a sensible total (it ignores `otherTransport`, and with Mears on it re-derives Mears alone, dropping the other amount); `applyAppState` ignores the saved `transport` |
 | `llppIncluded []` | `[]` (Premier picks; **implemented in step 8**: the v1 step adds it, `blankAppState` has it) |
+| `diningPlans []` (`{id, label, hotelId?, type: 'quick' \| 'standard', adults, children, nights, adultPerNight, childPerNight}`) | `[]` (**implemented with the Dining plan**, like `extras`: no migration step and no version bump, a tab without the key loads `blankAppState()`'s `[]`, and `applyAppState` cleans a saved list with `normalizeDiningPlans`; a reservation may also carry `planId`, `credit`, `twoCredits`, which an older trip simply lacks) |
 | `extras []` (`{id, kind: 'event' \| 'custom', name, date?, amount}`) | `[]` (**implemented in step 10**, like `skippedParkDays`: no migration step and no version bump, a tab without the key loads `blankAppState()`'s `[]`) |
 
 ## Park days and the child ticket price (step 11)
@@ -449,6 +450,7 @@ Three light themes, picked per device (localStorage `theme`): `castle` (default)
 | `js/budget/budget-setters.js` | The budget's shared setters (flights, tickets, transport, Mears, cruise, hotels, dining) used by the old panel's listeners and the phone Budget editors; `syncBudgetPanelFromState` |
 | `js/budget/phone-budget-model.js` | Pure model for the phone Budget screens: overview rows and bar, editor headers, hotel nights, Lightning Lane picks by day, dining days and search, Mears rows (Node-testable) |
 | `js/budget/phone-budget-render.js` | Pure HTML strings for the phone Budget overview, each editor and the Dining add sheet (Node-testable) |
+| `js/budget/dining-plan-model.js`, `dining-plan-render.js` | Dining plan: pure model (plan cards, credit rows, a reservation's plan view / badge, header math) and pure markup (the editor, the "Pay with dining plan" control); Node-tested ("Dining plan" below) |
 | `js/budget/phone-budget.js` | Phone Budget tab DOM side: screens, navigation and focus, the add sheet, typing vs discrete edits, `renderPhoneBudget` (also the handlers and screens the desktop editor reuses) |
 | `js/budget/desk-budget-model.js` | Pure model for the desktop budget editor: rail rows (Cruise listed, "off"), cost-bar target -> item, dining groups with editable fields (Node-testable) |
 | `js/budget/desk-budget-render.js` | Pure HTML strings for the desktop editor's own pieces: rail, Cruise "off" panel, Dining day rows, inline reservation cards, add-a-meal panel (Node-testable) |
@@ -465,7 +467,7 @@ Three light themes, picked per device (localStorage `theme`): `castle` (default)
 
 | File | Owns |
 |---|---|
-| `css/*.css` | All styling, linked in `index.html` in cascade order: `theme` (colour-role variables, first), `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar), `sheets` (Sheets status line), `trips` (notices bar, rename offer and unsaved banner, New Trip / Rename sheets, Delete Trip modal), `dining`, `signin`, `phone` (phone shell, under 1000px), `phone-agenda` (phone Plan agenda), `switch` (settings switches, shared), `switch` (settings switches, shared), `phone-settings` (settings sheet, theme picker), `desk` (desktop Layout 2, 1000px+), `desk-settings` (desktop settings panel), `phone-feedback` (skeleton, error banners, toast, unsaved sheet), `price-compare` (price-by-day sheet / popover, linked last), `phone-budget` (phone Budget overview, editor shell, shared controls), `phone-budget-items` (per-item editor pieces, Dining add sheet; both files' editor rules are shared with the desktop editor), `desk-budget` (desktop budget editor: dialog, rail, Dining rows), `phone-trips` (phone Trips tab, Save bar; also hides the legacy header controls), `desk-account` (desktop trip switcher, save pill, avatar menu) |
+| `css/*.css` | All styling, linked in `index.html` in cascade order: `theme` (colour-role variables, first), `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar), `sheets` (Sheets status line), `trips` (notices bar, rename offer and unsaved banner, New Trip / Rename sheets, Delete Trip modal), `dining`, `signin`, `phone` (phone shell, under 1000px), `phone-agenda` (phone Plan agenda), `switch` (settings switches, shared), `switch` (settings switches, shared), `phone-settings` (settings sheet, theme picker), `desk` (desktop Layout 2, 1000px+), `desk-settings` (desktop settings panel), `phone-feedback` (skeleton, error banners, toast, unsaved sheet), `price-compare` (price-by-day sheet / popover, linked last), `phone-budget` (phone Budget overview, editor shell, shared controls), `phone-budget-items` (per-item editor pieces, Dining add sheet; both files' editor rules are shared with the desktop editor), `dining-plan` (plan cards' credits, the over-used colour, a reservation's plan control), `desk-budget` (desktop budget editor: dialog, rail, Dining rows), `phone-trips` (phone Trips tab, Save bar; also hides the legacy header controls), `desk-account` (desktop trip switcher, save pill, avatar menu) |
 
 ## Who's going (step 9)
 
@@ -570,3 +572,32 @@ A budget item for paid special events (Mickey's Very Merry Christmas Party, Joll
   (`pbExtraSuggestions`: the ticketed events on the trip dates that are not in the budget, each with "Add $X" for the party), "EVENTS IN YOUR BUDGET" and "YOUR EXTRAS" cards (name, date (optional for a custom
   extra), amount, Remove), "+ Add your own extra". Typing writes on `input` (`extra-name`, `extra-amount`), the date on `change`. Not built: the mockup's "INCLUDED WITH ADMISSION" list of free events.
 - **Harness**: `extras` (desktop) / `extras@phone` assert the whole flow (`scripts/screenshot-extras.js`; it installs its own events fixture); `extras:card`, `extras:added`, `extras:editor` are the screenshots.
+
+## Dining plan
+
+A budget item for the Disney Dining Plan: it tracks the **cost** and the **credits**. **One plan per room**: a trip can have several plans, each with its own party, because people move between rooms for
+discounts, so a plan's party is NOT Who's going (a new plan starts from Who's going: the adults and the children aged 3-9; under 3 are not on a plan).
+
+- **State**: `budget.diningPlans = [{ id, label, hotelId?, type: 'quick' | 'standard', adults, children (ages 3-9), nights, adultPerNight, childPerNight }]`, saved as `diningPlans`
+  (`getAppState` / `blankAppState` `[]` / `applyAppState` through `normalizeDiningPlans`; no `STATE_VERSION` bump, see "Saved-trip versions"). `label` is the room or hotel name (the card says "Room n" while it is
+  blank), `hotelId` an optional link to a stay in `budget.hotels`: **linking sets the nights to that stay's nights once** (a default, the nights stay editable, and a later change to the stay's dates does not move
+  them); a link to a stay that was removed shows as "Not linked". **Prices are typed per night** (Disney changes them every year): nothing is hard-coded, blank means $0 and the card says "Enter this year's price per night".
+- **Credits per person per night** (constants `DINING_PLAN_CREDITS` in `budget-costs.js`): Quick-Service = 2 quick-service + 1 snack (no table-service); standard = 1 table-service + 1 quick-service + 1 snack.
+  A plan buys that x (adults + children) x nights (`diningPlanCredits`).
+- **Reservations** (`budget.dining` entries) get optional `planId`, `credit: 'table' | 'quick' | 'snack'` and `twoCredits` ("Pay with dining plan"). `isPlanPaid` = names a plan that exists + a credit kind; a
+  reservation naming a plan that is gone is cash. A plan-paid reservation uses `reservationCredits` = its party (adults + children) x 1 credit of its kind, or x 2 with `twoCredits` (a signature / dinner-show meal;
+  **`data/dining-data.json` has no signature flag, so it is a toggle**, offered for a table credit only), and its cash cost is excluded from the Dining line (`diningCashCost`, `diningCost(dining, plans)`): the plan's cost covers it.
+  A newly chosen plan takes the restaurant's usual kind (`defaultCreditKind`: Quick Service -> quick, Snack -> snack, else table). `diningPlanBalance` gives `{kind, total, used, left}` per plan; **`left` goes negative
+  when over-used and shows as "-n left" in the warning colour** (`.pb-credit.is-over`, `.pb-over`; the editor card and the reservation's "Uses 4 table-service credits · 2 over on Room 1" line).
+- **Cost** (pure, `budget-costs.js`): `diningPlanCost` = nights x (adults x adultPerNight + children x childPerNight), `diningPlansCost`, `normalizeDiningPlan(s)`, `nextDiningPlanId`; `computeCosts` gains the `diningPlan`
+  line, the total (so per person) includes it and the `dining` line excludes plan-paid reservations.
+- **One write path** (`budget-setters.js`): `addDiningPlan()` (Quick-Service, Who's going adults / children, the trip's nights, no prices), `updateDiningPlan(id, field, value)` (label | hotelId | type | adults | children |
+  nights | adultPerNight | childPerNight, every value clamped by `normalizeDiningPlan`), `stepDiningPlan(id, field, dir)`, `removeDiningPlan(id)` (**clears `planId` / `credit` / `twoCredits` on its reservations**, they
+  go back to cash), `setReservationPlan(res, { planId, credit, twoCredits })` (an empty planId clears it). Each marks the trip dirty and recalculates.
+- **Editor** (`pbDiningPlanHtml`, `PB_SCREENS.diningPlan`, item `diningPlan` after Dining in the tiles / rail / budget column; shared by the phone and the desktop dialog): a card per plan (room or hotel, stay link,
+  Quick-Service / Standard, adults and children steppers, nights, adult / child price, plan cost, credits used / total / left per kind, Remove) and "+ Add a dining plan". Typing writes on `input`
+  (`plan-label`, `plan-nights`, `plan-adult-price`, `plan-child-price`; the cost, hint and credits are `[data-live]` pieces), the stay on `change`, the steppers / type on click. The **Dining** editor's reservation
+  (phone edit screen and desktop inline card) shows a "Dining plan" control only while a plan exists: plan select (`res-plan`), credit select (`res-credit`), 2-credit checkbox (`res-two`) and the live credits line;
+  the reservation card shows a "Dining plan · Room 1 · 2 table-service credits" badge and $0.
+- **Harness**: `dining-plan` / `dining-plan@phone` assert the whole flow (`scripts/screenshot-dining-plan.js`); `dining-plan:editor` and `dining-plan:reservation` (also `@phone`) are the screenshots. Pure tests:
+  `tests/dining-plan-costs.test.js`, `tests/dining-plan-model.test.js`.
