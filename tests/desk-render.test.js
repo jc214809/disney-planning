@@ -154,3 +154,9 @@ test('each park has an events section under its header: its chips, or a muted "N
   assert.match(some, /<div class="dk-events"><span class="dk-chip dk-chip-inc">Holiday<\/span><\/div>/);
   assert.ok(!some.includes('No events'));
 });
+
+test('the park column header shows the decorative park icon, or the dot when there is none', () => {
+  const withIcon = r.dayDetailHtml(view({ parks: [{ park: { ...park(), icon: 'icons/epcot.svg' }, chips: [] }] }));
+  assert.match(withIcon, /<h3 class="dk-park-name"><img class="dk-icon" src="icons\/epcot.svg" alt="">/);
+  assert.match(r.dayDetailHtml(view({ parks: [{ park: park(), chips: [] }] })), /<span class="dk-dot" aria-hidden="true"><\/span>/);
+});

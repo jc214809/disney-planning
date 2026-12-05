@@ -211,6 +211,7 @@
   .dk-park.has-picks { border: 2px solid var(--c-primary); padding: 15px; }
   .dk-park-head { container: dkpark / inline-size; /* the hours form follows the head's width (see .dk-hours-short); not on .dk-park, which would break its subgrid */ display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
   .dk-park-name { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; font-weight: 800; }
+  .dk-icon { width: 22px; height: 22px; flex: none; object-fit: contain; }
   .dk-dot { width: 12px; height: 12px; border-radius: 6px; background: var(--c-primary); flex: none; }
   .dk-park[data-park="epcot"] .dk-dot { background: var(--c-good); }
   .dk-park[data-park="hs"] .dk-dot { background: var(--c-accent); }

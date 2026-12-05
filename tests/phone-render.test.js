@@ -159,3 +159,10 @@ test('an event already in the budget says so with the amount, and offers Open an
   assert.ok(!html.includes('data-act="extra-add"'));
   assert.ok(agendaHtml([day({ featured: party({ addAmount: null, added: { id: 7, amount: 1000 } }) })], ctx()).includes('In budget · $1,000.00'), 'an added event stays removable even if its price vanished');
 });
+
+test('a park row shows its decorative icon, or the colour dot when the park has none', () => {
+  const withIcon = agendaHtml([day({ parks: [park({ icon: 'icons/magic-kingdom.svg' })] })], ctx());
+  assert.match(withIcon, /<img class="ph-icon" src="icons\/magic-kingdom.svg" alt="">/);
+  assert.ok(!withIcon.includes('ph-dot'));
+  assert.ok(agendaHtml([day()], ctx()).includes('<span class="ph-dot"></span>'));
+});

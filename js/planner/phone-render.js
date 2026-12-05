@@ -63,7 +63,7 @@ function parkBodyHtml(park, ctx) {
 // One park: its hours and notes, and (when it has Lightning Lane data) a row that expands to the picks.
 function parkHtml(park, ctx) {
   const sub = [ctx.lastSeen ? 'Hours unavailable' : park.hours, ...park.notes].map(escHtml).join(' · ');
-  const text = `<span class="ph-dot"></span><span class="ph-ptext"><span class="ph-pn">${escHtml(park.name)}</span><span class="ph-ph">${sub}</span></span>`;
+  const text = `${park.icon ? `<img class="ph-icon" src="${escHtml(park.icon)}" alt="">` : '<span class="ph-dot"></span>'}<span class="ph-ptext"><span class="ph-pn">${escHtml(park.name)}</span><span class="ph-ph">${sub}</span></span>`;
   if (!park.hasLl) return `<section class="ph-park" data-park="${park.slug}"><div class="ph-prow">${text}</div></section>`;
   const chip = park.chip ? `<span class="ph-chip">${escHtml(park.chip)}</span>` : '';
   const open = ctx.isOpen(park);
