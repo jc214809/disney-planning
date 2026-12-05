@@ -14,7 +14,7 @@ const pbCosts = () => (typeof require === 'function'
 const pbPriceText = ev => (typeof require === 'function' ? require('../planner/agenda-model.js').priceText : priceText)(ev);
 
 const pbMoney = n => `$${Math.round(n || 0).toLocaleString('en-US')}`;
-const pbPlural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const pbPlural = (n, word, plural = `${word}s`) => `${n} ${n === 1 ? word : plural}`;
 
 const PB_WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const PB_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -236,14 +236,14 @@ function pbPartyText(res, travelers) {
   const adults = res.adults ?? res.partySize ?? travelers;
   const kids = res.children || 0;
   const adultText = `${pbPlural(adults, 'adult')} × ${pbMoney(res.costPerPerson)}`;
-  return kids ? `${adultText}, ${pbPlural(kids, 'child')}${res.childCostPerPerson ? ` × ${pbMoney(res.childCostPerPerson)}` : ''}` : adultText;
+  return kids ? `${adultText} + ${pbPlural(kids, 'child', 'children')} × ${pbMoney(res.childCostPerPerson)}` : adultText;
 }
 
 function pbReservation(res, restaurant, travelers) {
   const { diningSubtotal } = pbCosts();
   const sub = [restaurant?.location, res.meal, pbTimeText(res.date)].filter(Boolean).join(' · ');
   const badges = [];
-  if (restaurant?.reservations) badges.push('Reservation needed');
+  if (restaurant?.reservations) badges.push('Reservation');
   return {
     id: res.id, name: restaurant?.name || res._nameInput || 'Choose a restaurant', sub, amount: diningSubtotal(res),
     party: pbPartyText(res, travelers), badges, characters: Boolean(restaurant?.characters), chosen: Boolean(restaurant),
@@ -360,7 +360,7 @@ function pbGuestUses(b) {
   const total = g.ages10plus + g.ages3to9 + g.under3;
   const paying = pbCosts().payingGuests(b);
   const mears = pbMearsRows(g).reduce((sum, row) => sum + row.perWay, 0);
-  const diners = [pbPlural(g.ages10plus, 'adult'), g.ages3to9 ? pbPlural(g.ages3to9, 'child') : ''].filter(Boolean).join(', ');
+  const diners = [pbPlural(g.ages10plus, 'adult'), g.ages3to9 ? pbPlural(g.ages3to9, 'child', 'children') : ''].filter(Boolean).join(', ');
   return [
     ['Flights', `× ${pbPlural(total, 'seat')}`], ['Tickets', `${pbPlural(paying, 'guest')} pay (under 3 free)`],
     ['Lightning Lane', pbPlural(paying, 'rider')], ['Mears Connect', `${pbMoney(mears)} / way`],
@@ -373,6 +373,6 @@ if (typeof module !== 'undefined') {
     pbParkDays, pbTicketsMath, pbGuestsText, pbGuestRows, pbGuestUses,
     pbMoney, pbPlural, pbDatesBetween, pbDayLabel, pbNightLabel, pbRuns, pbRunText, pbPickCount, pbOverviewRows, pbBarSegments, pbBarLabel,
     pbExtrasMath, pbEventParty, pbExtraSuggestions, pbExtraGroups,
-    pbHeader, pbNightCoverage, pbLlGroups, pbTimeText, pbDiningDays, pbDiningSearch, pbMearsRows, PB_MEALS, PB_SEARCH_LIMIT,
+    pbHeader, pbNightCoverage, pbLlGroups, pbTimeText, pbPartyText, pbDiningDays, pbDiningSearch, pbMearsRows, PB_MEALS, PB_SEARCH_LIMIT,
   };
 }

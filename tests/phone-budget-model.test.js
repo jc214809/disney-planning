@@ -141,11 +141,14 @@ test('dining days group by trip day, keep empty days, and gather other dates; am
   assert.deepEqual(g.days.map(d => d.items.length), [0, 1]);
   const r = g.days[1].items[0];
   assert.deepEqual([r.name, r.sub, r.amount, r.party], ['Chef Mickey\'s', 'Contemporary · Dinner · 6:00 PM', 138, '2 adults × $69']);
-  assert.deepEqual(r.badges, ['Reservation needed']);
+  assert.deepEqual(r.badges, ['Reservation']);
   assert.equal(r.characters, true);
   assert.equal(g.other.length, 1);
   assert.equal(g.other[0].name, 'Choose a restaurant');
-  assert.equal(g.other[0].party, '1 adult × $10, 1 child × $5');
+  assert.equal(g.other[0].party, '1 adult × $10 + 1 child × $5');
+  assert.equal(m.pbPartyText({ adults: 2, children: 2, costPerPerson: 67, childCostPerPerson: 40 }, 2), '2 adults × $67 + 2 children × $40');
+  assert.equal(m.pbPartyText({ adults: 2, children: 1, costPerPerson: 67, childCostPerPerson: 0 }, 2), '2 adults × $67 + 1 child × $0');
+  assert.equal(m.pbPartyText({ adults: 2, children: 0, costPerPerson: 67, childCostPerPerson: 40 }, 2), '2 adults × $67');
   assert.equal(m.pbTimeText('2026-12-24T00:05'), '12:05 AM');
   assert.equal(m.pbTimeText('2026-12-24'), '');
 });

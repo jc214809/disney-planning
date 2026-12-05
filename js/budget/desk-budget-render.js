@@ -57,7 +57,7 @@ function dbReservationHtml(r, restaurants, meals) {
   return `<section class="db-res"><div class="db-res-top"><b class="db-res-name">${dbShared().prRestaurantName(r.name, r.characters)}</b><small>${dbEsc(r.sub)}</small>${dbBadges(r.badges)}`
     + `<b class="db-res-amt" data-live="res-${r.id}">${dbMoney(r.amount)}</b></div>`
     + `<div class="db-grid">${restaurant}${meal}${when}${num('Adults', 'adults', e.adults)}${num('Children', 'children', e.children)}${adult}${child}</div>`
-    + `<div class="db-res-foot"><span>${dbEsc(r.party)}</span><button type="button" class="pb-danger" data-act="dining-remove" ${id}>Remove reservation</button></div></section>`;
+    + `<div class="db-res-foot"><span data-live="party-${r.id}">${dbEsc(r.party)}</span><button type="button" class="pb-danger" data-act="dining-remove" ${id}>Remove reservation</button></div></section>`;
 }
 
 /** v: { heading, filter: { query, meal, characters, where }, meals, locations, adults, results, loaded, count } (the phone add sheet's view). */

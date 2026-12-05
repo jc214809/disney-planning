@@ -219,6 +219,16 @@ async function diningEdit(page) {
   await page.fill('[data-field="children"][data-id="2"]', '1');
   await page.fill('[data-field="child-cost"][data-id="2"]', '20');
   s.child = await snap(page);
+  const party = () => page.evaluate(() => document.querySelector('[data-live="party-2"]').textContent);
+  s.partyChild = await party();
+  await page.fill('[data-field="children"][data-id="2"]', '2');
+  s.partyTwo = [await party(), await page.evaluate(() => document.querySelector('[data-live="res-2"]').textContent)];
+  await page.fill('[data-field="child-cost"][data-id="2"]', '25');
+  s.partyPrice = await party();
+  await page.fill('[data-field="children"][data-id="2"]', '0');
+  s.partyNone = await party();
+  await page.fill('[data-field="children"][data-id="2"]', '1');
+  await page.fill('[data-field="child-cost"][data-id="2"]', '20');
   await page.selectOption('[data-field="meal"][data-id="2"]', 'Breakfast');
   s.meal = await snap(page);
   s.live = await page.evaluate(() => document.querySelector('[data-live="res-2"]').textContent);
@@ -237,6 +247,11 @@ function diningReport(s) {
     ['the add panel closed, two cards, focus in the new card, totals agree', all(s.addedUi.panelGone, s.addedUi.cards === 2, s.addedUi.focus.join() === 'restaurant,2', agrees(s.added, 'dining'))],
     ['adults 3 re-totals the header, the rail and the card', all(s.adults.app.dining[1].adults === 3, agrees(s.adults, 'dining'))],
     ['a child and its price add to it', all(s.child.app.dining[1].children === 1, s.child.app.dining[1].childCostPerPerson === 20, agrees(s.child, 'dining'))],
+    ['the math line follows Children and Child price, and its amount matches', (() => {
+      const c = s.child.app.dining[1], a = `${c.adults} adults × ${money(c.costPerPerson)}`;
+      return all(s.partyChild === `${a} + 1 child × $20`, s.partyTwo[0] === `${a} + 2 children × $20`, s.partyTwo[1] === money(c.adults * c.costPerPerson + 40),
+        s.partyPrice === `${a} + 2 children × $25`, s.partyNone === a);
+    })()],
     ['Breakfast re-prices from the restaurant and the card amount follows', all(s.meal.app.dining[1].meal === 'Breakfast', agrees(s.meal, 'dining'), s.live === money(diningSub(s.meal.app.dining[1])))],
     ['remove leaves the first reservation', all(s.removed.app.dining.length === 1, agrees(s.removed, 'dining'))],
   ]);

@@ -66,7 +66,7 @@ function pbDiningEditScreen() {
   const when = [res.meal, pbTimeText(res.date)].filter(Boolean).join(' · ');
   return pbDiningEditHtml({
     head: { title: restaurant?.name || 'Reservation', amount: subtotal, math: when }, res: { ...res, date: toDateTimeInputValue(res.date || '', '18:00') },
-    restaurants: [...diningData].sort((a, b) => a.name.localeCompare(b.name)), meals: PB_MEALS, subtotal, note: restaurant?.notes || '',
+    restaurants: [...diningData].sort((a, b) => a.name.localeCompare(b.name)), meals: PB_MEALS, subtotal, party: pbPartyText(res, budget.travelers), note: restaurant?.notes || '',
     min: toDateTimeInputValue(start, '00:00'), max: toDateTimeInputValue(end, '23:59'),
   });
 }
