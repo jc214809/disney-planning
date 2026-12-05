@@ -252,6 +252,20 @@ inside a label. The phone's price chip is `.ph-price` (a button; the "last seen"
 (`scripts/screenshot-desktop.js`): `desk:compare`, `desk:compare-pick`, `desk:compare-go`. They assert semantics, focus, the cheapest/viewing rows, picks reaching
 `getAppState()` / `markDirty` / the totals, Tab trap, Escape / Done / scrim, and the hints and chip. In `DUMP_VARIANTS` (also `compare@phone#main-street`, `desk:compare#main-street`).
 
+## Flight times on Plan (step 13)
+
+The trip's arrival and departure times (`budget.arriveAt` / `departAt`, edited in the budget panel's Flights section `#b-arrive` / `#b-depart`,
+saved as `arriveAt` / `departAt`; no new saved fields) show on the Plan views.
+
+- **Model**: `buildAgenda` gives every day `flights: string[]` (`dayFlights`, `parseFlightTime` in `agenda-model.js`; `agendaContext()` passes
+  `arriveAt` / `departAt`). The **first trip day** gets "Lands 10:05 AM", the **last** "Flight home 6:00 PM" (both on a one-day trip). A time on any other
+  date, a blank or a malformed value shows nothing. The model never hides parks that day (that is step 11); it only shows the time.
+- **Phone**: a `.ph-flight` line under the day heading. **Desktop**: a `.dk-flight` line on that day's week-strip card and a `.dk-flights` row
+  above the day detail's chips. Role colours only.
+- **Refresh**: `phone.js` listens for `change` on `document` and re-renders (`renderPlanner(lastPlannerData)`) when `#b-arrive` / `#b-depart` change. It
+  is on `document` (not the inputs) so it runs after `budget-events.js` has stored the value; no budget file was touched.
+- **Harness**: `flights` / `flights@phone` (`scripts/screenshot-flights.js`) set the inputs, check first/last day only, outside-trip nothing, 12 AM / 12 PM, and cleared.
+
 ## Saved-trip versions
 
 Trips are key/value rows in a Google Sheet tab. `getAppState()` / `blankAppState()` write `stateVersion: 2` (`STATE_VERSION` in

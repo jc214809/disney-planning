@@ -153,6 +153,8 @@
   .dk-card[aria-current="date"] .dk-dow { color: var(--c-primary); }
   .dk-card-date { font-size: 20px; font-weight: 800; }
   .dk-card-ll { margin-top: auto; font-size: 13px; font-weight: 700; }
+  .dk-flight { font-size: 12px; font-weight: 700; color: var(--c-primary); }
+  .dk-flights { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
   .dk-ll-picked { color: var(--c-primary); }
   .dk-ll-none { color: var(--c-muted); }
 

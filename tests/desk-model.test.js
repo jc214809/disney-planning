@@ -137,3 +137,9 @@ test('the trip\'s cheapest LL day gets a "Cheapest LL day" chip that survives th
   assert.equal(card.more, 2);
   assert.ok(!m.deskDayCard(d1, '2026-12-22', '2026-12-22', d2.date).chips.some(c => c.name === 'Cheapest LL day'));
 });
+
+test('a day card carries the day\'s flight lines', () => {
+  const [d1] = sampleDays();
+  assert.deepEqual(m.deskDayCard(d1, '2026-12-22', '2026-12-22').flights, []);
+  assert.deepEqual(m.deskDayCard({ ...d1, flights: ['Lands 10:05 AM'] }, '2026-12-22', '2026-12-22').flights, ['Lands 10:05 AM']);
+});

@@ -14,12 +14,14 @@ const DESK_ARROW_RIGHT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="
 
 const dkChipHtml = c => `<span class="dk-chip dk-chip-${c.kind}">${dkEsc(c.name)}${c.price ? ` · ${dkEsc(c.price)}` : ''}</span>`;
 
+const dkFlightHtml = text => `<span class="dk-flight">${dkEsc(text)}</span>`;
+
 function dkCardHtml(card) {
   const chips = card.chips.map(c => `<span class="dk-chip dk-chip-${c.kind}">${dkEsc(c.name)}</span>`).join('')
     + (card.more ? `<span class="dk-chip dk-chip-inc">+${card.more} more</span>` : '');
   return `<button type="button" class="dk-card" data-act="select-day" data-date="${dkEsc(card.date)}" aria-pressed="${card.selected}"${card.today ? ' aria-current="date"' : ''}>`
     + `<span class="dk-card-top"><span class="dk-dow">${card.weekday}</span><span class="dk-card-date">${dkEsc(card.label)}</span></span>`
-    + `${chips}<span class="dk-card-ll dk-ll-${card.ll.tone}">${dkEsc(card.ll.text)}</span></button>`;
+    + `${chips}${(card.flights || []).map(dkFlightHtml).join('')}<span class="dk-card-ll dk-ll-${card.ll.tone}">${dkEsc(card.ll.text)}</span></button>`;
 }
 
 const dkPageBtn = (dir, label, glyph, disabled) =>
@@ -76,7 +78,7 @@ function dkParkPanelHtml(park, chips, travelers, hints = {}) {
 }
 
 /**
- * view: { header: { heading, sub }, dayChips, parks: [{ park, chips, hints: ride name -> rideHint result }], travelers, canPrevDay, canNextDay }
+ * view: { header: { heading, sub }, flights: string[], dayChips, parks: [{ park, chips, hints: ride name -> rideHint result }], travelers, canPrevDay, canNextDay }
  */
 function dayDetailHtml(view) {
   const navBtn = (dir, label, glyph, disabled) =>
@@ -86,7 +88,7 @@ function dayDetailHtml(view) {
     : '<p class="dk-none">No park hours for this day.</p>';
   return `<div class="dk-day-head"><h2 class="dk-h1" data-field="day-heading" tabindex="-1">${dkEsc(view.header.heading)}</h2><span class="dk-sub">${dkEsc(view.header.sub)}</span>`
     + `<span class="dk-navs">${navBtn(-1, 'Previous day', DESK_ARROW_LEFT, !view.canPrevDay)}${navBtn(1, 'Next day', DESK_ARROW_RIGHT, !view.canNextDay)}</span></div>`
-    + `${view.dayChips.length ? `<div class="dk-day-chips">${view.dayChips.map(dkChipHtml).join('')}</div>` : ''}${parks}`;
+    + `${view.flights?.length ? `<div class="dk-flights">${view.flights.map(dkFlightHtml).join('')}</div>` : ''}${view.dayChips.length ? `<div class="dk-day-chips">${view.dayChips.map(dkChipHtml).join('')}</div>` : ''}${parks}`;
 }
 
 /**

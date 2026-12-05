@@ -123,3 +123,9 @@ test('a ride with no price still opens the sheet (the chip says so)', () => {
   const html = agendaHtml([day({ parks: [park({ singles: [single] })] })], ctx());
   assert.match(html, /aria-label="Ride: no price\. Compare prices by day">—<\/button>/);
 });
+
+test('flight lines render under the day heading, escaped, and a day without any renders none', () => {
+  const html = agendaHtml([day({ flights: ['Lands 10:05 AM', 'Flight <home>'] })], ctx());
+  assert.match(html, /<\/h2><div class="ph-flight">Lands 10:05 AM<\/div><div class="ph-flight">Flight &lt;home&gt;<\/div>/);
+  assert.ok(!agendaHtml([day({ flights: [] })], ctx()).includes('ph-flight'));
+});

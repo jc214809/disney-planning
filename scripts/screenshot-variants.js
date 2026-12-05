@@ -24,7 +24,7 @@ const DUMP_VARIANTS = [
   'loading@phone', 'error@phone', 'error:retry@phone', 'error:last-seen@phone', 'events:error@phone', 'events:retry@phone',
   'sheets:save-failed@phone', 'sheets:save-retry@phone', 'sheets:unsaved-sheet@phone', 'sheets:unsaved-save@phone', 'sheets:unsaved-discard@phone',
   'sheets:unsaved-stay@phone', 'sheets:unsaved-save-fails@phone',
-  'compare@phone', 'compare:pick@phone', 'compare:keys@phone', 'compare:last-seen@phone', 'compare@phone#main-street', 'desk:compare#main-street',
+  'flights@phone', 'compare@phone', 'compare:pick@phone', 'compare:keys@phone', 'compare:last-seen@phone', 'compare@phone#main-street', 'desk:compare#main-street',
 ];
 
 // 'budget@phone#park-day' -> { state: 'budget', viewport: {width, height}, theme: 'park-day' }; throws on an unknown viewport or theme.

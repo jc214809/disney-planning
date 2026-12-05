@@ -68,7 +68,7 @@ function deskDayCard(day, selected, today, cheapestDate = '') {
   const cheapest = day.date === cheapestDate;
   const { chips, more } = deskCardChips(day, cheapest ? 1 : 2);
   if (cheapest) chips.push(deskChip({ name: 'Cheapest LL day' }, 'inc'));
-  return { date: day.date, weekday: deskWeekday(day), label: deskDate(day), chips, more, ll: deskCardLl(day), selected: day.date === selected, today: day.date === today };
+  return { date: day.date, weekday: deskWeekday(day), label: deskDate(day), chips, more, flights: day.flights || [], ll: deskCardLl(day), selected: day.date === selected, today: day.date === today };
 }
 
 // Ticketed events of one park, then its free notes, as chips for that park's panel.

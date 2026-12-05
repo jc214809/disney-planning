@@ -62,7 +62,7 @@ function deskRideHints(park, date, cheap) {
 function deskDayView(days, idx, cheap) {
   const day = days[idx];
   return {
-    header: deskDayHeader(day, days.length), dayChips: deskDayChips(day), travelers: budget.travelers,
+    header: deskDayHeader(day, days.length), flights: day.flights || [], dayChips: deskDayChips(day), travelers: budget.travelers,
     parks: day.parks.map(park => ({ park, chips: deskParkChips(day, park), hints: deskRideHints(park, day.date, cheap) })),
     canPrevDay: idx > 0, canNextDay: idx < days.length - 1,
   };

@@ -139,3 +139,20 @@ test('datesInRange lists the first days of a trip, across month ends, and nothin
   assert.deepEqual(datesInRange('2026-12-26', '2026-12-22', 3), []);
   assert.deepEqual(datesInRange('', '2026-12-22', 3), []);
 });
+
+test('flight times: "Lands" on the first day, "Flight home" on the last, nothing for a time outside the trip', () => {
+  const lines = over => buildAgenda(sampleData(), baseCtx(over)).map(d => d.flights);
+  assert.deepEqual(lines(), [[], []]);
+  assert.deepEqual(lines({ arriveAt: '2026-12-22T10:05', departAt: '2026-12-23T18:00' }), [['Lands 10:05 AM'], ['Flight home 6:00 PM']]);
+  assert.deepEqual(lines({ arriveAt: '2026-12-22T00:00', departAt: '2026-12-23T12:30' }), [['Lands 12:00 AM'], ['Flight home 12:30 PM']]);
+  assert.deepEqual(lines({ arriveAt: '2026-12-21T09:00', departAt: '2026-12-24T07:30' }), [[], []]); // the day before / after the trip
+  assert.deepEqual(lines({ arriveAt: '2026-12-23T09:00', departAt: '2026-12-22T09:00' }), [[], []]); // right date, wrong end of the trip
+  assert.deepEqual(lines({ arriveAt: 'nonsense', departAt: '2026-12-22T25:00' }), [[], []]);
+});
+
+test('parseFlightTime reads a datetime-local value and rejects blanks and bad times', () => {
+  const { parseFlightTime } = require('../js/planner/agenda-model.js');
+  assert.deepEqual(parseFlightTime('2026-12-22T13:07'), { date: '2026-12-22', time: '1:07 PM' });
+  assert.deepEqual(parseFlightTime('2026-12-22T09:00:00'), { date: '2026-12-22', time: '9:00 AM' });
+  for (const bad of ['', undefined, null, '2026-12-22', '2026-12-22T24:00', '2026-12-22T10:60']) assert.equal(parseFlightTime(bad), null);
+});
