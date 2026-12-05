@@ -11,7 +11,8 @@ function getAppState() {
     flightsMode:           budget.flightsMode,
     arriveAt:              budget.arriveAt,
     departAt:              budget.departAt,
-    transport:             budget.transport,
+    transport:             transportCost(budget), // Mears + other: what an older app version reads as its one amount
+    otherTransport:        budget.otherTransport,
     annualPass:            budget.annualPass,
     ticketPerPersonPerDay: budget.ticketPerPersonPerDay,
     ticketChildPerDay:     budget.ticketChildPerDay,
@@ -40,7 +41,7 @@ function blankAppState() {
     startDate: ymd(start), endDate: ymd(end),
     travelers: 1, guests: { ages10plus: 1, ages3to9: 0, under3: 0 },
     flights: 0, flightsMode: 'person', arriveAt: '', departAt: '',
-    transport: 0, annualPass: false, ticketPerPersonPerDay: 0, ticketChildPerDay: 0, skippedParkDays: [],
+    transport: 0, otherTransport: 0, annualPass: false, ticketPerPersonPerDay: 0, ticketChildPerDay: 0, skippedParkDays: [],
     activeParkFilters: ['Magic Kingdom', 'EPCOT', 'Hollywood Studios', 'Animal Kingdom'],
     hotels: [],
     mears:  { enabled: false, under3: 0, ages3to9: 0, ages10plus: 1, ways: 2 }, // the Mears ages mirror `guests`
@@ -53,7 +54,7 @@ function blankAppState() {
 
 // ── applyAppState ────────────────────────────────────────────────────────────
 // One small function per saved-state section, run in APP_STATE_SECTIONS order (the order matters: the Mears
-// section overwrites `transport`, and hotels/dining render from `budget` and the date inputs set before them).
+// section reads the ages Who's going set, and hotels/dining render from `budget` and the date inputs set before them).
 // Each element lookup is guarded so a missing control is skipped.
 function setInputValue(id, value) {
   const el = document.getElementById(id);
@@ -134,16 +135,10 @@ function applyMears(mears) {
   const m = budget.mears;
   setChecked('b-mears-toggle', m.enabled);
   setHidden('b-mears-fields', !m.enabled);
-  const transportWrap = document.querySelector('#bs-transport .budget-dollar-wrap');
-  if (transportWrap) transportWrap.hidden = !!m.enabled;
   syncMearsWayBtns();
-  if (m.enabled) {
-    applyMearsToTransport();
-  } else {
-    setText('mv-u3',     m.under3     || 0);
-    setText('mv-3to9',   m.ages3to9   || 0);
-    setText('mv-10plus', m.ages10plus || 0);
-  }
+  setText('mv-u3',     m.under3     || 0);
+  setText('mv-3to9',   m.ages3to9   || 0);
+  setText('mv-10plus', m.ages10plus || 0);
 }
 
 // Cruise budget inputs: [input id, budget.cruise key].
@@ -188,7 +183,7 @@ const APP_STATE_SECTIONS = [
   ['guests',                isSet,    applyGuests],
   ['flights',               isSet,    numberSection('flights', 'b-flights', 0)],
   ['flightsMode',           isTruthy, applyFlightsMode],
-  ['transport',             isSet,    numberSection('transport', 'b-transport', 0)],
+  ['otherTransport',        isSet,    numberSection('otherTransport', 'b-transport', 0)],
   ['annualPass',            isSet,    applyAnnualPass],
   ['ticketPerPersonPerDay', isSet,    numberSection('ticketPerPersonPerDay', 'b-tickets', 0)],
   ['ticketChildPerDay',     isSet,    value => { budget.ticketChildPerDay = Number(value) || 0; }],

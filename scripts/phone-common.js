@@ -2,7 +2,7 @@
 // helper that loads the trip on the Plan tab.
 
 const PHONE_TRIP = {
-  startDate: '2026-12-22', endDate: '2026-12-26', travelers: 2, guests: { ages10plus: 2, ages3to9: 0, under3: 0 }, flights: 0, flightsMode: 'person', arriveAt: '', departAt: '', transport: 0,
+  startDate: '2026-12-22', endDate: '2026-12-26', travelers: 2, guests: { ages10plus: 2, ages3to9: 0, under3: 0 }, flights: 0, flightsMode: 'person', arriveAt: '', departAt: '', transport: 0, otherTransport: 0,
   annualPass: false, ticketPerPersonPerDay: 120, ticketChildPerDay: 0, skippedParkDays: [], activeParkFilters: ['Magic Kingdom', 'EPCOT', 'Hollywood Studios', 'Animal Kingdom'],
   hotels: [{ id: 1, resort: 'Yacht Club Resort', checkIn: '2026-12-22', checkOut: '2026-12-26', ratePerNight: 600, rateMode: 'night', rateValue: 600 }],
   mears: { enabled: false, under3: 0, ages3to9: 0, ages10plus: 2, ways: 2 },

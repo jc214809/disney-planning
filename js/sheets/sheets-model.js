@@ -26,7 +26,7 @@ function rowsToState(rows) {
 }
 
 // Saved-trip format version. A tab saved without `stateVersion` is v1.
-const STATE_VERSION = 3;
+const STATE_VERSION = 4;
 
 // Who's going for a trip saved before `guests` existed (v2): the Mears ages when Mears is on and has any (they were the only age data),
 // else every traveler as ages 10+. (budget-costs.js has the browser-side helpers; this file stays standalone for Node.)
@@ -42,6 +42,9 @@ function guestsForV2(state) {
 const MIGRATIONS = {
   1: state => ({ ...state, llppIncluded: state.llppIncluded ?? [] }),
   2: state => ({ ...state, guests: state.guests ?? guestsForV2(state) }),
+  // v3 saved one `transport` amount: Mears' computed price while Mears was on, else a hand-entered amount. v4 keeps Mears computed and the
+  // hand-entered amount as `otherTransport`.
+  3: state => ({ ...state, otherTransport: state.otherTransport ?? (state.mears?.enabled ? 0 : Number(state.transport) || 0) }),
 };
 
 // Upgrade a loaded state to STATE_VERSION. Pure; never mutates its input; a current-version state comes back equal.

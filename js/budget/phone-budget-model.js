@@ -119,8 +119,12 @@ function pbFlightsMath(b) {
 }
 
 function pbTransportMath(b) {
-  if (!b.mears.enabled) return b.transport ? 'Entered by hand' : 'Not added';
-  return `Mears · ${b.mears.ways === 1 ? 'one way' : 'round trip'}`;
+  const parts = [];
+  if (b.mears.enabled) parts.push(`Mears · ${b.mears.ways === 1 ? 'one way' : 'round trip'}`);
+  if (b.otherTransport) parts.push('other transport');
+  if (!parts.length) return 'Not added';
+  const text = parts.join(' + ');
+  return text[0].toUpperCase() + text.slice(1);
 }
 
 function pbCruiseMath(c) {

@@ -12,11 +12,10 @@ function budgetChanged() {
 }
 
 // ── Who's going ───────────────────────────────────────────────────────────────
-// The Mears ages are the guests' ages (kept in the saved `mears` block so an older app version reads the same numbers); when Mears is
-// on, the transport cost follows.
+// The Mears ages are the guests' ages (kept in the saved `mears` block so an older app version reads the same numbers); the Mears
+// cost is computed from them (computeCosts), so it follows.
 function syncMearsAges() {
   Object.assign(budget.mears, budget.guests);
-  if (budget.mears.enabled) budget.transport = calcMearsTotal();
 }
 
 // The one write path for the party: `partial` is any of { ages10plus, ages3to9, under3 }. `travelers` stays the guest total. Plan is
@@ -78,29 +77,19 @@ function setAnnualPass(on) {
   budgetChanged();
 }
 
-// Typing an amount by hand takes over from Mears (the panel hides the Mears fields).
-function setTransport(value) {
-  budget.transport = parseFloat(value) || 0;
-  budget.mears.enabled = false;
+// Other transport (rental car, rideshare, parking): a hand-entered amount that counts on top of Mears, which stays as it is.
+function setOtherTransport(value) {
+  budget.otherTransport = parseFloat(value) || 0;
   budgetChanged();
 }
 
 // ── Mears Connect ─────────────────────────────────────────────────────────────
-function calcMearsTotal() {
-  const { ages3to9, ages10plus, ways } = budget.mears;
-  return (ages3to9 * 13 + ages10plus * 16) * ways;
-}
+const calcMearsTotal = () => mearsTotal(budget.mears);
 
 function setMearsEnabled(on) {
   const m = budget.mears;
   m.enabled = Boolean(on);
-  if (m.enabled) {
-    budget.transport = calcMearsTotal();
-  } else {
-    // Back to one-way and no transport cost (the ages stay: they are Who's going)
-    m.ways = 1;
-    budget.transport = 0;
-  }
+  if (!m.enabled) m.ways = 1; // back to one-way (the ages stay: they are Who's going)
   budgetChanged();
 }
 
@@ -111,7 +100,6 @@ function stepMears(field, dir) {
 
 function setMearsWays(ways) {
   budget.mears.ways = ways;
-  budget.transport = calcMearsTotal();
   budgetChanged();
 }
 
@@ -229,18 +217,16 @@ function addDiningFor(day, restaurantId, meal) {
 }
 
 // ── Old budget panel ──────────────────────────────────────────────────────────
-// Writes the Mears controls from `budget.mears` / `budget.transport` (no recalculation). The one-way / round-trip buttons are
+// Writes the Mears controls from `budget.mears` / `budget.otherTransport` (no recalculation). The one-way / round-trip buttons are
 // syncMearsWayBtns, called only where the panel always called it.
 function syncMearsPanel() {
   const m = budget.mears;
   setChecked('b-mears-toggle', m.enabled);
   setHidden('b-mears-fields', !m.enabled);
-  const transportWrap = document.querySelector('#bs-transport .budget-dollar-wrap');
-  if (transportWrap) transportWrap.hidden = m.enabled;
   setText('mv-u3', m.under3 || 0);
   setText('mv-3to9', m.ages3to9 || 0);
   setText('mv-10plus', m.ages10plus || 0);
-  setInputValue('b-transport', budget.transport || '');
+  setInputValue('b-transport', budget.otherTransport || '');
 }
 
 // Re-mirrors every control of the old panel from `budget`, after the phone Budget editors (which write state only) changed it.

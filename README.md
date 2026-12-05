@@ -183,7 +183,7 @@ let budget = {
   hotels: [],           // array of hotel objects with check-in/out dates and rate
   flights: 0,
   flightsMode: 'person', // 'person' (per person) or 'total' (flat total)
-  transport: 0,
+  otherTransport: 0,    // rental car, rideshare, parking; Mears is computed from `mears`
   ticketPerPersonPerDay: 0,
   ticketChildPerDay: 0,     // ages 3-9; 0 = the adult price
   skippedParkDays: [],      // trip days that are not park days
@@ -200,7 +200,7 @@ const llmpIncluded = new Map(); // "Magic Kingdom|2026-06-28" → true/false
 - **`renderPlanner(data)`** — Builds the entire calendar HTML as a big template string and injects it into `#planner`. Called every time data changes (dates, park filters, traveler count, etc.).
 - **`recalcTotals()`** — Calls `computeCosts()` (`budget-costs.js`) and writes the result into the cost bar. `computeCosts` adds up hotel costs (nights × rate per hotel), flights, transport, tickets, LL Single Pass selections, and LLMP checkboxes. Updates all the numbers in the bottom cost bar.
 - **`getAppState()`** — Snapshots all current state (dates, budget fields, hotel list, LL selections, park filters) into a plain JavaScript object. This is what gets saved to Google Sheets.
-- **`applyAppState(state)`** — Takes a saved state object and restores all the fields, checkboxes, and budget values, one section at a time (`APP_STATE_SECTIONS`, in a fixed order that matters: the Mears section overwrites `transport`). Then calls `load()` to fetch fresh park data for the restored dates.
+- **`applyAppState(state)`** — Takes a saved state object and restores all the fields, checkboxes, and budget values, one section at a time (`APP_STATE_SECTIONS`, in a fixed order that matters: hotels and dining render from the date inputs set before them). Then calls `load()` to fetch fresh park data for the restored dates.
 - **`markDirty()`** — Called whenever the user changes anything. Sets a `stateDirty` flag and makes the Save button amber/pulsing. Called from every input listener.
 - **`clearDirty()`** — Called after saving or loading. Resets the flag and removes the amber styling.
 
@@ -369,7 +369,7 @@ The budget panel has three sections:
 ### Travel
 - **Travelers** — How many people. Affects flights total (if per-person mode), tickets total, and LLMP total.
 - **Flights** — Can be entered per person OR as a flat total (toggle buttons). Automatically multiplied by travelers if per-person.
-- **Transportation** — A flat number for parking, Uber, rental car, etc.
+- **Transportation** — Mears Connect (priced from the guests' ages) and, on top of it, a flat "other transport" number for parking, Uber, rental car, etc.
 
 ### Hotels
 You can add multiple hotels (useful if you're splitting your trip between resorts or doing a split stay). Each hotel has:

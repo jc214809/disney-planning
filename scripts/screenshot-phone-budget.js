@@ -2,7 +2,7 @@
 //   pb:overview            the Budget tab: summary card, breakdown bar, one tile per item; asserts each tile's amount is the cost bar's figure
 //   pb:hotels, pb:tickets, pb:flights, pb:ll, pb:dining, pb:transport, pb:cruise
 //                          each editor open (opened by tapping its tile); assert the heading has focus and the header amount is the cost bar's
-//   pb:transport-other     the transport editor on "Something else"
+//   pb:transport-other     the transport editor with Mears on and an other-transport amount typed (both count)
 //   pb:dining-edit         one reservation's fields;   pb:dining-add   the add-a-meal sheet (searched, one result)
 //   pb:nav                 Back / Escape / focus rules: tile -> editor (focus on the heading) -> Back (focus on the tile) -> Escape -> Plan
 //   pb:edit-hotels         asserts hotel edits reach getAppState(), the editor amount, the summary card and the cost bar (resort, rate, mode, dates,
@@ -21,7 +21,7 @@ const PARK_FARE = 'dd39f200-6465-42e6-bff1-6a8b25512e6e'; // 1900 Park Fare in d
 
 const PB_TRIP = {
   ...PHONE_TRIP, flights: 420, ticketPerPersonPerDay: 150,
-  guests: { ages10plus: 2, ages3to9: 0, under3: 0 }, mears: { enabled: true, under3: 0, ages3to9: 0, ages10plus: 2, ways: 2 }, transport: 64,
+  guests: { ages10plus: 2, ages3to9: 0, under3: 0 }, mears: { enabled: true, under3: 0, ages3to9: 0, ages10plus: 2, ways: 2 }, otherTransport: 0,
   dining: [{ id: 1, restaurantId: PARK_FARE, _nameInput: '1900 Park Fare', date: '2026-12-24T18:00', meal: 'Dinner', adults: 2, children: 0, costPerPerson: 69, childCostPerPerson: 44 }],
 };
 const CRUISE_TRIP = { ...PB_TRIP, cruise: { enabled: true, ship: 'Disney Wish', sailDate: '2026-12-27', nights: 3, cabinCost: 2400, portFees: 350, onboard: 200 } };
@@ -263,22 +263,29 @@ async function transportEdit(page) {
   steps.step = await snap(page);
   await page.click('[data-act="mears-ways"][data-value="1"]');
   steps.oneWay = await snap(page);
-  await page.click('input[data-value="other"]');
-  steps.other = await snap(page);
   await page.fill('[data-field="transport-amount"]', '75');
   steps.amount = await snap(page);
-  await page.click('input[data-value="mears"]');
+  await page.click('[data-field="mears-on"]');
+  steps.mearsOff = await snap(page);
+  await page.fill('[data-field="transport-amount"]', '30');
+  steps.otherEdit = await snap(page);
+  await page.click('[data-field="mears-on"]');
   steps.back = await snap(page);
+  await page.fill('[data-field="transport-amount"]', '75');
+  steps.final = await snap(page);
   return steps;
 }
 
+// Mears is computed (never stored in otherTransport) and the saved `transport` is Mears + other, so an older app version reads one total.
 function transportReport(s) {
-  report('transport edits reach state, the amount, the summary and the cost bar', [
-    ['one more child: (2x16 + 13) x 2 ways = $90', all(s.step.app.mears.ages3to9 === 1, s.step.app.transport === 90, s.step.amount === '$90', agrees(s.step, 'transport'))],
+  report('transport edits reach state, the amount, the summary and the cost bar; Mears and other transport both count', [
+    ['one more child: (2x16 + 13) x 2 ways = $90, other 0', all(s.step.app.mears.ages3to9 === 1, s.step.app.transport === 90, s.step.app.otherTransport === 0, s.step.amount === '$90', agrees(s.step, 'transport'))],
     ['one way halves it: $45', all(s.oneWay.app.mears.ways === 1, s.oneWay.app.transport === 45, agrees(s.oneWay, 'transport'))],
-    ['Something else turns Mears off and resets it, as the old panel does', all(s.other.app.mears.enabled === false, s.other.app.transport === 0, s.other.app.mears.ages10plus === 2, agrees(s.other, 'transport'))],
-    ['an amount of $75', all(s.amount.app.transport === 75, s.amount.amount === '$75', agrees(s.amount, 'transport'))],
-    ['Mears again: on, priced from Who\'s going (2 adults + 1 child, one way = $45)', all(s.back.app.mears.enabled === true, s.back.app.transport === 45, agrees(s.back, 'transport'))],
+    ['an other amount of $75 keeps Mears on: $45 + $75 = $120', all(s.amount.app.mears.enabled === true, s.amount.app.otherTransport === 75, s.amount.app.transport === 120, s.amount.amount === '$120', agrees(s.amount, 'transport'))],
+    ['Mears off keeps the other amount: $75, ages unchanged', all(s.mearsOff.app.mears.enabled === false, s.mearsOff.app.otherTransport === 75, s.mearsOff.app.transport === 75, s.mearsOff.app.mears.ages10plus === 2, s.mearsOff.amount === '$75', agrees(s.mearsOff, 'transport'))],
+    ['editing other with Mears off: $30, Mears still off', all(s.otherEdit.app.mears.enabled === false, s.otherEdit.app.otherTransport === 30, s.otherEdit.amount === '$30', agrees(s.otherEdit, 'transport'))],
+    ['Mears back on (one way, from Who\'s going): $45 + $30 = $75', all(s.back.app.mears.enabled === true, s.back.app.otherTransport === 30, s.back.app.transport === 75, agrees(s.back, 'transport'))],
+    ['other $75 again: $120', all(s.final.app.otherTransport === 75, s.final.amount === '$120', agrees(s.final, 'transport'))],
   ]);
 }
 
@@ -374,7 +381,7 @@ function phoneBudgetStates({ applyTripFixture }) {
     async 'pb:overview'(page) { await openBudgetTab(page, applyTripFixture); await overviewCheck(page); },
     'pb:hotels': checked('hotels'), 'pb:tickets': checked('tickets'), 'pb:flights': checked('flights'), 'pb:ll': checked('ll'), 'pb:dining': checked('dining'),
     'pb:transport': checked('transport'), 'pb:cruise': checked('cruise', CRUISE_TRIP),
-    async 'pb:transport-other'(page) { await view('transport')(page); await page.click('input[data-value="other"]'); },
+    async 'pb:transport-other'(page) { await view('transport')(page); await page.fill('[data-field="transport-amount"]', '25'); },
     async 'pb:dining-edit'(page) { await view('dining')(page); await page.click('[data-act="dining-edit"]'); await page.waitForSelector('[data-screen="dining-edit"] [data-field="adults"]'); },
     async 'pb:dining-add'(page) {
       await view('dining')(page);
@@ -415,6 +422,7 @@ function phoneBudgetStates({ applyTripFixture }) {
       const r = await syncCheck(page);
       report('the old desktop panel is mirrored from the state the phone editors wrote', [
         ['fare, ticket price and Mears switch', r.flights === '500' && r.tickets === '175' && r.mears === true && r.state.flights === 500 && r.state.tickets === 175],
+        ['other transport amount', r.transport === '75'],
         ['desktop budget column shows the cost bar total', r.deskBudget === true],
       ]);
     },

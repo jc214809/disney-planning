@@ -219,17 +219,15 @@ function prMearsRow(row) {
   return `<div class="pb-rr"><span>${prEsc(row.label)}<small>${price}</small></span><output class="pb-count">${row.count}</output><b>${prMoney(row.perWay)}</b></div>`;
 }
 
-/** v: { head, mears: bool, ways, rows, total, transport }. Other transport as its own amount needs new saved state; here "Something else" is the one amount. */
+/** v: { head, mears: bool, ways, rows, total, other }. Mears (a switch, priced from Who's going) and the other-transport amount both count. */
 function pbTransportHtml(v) {
-  const opt = (value, title, sub, on) => `<label class="pb-opt${on ? ' is-on' : ''}"><input type="radio" name="pb-transport" data-field="transport-mode" data-value="${value}" value="${value}"${on ? ' checked' : ''}><span>${title}<small>${sub}</small></span></label>`;
-  const options = `<span class="pb-lab pb-pad">Airport transfer</span>`
-    + opt('mears', 'Mears Connect', "Priced for you from Who's going", v.mears)
-    + opt('other', 'Something else', 'Rental car, rideshare: enter an amount', !v.mears);
+  const mearsSwitch = prSwitchRow('Mears Connect', "Airport transfer, priced for you from Who's going", 'data-field="mears-on"', v.mears);
   const mears = prCard(prSeg('Trips', [[1, 'One way'], [2, 'Round trip']], v.ways, 'mears-ways')
     + `<div class="pb-rrs" data-live="mears">${v.rows.map(prMearsRow).join('')}<div class="pb-rr is-total"><span>${v.ways === 1 ? 'One way' : 'Round trip'}</span><b>${prMoney(v.total)}</b></div></div>`
     + `<button type="button" class="pb-link-row" data-act="open" data-item="guests"><span>Change who's going</span>${PR_CHEVRON}</button>`);
-  const other = prCard(prField('Amount', prMoneyIn('data-field="transport-amount"', v.transport, 'Transport amount')));
-  return prEditor('transport', v.head, options + (v.mears ? mears : other));
+  const other = prCard(prField('Other transport (optional)', prMoneyIn('data-field="transport-amount"', v.other, 'Other transport amount'))
+    + '<span class="pb-hint">Adds to Mears: a rental car, rideshare or parking.</span>');
+  return prEditor('transport', v.head, mearsSwitch + (v.mears ? mears : '') + other);
 }
 
 // ── Who's going ───────────────────────────────────────────────────────────────
