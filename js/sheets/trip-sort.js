@@ -12,6 +12,17 @@ function formatTripDates(start, end) {
 // Tab titles carry no year, so this is what makes the sort year-aware.
 const tripStartDates = new Map();
 
+// Number of top rows read from each tab to find its startDate (header + a few keys; stateVersion may come first).
+const START_DATE_ROWS = 5;
+
+// The saved startDate (YYYY-MM-DD) from the top rows of a trip tab, found by key, not row position; null if absent or malformed.
+function startDateFromRows(rows) {
+  if (!Array.isArray(rows)) return null;
+  const row = rows.find(r => Array.isArray(r) && r[0] === 'startDate');
+  const v = row && row[1];
+  return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+}
+
 function parseSheetDate(name) {
   // Fallback for tabs with no saved data: month/day from the title, current year
   const m = name.match(/^([A-Za-z]+ \d+)/);
@@ -104,7 +115,7 @@ function chooseDefaultTab(sheets, savedTab, now) {
 
 if (typeof module !== 'undefined') {
   module.exports = {
-    tripStartDates, formatTripDates, parseSheetDate, tripStartDate, sortSheetNames, tripOptionsHtml,
+    tripStartDates, START_DATE_ROWS, startDateFromRows, formatTripDates, parseSheetDate, tripStartDate, sortSheetNames, tripOptionsHtml,
     shortResortName, tripTabName, newTripFormName, chooseDefaultTab,
   };
 }

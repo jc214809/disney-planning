@@ -59,6 +59,25 @@ async function loadMissingKeys(page) {
   else console.log('PASS: keys missing from a saved tab load as blank defaults');
 }
 
+// Regression tabs saved the way getAppState does since #23: stateVersion is the FIRST key, so startDate is not row 2.
+// The dropdown must still date them by year (an undated tab would fall to the current year, 2026 in the dump).
+const TRIP_2027 = 'Jan 5 – Jan 9 · Versioned 2027';
+const TRIP_2028 = 'Feb 1 – Feb 5 · Versioned 2028';
+const VERSIONED_TABS = [
+  { title: TRIP_2028, rows: rowsFor({ stateVersion: 2, startDate: '2028-02-01', endDate: '2028-02-05', travelers: 2 }) },
+  { title: TRIP_2027, rows: rowsFor({ stateVersion: 2, startDate: '2027-01-05', endDate: '2027-01-09', travelers: 2 }) },
+];
+
+// The trip dropdown must group the tabs under their saved start years, in order
+async function startDatesVersioned(page) {
+  const groups = await page.evaluate(() => [...document.querySelectorAll('#header-trip-select optgroup')]
+    .map((g) => ({ year: g.label, trips: [...g.querySelectorAll('option')].map((o) => o.value) })));
+  console.log(JSON.stringify(groups));
+  const ok = JSON.stringify(groups) === JSON.stringify([{ year: '2027', trips: [TRIP_2027] }, { year: '2028', trips: [TRIP_2028] }]);
+  if (!ok) { console.error('FAIL: tabs saved with stateVersion first were not dated/grouped by start year'); process.exitCode = 1; }
+  else console.log('PASS: tabs saved with stateVersion first are grouped by start year');
+}
+
 // Trips saved as v2 (by the beta since #23, no `guests`): one with Mears on and its ages, one travelers only. Loading must give each the right guests.
 const TRIP_V2_MEARS = 'V2 Mears';
 const TRIP_V2_PLAIN = 'V2 Plain';
@@ -139,6 +158,7 @@ const SHEETS_STATES = {
   'sheets:signin-new-workbook': signedIn({ workbook: false, tabs: [] }, async () => {}),
   'sheets:signin-list-error': sheets({ fail: ['drive.files.list'] }, signIn),
   'sheets:signin-token-error': sheets({ tokenError: 'access_denied' }, signIn),
+  'sheets:signin-start-dates-versioned': signedIn({ tabs: VERSIONED_TABS }, startDatesVersioned),
   'sheets:signin-start-dates-error': sheets({ fail: ['sheets.values.batchGet'] }, signIn),
   'sheets:reconnect': sheets({ localStorage: RECONNECT }, async () => {}),
   'sheets:reconnect-denied': sheets({ localStorage: RECONNECT, tokenError: 'interaction_required' }, async () => {}),

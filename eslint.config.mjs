@@ -28,7 +28,7 @@ const sheetsModelGlobals = {
   starterState: 'readonly', sheetsErrorMessage: 'readonly', migrateState: 'readonly',
 };
 const tripSortGlobals = {
-  tripStartDate: 'readonly', tripStartDates: 'readonly', formatTripDates: 'readonly',
+  tripStartDate: 'readonly', startDateFromRows: 'readonly', START_DATE_ROWS: 'readonly', tripStartDates: 'readonly', formatTripDates: 'readonly',
   tripOptionsHtml: 'readonly', sortSheetNames: 'readonly', tripTabName: 'readonly', newTripFormName: 'readonly',
   chooseDefaultTab: 'readonly',
 };

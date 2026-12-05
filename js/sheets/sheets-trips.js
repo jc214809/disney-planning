@@ -144,11 +144,11 @@ async function loadTripStartDates(names) {
   try {
     const res = await gapi.client.sheets.spreadsheets.values.batchGet({
       spreadsheetId: currentSpreadsheetId,
-      ranges: names.map(n => `'${n.replace(/'/g, "''")}'!A2:B2`),
+      ranges: names.map(n => `'${n.replace(/'/g, "''")}'!A1:B${START_DATE_ROWS}`),
     });
     (res.result.valueRanges || []).forEach((vr, idx) => {
-      const [k, v] = vr.values?.[0] ?? [];
-      if (k === 'startDate' && /^\d{4}-\d{2}-\d{2}$/.test(v)) tripStartDates.set(names[idx], v);
+      const iso = startDateFromRows(vr.values);
+      if (iso) tripStartDates.set(names[idx], iso);
     });
   } catch (e) {
     console.warn('Could not read trip start dates; sorting by title:', e.result?.error?.message || e.message);

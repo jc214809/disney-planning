@@ -11,3 +11,7 @@ Read before changing Google Sheets sync, trips or saved-trip state.
 | `js/sheets/sheets-data.js` | Dirty flag + unsaved banner, Save, Load, Rename (saves first) |
 | `js/sheets/sheets-trips.js` | Trip dropdowns and name bar, tab list on sign-in, Delete, New Trip modal |
 | `js/sheets/sheets-ui.js` | Sheets event wiring (runs on `DOMContentLoaded`), trip switching |
+
+## Trip start dates (dropdown year grouping)
+
+`loadTripStartDates` (`sheets-trips.js`) reads `A1:B5` of every tab in the one existing `values.batchGet` (one range per tab, no extra calls) and `startDateFromRows` (`trip-sort.js`, pure) finds the `startDate` row **by key**. Never read a fixed row for it: `getAppState` writes `stateVersion` first (since #23), so `startDate` is not row 2, and the first keys may change again. Tabs without a usable `startDate` fall back to the month/day in the title. Regression: `tests/trip-sort.test.js` and the `sheets:signin-start-dates-versioned` harness state.

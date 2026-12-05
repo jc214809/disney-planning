@@ -83,3 +83,20 @@ test('chooseDefaultTab prefers an upcoming trip over a nearer past one', () => {
   t.tripStartDates.set('Next week', '2026-12-09');
   assert.equal(t.chooseDefaultTab(['Yesterday', 'Next week'], null, new Date('2026-12-02T00:00:00')), 'Next week');
 });
+
+test('startDateFromRows finds startDate by key wherever it sits in the top rows', () => {
+  const head = ['key', 'value'];
+  assert.equal(t.startDateFromRows([head, ['stateVersion', '2'], ['startDate', '2027-06-28']]), '2027-06-28');
+  assert.equal(t.startDateFromRows([head, ['startDate', '2027-06-28'], ['endDate', '2027-07-04']]), '2027-06-28');
+});
+
+test('startDateFromRows returns null for missing, malformed or empty input', () => {
+  const head = ['key', 'value'];
+  assert.equal(t.startDateFromRows([head, ['stateVersion', '2'], ['endDate', '2027-07-04']]), null);
+  assert.equal(t.startDateFromRows([head, ['startDate', 'June 28']]), null);
+  assert.equal(t.startDateFromRows([head, ['startDate']]), null);
+  assert.equal(t.startDateFromRows([head, ['startDate', 20270628]]), null);
+  assert.equal(t.startDateFromRows([head, null, 'x', []]), null);
+  assert.equal(t.startDateFromRows([]), null);
+  assert.equal(t.startDateFromRows(undefined), null);
+});
