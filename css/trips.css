@@ -13,7 +13,7 @@
   flex-wrap: wrap;
 }
 
-#trip-name-bar:has(#sheets-status:empty) { display: none; }
+#trip-name-bar { display: none; } /* the status text is shown as a toast (css/sheets.css); the bar stays as the anchor the banners are inserted after */
 #trip-name-bar .sheets-status { margin-left: 0; }
 
 /* ── Rename offer (after a save) and the desktop unsaved-changes banner: they can now show on any tab, so they use the theme ── */

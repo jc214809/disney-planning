@@ -601,6 +601,12 @@
   <button type="button" class="pto-btn" data-act="retry-save">Retry</button>
 </div>
 
+<!-- Sheets status toast (css/sheets.css, js/sheets/sheets-trips.js): info auto-hides, errors stay until dismissed. -->
+<div class="sheets-toast" role="status" aria-live="polite" hidden>
+  <span class="st-text"></span>
+  <button type="button" class="st-close" aria-label="Dismiss">&times;</button>
+</div>
+
 <div class="phone-unsaved-backdrop" hidden></div>
 <section class="phone-unsaved" role="alertdialog" aria-modal="true" aria-label="Unsaved changes" hidden>
   <span class="pun-grab" aria-hidden="true"></span>

@@ -31,12 +31,60 @@ async function loadSheetTabs() {
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
+// The status text stays in #sheets-status (hidden; rename errors and the harness read it). Finished messages also show as a toast:
+// info ones slide in and hide themselves after SHEETS_TOAST_MS (hover or focus pauses it), errors stay until dismissed. Progress
+// text ("Saving…") and routine sign-in notes only update the hidden line.
+const SHEETS_TOAST_MS = 4000;
+const QUIET_STATUS = /…$|^(Ready\.|Found existing workbook\.|Created new workbook\.)$/;
+let sheetsToastTimer = null;
+
 function setSheetsStatus(msg, isError = false) {
   const el = document.getElementById('sheets-status');
-  if (!el) return;
-  el.textContent = msg;
-  el.className   = 'sheets-status' + (isError ? ' sheets-status-error' : msg ? ' sheets-status-info' : '');
+  if (el) {
+    el.textContent = msg;
+    el.className   = 'sheets-status' + (isError ? ' sheets-status-error' : msg ? ' sheets-status-info' : '');
+  }
+  routeSheetsToast(msg, isError);
 }
+
+// What the toast does with a status message: 'show', or 'hide' (nothing to say, or the 4c phone toast already says it).
+function routeSheetsToast(msg, isError) {
+  const failedToast = document.querySelector('.phone-toast');
+  const phoneToastSaysIt = isError && msg.startsWith('Save failed') && failedToast && !failedToast.hidden && phoneMode();
+  if (!msg || phoneToastSaysIt) { hideSheetsToast(); return; }
+  if (isError || !QUIET_STATUS.test(msg)) { showSheetsToast(msg, isError); return; }
+  if (!document.querySelector('.sheets-toast.is-error')) hideSheetsToast(); // "Saving…" replaces a shown "Saved"
+}
+
+function showSheetsToast(msg, isError) {
+  const toast = document.querySelector('.sheets-toast');
+  if (!toast) return;
+  toast.querySelector('.st-text').textContent = msg;
+  toast.classList.toggle('is-error', isError);
+  toast.hidden = false;
+  armSheetsToast();
+}
+
+function armSheetsToast() {
+  clearTimeout(sheetsToastTimer);
+  const toast = document.querySelector('.sheets-toast');
+  if (!toast || toast.classList.contains('is-error') || toast.hidden) return;
+  sheetsToastTimer = setTimeout(hideSheetsToast, SHEETS_TOAST_MS);
+}
+
+function hideSheetsToast() {
+  clearTimeout(sheetsToastTimer);
+  const toast = document.querySelector('.sheets-toast');
+  if (toast) toast.hidden = true;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const toast = document.querySelector('.sheets-toast');
+  if (!toast) return;
+  toast.querySelector('.st-close').addEventListener('click', hideSheetsToast);
+  for (const ev of ['mouseenter', 'focusin']) toast.addEventListener(ev, () => clearTimeout(sheetsToastTimer));
+  for (const ev of ['mouseleave', 'focusout']) toast.addEventListener(ev, armSheetsToast);
+});
 
 function hideSheetsControls() {
   const costBar = document.getElementById('cost-summary-bar');

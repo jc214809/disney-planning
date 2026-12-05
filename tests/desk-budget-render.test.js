@@ -58,7 +58,7 @@ test('the add panel searches inline: labelled, chips with one meal pressed, Char
   assert.match(html, /data-field="add-query" placeholder="Search 136 restaurants" aria-label="Search restaurants" value="chef"/);
   assert.match(html, /data-act="add-meal" data-value="Dinner" aria-pressed="true"/);
   assert.match(html, /data-act="add-meal" data-value="Lunch" aria-pressed="false"/);
-  assert.match(html, /data-act="add-chars" data-value="characters" aria-pressed="true"/);
+  assert.match(html, /data-act="add-chars" data-value="characters" aria-pressed="true" aria-label="Character dining" title="Character dining"><svg class="pb-char pb-char-chip" aria-hidden="true"/); // the Mickey mark, labelled on the button
   assert.match(html, /data-act="dining-pick" data-id="r9"/);
   assert.match(html, /data-act="add-close"/);
   assert.match(r.dbAddHtml(addView({ results: [] })), /No restaurants match/);

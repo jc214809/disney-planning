@@ -399,6 +399,47 @@ async function openAvatar(page) {
   report('the avatar menu is open', [['one menu open, aria-expanded', all(r.open === 1, r.expanded === 1)]]);
 }
 
+// ── Sheets status toast ──────────────────────────────────────────────────────
+const toastNow = (page) => evalIn(page, () => {
+  const el = document.querySelector('.sheets-toast');
+  const bar = document.querySelector('.phone-savebar'), r = el.getBoundingClientRect();
+  return { shown: !el.hidden, text: el.textContent.replace('×', '').trim(), role: el.getAttribute('role'), live: el.getAttribute('aria-live'), error: el.classList.contains('is-error'),
+    aboveBar: bar.hidden || r.bottom <= bar.getBoundingClientRect().top, onScreen: r.top >= 0 && r.bottom <= innerHeight, phoneToast: !document.querySelector('.phone-toast').hidden, statusLineShown: document.getElementById('trip-name-bar').getClientRects().length > 0 };
+});
+
+async function toastCheck(page) {
+  await page.clock.install(); // from here setTimeout is driven by runFor, so the 4 s auto-hide is checked without waiting
+  await dirtyNow(page);
+  await tap(page, '[data-tr="save"]');
+  await page.waitForFunction(() => !stateDirty && !saveInFlight, null, { timeout: 5000 });
+  const saved = await toastNow(page);
+  await page.clock.runFor(2000);
+  await evalIn(page, () => document.querySelector('.sheets-toast').dispatchEvent(new Event('mouseenter')));
+  await page.clock.runFor(10000);
+  const hovered = await toastNow(page);
+  await evalIn(page, () => document.querySelector('.sheets-toast').dispatchEvent(new Event('mouseleave')));
+  await page.clock.runFor(4100);
+  const gone = await toastNow(page);
+  await dirtyNow(page);
+  await fail(page, UPDATE);
+  await tap(page, '[data-tr="save"]');
+  await settle(page);
+  await page.clock.runFor(30000);
+  const saveFailed = await toastNow(page);
+  await evalIn(page, () => setSheetsStatus('Delete failed: network down', true));
+  await page.clock.runFor(30000);
+  const error = await toastNow(page);
+  await tap(page, '.st-close');
+  const dismissed = await toastNow(page);
+  report('Sheets status toast: info auto-hides after ~4 s, hover pauses, an error stays until dismissed', [
+    ['Saved toast shows, role=status aria-live=polite, stacked above the Save bar, on screen', all(saved.shown, saved.text.startsWith('Saved to'), saved.role === 'status', saved.live === 'polite', saved.aboveBar, saved.onScreen)],
+    ['no persistent status line', !saved.statusLineShown], ['hover keeps it past 4 s', hovered.shown], ['gone ~4 s after the pointer leaves', !gone.shown],
+    ['a failed save: the error toast on desktop, the 4c save-failed toast (not a second one) on the phone', phoneSized(page) ? all(saveFailed.phoneToast, !saveFailed.shown) : all(saveFailed.shown, saveFailed.error, saveFailed.text.startsWith('Save failed'))],
+    ['an error toast is still there after 30 s', all(error.shown, error.error, error.text.startsWith('Delete failed'))],
+    ['the dismiss button hides it', !dismissed.shown],
+  ]);
+}
+
 function tripsStates() {
   const signedInState = (run) => signedIn({ localStorage: { sheets_tab_name: TRIP_DEC } }, run); // the open trip is pinned, whatever today's date is
   return {
@@ -411,6 +452,7 @@ function tripsStates() {
     'trips:delete': signedInState(deleteCheck),
     'trips:save': signedInState(saveCheck),
     'trips:savebar': signedInState(saveBarCheck),
+    'trips:toast': signedInState(toastCheck),
     'trips:savebar-signed-out': sheets({}, savebarSignedOut),
     'trips:sign-out': signedInState(signOutCheck),
     'trips:switcher-open': signedInState(openSwitcher),

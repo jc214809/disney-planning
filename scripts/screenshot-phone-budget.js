@@ -14,7 +14,7 @@
 //   pb:edit-ll             the Lightning Lane editor lists the picks made on Plan and its total tracks a pick change
 // Assertion states fail the dump (exit 1) like the others. Phone states only: the dump runs them through DUMP_VARIANTS (with @phone).
 
-const { PHONE_TRIP, report } = require('./phone-common');
+const { PHONE_TRIP, report, chipRowReport } = require('./phone-common');
 const { guestsEdit, guestsReport } = require('./screenshot-guests');
 
 const PARK_FARE = 'dd39f200-6465-42e6-bff1-6a8b25512e6e'; // 1900 Park Fare in data/dining-data.json
@@ -388,6 +388,7 @@ function phoneBudgetStates({ applyTripFixture }) {
       await page.click('[data-act="dining-add"][data-date="2026-12-25"]');
       await page.fill('[data-field="add-query"]', 'mickey');
       await page.click('[data-act="add-chars"]');
+      await chipRowReport(page, 'phone');
     },
     async 'pb:nav'(page) {
       await openBudgetTab(page, applyTripFixture);

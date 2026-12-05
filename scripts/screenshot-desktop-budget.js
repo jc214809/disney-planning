@@ -13,7 +13,7 @@
 //                    each edit reaches getAppState(), the editor's amount, the rail total, the budget column, the phone summary and the cost bar
 // Assertion states fail the dump (exit 1) like the others.
 
-const { report } = require('./phone-common');
+const { report, chipRowReport } = require('./phone-common');
 const { guestsEdit, guestsReport } = require('./screenshot-guests');
 const { PB_TRIP, CRUISE_TRIP } = require('./screenshot-phone-budget');
 
@@ -394,6 +394,7 @@ function deskBudgetStates({ applyTripFixture }) {
       await page.click('[data-act="dining-add"][data-date="2026-12-25"]');
       await page.fill('[data-field="add-query"]', 'mickey');
       await page.click('[data-act="add-chars"]');
+      await chipRowReport(page, 'desktop');
     },
     async 'db:nav'(page) {
       await loadTrip(page, applyTripFixture);

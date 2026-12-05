@@ -53,6 +53,8 @@
 .pb-res-name b { font-size: 16px; font-weight: 800; }
 .pb-res-name small { font-size: 13px; color: var(--c-muted); }
 .pb-res-amt { font-size: 18px; font-weight: 800; }
+.pb-chip:has(.pb-char-chip) { padding: 0 6px; }
+.pb-chip .pb-char-chip { display: block; height: 18px; margin: 0 3px; color: inherit; } /* the Characters filter chip: the mark alone */
 .pb-char { display: inline-block; height: 0.8em; width: auto; margin-left: 6px; vertical-align: -0.02em; color: var(--c-accent); }
 .pb-badges { display: flex; flex-wrap: wrap; gap: 6px; }
 .pb-badge { padding: 3px 6px; border-radius: 6px; background: var(--c-accent-soft); color: var(--c-accent); font-size: 11px; font-weight: 800; }
@@ -97,12 +99,12 @@
 
 .pb-search { display: flex; align-items: center; flex: none; height: 48px; padding: 0 12px; border: 1px solid var(--c-border); border-radius: 14px; background: var(--c-bg); }
 .pb-search input { flex: 1; min-width: 0; border: 0; background: none; color: var(--c-ink); font-size: 15px; outline: none; }
-.pb-chips { display: flex; flex: none; flex-wrap: wrap; gap: 6px; }
+.pb-chips { display: flex; flex: none; flex-wrap: nowrap; gap: 4px; } /* one line: the Where select shrinks (below) instead of wrapping */
 
 .pb-chip {
   flex: none;
   height: 36px;
-  padding: 0 12px;
+  padding: 0 9px;
   border: 1px solid var(--c-border);
   border-radius: 18px;
   background: var(--c-surface);
@@ -113,7 +115,7 @@
 }
 
 .pb-chip[aria-pressed="true"] { background: var(--c-ink); border-color: var(--c-ink); color: var(--c-surface); }
-.pb-where { max-width: 160px; }
+.pb-where { flex: 0 1 auto; min-width: 90px; max-width: 160px; padding: 0 4px; text-overflow: ellipsis; }
 .pb-priced { display: flex; flex: none; align-items: center; font-size: 12px; font-weight: 700; color: var(--c-muted); }
 .pb-priced span:last-child { margin-left: auto; }
 .pb-results { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }

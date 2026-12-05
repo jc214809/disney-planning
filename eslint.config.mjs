@@ -119,7 +119,7 @@ export default [
   }),
   scriptFile('js/sheets/sheets-trips.js', {
     ...appGlobals, ...tripSortGlobals, ...sheetsModelGlobals, ...externalGlobals,
-    ...readonly('clearDirty', 'currentSpreadsheetId', 'ensureToken', 'fetchSheetProperties', 'findOpenTab', 'loadFromSheet', 'refreshTripsUi'),
+    ...readonly('clearDirty', 'currentSpreadsheetId', 'ensureToken', 'fetchSheetProperties', 'findOpenTab', 'loadFromSheet', 'phoneMode', 'refreshTripsUi'),
     currentSheetName: 'writable',
   }),
   scriptFile('js/sheets/sheets-ui.js', {

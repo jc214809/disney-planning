@@ -64,7 +64,7 @@ function dbReservationHtml(r, restaurants, meals) {
 function dbAddHtml(v) {
   const { prChip, prOption, pbDiningResultsHtml } = dbShared();
   const f = v.filter;
-  const chips = v.meals.map(m => prChip('add-meal', m, m, f.meal === m)).join('') + prChip('add-chars', 'characters', 'Characters', f.characters);
+  const chips = v.meals.map(m => prChip('add-meal', m, m, f.meal === m)).join('') + prChip('add-chars', 'characters', 'Character dining', f.characters, true);
   const where = `<select class="pb-chip pb-where" data-field="add-where" aria-label="Where">${prOption('', 'Anywhere', !f.where)}${v.locations.map(l => prOption(l, l, l === f.where)).join('')}</select>`;
   return `<section class="db-add" aria-label="Add a meal on ${dbEsc(v.heading)}">`
     + `<div class="db-add-top"><input type="search" class="pb-in" data-field="add-query" placeholder="Search ${v.count} restaurants" aria-label="Search restaurants" value="${dbEsc(f.query)}">`
