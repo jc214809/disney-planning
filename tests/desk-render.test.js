@@ -127,7 +127,24 @@ test('the budget column shows the Annual Pass logo (with alt text) instead of th
 
 test('the park name and its hours share one header line', () => {
   const html = r.dayDetailHtml(view({ parks: [{ park: park(), chips: [] }] }));
-  assert.match(html, /<div class="dk-park-head"><h3 class="dk-park-name">.*<\/h3><span class="dk-hours">[^<]*<\/span><\/div>/);
+  assert.match(html, /<div class="dk-park-head"><h3 class="dk-park-name">.*<\/h3><span class="dk-hours"[^>]*>.*<\/span><\/div>/);
+});
+
+test('park hours render a full and a short form; screen readers get the full text (the short form is aria-hidden)', () => {
+  const html = r.dayDetailHtml(view({ parks: [{ park: park(), chips: [] }] }));
+  assert.match(html, /<span class="dk-hours"><span class="dk-hours-full">9:00 AM – 9:00 PM<\/span><span class="dk-hours-short" aria-hidden="true">9a–9p<\/span><\/span>/);
+  const closed = r.dayDetailHtml(view({ parks: [{ park: park({ hours: 'Closed' }), chips: [] }] }));
+  assert.match(closed, /<span class="dk-hours">Closed<\/span>/);
+});
+
+test('shortHours drops :00 and AM/PM to a letter, keeps other minutes, and gives back "" when a time is missing or not a clock time', () => {
+  assert.equal(r.shortHours('9:00 AM', '9:00 PM'), '9a–9p');
+  assert.equal(r.shortHours('7:30 AM', '11:00 PM'), '7:30a–11p');
+  assert.equal(r.shortHours('12:00 PM', '12:00 AM'), '12p–12a');
+  assert.equal(r.shortHours('8:00 AM', '10:45 PM'), '8a–10:45p');
+  assert.equal(r.shortHours('', '9:00 PM'), '');
+  assert.equal(r.shortHours(undefined, undefined), '');
+  assert.equal(r.shortHours('Closed', ''), '');
 });
 
 test('each park has an events section under its header: its chips, or a muted "No events"; the ride rows follow in a body', () => {

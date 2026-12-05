@@ -78,11 +78,35 @@ function dkPremierRow(p, travelers) {
     + `<span>Premier Pass${p.available ? '' : ' <small>Sold out</small>'}</span></label><b>${dkEsc(p.price ? `${p.price} × ${travelers}` : '—')}</b></div>`;
 }
 
+// "9:00 AM" -> "9a", "7:30 PM" -> "7:30p" ('' when it is not a clock time).
+function shortTime(t) {
+  const m = /^\s*(\d{1,2}):(\d{2})\s*([AP])M\s*$/i.exec(String(t || ''));
+  return m ? `${Number(m[1])}${m[2] === '00' ? '' : `:${m[2]}`}${m[3].toLowerCase()}` : '';
+}
+
+// The narrow-column form of a park's hours: "9a–9p", "7:30a–11p" (12p noon, 12a midnight). '' when either time is missing or not a clock time
+// (closed, "Hours unavailable"), so the caller keeps the full text.
+function shortHours(open, close) {
+  const a = shortTime(open);
+  const b = shortTime(close);
+  return a && b ? `${a}–${b}` : '';
+}
+
+// Hours beside the park name: the full text plus, when both times parse, a short form that the container query in css/desk.css swaps in before
+// the hours would wrap. The full text stays in the page (visually hidden when short shows) for screen readers; the short form is aria-hidden.
+function dkHoursHtml(hours) {
+  const [open, close] = String(hours || '').split(' – ');
+  const short = shortHours(open, close);
+  if (!short) return `<span class="dk-hours">${dkEsc(hours)}</span>`;
+  return `<span class="dk-hours"><span class="dk-hours-full">${dkEsc(hours)}</span>`
+    + `<span class="dk-hours-short" aria-hidden="true">${dkEsc(short)}</span></span>`;
+}
+
 function dkParkPanelHtml(park, chips, travelers, hints = {}) {
   const body = park.singles.map(s => dkSingleHtml(s, travelers, hints[s.name])).join('');
   const premier = park.premier.map(pp => dkPremierRow(pp, travelers)).join('') + (park.warning ? `<p class="dk-warn" role="status">${dkEsc(park.warning)}</p>` : '');
   return `<section class="dk-park${park.picks ? ' has-picks' : ''}" data-park="${park.slug}" aria-label="${dkEsc(park.name)}">`
-    + `<div class="dk-park-head"><h3 class="dk-park-name"><span class="dk-dot" aria-hidden="true"></span>${dkEsc(park.name)}</h3><span class="dk-hours">${dkEsc(park.hours)}</span></div>`
+    + `<div class="dk-park-head"><h3 class="dk-park-name"><span class="dk-dot" aria-hidden="true"></span>${dkEsc(park.name)}</h3>${dkHoursHtml(park.hours)}</div>`
     + `<div class="dk-events">${chips.length ? chips.map(dkChipHtml).join('') : '<span class="dk-no-events">No events</span>'}</div>`
     + `<div class="dk-park-body"><hr>${body || '<p class="dk-none">No Lightning Lane prices yet.</p>'}`
     + `${premier}${park.multi ? dkMultiHtml(park.multi, travelers) : ''}</div></section>`;
@@ -128,5 +152,5 @@ function deskNoDataHtml() {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { weekStripHtml, dayDetailHtml, budgetColumnHtml, deskEmptyHtml, deskNoDataHtml, dkCardHtml };
+  module.exports = { weekStripHtml, dayDetailHtml, budgetColumnHtml, deskEmptyHtml, deskNoDataHtml, dkCardHtml, shortHours };
 }
