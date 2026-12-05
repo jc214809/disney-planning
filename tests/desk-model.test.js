@@ -106,7 +106,8 @@ test('budget lines carry the cost bar\'s numbers and a target in the budget pane
   const b = BUDGET();
   const costs = computeCosts(b, 5, { riders: new Map(), included: new Map(), plannerData: plannerWithDays() });
   const lines = m.deskBudgetLines(costs, b, 5);
-  assert.deepEqual(lines.map(l => l.key), ['hotels', 'tickets', 'flights', 'll', 'dining', 'transport', 'extras']);
+  assert.deepEqual(lines.map(l => l.key), ['hotels', 'tickets', 'flights', 'll', 'dining', 'diningPlan', 'transport', 'extras']);
+  assert.equal(lines.find(l => l.key === 'diningPlan').sub, 'None added');
   assert.equal(lines.find(l => l.key === 'hotels').amount, costs.hotels);
   assert.equal(lines.find(l => l.key === 'll').amount, costs.llsp + costs.llmp);
   assert.equal(lines.reduce((sum, l) => sum + l.amount, 0), costs.total);

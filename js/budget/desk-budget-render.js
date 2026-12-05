@@ -38,6 +38,9 @@ function dbCruiseOffHtml() {
 }
 
 // ── Dining ────────────────────────────────────────────────────────────────────
+// The "Pay with dining plan" control (dining-plan-render.js; '' while the trip has no plan). Looked up at call time.
+const dbPlanControl = view => (typeof require === 'function' ? require('./dining-plan-render.js').dpResPlanHtml : dpResPlanHtml)(view);
+
 function dbBadges(badges) {
   return badges.map(b => `<span class="pb-badge">${dbEsc(b)}</span>`).join('');
 }
@@ -57,6 +60,7 @@ function dbReservationHtml(r, restaurants, meals) {
   return `<section class="db-res"><div class="db-res-top"><b class="db-res-name">${dbShared().prRestaurantName(r.name, r.characters)}</b><small>${dbEsc(r.sub)}</small>${dbBadges(r.badges)}`
     + `<b class="db-res-amt" data-live="res-${r.id}">${dbMoney(r.amount)}</b></div>`
     + `<div class="db-grid">${restaurant}${meal}${when}${num('Adults', 'adults', e.adults)}${num('Children', 'children', e.children)}${adult}${child}</div>`
+    + dbPlanControl(r.plan)
     + `<div class="db-res-foot"><span data-live="party-${r.id}">${dbEsc(r.party)}</span><button type="button" class="pb-danger" data-act="dining-remove" ${id}>Remove reservation</button></div></section>`;
 }
 

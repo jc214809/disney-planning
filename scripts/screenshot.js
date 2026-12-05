@@ -73,6 +73,7 @@ const { flightStates } = require('./screenshot-flights');
 const { premierStates } = require('./screenshot-premier');
 const { parkDayStates } = require('./screenshot-parkdays');
 const { extrasStates } = require('./screenshot-extras');
+const { diningPlanStates } = require('./screenshot-dining-plan');
 const { accountStates } = require('./screenshot-account');
 
 const PORT = 8765;
@@ -147,7 +148,12 @@ const TRIP_FIXTURES = {
     dining: [
       { id: 3, restaurantId: 'dd39f200-6465-42e6-bff1-6a8b25512e6e', _nameInput: '1900 Park Fare', date: '2026-09-06T08:00', meal: 'Breakfast',
         adults: 2, children: 2, costPerPerson: 40, childCostPerPerson: 25 },
-      { id: 4, restaurantId: null, _nameInput: '', date: '2026-09-07T18:00', meal: 'Dinner', adults: 4, children: 0, costPerPerson: 0, childCostPerPerson: 0 },
+      { id: 4, restaurantId: null, _nameInput: '', date: '2026-09-07T18:00', meal: 'Dinner', adults: 4, children: 0, costPerPerson: 0, childCostPerPerson: 0,
+        planId: 1, credit: 'table', twoCredits: true }, // paid by Room 1's plan: 2 table credits each
+    ],
+    diningPlans: [
+      { id: 1, label: 'Yacht Club', hotelId: 1, type: 'standard', adults: 2, children: 1, nights: 2, adultPerNight: 62.5, childPerNight: 21.25 },
+      { id: 2, label: 'Pop Century', type: 'quick', adults: 2, children: 0, nights: 2, adultPerNight: 0, childPerNight: 0 },
     ],
     extras: [{ id: 6, kind: 'event', name: "Mickey's Very Merry Christmas Party", date: '2026-09-06', amount: 487.78 }, { id: 7, kind: 'custom', name: 'Souvenirs', amount: 150 }],
     showPremierPass: true,
@@ -168,6 +174,7 @@ const TRIP_FIXTURES = {
     mears: { enabled: false, under3: 0, ages3to9: 1, ages10plus: 1, ways: 1 }, // the Mears ages mirror guests
     cruise: { enabled: false, ship: '', sailDate: '', nights: 0, cabinCost: 0, portFees: 0, onboard: 0 },
     dining: [{ id: 9, restaurantId: 'x-unknown', date: '2026-09-07T12:00', meal: 'Lunch', partySize: 3, costPerPerson: 30, childCostPerPerson: 0 }],
+    diningPlans: [],
     extras: [{ id: 2, kind: 'custom', name: 'Spa', date: '2026-09-07', amount: 90.5 }],
     showPremierPass: false,
     llspRiders: [['TRON Lightcycle / Run|2026-09-07', 1]], llmpIncluded: [['Magic Kingdom|2026-09-07', true]],
@@ -196,7 +203,7 @@ async function roundTripFixture(page, name) {
 
 // What getAppState() must report after blankAppState() is applied over a populated trip.
 const BLANK_TRIP_EXPECTED = {
-  travelers: 1, guests: '1/0/0', flights: 0, transport: 0, annualPass: false, ticket: 0, childTicket: 0, skipped: 0, hotels: 0, dining: 0, extras: 0, cruise: false, mears: false, premier: false,
+  travelers: 1, guests: '1/0/0', flights: 0, transport: 0, annualPass: false, ticket: 0, childTicket: 0, skipped: 0, hotels: 0, dining: 0, diningPlans: 0, extras: 0, cruise: false, mears: false, premier: false,
   notOldDates: true,
 };
 
@@ -217,6 +224,7 @@ const STATES = {
         dining: [{ id: 1, restaurantId: 'x', date: '2026-12-02', meal: 'Dinner', adults: 2, children: 0, costPerPerson: 50, childCostPerPerson: 0 }],
         cruise: { enabled: true, ship: 'Wish', nights: 4, cabinCost: 2000 },
         extras: [{ id: 1, kind: 'custom', name: 'Spa', amount: 90 }],
+        diningPlans: [{ id: 1, label: 'Room', type: 'standard', adults: 2, children: 0, nights: 3, adultPerNight: 60, childPerNight: 0 }],
         mears: { enabled: true, under3: 1, ages3to9: 1, ages10plus: 2, ways: 1 },
         showPremierPass: true,
         startDate: '2030-01-01', endDate: '2030-01-05',
@@ -225,7 +233,7 @@ const STATES = {
       const s = getAppState();
       return {
         travelers: s.travelers, guests: [s.guests.ages10plus, s.guests.ages3to9, s.guests.under3].join('/'), flights: s.flights, transport: s.transport, annualPass: s.annualPass,
-        ticket: s.ticketPerPersonPerDay, childTicket: s.ticketChildPerDay, skipped: s.skippedParkDays.length, hotels: s.hotels.length, dining: s.dining.length, extras: s.extras.length,
+        ticket: s.ticketPerPersonPerDay, childTicket: s.ticketChildPerDay, skipped: s.skippedParkDays.length, hotels: s.hotels.length, dining: s.dining.length, diningPlans: s.diningPlans.length, extras: s.extras.length,
         cruise: s.cruise.enabled, mears: s.mears.enabled, premier: s.showPremierPass,
         start: s.startDate, notOldDates: s.startDate !== '2030-01-01',
       };
@@ -294,6 +302,7 @@ const STATES = {
   ...premierStates({ applyTripFixture }), // scripts/screenshot-premier.js: Premier Pass picks (premier, premier@phone)
   ...parkDayStates({ applyTripFixture }), // scripts/screenshot-parkdays.js: park days + child ticket price (parkdays, parkdays@phone)
   ...extrasStates({ applyTripFixture }), // scripts/screenshot-extras.js: events & extras (extras, extras:card|added|editor; extras@phone)
+  ...diningPlanStates({ applyTripFixture }), // scripts/screenshot-dining-plan.js: dining plans (dining-plan, dining-plan:editor|reservation; @phone)
   ...flightStates({ applyTripFixture }), // scripts/screenshot-flights.js: flight times on Plan (flights, flights@phone)
   ...deskStates({ applyTripFixture }), // scripts/screenshot-desktop.js: desktop Layout 2 (week strip, day detail, budget column, settings panel)
   ...accountStates({ applyTripFixture }), // scripts/screenshot-account.js: account avatar, menus over the editor, settings parks, Annual Pass logo, top bar

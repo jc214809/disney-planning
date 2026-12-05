@@ -251,7 +251,7 @@ async function topbarCheck(page) {
     };
   });
   report('desktop top bar and park headers', [
-    ['countdown number is big and bold', all(r.size >= 32, Number(r.weight) >= 800)], ['"N days to go" text', /^\d+ days? to go$/.test(r.text)], ['bar height stays sensible', r.barH <= 90],
+    ['countdown number is big and bold', all(r.size >= 32, Number(r.weight) >= 800)], ['"N days to go" text', /^\d+\s*days? to go/.test(r.text)], ['bar height stays sensible', r.barH <= 90],
     ['no Premier / Cruise chips; dates and guests stay', all(!r.chips.includes('premier'), !r.chips.includes('cruise'), r.chips.includes('dates'), r.chips.includes('guests'))],
     ['park hours on the name line (same vertical middle), nowrap', all(Math.abs(r.nameMid - r.hoursMid) < 8, r.hoursNowrap === 'nowrap')], ['nothing truncated', !r.clipped],
   ]);

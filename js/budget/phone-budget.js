@@ -55,18 +55,23 @@ const pbLlScreen = () => pbLlHtml({
   head: pbHead('ll'), groups: pbLlGroups(lastPlannerData, { riders: llspRiders, included: llmpIncluded, premier: pbPremierPicks(), travelers: payingGuests(budget) }),
 });
 
-const pbDiningScreen = () => pbDiningHtml({ head: pbHead('dining'), groups: pbDiningDays(pbDatesBetween(...pbTripDates()), budget.dining, diningData, budget.travelers) });
+const pbDiningScreen = () => pbDiningHtml({ head: pbHead('dining'), groups: pbDiningDays(pbDatesBetween(...pbTripDates()), budget.dining, diningData, budget.travelers, budget.diningPlans) });
+
+// A reservation's "Pay with dining plan" control (null while the trip has no plan); shared with the desktop Dining editor.
+const pbResPlanView = res => dpReservationView(res, budget.diningPlans, budget.dining);
+
+const pbDiningPlanScreen = () => pbDiningPlanHtml({ head: pbHead('diningPlan'), plans: dpPlanCards(budget.diningPlans, budget.dining, budget.hotels) });
 
 function pbDiningEditScreen() {
   const res = budget.dining.find(r => r.id === pbState.editId);
   if (!res) return pbDiningScreen();
   const restaurant = diningData.find(d => d.id === res.restaurantId);
   const [start, end] = pbTripDates();
-  const subtotal = diningSubtotal(res);
+  const subtotal = diningCashCost(res, budget.diningPlans); // 0 while a dining plan pays for it
   const when = [res.meal, pbTimeText(res.date)].filter(Boolean).join(' · ');
   return pbDiningEditHtml({
     head: { title: restaurant?.name || 'Reservation', amount: subtotal, math: when }, res: { ...res, date: toDateTimeInputValue(res.date || '', '18:00') },
-    restaurants: [...diningData].sort((a, b) => a.name.localeCompare(b.name)), meals: PB_MEALS, subtotal, party: pbPartyText(res, budget.travelers), note: restaurant?.notes || '',
+    restaurants: [...diningData].sort((a, b) => a.name.localeCompare(b.name)), meals: PB_MEALS, subtotal, party: pbPartyText(res, budget.travelers), note: restaurant?.notes || '', plan: pbResPlanView(res),
     min: toDateTimeInputValue(start, '00:00'), max: toDateTimeInputValue(end, '23:59'),
   });
 }
@@ -97,7 +102,7 @@ function pbExtrasScreen() {
 }
 
 const PB_SCREENS = {
-  hotels: pbHotelsScreen, tickets: pbTicketsScreen, flights: pbFlightsScreen, ll: pbLlScreen, dining: pbDiningScreen,
+  hotels: pbHotelsScreen, tickets: pbTicketsScreen, flights: pbFlightsScreen, ll: pbLlScreen, dining: pbDiningScreen, diningPlan: pbDiningPlanScreen,
   transport: pbTransportScreen, extras: pbExtrasScreen, cruise: pbCruiseScreen, guests: pbGuestsScreen,
 };
 
@@ -240,6 +245,12 @@ function pbDiningRemove(btn) {
   pbRender('[data-act="dining-add"]');
 }
 
+// Dining plans: add one (focus its name), remove one (its reservations go back to cash), step its adults / children, pick its type.
+function pbPlanAdd() {
+  const plan = addDiningPlan();
+  pbRender(`[data-field="plan-label"][data-id="${plan.id}"]`);
+}
+
 function pbCruiseRemove() {
   setCruiseEnabled(false);
   setChecked('toggle-cruise', false);
@@ -290,6 +301,10 @@ const PB_CLICKS = {
   'dining-add': btn => (dbIsOpen() ? dbAddOpen(btn.dataset.date) : openDiningSheet(btn.dataset.date)),
   'dining-edit': btn => { pbState.editId = Number(btn.dataset.id); pbPush('dining', 'dining-edit'); },
   'dining-remove': pbDiningRemove,
+  'plan-add': pbPlanAdd,
+  'plan-remove': btn => { removeDiningPlan(Number(btn.dataset.id)); pbRender('[data-act="plan-add"]'); },
+  'plan-step': btn => { stepDiningPlan(Number(btn.dataset.id), btn.dataset.field, Number(btn.dataset.dir)); pbRender(); },
+  'plan-type': btn => { updateDiningPlan(Number(btn.dataset.id), 'type', btn.dataset.value); pbRender(); },
   'guest-step': btn => { stepGuests(btn.dataset.field, Number(btn.dataset.dir)); pbRender(); },
   'mears-ways': btn => pbSetMode(btn, value => setMearsWays(Number(value))),
   'cruise-remove': pbCruiseRemove,
@@ -318,6 +333,7 @@ function onSheetClick(e) {
 
 // ── Typing (live) and discrete changes ────────────────────────────────────────
 const pbDining = el => budget.dining.find(r => r.id === Number(el.dataset.id));
+const pbPlanId = el => Number(el.dataset.id);
 
 // Typed fields: field name -> what it writes (the shared setters, budget-setters.js).
 const PB_TYPED = {
@@ -330,6 +346,10 @@ const PB_TYPED = {
   children: el => setDiningField(pbDining(el), 'children', el.value),
   cost: el => setDiningField(pbDining(el), 'cost', el.value),
   'child-cost': el => setDiningField(pbDining(el), 'childCost', el.value),
+  'plan-label': el => updateDiningPlan(pbPlanId(el), 'label', el.value),
+  'plan-nights': el => updateDiningPlan(pbPlanId(el), 'nights', el.value),
+  'plan-adult-price': el => updateDiningPlan(pbPlanId(el), 'adultPerNight', el.value),
+  'plan-child-price': el => updateDiningPlan(pbPlanId(el), 'childPerNight', el.value),
   'extra-name': el => updateExtra(Number(el.dataset.id), 'name', el.value),
   'extra-amount': el => updateExtra(Number(el.dataset.id), 'amount', el.value),
   'cruise-nights': el => setCruiseField('nights', el.value),
@@ -350,6 +370,10 @@ const PB_CHANGED = {
   restaurant: el => { selectDiningRestaurant(pbDining(el), el.value); refreshDining(); },
   meal: el => { if (changeDiningMeal(pbDining(el), el.value)) refreshDining(); else budgetChanged(); },
   date: el => setDiningField(pbDining(el), 'date', el.value),
+  'plan-hotel': el => updateDiningPlan(pbPlanId(el), 'hotelId', el.value),
+  'res-plan': el => setReservationPlan(pbDining(el), { planId: el.value }),
+  'res-credit': el => setReservationPlan(pbDining(el), { credit: el.value }),
+  'res-two': el => setReservationPlan(pbDining(el), { twoCredits: el.checked }),
   'extra-date': el => updateExtra(Number(el.dataset.id), 'date', el.value),
   'cruise-ship': el => setCruiseField('ship', el.value),
   'cruise-sail': el => setCruiseField('sailDate', el.value),
