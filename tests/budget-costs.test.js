@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const {
   nightsBetween, overlappingHotelIds, hotelEffectiveRate, hotelsCost, diningMealPrice, diningSubtotal, diningCost,
   flightsCost, ticketsCost, cruiseCost, splitLlKey, llspCost, llmpCost, llppCost, computeCosts,
+  guestTotal, normalizeGuests, guestsFromTravelers, payingGuests, steppedGuests, GUESTS_MAX,
 } = require('../js/budget/budget-costs.js');
 
 // Small synthetic fixtures shaped like the app's budget and planner data.
@@ -134,4 +135,46 @@ test('computeCosts is zero for an empty trip', () => {
   const costs = computeCosts(budget, 0, { riders: new Map(), included: new Map(), plannerData: null });
   assert.equal(costs.total, 0);
   assert.equal(costs.perPerson, 0);
+});
+
+// ── Who's going ───────────────────────────────────────────────────────────────
+test('guest helpers: total counts everyone, paying guests are ages 3+, older state falls back to travelers', () => {
+  const guests = { ages10plus: 2, ages3to9: 1, under3: 1 };
+  assert.equal(guestTotal(guests), 4);
+  assert.equal(payingGuests({ guests, travelers: 4 }), 3);
+  assert.equal(payingGuests({ travelers: 5 }), 5);
+  assert.deepEqual(guestsFromTravelers(3), { ages10plus: 3, ages3to9: 0, under3: 0 });
+  assert.deepEqual(guestsFromTravelers(undefined), { ages10plus: 1, ages3to9: 0, under3: 0 });
+});
+
+test('normalizeGuests keeps whole numbers in range and never leaves an empty party', () => {
+  assert.deepEqual(normalizeGuests({ ages10plus: '2', ages3to9: 1.7, under3: -3 }), { ages10plus: 2, ages3to9: 1, under3: 0 });
+  assert.deepEqual(normalizeGuests({ ages10plus: 99, ages3to9: 0, under3: 0 }).ages10plus, GUESTS_MAX);
+  assert.deepEqual(normalizeGuests({}), { ages10plus: 1, ages3to9: 0, under3: 0 });
+  assert.deepEqual(normalizeGuests(null), { ages10plus: 1, ages3to9: 0, under3: 0 });
+  assert.deepEqual(normalizeGuests({ under3: 2 }), { ages10plus: 1, ages3to9: 0, under3: 2 }, 'at least one guest aged 10+');
+  assert.deepEqual(normalizeGuests({ ages10plus: 0, ages3to9: 2 }), { ages10plus: 1, ages3to9: 2, under3: 0 });
+});
+
+test('steppedGuests refuses steps below zero, past the maximum, or to a party with no guest aged 10+', () => {
+  const one = { ages10plus: 1, ages3to9: 0, under3: 0 };
+  assert.deepEqual(steppedGuests(one, 'ages3to9', 1), { ages10plus: 1, ages3to9: 1, under3: 0 });
+  assert.equal(steppedGuests(one, 'ages3to9', -1), null);
+  assert.equal(steppedGuests(one, 'ages10plus', -1), null);
+  assert.equal(steppedGuests({ ages10plus: GUESTS_MAX, ages3to9: 0, under3: 0 }, 'under3', 1), null);
+  assert.equal(steppedGuests({ ages10plus: 1, ages3to9: 0, under3: 1 }, 'ages10plus', -1), null, 'the last guest aged 10+ stays');
+  assert.deepEqual(steppedGuests({ ages10plus: 2, ages3to9: 0, under3: 1 }, 'ages10plus', -1), { ages10plus: 1, ages3to9: 0, under3: 1 });
+});
+
+test('computeCosts: under 3 are free for tickets and Lightning Lane but fly and divide the total', () => {
+  const budget = {
+    travelers: 4, guests: { ages10plus: 2, ages3to9: 1, under3: 1 }, hotels: [], flights: 100, flightsMode: 'person', transport: 0,
+    ticketPerPersonPerDay: 100, annualPass: false, cruise: { enabled: false }, dining: [],
+  };
+  const ll = { riders: new Map(), included: new Map([['Magic Kingdom|2026-09-05', true]]), plannerData };
+  const costs = computeCosts(budget, 2, ll);
+  assert.equal(costs.flights, 400, 'seats: everyone');
+  assert.equal(costs.tickets, 600, '3 paying guests x $100 x 2 days');
+  assert.equal(costs.llmp, 60, 'Multi Pass price x 3 paying guests (20 x 3)');
+  assert.equal(costs.perPerson, costs.total / 4);
 });

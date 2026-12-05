@@ -137,6 +137,8 @@
 .pb-rr small { display: block; font-size: 12px; color: var(--c-muted); }
 .pb-rr.is-total { font-weight: 800; }
 .pb-rr b { min-width: 52px; text-align: right; }
+.pb-count { min-width: 24px; text-align: center; font-weight: 800; }
+.pb-use b { min-width: 0; font-size: 13px; font-weight: 600; color: var(--c-muted); }
 .pb-step { display: inline-flex; align-items: center; gap: 4px; }
 .pb-step output { min-width: 24px; text-align: center; font-weight: 800; }
 .pb-step button { width: 36px; height: 36px; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-surface); color: var(--c-ink); font-size: 18px; font-weight: 700; cursor: pointer; }

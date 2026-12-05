@@ -128,9 +128,9 @@ async function loadRange(page, start, end) {
 // The LL keys match the rides/parks in the live Sep 5-9 2026 schedule the events states already load.
 const TRIP_FIXTURES = {
   rich: {
-    stateVersion: 2,
+    stateVersion: 3,
     startDate: '2026-09-05', endDate: '2026-09-09',
-    travelers: 4, flights: 350, flightsMode: 'person', arriveAt: '2026-09-05T10:30', departAt: '2026-09-09T18:00',
+    travelers: 4, guests: { ages10plus: 2, ages3to9: 1, under3: 1 }, flights: 350, flightsMode: 'person', arriveAt: '2026-09-05T10:30', departAt: '2026-09-09T18:00',
     transport: 0, annualPass: false, ticketPerPersonPerDay: 120,
     activeParkFilters: ['Magic Kingdom', 'EPCOT'],
     hotels: [
@@ -151,16 +151,16 @@ const TRIP_FIXTURES = {
     llppIncluded: [['Magic Kingdom|2026-09-05', true], ['EPCOT|2026-09-06', false]],
   },
   pass: {
-    stateVersion: 2,
+    stateVersion: 3,
     startDate: '2026-09-06', endDate: '2026-09-08',
-    travelers: 2, flights: 700, flightsMode: 'total', arriveAt: '', departAt: '',
+    travelers: 2, guests: { ages10plus: 1, ages3to9: 1, under3: 0 }, flights: 700, flightsMode: 'total', arriveAt: '', departAt: '',
     transport: 85, annualPass: true, ticketPerPersonPerDay: 0,
     activeParkFilters: ['Hollywood Studios', 'Animal Kingdom', 'Magic Kingdom'],
     hotels: [
       { id: 7, resort: 'Beach Club Resort', checkIn: '2026-09-06', checkOut: '2026-09-08', rateMode: 'total', rateValue: 1000, ratePerNight: 500 },
       { id: 8, resort: 'Off-site / Day Guest', checkIn: '2026-09-08', checkOut: '2026-09-09', ratePerNight: 90 },
     ],
-    mears: { enabled: false, under3: 0, ages3to9: 2, ages10plus: 1, ways: 1 },
+    mears: { enabled: false, under3: 0, ages3to9: 1, ages10plus: 1, ways: 1 }, // the Mears ages mirror guests
     cruise: { enabled: false, ship: '', sailDate: '', nights: 0, cabinCost: 0, portFees: 0, onboard: 0 },
     dining: [{ id: 9, restaurantId: 'x-unknown', date: '2026-09-07T12:00', meal: 'Lunch', partySize: 3, costPerPerson: 30, childCostPerPerson: 0 }],
     showPremierPass: false,
@@ -190,7 +190,7 @@ async function roundTripFixture(page, name) {
 
 // What getAppState() must report after blankAppState() is applied over a populated trip.
 const BLANK_TRIP_EXPECTED = {
-  travelers: 1, flights: 0, transport: 0, annualPass: false, ticket: 0, hotels: 0, dining: 0, cruise: false, mears: false, premier: false,
+  travelers: 1, guests: '1/0/0', flights: 0, transport: 0, annualPass: false, ticket: 0, hotels: 0, dining: 0, cruise: false, mears: false, premier: false,
   notOldDates: true,
 };
 
@@ -205,7 +205,7 @@ const STATES = {
     const result = await page.evaluate(() => {
       // Populate every area, then reset, as loading an empty tab does
       applyAppState({
-        travelers: 5, flights: 900, transport: 120, annualPass: true, ticketPerPersonPerDay: 150,
+        travelers: 5, guests: { ages10plus: 2, ages3to9: 2, under3: 1 }, flights: 900, transport: 120, annualPass: true, ticketPerPersonPerDay: 150,
         hotels: [{ id: 1, resort: 'Yacht Club', checkIn: '2026-12-01', checkOut: '2026-12-05', ratePerNight: 500 }],
         dining: [{ id: 1, restaurantId: 'x', date: '2026-12-02', meal: 'Dinner', adults: 2, children: 0, costPerPerson: 50, childCostPerPerson: 0 }],
         cruise: { enabled: true, ship: 'Wish', nights: 4, cabinCost: 2000 },
@@ -216,7 +216,7 @@ const STATES = {
       applyAppState(blankAppState());
       const s = getAppState();
       return {
-        travelers: s.travelers, flights: s.flights, transport: s.transport, annualPass: s.annualPass,
+        travelers: s.travelers, guests: [s.guests.ages10plus, s.guests.ages3to9, s.guests.under3].join('/'), flights: s.flights, transport: s.transport, annualPass: s.annualPass,
         ticket: s.ticketPerPersonPerDay, hotels: s.hotels.length, dining: s.dining.length,
         cruise: s.cruise.enabled, mears: s.mears.enabled, premier: s.showPremierPass,
         start: s.startDate, notOldDates: s.startDate !== '2030-01-01',

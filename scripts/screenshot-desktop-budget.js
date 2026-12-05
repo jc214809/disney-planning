@@ -7,11 +7,13 @@
 //   db:dining-add    the add-a-meal search open under a day (searched, Characters on)
 //   db:nav           open / close / focus rules: line -> editor -> Escape (focus back on the line), header Budget button and the Close button, the cost bar
 //                    routes, the rail moves between items without losing focus, a scrim click closes, Tab stays inside, Escape closes the add panel first
+//   db:edit-guests   Who's going from the rail (scripts/screenshot-guests.js, same flow as pb:edit-guests)
 //   db:edit-hotels, db:edit-dining, db:edit-flights, db:edit-tickets, db:edit-transport, db:edit-cruise, db:edit-ll
 //                    each edit reaches getAppState(), the editor's amount, the rail total, the budget column, the phone summary and the cost bar
 // Assertion states fail the dump (exit 1) like the others.
 
 const { report } = require('./phone-common');
+const { guestsEdit, guestsReport } = require('./screenshot-guests');
 const { PB_TRIP, CRUISE_TRIP } = require('./screenshot-phone-budget');
 
 const COST_CELLS = { hotels: 'cs-hotel-val', tickets: 'cs-tickets-val', flights: 'cs-flights-val', dining: 'cs-dining-val', transport: 'cs-transport-val', cruise: 'cs-cruise-val' };
@@ -68,7 +70,7 @@ async function openedCheck(page, key) {
   const s = await snap(page);
   report(`the ${key} editor opens as a dialog, focused, agreeing with the cost bar`, [
     ['dialog, aria-modal, labelled', all(d.shown, d.role === 'dialog', d.modal === 'true', d.label === 'Budget editor')], ['heading has focus, scrim shown', d.headingFocus && d.scrim],
-    ['the rail lists every item with this one current', all(d.items.join() === 'hotels,tickets,flights,ll,dining,transport,cruise', d.current.join() === key)],
+    ['the rail lists every item with this one current', all(d.items.join() === 'guests,hotels,tickets,flights,ll,dining,transport,cruise', d.current.join() === key)],
     ['amount, rail and budget column are the cost bar figures', agrees(s, key)], ['the old dark panel stayed closed', !d.oldPanelOpen],
   ]);
 }
@@ -141,10 +143,9 @@ async function addPanelCheck(page) {
 
 async function seatsCheck(page) {
   await openLine(page, 'flights');
-  await page.click('.desk-budget [data-act="open-settings"]');
-  await page.waitForSelector('.desk-settings:not([hidden])');
-  await page.keyboard.press('Escape');
-  return page.evaluate(() => ({ settings: document.querySelector('.desk-settings').hidden, editor: !document.querySelector('.desk-budget').hidden, focus: document.activeElement.dataset.act }));
+  await page.click('.desk-budget [data-item="guests"][data-act="open"]');
+  await page.waitForSelector(`${EDITOR} [data-screen="guests"]`);
+  return page.evaluate(() => ({ screen: document.querySelector('.db-main [data-screen]').dataset.screen, current: document.querySelector('.db-nav[aria-current]').dataset.item, editor: !document.querySelector('.desk-budget').hidden }));
 }
 
 function navReport(o, rail, add, seats) {
@@ -157,7 +158,7 @@ function navReport(o, rail, add, seats) {
     ['Tab and Shift+Tab stay inside the dialog, also from a select in the last position', rail.tabs.shiftWraps && rail.tabs.tabWraps && rail.tabs.selectWraps],
     ['+ Add opens the search under its day (labelled, search focused, aria-expanded), not the phone sheet', all(add.opened.focus === 'add-query', add.opened.expanded === 'true', add.opened.underDay, add.opened.label.includes('FRI'), add.opened.sheetHidden)],
     ['Escape closes the add panel first, focus back on its + Add; a second Escape closes the editor', all(add.afterEsc.panel, add.afterEsc.still, add.afterEsc.focus.join() === 'dining-add,2026-12-25', add.closed)],
-    ['Seats opens trip settings above it; Escape closes only the settings and focus returns to Seats', all(seats.settings, seats.editor, seats.focus === 'open-settings')],
+    ["Seats opens Who's going in the same editor and the rail marks it", all(seats.screen === 'guests', seats.current === 'guests', seats.editor)],
   ]);
 }
 
@@ -251,10 +252,9 @@ async function flightsEdit(page) {
   await page.fill('[data-field="depart"]', '2026-12-26T18:00');
   s.times = await snap(page);
   s.planLines = await page.evaluate(() => [...document.querySelectorAll('.phone-agenda .ph-flight')].map(el => el.textContent));
-  await page.click('.desk-budget [data-act="open-settings"]');
-  await page.waitForSelector('.desk-settings:not([hidden])');
-  await page.click('.desk-settings [data-step="1"]');
-  await page.click('.desk-settings [data-act="close"]');
+  await page.click('.desk-budget [data-item="guests"][data-act="open"]');
+  await page.click('[data-screen="guests"] [data-act="guest-step"][data-field="ages10plus"][data-dir="1"]');
+  await page.click('.db-nav[data-item="flights"]');
   s.seats = await snap(page);
   return s;
 }
@@ -264,7 +264,7 @@ function flightsReport(s) {
     ['$500 per person x 2 seats = $1,000', all(s.fare.app.flights === 500, s.fare.amount === '$1,000', agrees(s.fare, 'flights'))],
     ['Whole party: $500', all(s.total.app.flightsMode === 'total', s.total.amount === '$500', agrees(s.total, 'flights'))],
     ['arrival and departure saved and shown on Plan', all(s.times.app.arriveAt === '2026-12-22T10:30', s.times.app.departAt === '2026-12-26T18:00', s.planLines.length === 2)],
-    ['a seat added in trip settings refreshes the open editor and the rail', all(s.seats.app.travelers === 3, s.seats.math === 'Price for the whole party', agrees(s.seats, 'flights'))],
+    ['a guest added in Who\'s going shows in the Flights editor and the rail', all(s.seats.app.travelers === 3, s.seats.math === 'Price for the whole party', agrees(s.seats, 'flights'))],
   ]);
 }
 
@@ -292,7 +292,9 @@ function ticketsReport(s) {
 async function transportEdit(page) {
   const s = {};
   await openLine(page, 'transport');
-  await page.click('[data-act="mears-step"][data-field="ages3to9"][data-dir="1"]');
+  await page.click('.desk-budget [data-item="guests"][data-act="open"]');
+  await page.click('[data-screen="guests"] [data-act="guest-step"][data-field="ages3to9"][data-dir="1"]');
+  await page.click('.db-nav[data-item="transport"]');
   s.step = await snap(page);
   await page.click('[data-act="mears-ways"][data-value="1"]');
   s.oneWay = await snap(page);
@@ -398,12 +400,19 @@ function deskBudgetStates({ applyTripFixture }) {
     'db:edit-hotels': edit(hotelsEdit, hotelsReport), 'db:edit-dining': edit(diningEdit, diningReport), 'db:edit-flights': edit(flightsEdit, flightsReport),
     'db:edit-tickets': edit(ticketsEdit, ticketsReport), 'db:edit-transport': edit(transportEdit, transportReport), 'db:edit-cruise': edit(cruiseEdit, cruiseReport, CRUISE_TRIP),
     'db:edit-ll': edit(llEdit, llReport, PREMIER_TRIP),
+    async 'db:edit-guests'(page) {
+      await loadTrip(page, applyTripFixture);
+      await openLine(page, 'hotels');
+      await page.click('.db-nav[data-item="guests"]');
+      await page.waitForSelector(`${EDITOR} [data-screen="guests"]`);
+      guestsReport('desktop', await guestsEdit(page));
+    },
   };
 }
 
 const DESK_BUDGET_STATES = [
   ...ITEMS.map(key => `db:${key}`), 'db:cruise', 'db:cruise-off', 'db:dining-add', 'db:nav',
-  'db:edit-hotels', 'db:edit-dining', 'db:edit-flights', 'db:edit-tickets', 'db:edit-transport', 'db:edit-cruise', 'db:edit-ll',
+  'db:edit-hotels', 'db:edit-dining', 'db:edit-flights', 'db:edit-tickets', 'db:edit-transport', 'db:edit-cruise', 'db:edit-ll', 'db:edit-guests',
 ];
 
 module.exports = { deskBudgetStates, DESK_BUDGET_STATES };

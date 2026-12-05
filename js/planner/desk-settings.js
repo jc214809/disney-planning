@@ -9,6 +9,7 @@ const deskSettings = createSettingsController({
   show: () => { deskEl('.desk-scrim').hidden = false; },
   hide: () => { deskEl('.desk-scrim').hidden = true; renderDeskBar(); },
   afterName: () => renderDeskBar(),
+  openGuests: opener => openDeskBudget('guests', opener), // the budget editor's Who's going
 });
 
 const openDeskSettings = opener => deskSettings.open(opener);

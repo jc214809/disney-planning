@@ -10,16 +10,18 @@
 //   pb:edit-dining         asserts add-from-search, edit fields, re-price on meal change and remove
 //   pb:edit-flights, pb:edit-tickets, pb:edit-transport, pb:edit-cruise
 //                          the same for each remaining editor; edit-transport ends by checking the old desktop panel is mirrored on resize
+//   pb:edit-guests         Who's going: steppers reach guests + travelers + the Mears ages, tickets / flights / Mears / riders cap follow (scripts/screenshot-guests.js)
 //   pb:edit-ll             the Lightning Lane editor lists the picks made on Plan and its total tracks a pick change
 // Assertion states fail the dump (exit 1) like the others. Phone states only: the dump runs them through DUMP_VARIANTS (with @phone).
 
 const { PHONE_TRIP, report } = require('./phone-common');
+const { guestsEdit, guestsReport } = require('./screenshot-guests');
 
 const PARK_FARE = 'dd39f200-6465-42e6-bff1-6a8b25512e6e'; // 1900 Park Fare in data/dining-data.json
 
 const PB_TRIP = {
   ...PHONE_TRIP, flights: 420, ticketPerPersonPerDay: 150,
-  mears: { enabled: true, under3: 0, ages3to9: 0, ages10plus: 2, ways: 2 }, transport: 64,
+  guests: { ages10plus: 2, ages3to9: 0, under3: 0 }, mears: { enabled: true, under3: 0, ages3to9: 0, ages10plus: 2, ways: 2 }, transport: 64,
   dining: [{ id: 1, restaurantId: PARK_FARE, _nameInput: '1900 Park Fare', date: '2026-12-24T18:00', meal: 'Dinner', adults: 2, children: 0, costPerPerson: 69, childCostPerPerson: 44 }],
 };
 const CRUISE_TRIP = { ...PB_TRIP, cruise: { enabled: true, ship: 'Disney Wish', sailDate: '2026-12-27', nights: 3, cabinCost: 2400, portFees: 350, onboard: 200 } };
@@ -212,11 +214,11 @@ async function flightsEdit(page) {
   await page.fill('[data-field="depart"]', '2026-12-26T18:00');
   steps.times = await snap(page);
   steps.planLines = await page.evaluate(() => [...document.querySelectorAll('.phone-agenda .ph-flight')].map(el => el.textContent));
-  await page.click('.pb-screen [data-act="open-settings"]');
-  await page.waitForSelector('.phone-sheet:not([hidden])');
-  steps.settings = await page.evaluate(() => document.querySelector('.phone-sheet [data-field="travelers"]').textContent);
+  await page.click('.pb-screen [data-item="guests"]');
+  await page.waitForSelector('.pb-editor[data-screen="guests"]');
+  steps.seats = await page.evaluate(() => [document.activeElement.className, document.querySelector('.pb-title').textContent]);
   await page.keyboard.press('Escape');
-  steps.after = await page.evaluate(() => [document.querySelector('.phone-sheet').hidden, document.activeElement.dataset.act]);
+  steps.after = await page.evaluate(() => [document.body.dataset.pb, document.activeElement.dataset.item]);
   return steps;
 }
 
@@ -226,7 +228,7 @@ function flightsReport(s) {
     ['Whole party: $500', all(s.total.app.flightsMode === 'total', s.total.amount === '$500', agrees(s.total, 'flights'))],
     ['arrival and departure saved', all(s.times.app.arriveAt === '2026-12-22T10:30', s.times.app.departAt === '2026-12-26T18:00')],
     ['the times show on the first and last day of Plan (the editor re-renders it)', all(s.planLines.length === 2, /Lands 10:30 AM/.test(s.planLines[0]), /6:00 PM/.test(s.planLines[1]))],
-    ['Seats opens trip settings (2 travelers) and Escape returns to the button', all(s.settings === '2', s.after[0] === true, s.after[1] === 'open-settings')],
+    ["Seats opens Who's going (heading focused) and Escape goes back to the Budget overview", all(s.seats[0] === 'pb-title', s.seats[1] === "Who's going", s.after[0] === 'overview', s.after[1] === 'guests')],
   ]);
 }
 
@@ -254,7 +256,10 @@ function ticketsReport(s) {
 async function transportEdit(page) {
   const steps = {};
   await openItem(page, 'transport');
-  await page.click('[data-act="mears-step"][data-field="ages3to9"][data-dir="1"]');
+  await page.click('[data-item="guests"]'); // "Change who's going" (the ages are not edited here)
+  await page.click('[data-screen="guests"] [data-act="guest-step"][data-field="ages3to9"][data-dir="1"]');
+  await page.click('.pb-back');
+  await openItem(page, 'transport');
   steps.step = await snap(page);
   await page.click('[data-act="mears-ways"][data-value="1"]');
   steps.oneWay = await snap(page);
@@ -271,9 +276,9 @@ function transportReport(s) {
   report('transport edits reach state, the amount, the summary and the cost bar', [
     ['one more child: (2x16 + 13) x 2 ways = $90', all(s.step.app.mears.ages3to9 === 1, s.step.app.transport === 90, s.step.amount === '$90', agrees(s.step, 'transport'))],
     ['one way halves it: $45', all(s.oneWay.app.mears.ways === 1, s.oneWay.app.transport === 45, agrees(s.oneWay, 'transport'))],
-    ['Something else turns Mears off and resets it, as the old panel does', all(s.other.app.mears.enabled === false, s.other.app.transport === 0, s.other.app.mears.ages10plus === 0, agrees(s.other, 'transport'))],
+    ['Something else turns Mears off and resets it, as the old panel does', all(s.other.app.mears.enabled === false, s.other.app.transport === 0, s.other.app.mears.ages10plus === 2, agrees(s.other, 'transport'))],
     ['an amount of $75', all(s.amount.app.transport === 75, s.amount.amount === '$75', agrees(s.amount, 'transport'))],
-    ['Mears again: on, priced from the (reset) ages', all(s.back.app.mears.enabled === true, s.back.app.transport === 0, agrees(s.back, 'transport'))],
+    ['Mears again: on, priced from Who\'s going (2 adults + 1 child, one way = $45)', all(s.back.app.mears.enabled === true, s.back.app.transport === 45, agrees(s.back, 'transport'))],
   ]);
 }
 
@@ -391,6 +396,12 @@ function phoneBudgetStates({ applyTripFixture }) {
       ]);
     },
     'pb:edit-hotels': edit(hotelsEdit, hotelsReport), 'pb:edit-dining': edit(diningEdit, diningReport), 'pb:edit-flights': edit(flightsEdit, flightsReport),
+    async 'pb:edit-guests'(page) {
+      await openBudgetTab(page, applyTripFixture);
+      await page.click('.pb-who');
+      await page.waitForSelector('.pb-editor[data-screen="guests"]');
+      guestsReport('phone', await guestsEdit(page));
+    },
     'pb:edit-tickets': edit(ticketsEdit, ticketsReport), 'pb:edit-cruise': edit(cruiseEdit, cruiseReport, CRUISE_TRIP), 'pb:edit-ll': edit(llEdit, llReport),
     async 'pb:edit-transport'(page) {
       await openBudgetTab(page, applyTripFixture);
@@ -412,7 +423,7 @@ function phoneBudgetStates({ applyTripFixture }) {
 
 const PHONE_BUDGET_STATES = [
   'pb:overview', 'pb:hotels', 'pb:tickets', 'pb:flights', 'pb:ll', 'pb:dining', 'pb:transport', 'pb:transport-other', 'pb:cruise', 'pb:dining-edit', 'pb:dining-add', 'pb:nav',
-  'pb:edit-hotels', 'pb:edit-dining', 'pb:edit-flights', 'pb:edit-tickets', 'pb:edit-transport', 'pb:edit-cruise', 'pb:edit-ll',
+  'pb:edit-hotels', 'pb:edit-dining', 'pb:edit-flights', 'pb:edit-tickets', 'pb:edit-transport', 'pb:edit-cruise', 'pb:edit-ll', 'pb:edit-guests',
 ];
 
 module.exports = { phoneBudgetStates, PHONE_BUDGET_STATES, PB_TRIP, CRUISE_TRIP };

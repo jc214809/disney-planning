@@ -9,7 +9,7 @@
 //   settings:error  an end date before the start: asserts the inline error, aria-invalid and that no load ran / dates unchanged
 //   settings:dates  asserts two quick date edits reload the planner once with the new range, getAppState() has the new dates,
 //                   and Escape closes the sheet and returns focus to the summary button
-//   settings:controls  asserts travelers, park chip, Premier Pass and Cruise reach getAppState()/the totals/the desktop controls
+//   settings:controls  asserts the guests summary (and that it opens Who's going), park chip, Premier Pass and Cruise reach getAppState()/the totals/the desktop controls
 //   settings:name   asserts a rename goes through the Rename flow (stubbed here), and a failed rename shows an inline error
 //   theme:pick      Trips tab: picks Park Day, asserts <html data-theme>, localStorage and the checked radio, and that it survives a reload
 //   pb:overview, pb:hotels|tickets|flights|ll|dining|transport|cruise, pb:edit-*, pb:nav   step 7a: phone Budget overview, editors and edit assertions (scripts/screenshot-phone-budget.js)
@@ -111,15 +111,15 @@ async function settingsDatesCheck(page) {
 async function settingsControlsCheck(page) {
   await countCalls(page);
   const before = await page.evaluate(() => document.getElementById('cs-total-val').textContent);
-  await page.click('.phone-sheet [data-step="1"]');
+  await page.evaluate(() => setGuests({ ages10plus: 3 })); // the party changes in Who's going; the sheet's row follows on its next sync
   await page.click('.phone-sheet .pk[data-park="Animal Kingdom"]');
   await page.click('.phone-sheet [data-field="premier"]');
   await page.click('.phone-sheet [data-field="cruise"]');
   await page.waitForTimeout(800); // the two reloads land
-  return page.evaluate((totalBefore) => {
+  const r = await page.evaluate((totalBefore) => {
     const s = getAppState();
     return {
-      travelers: s.travelers, stepper: document.querySelector('.phone-sheet [data-field="travelers"]').textContent,
+      travelers: s.travelers, stepper: document.querySelector('.phone-sheet [data-field="guests"]').textContent,
       budgetInput: document.getElementById('b-travelers').value, parks: s.activeParkFilters,
       chip: document.querySelector('.phone-sheet .pk[data-park="Animal Kingdom"]').getAttribute('aria-pressed'),
       deskChipActive: document.querySelector('.park-toggle[data-park="Animal Kingdom"]').classList.contains('active'),
@@ -132,6 +132,9 @@ async function settingsControlsCheck(page) {
       agendaParks: [...document.querySelectorAll('.phone-agenda .ph-day:first-child .ph-park')].map(p => p.dataset.park),
     };
   }, before);
+  await page.click('.phone-sheet [data-act="guests"]'); // the Who's going row: closes the sheet and opens the Budget tab's editor
+  r.guestsEditor = await page.evaluate(() => [document.querySelector('.phone-sheet').hidden, document.body.dataset.phoneTab, document.activeElement.className, document.querySelector('.pb-editor')?.dataset.screen]);
+  return r;
 }
 
 async function settingsNameCheck(page) {
@@ -211,12 +214,12 @@ function phoneStates({ applyTripFixture }) {
         name: document.querySelector('.phone-sheet [data-field="name"]').value,
         nameShown: !document.querySelector('.phone-sheet [data-field="name-row"]').hidden,
         start: document.querySelector('.phone-sheet [data-field="start"]').value, end: document.querySelector('.phone-sheet [data-field="end"]').value,
-        travelers: document.querySelector('.phone-sheet [data-field="travelers"]').textContent, scrollLocked: getComputedStyle(document.body).overflow,
+        travelers: document.querySelector('.phone-sheet [data-field="guests"]').textContent, scrollLocked: getComputedStyle(document.body).overflow,
       }));
       report('settings sheet opens filled from state', [
         ['focus moved into the sheet', r.focus === 'title'], ['aria-modal', r.modal === 'true'],
         ['name shown for a saved trip', r.nameShown && r.name === 'Christmas Week'],
-        ['dates from the trip', r.start === '2026-12-22' && r.end === '2026-12-26'], ['travelers 2', r.travelers === '2'],
+        ['dates from the trip', r.start === '2026-12-22' && r.end === '2026-12-26'], ['guests row says 2 guests', r.travelers === '2 guests'],
         ['page scroll locked', r.scrollLocked === 'hidden'],
       ]);
     },
@@ -242,12 +245,13 @@ function phoneStates({ applyTripFixture }) {
       await settingsOpen(page, applyTripFixture);
       const r = await settingsControlsCheck(page);
       report('settings controls drive the existing state', [
-        ['travelers 3 in state, stepper and budget input', r.travelers === 3 && r.stepper === '3' && r.budgetInput === '3'],
+        ['3 guests in state, the Who\'s going row and budget input', r.travelers === 3 && r.stepper === '3 guests' && r.budgetInput === '3'],
+        ['the Who\'s going row closes the sheet and opens the Budget tab\'s editor with the heading focused', r.guestsEditor.join() === 'true,budget,pb-title,guests'],
         ['totals changed, summary = cost bar', r.totalChanged && r.summary === r.costBar], ['summary says 3 guests', r.meta.includes('3 guests')],
         ['Animal Kingdom off in state, chip and desktop button', !r.parks.includes('Animal Kingdom') && r.chip === 'false' && !r.deskChipActive],
         ['Premier Pass in state and desktop checkbox', r.premier === true && r.deskPremier === true],
         ['Cruise in state and desktop checkbox', r.cruise === true && r.deskCruise === true],
-        ['planner reloaded for park/Premier', r.loadCalls >= 2], ['park chip, Premier and Cruise each flag the trip unsaved (+ travelers)', r.dirtyCalls >= 4], ['agenda drops the hidden park', !r.agendaParks.includes('ak')],
+        ['planner reloaded for park/Premier', r.loadCalls >= 2], ['park chip, Premier and Cruise each flag the trip unsaved (+ guests)', r.dirtyCalls >= 4], ['agenda drops the hidden park', !r.agendaParks.includes('ak')],
       ]);
     },
     async 'settings:name'(page) {

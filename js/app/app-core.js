@@ -29,7 +29,8 @@ let showPremierPass = false;
 
 // Budget state
 let budget = {
-  travelers:  1,
+  travelers:  1,            // the guest total (derived from `guests`; saved so an older app version can still read the trip)
+  guests: { ages10plus: 1, ages3to9: 0, under3: 0 },  // Who's going: the source of truth
   hotels: [],              // [{ id, resort, checkIn, checkOut, ratePerNight }]
   flights:    0,
   flightsMode: 'person',   // 'person' | 'total'
@@ -40,9 +41,9 @@ let budget = {
   annualPass: false,
   mears: {
     enabled: false,
-    under3: 0,
+    under3: 0,         // the three ages mirror `guests` (setGuests keeps them in step)
     ages3to9: 0,
-    ages10plus: 0,
+    ages10plus: 1,
     ways: 2,               // 1 = one-way, 2 = round trip
   },
   dining: [],               // [{ id, restaurantId, date, meal, adults, children, costPerPerson, childCostPerPerson }]

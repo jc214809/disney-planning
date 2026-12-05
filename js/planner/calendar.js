@@ -93,7 +93,7 @@ function renderPlanner(data) {
         const key          = `${r.name}|${date}`;
         const currentRiders = llspRiders.get(key) ?? 0;
         let opts = '';
-        for (let i = 0; i <= budget.travelers; i++) {
+        for (let i = 0; i <= payingGuests(budget); i++) {
           opts += `<option value="${i}"${i === currentRiders ? ' selected' : ''}>${i}</option>`;
         }
         return `

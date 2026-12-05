@@ -60,13 +60,15 @@ test('sheetsErrorMessage prefers the gapi error message, then Error.message', ()
   assert.equal(m.sheetsErrorMessage(new Error('boom')), 'boom');
 });
 
-test('migrateState upgrades v1 trips (no stateVersion) to v2 and keeps their fields', () => {
-  assert.deepEqual(m.migrateState({}), { stateVersion: 2, llppIncluded: [] });
-  assert.deepEqual(m.migrateState({ travelers: 3 }), { travelers: 3, stateVersion: 2, llppIncluded: [] });
+const ONE_ADULT = { ages10plus: 1, ages3to9: 0, under3: 0 };
+
+test('migrateState upgrades v1 trips (no stateVersion) to v3 and keeps their fields', () => {
+  assert.deepEqual(m.migrateState({}), { stateVersion: 3, llppIncluded: [], guests: ONE_ADULT });
+  assert.deepEqual(m.migrateState({ travelers: 3 }), { travelers: 3, stateVersion: 3, llppIncluded: [], guests: { ages10plus: 3, ages3to9: 0, under3: 0 } });
   const withMears = { travelers: 4, transport: 0, mears: { enabled: true, under3: 0, ages3to9: 1, ages10plus: 3, ways: 2 } };
-  assert.deepEqual(m.migrateState(withMears), { ...withMears, stateVersion: 2, llppIncluded: [] });
+  assert.deepEqual(m.migrateState(withMears), { ...withMears, stateVersion: 3, llppIncluded: [], guests: { ages10plus: 3, ages3to9: 1, under3: 0 } });
   const mearsOff = { travelers: 2, transport: 80, mears: { enabled: false, under3: 0, ages3to9: 0, ages10plus: 0, ways: 2 } };
-  assert.deepEqual(m.migrateState(mearsOff), { ...mearsOff, stateVersion: 2, llppIncluded: [] });
+  assert.deepEqual(m.migrateState(mearsOff), { ...mearsOff, stateVersion: 3, llppIncluded: [], guests: { ages10plus: 2, ages3to9: 0, under3: 0 } });
 });
 
 test('a v1 trip gets empty Premier picks; picks already saved are kept', () => {
@@ -74,17 +76,36 @@ test('a v1 trip gets empty Premier picks; picks already saved are kept', () => {
   assert.deepEqual(m.migrateState({ llppIncluded: [['EPCOT|2026-12-22', true]] }).llppIncluded, [['EPCOT|2026-12-22', true]]);
 });
 
-test('migrateState does not mutate its input and is idempotent on v2', () => {
+test('migrateState does not mutate its input and is idempotent on the current version', () => {
   const v1 = { travelers: 3, hotels: [{ id: 1 }] };
   const snapshot = JSON.parse(JSON.stringify(v1));
   const v2 = m.migrateState(v1);
   assert.deepEqual(v1, snapshot);
   assert.deepEqual(m.migrateState(v2), v2);
-  const saved = { stateVersion: 2, travelers: 2 };
+  const saved = { stateVersion: 3, travelers: 2, guests: { ages10plus: 1, ages3to9: 1, under3: 0 } };
   assert.deepEqual(m.migrateState(saved), saved);
+  assert.deepEqual(m.migrateState(m.migrateState(saved)), saved);
 });
 
 test('migrateState survives a stateVersion round trip through the sheet rows', () => {
   const rows = m.stateToRows({ stateVersion: m.STATE_VERSION, travelers: 2 });
-  assert.deepEqual(m.migrateState(m.rowsToState(rows)), { stateVersion: 2, travelers: 2 });
+  assert.deepEqual(m.migrateState(m.rowsToState(rows)), { stateVersion: 3, travelers: 2 });
+});
+
+test('v2 trips (saved by the beta since #23, no guests) get guests: Mears ages when Mears is on, else every traveler as ages 10+', () => {
+  const v2 = over => ({ stateVersion: 2, travelers: 4, llppIncluded: [], ...over });
+  const mears = (enabled, ages) => ({ mears: { enabled, ways: 2, ...ages } });
+  const kids = { under3: 1, ages3to9: 1, ages10plus: 2 };
+  assert.deepEqual(m.migrateState(v2(mears(true, kids))).guests, { ages10plus: 2, ages3to9: 1, under3: 1 });
+  assert.deepEqual(m.migrateState(v2(mears(false, kids))).guests, { ages10plus: 4, ages3to9: 0, under3: 0 }, 'Mears off: the ages are stale counters');
+  assert.deepEqual(m.migrateState(v2(mears(true, { under3: 0, ages3to9: 0, ages10plus: 0 }))).guests, { ages10plus: 4, ages3to9: 0, under3: 0 }, 'Mears on with no ages');
+  assert.deepEqual(m.migrateState(v2({})).guests, { ages10plus: 4, ages3to9: 0, under3: 0 }, 'travelers only');
+  assert.deepEqual(m.migrateState(v2({ travelers: undefined })).guests, ONE_ADULT, 'empty');
+  assert.deepEqual(m.migrateState(v2(mears(true, { under3: 1, ages3to9: 2, ages10plus: 0 }))).guests, { ages10plus: 1, ages3to9: 2, under3: 1 }, 'Mears ages with no one 10+: at least one 10+');
+  assert.equal(m.migrateState(v2({})).stateVersion, 3);
+});
+
+test('a trip that already has guests keeps them through migration', () => {
+  const guests = { ages10plus: 2, ages3to9: 0, under3: 3 };
+  assert.deepEqual(m.migrateState({ stateVersion: 2, travelers: 2, guests }).guests, guests);
 });

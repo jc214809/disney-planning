@@ -15,7 +15,7 @@
 //   desk:settings    the settings panel open (a signed-in trip, so the name field shows); asserts focus moved into it, dialog semantics, fields
 //   desk:error       an end date before the start: asserts the inline error, aria-invalid and that no load ran / dates unchanged
 //   desk:dates       asserts two quick date edits reload the planner once, the strip shows the new days, Escape closes and returns focus
-//   desk:controls    asserts travelers, a park chip, Premier Pass and Cruise reach getAppState()/the totals and the old controls
+//   desk:controls    asserts the guests summary (and that it opens Who's going), a park chip, Premier Pass and Cruise reach getAppState()/the totals and the old controls
 //   desk:theme       asserts the top bar's Theme menu sets <html data-theme> and localStorage
 const { PHONE_TRIP } = require('./screenshot-phone');
 
@@ -121,15 +121,15 @@ async function dayCheck(page) {
 async function controlsCheck(page) {
   await countCalls(page);
   const before = await page.evaluate(() => document.querySelector('.dk-total').textContent);
-  await page.click('.desk-settings [data-step="1"]');
+  await page.evaluate(() => setGuests({ ages10plus: 3 })); // the party changes in Who's going; the panel's row follows on its next sync
   await page.click('.desk-settings .pk[data-park="Animal Kingdom"]');
   await page.click('.desk-settings [data-field="premier"]');
   await page.click('.desk-settings [data-field="cruise"]');
   await page.waitForTimeout(800); // the reloads land
-  return page.evaluate((totalBefore) => {
+  const r = await page.evaluate((totalBefore) => {
     const s = getAppState();
     return {
-      travelers: s.travelers, stepper: document.querySelector('.desk-settings [data-field="travelers"]').textContent, budgetInput: document.getElementById('b-travelers').value,
+      travelers: s.travelers, stepper: document.querySelector('.desk-settings [data-field="guests"]').textContent, budgetInput: document.getElementById('b-travelers').value,
       parks: s.activeParkFilters, chip: document.querySelector('.desk-settings .pk[data-park="Animal Kingdom"]').getAttribute('aria-pressed'),
       oldChip: document.querySelector('.park-toggle[data-park="Animal Kingdom"]').classList.contains('active'),
       premier: s.showPremierPass, oldPremier: document.getElementById('toggle-premier').checked, cruise: s.cruise.enabled, oldCruise: document.getElementById('toggle-cruise').checked,
@@ -139,6 +139,9 @@ async function controlsCheck(page) {
       cruiseLine: document.querySelector('.dk-line[data-line="cruise"]') !== null,
     };
   }, before);
+  await page.click('.desk-settings [data-act="guests"]'); // the Who's going row: closes the panel and opens the budget editor on it
+  r.guestsEditor = await page.evaluate(() => [document.querySelector('.desk-settings').hidden, !document.querySelector('.desk-budget').hidden, document.querySelector('.db-nav[aria-current]')?.dataset.item]);
+  return r;
 }
 
 // ── Price by day (step 6) ───────────────────────────────────────────────────────
@@ -329,11 +332,11 @@ function deskStates({ applyTripFixture }) {
         focus: document.activeElement.dataset.field, modal: document.querySelector('.desk-settings').getAttribute('aria-modal'), role: document.querySelector('.desk-settings').getAttribute('role'),
         name: document.querySelector('.desk-settings [data-field="name"]').value, nameShown: !document.querySelector('.desk-settings [data-field="name-row"]').hidden,
         start: document.querySelector('.desk-settings [data-field="start"]').value, end: document.querySelector('.desk-settings [data-field="end"]').value,
-        travelers: document.querySelector('.desk-settings [data-field="travelers"]').textContent, chips: [...document.querySelectorAll('.desk-settings .pk')].map(c => c.getAttribute('aria-pressed')).join(),
+        travelers: document.querySelector('.desk-settings [data-field="guests"]').textContent, chips: [...document.querySelectorAll('.desk-settings .pk')].map(c => c.getAttribute('aria-pressed')).join(),
       }));
       report('settings panel opens filled from state', [
         ['focus moved into the panel', r.focus === 'title'], ['dialog and aria-modal', r.role === 'dialog' && r.modal === 'true'], ['name shown for a saved trip', r.nameShown && r.name === 'Christmas Week'],
-        ['dates from the trip', r.start === '2026-12-22' && r.end === '2026-12-26'], ['travelers 2', r.travelers === '2'], ['four park chips pressed', r.chips === 'true,true,true,true'],
+        ['dates from the trip', r.start === '2026-12-22' && r.end === '2026-12-26'], ['guests row says 2 guests', r.travelers === '2 guests'], ['four park chips pressed', r.chips === 'true,true,true,true'],
       ]);
     },
     async 'desk:error'(page) {
@@ -374,7 +377,8 @@ function deskStates({ applyTripFixture }) {
       await deskSettingsOpen(page, applyTripFixture);
       const r = await controlsCheck(page);
       report('settings controls drive the existing state', [
-        ['travelers 3 in state, stepper and budget input', r.travelers === 3 && r.stepper === '3' && r.budgetInput === '3'],
+        ['3 guests in state, the Who\'s going row and budget input', r.travelers === 3 && r.stepper === '3 guests' && r.budgetInput === '3'],
+        ['the Who\'s going row closes the panel and opens the budget editor on Who\'s going', r.guestsEditor.join() === 'true,true,guests'],
         ['totals changed, column = cost bar', r.totalChanged && r.deskTotal === r.costBar],
         ['Animal Kingdom off in state, chip and old button', !r.parks.includes('Animal Kingdom') && r.chip === 'false' && !r.oldChip],
         ['Premier Pass in state and old checkbox', r.premier === true && r.oldPremier === true], ['Cruise in state and old checkbox', r.cruise === true && r.oldCruise === true],

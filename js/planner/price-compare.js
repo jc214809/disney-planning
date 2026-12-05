@@ -21,14 +21,14 @@ const pcNoteFor = date => getEventsForDate(date).find(ev => !ev.requiresTicket &
 
 function pcModel() {
   return priceByDay(lastPlannerData, pcState.subject, {
-    travelers: budget.travelers, riders: llspRiders, included: llmpIncluded, viewing: pcState.viewing, noteFor: pcNoteFor, lastSeen: phoneLoad.lastSeen,
+    travelers: payingGuests(budget), riders: llspRiders, included: llmpIncluded, viewing: pcState.viewing, noteFor: pcNoteFor, lastSeen: phoneLoad.lastSeen,
   });
 }
 
 function pcPaint() {
   const model = pcModel();
   const el = pcEl();
-  el.innerHTML = priceCompareHtml(model, budget.travelers);
+  el.innerHTML = priceCompareHtml(model, payingGuests(budget));
   el.setAttribute('aria-label', `${model.title} prices by day`);
 }
 
@@ -88,7 +88,7 @@ function pcAfterPick(control) {
 
 function pcRiders(btn) {
   const next = (llspRiders.get(btn.dataset.key) ?? 0) + Number(btn.dataset.delta);
-  setLlspRiders(btn.dataset.key, Math.min(budget.travelers, Math.max(0, next)));
+  setLlspRiders(btn.dataset.key, Math.min(payingGuests(budget), Math.max(0, next)));
   pcAfterPick(btn);
 }
 

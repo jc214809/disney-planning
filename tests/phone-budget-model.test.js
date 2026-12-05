@@ -66,6 +66,10 @@ test('headers give the amount and the one-line math for each item', () => {
   const costs = { hotels: 1560, tickets: 1500, flights: 840, llsp: 36, llmp: 106, dining: 0, transport: 64, cruise: 0 };
   assert.deepEqual(m.pbHeader('hotels', b, costs, 5), { title: 'Hotels', amount: 1560, math: '4 nights × $390' });
   assert.equal(m.pbHeader('tickets', b, costs, 5).math, '$150 × 2 guests × 5 days');
+  const party = { ...b, guests: { ages10plus: 2, ages3to9: 1, under3: 1 }, travelers: 4 };
+  assert.equal(m.pbHeader('tickets', party, costs, 5).math, '$150 × 3 guests × 5 days', 'under 3 are free');
+  assert.equal(m.pbHeader('flights', party, costs, 5).math, '$420 per person × 4 seats', 'under 3 still need a seat');
+  assert.deepEqual(m.pbHeader('guests', party, costs, 5), { title: "Who's going", amount: null, math: 'Set once for the trip. Every cost below uses it.' });
   assert.equal(m.pbHeader('tickets', { ...b, annualPass: true }, costs, 5).math, 'Annual Pass · $0 for this trip');
   assert.equal(m.pbHeader('flights', b, costs, 5).math, '$420 per person × 2 seats');
   assert.equal(m.pbHeader('flights', { ...b, flightsMode: 'total' }, costs, 5).math, 'Price for the whole party');
@@ -158,4 +162,21 @@ test('date helpers: runs, ranges and labels', () => {
   assert.equal(m.pbRunText(['2026-12-24', '2026-12-24']), 'Thu 24');
   assert.equal(m.pbDayLabel('2026-12-24'), 'Thu, Dec 24');
   assert.equal(m.pbMoney(1234.5), '$1,235');
+});
+
+test("Who's going: the count text, one stepper row per age with limits, and the used-by list", () => {
+  const guests = { ages10plus: 2, ages3to9: 1, under3: 0 };
+  assert.equal(m.pbGuestsText(guests), '3 guests');
+  assert.equal(m.pbGuestsText({ ages10plus: 1, ages3to9: 0, under3: 0 }), '1 guest');
+  const rows = m.pbGuestRows({ ages10plus: 1, ages3to9: 0, under3: 0 });
+  assert.deepEqual(rows.map(r => [r.field, r.count, r.canLess, r.canMore]), [['ages10plus', 1, false, true], ['ages3to9', 0, false, true], ['under3', 0, false, true]]);
+  assert.equal(m.pbGuestRows({ ages10plus: 20, ages3to9: 0, under3: 0 })[1].canMore, false, 'at the maximum');
+  assert.equal(m.pbGuestRows({ ages10plus: 1, ages3to9: 1, under3: 1 })[0].canLess, false, 'the last guest aged 10+ stays');
+  const uses = Object.fromEntries(m.pbGuestUses(baseBudget({ guests: { ages10plus: 2, ages3to9: 1, under3: 1 }, travelers: 4 })));
+  assert.equal(uses.Flights, '× 4 seats');
+  assert.equal(uses.Tickets, '3 guests pay (under 3 free)');
+  assert.equal(uses['Lightning Lane'], '3 riders');
+  assert.equal(uses['Mears Connect'], '$45 / way');
+  assert.equal(uses['Dining defaults'], '2 adults, 1 child');
+  assert.equal(uses['Per-person total'], '÷ 4');
 });

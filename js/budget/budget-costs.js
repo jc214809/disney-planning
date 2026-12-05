@@ -72,13 +72,41 @@ function diningCost(dining) {
   return dining.reduce((sum, r) => sum + diningSubtotal(r), 0);
 }
 
+// ── Who's going ───────────────────────────────────────────────────────────────
+// `guests` is { ages10plus, ages3to9, under3 }. Everyone counts as a traveler (seats, per-person total, headcount); under-3s are free
+// for tickets, Lightning Lane and Mears, so only ages 3+ count as "paying" guests (tickets, Lightning Lane riders and their caps).
+const GUEST_FIELDS = ['ages10plus', 'ages3to9', 'under3'];
+const GUESTS_MAX = 20; // the most guests on one trip (the old Travelers input had the same max)
+
+const guestTotal = guests => GUEST_FIELDS.reduce((sum, key) => sum + (guests[key] || 0), 0);
+
+// A whole-number 0..GUESTS_MAX count per field; every trip has at least one guest aged 10+ (a child or baby cannot go alone).
+function normalizeGuests(guests) {
+  const out = {};
+  for (const key of GUEST_FIELDS) out[key] = Math.min(GUESTS_MAX, Math.max(0, Math.trunc(Number(guests?.[key])) || 0));
+  return { ...out, ages10plus: Math.max(1, out.ages10plus) };
+}
+
+// The party a saved trip with only a traveler count has: all of them ages 10+.
+const guestsFromTravelers = travelers => normalizeGuests({ ages10plus: Number(travelers) || 1 });
+
+// Guests who pay for tickets and Lightning Lane (ages 3+). Older state without `guests` falls back to `travelers`.
+const payingGuests = budget => (budget.guests ? budget.guests.ages10plus + budget.guests.ages3to9 : budget.travelers);
+
+// `field` stepped by `dir` (+1 / -1): the new guests, or null when the step would break the limits (below 0, past the max, or no guest aged 10+).
+function steppedGuests(guests, field, dir) {
+  const next = { ...guests, [field]: (guests[field] || 0) + dir };
+  if (next[field] < 0 || guestTotal(next) > GUESTS_MAX || next.ages10plus < 1) return null;
+  return next;
+}
+
 // ── Travel ────────────────────────────────────────────────────────────────────
 function flightsCost({ flights, flightsMode, travelers }) {
   return flightsMode === 'total' ? flights : flights * travelers;
 }
 
-function ticketsCost({ annualPass, ticketPerPersonPerDay, travelers }, days) {
-  return annualPass ? 0 : ticketPerPersonPerDay * travelers * days;
+function ticketsCost(budget, days) {
+  return budget.annualPass ? 0 : budget.ticketPerPersonPerDay * payingGuests(budget) * days;
 }
 
 function cruiseCost(cruise) {
@@ -158,8 +186,8 @@ function computeCosts(budget, days, ll) {
   const transport = budget.transport;
   const tickets   = ticketsCost(budget, days);
   const llsp      = llspCost(ll.riders, ll.plannerData);
-  const llmp      = llmpCost(ll.included, ll.plannerData, budget.travelers);
-  const llpp      = ll.showPremier && ll.premier ? llppCost(ll.premier, ll.plannerData, budget.travelers) : 0;
+  const llmp      = llmpCost(ll.included, ll.plannerData, payingGuests(budget));
+  const llpp      = ll.showPremier && ll.premier ? llppCost(ll.premier, ll.plannerData, payingGuests(budget)) : 0;
   const cruise    = cruiseCost(budget.cruise);
   const dining    = diningCost(budget.dining);
   const total     = hotels + flights + transport + tickets + llsp + llmp + llpp + cruise + dining;
@@ -170,6 +198,7 @@ function computeCosts(budget, days, ll) {
 if (typeof module !== 'undefined') {
   module.exports = {
     nightsBetween, overlappingHotelIds, hotelEffectiveRate, hotelsCost, diningMealPrice, diningSubtotal, diningCost,
+    GUEST_FIELDS, GUESTS_MAX, guestTotal, normalizeGuests, guestsFromTravelers, payingGuests, steppedGuests,
     flightsCost, ticketsCost, cruiseCost, splitLlKey, llspCost, llmpCost, llppCost, llppDayCost, computeCosts,
   };
 }

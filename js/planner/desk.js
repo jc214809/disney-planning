@@ -62,7 +62,7 @@ function deskRideHints(park, date, cheap) {
 function deskDayView(days, idx, cheap) {
   const day = days[idx];
   return {
-    header: deskDayHeader(day, days.length), flights: day.flights || [], dayChips: deskDayChips(day), travelers: budget.travelers,
+    header: deskDayHeader(day, days.length), flights: day.flights || [], dayChips: deskDayChips(day), travelers: payingGuests(budget),
     parks: day.parks.map(park => ({ park, chips: deskParkChips(day, park), hints: deskRideHints(park, day.date, cheap) })),
     canPrevDay: idx > 0, canNextDay: idx < days.length - 1,
   };
@@ -116,7 +116,7 @@ function rerenderDeskKeepingFocus(was, pick = false) {
 
 function onDeskRiders(btn) {
   const next = (llspRiders.get(btn.dataset.key) ?? 0) + Number(btn.dataset.delta);
-  setLlspRiders(btn.dataset.key, Math.min(budget.travelers, Math.max(0, next)));
+  setLlspRiders(btn.dataset.key, Math.min(payingGuests(budget), Math.max(0, next)));
 }
 
 function deskDates() {

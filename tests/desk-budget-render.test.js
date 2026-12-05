@@ -10,7 +10,9 @@ test('the rail: trip total, per person, and one button per item with aria-curren
   const html = r.dbRailHtml({ total: 4244, perPerson: 2122, travelers: 2, rows, current: 'dining' });
   assert.match(html, /TRIP TOTAL<\/span><b data-rail="total">\$4,244</);
   assert.match(html, /data-rail="per">\$2,122 per person · 2 guests</);
-  assert.equal((html.match(/<button /g) || []).length, 3);
+  assert.equal((html.match(/<button /g) || []).length, 4, "three items and Who's going");
+  assert.match(html, /class="db-nav db-who" data-act="db-item" data-item="guests">Who's going<b data-rail="amt-guests">2 guests</);
+  assert.match(r.dbRailHtml({ total: 0, perPerson: 0, travelers: 3, rows, current: 'guests' }), /data-item="guests" aria-current="true"/);
   assert.equal((html.match(/aria-current="true"/g) || []).length, 1);
   assert.match(html, /data-item="dining" aria-current="true">Dining<b data-rail="amt-dining">\$138</);
   assert.match(html, /class="db-nav is-off" data-act="db-item" data-item="cruise">Cruise<b data-rail="amt-cruise">off</);
