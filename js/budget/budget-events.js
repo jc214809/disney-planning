@@ -162,21 +162,9 @@ document.getElementById('b-flights-mode').addEventListener('click', e => {
   applyFlightsMode(budget.flightsMode);
 });
 
-document.getElementById('b-transport').addEventListener('input', e => {
-  const mearsWasOn = budget.mears.enabled; // typing an amount turns Mears off
-  setTransport(e.target.value);
-  if (mearsWasOn) syncMearsPanel();
-});
+document.getElementById('b-transport').addEventListener('input', e => setOtherTransport(e.target.value));
 
 // ── Mears Connect ─────────────────────────────────────────────────────────────
-// Used when a saved trip with Mears on is applied (app-state.js): totals the Mears ages into `transport` and mirrors the controls.
-function applyMearsToTransport() {
-  budget.transport = calcMearsTotal();
-  syncMearsPanel();
-  recalcTotals();
-  if (typeof markDirty === 'function') markDirty();
-}
-
 function syncMearsWayBtns() {
   document.querySelectorAll('.mears-way-btn').forEach(b => {
     b.classList.toggle('active', Number(b.dataset.ways) === budget.mears.ways);

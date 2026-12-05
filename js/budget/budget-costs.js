@@ -227,6 +227,19 @@ function llppCost(llppIncluded, plannerData, travelers) {
   return pickedPassCost(llppIncluded, plannerData, travelers, llppDayCost);
 }
 
+// ── Getting around ────────────────────────────────────────────────────────────
+// Mears Connect: $16 (ages 10+) / $13 (ages 3-9) per way, under 3 free. `mears` is { ages10plus, ages3to9, ways }.
+function mearsTotal(mears) {
+  return ((mears.ages3to9 || 0) * 13 + (mears.ages10plus || 0) * 16) * (mears.ways || 0);
+}
+
+// The transport line: Mears (computed from the ages and ways, only while it is on) + the hand-entered other transport. Mears is never
+// stored as an amount, so it cannot be counted twice.
+function transportCost(budget) {
+  const mears = budget.mears?.enabled ? mearsTotal(budget.mears) : 0;
+  return mears + (Number(budget.otherTransport) || 0);
+}
+
 // ── All cost lines ────────────────────────────────────────────────────────────
 // `ll` is { riders, included, plannerData, premier, showPremier }: the LL selection maps and the last loaded planner data. Premier picks
 // (a Map like `included`) count only while `showPremier` is true: switching Premier off hides them and keeps them saved.
@@ -234,7 +247,7 @@ function llppCost(llppIncluded, plannerData, travelers) {
 function computeCosts(budget, days, ll) {
   const hotels    = hotelsCost(budget.hotels);
   const flights   = flightsCost(budget);
-  const transport = budget.transport;
+  const transport = transportCost(budget);
   const tickets   = ticketsCost(budget, days);
   const llsp      = llspCost(ll.riders, ll.plannerData);
   const llmp      = llmpCost(ll.included, ll.plannerData, payingGuests(budget));
@@ -251,6 +264,6 @@ if (typeof module !== 'undefined') {
     nightsBetween, overlappingHotelIds, hotelEffectiveRate, hotelsCost, diningMealPrice, diningSubtotal, diningCost,
     GUEST_FIELDS, GUESTS_MAX, guestTotal, normalizeGuests, guestsFromTravelers, payingGuests, steppedGuests,
     isoDatesBetween, parkDayCount, toggledParkDays, ticketHeads, ticketPrices, ticketsMath,
-    flightsCost, ticketsCost, cruiseCost, splitLlKey, llspCost, llmpCost, llppCost, llppDayCost, computeCosts,
+    flightsCost, ticketsCost, cruiseCost, mearsTotal, transportCost, splitLlKey, llspCost, llmpCost, llppCost, llppDayCost, computeCosts,
   };
 }

@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {
   nightsBetween, overlappingHotelIds, hotelEffectiveRate, hotelsCost, diningMealPrice, diningSubtotal, diningCost,
   isoDatesBetween, parkDayCount, toggledParkDays, ticketsMath,
-  flightsCost, ticketsCost, cruiseCost, splitLlKey, llspCost, llmpCost, llppCost, computeCosts,
+  flightsCost, ticketsCost, cruiseCost, splitLlKey, llspCost, llmpCost, llppCost, computeCosts, mearsTotal, transportCost,
   guestTotal, normalizeGuests, guestsFromTravelers, payingGuests, steppedGuests, GUESTS_MAX,
 } = require('../js/budget/budget-costs.js');
 
@@ -94,7 +94,7 @@ test('tickets: adults and children pay their own price per park day; no child pr
 });
 
 test('computeCosts prices tickets by the park days it is given', () => {
-  const budget = { travelers: 2, guests: { ages10plus: 2, ages3to9: 0, under3: 0 }, hotels: [], flights: 0, flightsMode: 'person', transport: 0, ticketPerPersonPerDay: 100, annualPass: false, cruise: { enabled: false }, dining: [] };
+  const budget = { travelers: 2, guests: { ages10plus: 2, ages3to9: 0, under3: 0 }, hotels: [], flights: 0, flightsMode: 'person', otherTransport: 0, ticketPerPersonPerDay: 100, annualPass: false, cruise: { enabled: false }, dining: [] };
   const ll = { riders: new Map(), included: new Map(), plannerData: null };
   assert.equal(computeCosts(budget, 5, ll).tickets, 1000);
   assert.equal(computeCosts(budget, 3, ll).tickets, 600);
@@ -146,7 +146,7 @@ test('llppCost charges the first Premier price per traveler for picked park days
 
 test('computeCosts counts Premier picks only while Premier is on, and keeps them in the total', () => {
   const data = { '2026-09-05': { 'Magic Kingdom': { llpp: [{ priceAmount: 18900 }], llmp: [], llsp: [] } } };
-  const budget = { travelers: 2, hotels: [], flights: 0, flightsMode: 'person', transport: 0, ticketPerPersonPerDay: 0, annualPass: false, cruise: { enabled: false }, dining: [] };
+  const budget = { travelers: 2, hotels: [], flights: 0, flightsMode: 'person', otherTransport: 0, ticketPerPersonPerDay: 0, annualPass: false, cruise: { enabled: false }, dining: [] };
   const premier = new Map([['Magic Kingdom|2026-09-05', true]]);
   const base = { riders: new Map(), included: new Map(), plannerData: data, premier };
   assert.equal(computeCosts(budget, 0, { ...base, showPremier: false }).llpp, 0);
@@ -160,7 +160,7 @@ test('computeCosts counts Premier picks only while Premier is on, and keeps them
 
 test('computeCosts totals every line and divides by travelers', () => {
   const budget = {
-    travelers: 4, hotels: [hotel(3, '2026-09-08', '2026-09-09', 200)], flights: 350, flightsMode: 'person', transport: 90,
+    travelers: 4, hotels: [hotel(3, '2026-09-08', '2026-09-09', 200)], flights: 350, flightsMode: 'person', otherTransport: 90,
     ticketPerPersonPerDay: 120, annualPass: false,
     cruise: { enabled: true, cabinCost: 2400, portFees: 300, onboard: 250 },
     dining: [{ adults: 2, children: 2, costPerPerson: 40, childCostPerPerson: 25 }],
@@ -175,7 +175,7 @@ test('computeCosts totals every line and divides by travelers', () => {
 });
 
 test('computeCosts is zero for an empty trip', () => {
-  const budget = { travelers: 1, hotels: [], flights: 0, flightsMode: 'person', transport: 0, ticketPerPersonPerDay: 0, annualPass: false, cruise: { enabled: false }, dining: [] };
+  const budget = { travelers: 1, hotels: [], flights: 0, flightsMode: 'person', otherTransport: 0, ticketPerPersonPerDay: 0, annualPass: false, cruise: { enabled: false }, dining: [] };
   const costs = computeCosts(budget, 0, { riders: new Map(), included: new Map(), plannerData: null });
   assert.equal(costs.total, 0);
   assert.equal(costs.perPerson, 0);
@@ -212,7 +212,7 @@ test('steppedGuests refuses steps below zero, past the maximum, or to a party wi
 
 test('computeCosts: under 3 are free for tickets and Lightning Lane but fly and divide the total', () => {
   const budget = {
-    travelers: 4, guests: { ages10plus: 2, ages3to9: 1, under3: 1 }, hotels: [], flights: 100, flightsMode: 'person', transport: 0,
+    travelers: 4, guests: { ages10plus: 2, ages3to9: 1, under3: 1 }, hotels: [], flights: 100, flightsMode: 'person', otherTransport: 0,
     ticketPerPersonPerDay: 100, annualPass: false, cruise: { enabled: false }, dining: [],
   };
   const ll = { riders: new Map(), included: new Map([['Magic Kingdom|2026-09-05', true]]), plannerData };
@@ -221,4 +221,24 @@ test('computeCosts: under 3 are free for tickets and Lightning Lane but fly and 
   assert.equal(costs.tickets, 600, '3 paying guests x $100 x 2 days');
   assert.equal(costs.llmp, 60, 'Multi Pass price x 3 paying guests (20 x 3)');
   assert.equal(costs.perPerson, costs.total / 4);
+});
+
+test('mearsTotal prices ages 10+ at $16 and ages 3-9 at $13 per way, under 3 free', () => {
+  assert.equal(mearsTotal({ ages10plus: 2, ages3to9: 1, under3: 3, ways: 2 }), 90);
+  assert.equal(mearsTotal({ ages10plus: 2, ages3to9: 0, ways: 1 }), 32);
+  assert.equal(mearsTotal({ ways: 2 }), 0);
+});
+
+test('the transport line is Mears (computed, only while on) plus other transport: both count, neither replaces the other', () => {
+  const mears = enabled => ({ enabled, ages10plus: 2, ages3to9: 0, under3: 0, ways: 2 });
+  assert.equal(transportCost({ mears: mears(true), otherTransport: 0 }), 64);
+  assert.equal(transportCost({ mears: mears(false), otherTransport: 40 }), 40);
+  assert.equal(transportCost({ mears: mears(true), otherTransport: 40 }), 104);
+  assert.equal(transportCost({ mears: mears(false), otherTransport: 0 }), 0);
+  assert.equal(transportCost({ otherTransport: 25 }), 25, 'no mears block');
+  assert.equal(transportCost({ mears: mears(true) }), 64, 'otherTransport missing');
+  const costs = computeCosts({ travelers: 2, hotels: [], flights: 0, flightsMode: 'person', mears: mears(true), otherTransport: 40,
+    ticketPerPersonPerDay: 0, annualPass: false, cruise: { enabled: false }, dining: [] }, 0, { riders: new Map(), included: new Map(), plannerData: null });
+  assert.equal(costs.transport, 104);
+  assert.equal(costs.total, 104);
 });

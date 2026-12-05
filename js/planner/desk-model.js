@@ -114,7 +114,12 @@ function deskTicketsSub(b, days) {
   return deskTicketsMath(b, days);
 }
 
-const deskTransportSub = b => (b.mears.enabled ? 'Mears Connect' : (b.transport ? 'Entered by hand' : 'Not added'));
+function deskTransportSub(b) {
+  const parts = [b.mears.enabled ? 'Mears Connect' : '', b.otherTransport ? 'other transport' : ''].filter(Boolean);
+  if (!parts.length) return 'Not added';
+  const text = parts.join(' + ');
+  return text[0].toUpperCase() + text.slice(1);
+}
 
 /**
  * The budget column's lines: [{ key, name, sub, amount, target }]. `costs` is computeCosts' result, `budget` the shared budget,

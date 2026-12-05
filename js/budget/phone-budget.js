@@ -72,7 +72,7 @@ function pbDiningEditScreen() {
 }
 
 const pbTransportScreen = () => pbTransportHtml({
-  head: pbHead('transport'), mears: budget.mears.enabled, ways: budget.mears.ways, rows: pbMearsRows(budget.mears), total: calcMearsTotal(), transport: budget.transport,
+  head: pbHead('transport'), mears: budget.mears.enabled, ways: budget.mears.ways, rows: pbMearsRows(budget.mears), total: calcMearsTotal(), other: budget.otherTransport,
 });
 
 // The ship options are the old panel's own list, with the saved ship marked.
@@ -295,7 +295,7 @@ const PB_TYPED = {
   'ticket-price': el => setTicketPrice(el.value),
   'ticket-child-price': el => setChildTicketPrice(el.value),
   fare: el => setFlights(el.value),
-  'transport-amount': el => setTransport(el.value),
+  'transport-amount': el => setOtherTransport(el.value),
   adults: el => setDiningField(pbDining(el), 'adults', el.value),
   children: el => setDiningField(pbDining(el), 'children', el.value),
   cost: el => setDiningField(pbDining(el), 'cost', el.value),
@@ -314,7 +314,7 @@ const PB_CHANGED = {
   'annual-pass': el => setAnnualPass(el.checked),
   arrive: el => setFlightTime('arriveAt', el.value),
   depart: el => setFlightTime('departAt', el.value),
-  'transport-mode': el => setMearsEnabled(el.value === 'mears'),
+  'mears-on': el => setMearsEnabled(el.checked),
   restaurant: el => { selectDiningRestaurant(pbDining(el), el.value); refreshDining(); },
   meal: el => { if (changeDiningMeal(pbDining(el), el.value)) refreshDining(); else budgetChanged(); },
   date: el => setDiningField(pbDining(el), 'date', el.value),

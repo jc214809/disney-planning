@@ -4,6 +4,7 @@
 //                    the editor open on that item: dialog semantics, heading focused, aria-current on the rail button, and the header amount, the rail's
 //                    amount and total, the budget column, the phone summary and the cost bar all agree
 //   db:cruise        the same with a cruise on the trip;   db:cruise-off   Cruise listed as "off", its panel offers "Add a cruise"
+//   db:transport-other  Getting around with Mears on and an other-transport amount typed (both count)
 //   db:dining-add    the add-a-meal search open under a day (searched, Characters on)
 //   db:nav           open / close / focus rules: line -> editor -> Escape (focus back on the line), header Budget button and the Close button, the cost bar
 //                    routes, the rail moves between items without losing focus, a scrim click closes, Tab stays inside, Escape closes the add panel first
@@ -298,19 +299,22 @@ async function transportEdit(page) {
   s.step = await snap(page);
   await page.click('[data-act="mears-ways"][data-value="1"]');
   s.oneWay = await snap(page);
-  await page.click('input[data-value="other"]');
-  s.other = await snap(page);
   await page.fill('[data-field="transport-amount"]', '75');
   s.amount = await snap(page);
+  await page.click('[data-field="mears-on"]');
+  s.mearsOff = await snap(page);
+  await page.click('[data-field="mears-on"]');
+  s.back = await snap(page);
   return s;
 }
 
 function transportReport(s) {
-  report('desktop transport edits reach state, the amount, the rail, the column and the cost bar', [
-    ['one more child: (2x16 + 13) x 2 ways = $90', all(s.step.app.mears.ages3to9 === 1, s.step.app.transport === 90, agrees(s.step, 'transport'))],
+  report('desktop transport edits reach state, the amount, the rail, the column and the cost bar; Mears and other transport both count', [
+    ['one more child: (2x16 + 13) x 2 ways = $90', all(s.step.app.mears.ages3to9 === 1, s.step.app.transport === 90, s.step.app.otherTransport === 0, agrees(s.step, 'transport'))],
     ['one way: $45', all(s.oneWay.app.mears.ways === 1, s.oneWay.app.transport === 45, agrees(s.oneWay, 'transport'))],
-    ['Something else turns Mears off and resets it', all(s.other.app.mears.enabled === false, s.other.app.transport === 0, agrees(s.other, 'transport'))],
-    ['an amount of $75', all(s.amount.app.transport === 75, s.amount.amount === '$75', agrees(s.amount, 'transport'))],
+    ['an other amount of $75 keeps Mears on: $120', all(s.amount.app.mears.enabled === true, s.amount.app.otherTransport === 75, s.amount.app.transport === 120, s.amount.amount === '$120', agrees(s.amount, 'transport'))],
+    ['Mears off keeps the other amount: $75', all(s.mearsOff.app.mears.enabled === false, s.mearsOff.app.otherTransport === 75, s.mearsOff.app.transport === 75, s.mearsOff.amount === '$75', agrees(s.mearsOff, 'transport'))],
+    ['Mears on again: $45 + $75 = $120', all(s.back.app.mears.enabled === true, s.back.app.otherTransport === 75, s.back.app.transport === 120, agrees(s.back, 'transport'))],
   ]);
 }
 
@@ -384,6 +388,7 @@ function deskBudgetStates({ applyTripFixture }) {
       await page.click('.db-nav[data-item="cruise"]');
       await page.waitForSelector(`${EDITOR} [data-act="cruise-add"]`);
     },
+    async 'db:transport-other'(page) { await open('transport')(page); await page.fill('[data-field="transport-amount"]', '25'); },
     async 'db:dining-add'(page) {
       await open('dining')(page);
       await page.click('[data-act="dining-add"][data-date="2026-12-25"]');
@@ -411,7 +416,7 @@ function deskBudgetStates({ applyTripFixture }) {
 }
 
 const DESK_BUDGET_STATES = [
-  ...ITEMS.map(key => `db:${key}`), 'db:cruise', 'db:cruise-off', 'db:dining-add', 'db:nav',
+  ...ITEMS.map(key => `db:${key}`), 'db:cruise', 'db:cruise-off', 'db:transport-other', 'db:dining-add', 'db:nav',
   'db:edit-hotels', 'db:edit-dining', 'db:edit-flights', 'db:edit-tickets', 'db:edit-transport', 'db:edit-cruise', 'db:edit-ll', 'db:edit-guests',
 ];
 

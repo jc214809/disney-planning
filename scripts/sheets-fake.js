@@ -28,8 +28,8 @@ const TABS = [
 const TRIP_FULL = 'Full Trip';
 const TRIP_OLD = 'Old Trip';
 const FULL_STATE = {
-  stateVersion: 3, startDate: '2030-01-01', endDate: '2030-01-05', travelers: 5, guests: { ages10plus: 2, ages3to9: 1, under3: 2 }, flights: 900, flightsMode: 'trip', arriveAt: '2030-01-01T10:00', departAt: '2030-01-05T18:00',
-  transport: 120, annualPass: true, ticketPerPersonPerDay: 150, ticketChildPerDay: 100, skippedParkDays: ['2030-01-02'], activeParkFilters: ['EPCOT'],
+  stateVersion: 4, startDate: '2030-01-01', endDate: '2030-01-05', travelers: 5, guests: { ages10plus: 2, ages3to9: 1, under3: 2 }, flights: 900, flightsMode: 'trip', arriveAt: '2030-01-01T10:00', departAt: '2030-01-05T18:00',
+  transport: 120, otherTransport: 75, annualPass: true, ticketPerPersonPerDay: 150, ticketChildPerDay: 100, skippedParkDays: ['2030-01-02'], activeParkFilters: ['EPCOT'],
   hotels: hotel('Yacht Club Resort', '2030-01-01', '2030-01-05'),
   mears: { enabled: true, under3: 2, ages3to9: 1, ages10plus: 2, ways: 1 },
   cruise: { enabled: true, ship: 'Wish', sailDate: '2030-01-05', nights: 4, cabinCost: 2000, portFees: 100, onboard: 50 },
@@ -99,11 +99,39 @@ async function loadV2Guests(page) {
     ['Mears trip: guests are the Mears ages', g(withMears) === '2/1/1'], ['Mears trip: travelers is their total', withMears.travelers === 4],
     ['Mears trip: Mears ages and cost kept', withMears.mears.enabled && withMears.transport === (13 + 2 * 16) * 2],
     ['plain trip: every traveler is ages 10+', g(plain) === '3/0/0'], ['plain trip: travelers 3, hand-entered transport kept', plain.travelers === 3 && plain.transport === 40],
-    ['both trips are saved as v3', withMears.stateVersion === 3 && plain.stateVersion === 3],
+    ['both trips are saved as v4', withMears.stateVersion === 4 && plain.stateVersion === 4],
   ];
   const failed = checks.filter(([, ok]) => !ok).map(([label]) => label);
   console.log(JSON.stringify({ withMears: g(withMears), plain: g(plain) }));
   if (failed.length) { console.error(`FAIL: v2 trips load into the right guests: ${failed.join('; ')}`); process.exitCode = 1; } else console.log('PASS: v2 trips load into the right guests');
+}
+
+// Trips saved as v3, when one `transport` amount meant Mears' computed price (Mears on) or a hand-entered amount (Mears off): v4 splits it into
+// otherTransport (0 when Mears was on, else the old amount) so the two coexist and Mears is never counted twice.
+const TRIP_V3_MEARS = 'V3 Mears';
+const TRIP_V3_OTHER = 'V3 Other';
+const V3_GUESTS = { ages10plus: 2, ages3to9: 0, under3: 0 };
+const V3_TABS = [
+  { title: TRIP_V3_MEARS, rows: rowsFor({ stateVersion: 3, startDate: '2030-05-01', endDate: '2030-05-04', travelers: 2, guests: V3_GUESTS, transport: 64, mears: { enabled: true, under3: 0, ages3to9: 0, ages10plus: 2, ways: 2 }, llppIncluded: [] }) },
+  { title: TRIP_V3_OTHER, rows: rowsFor({ stateVersion: 3, startDate: '2030-06-01', endDate: '2030-06-04', travelers: 2, guests: V3_GUESTS, transport: 40, mears: { enabled: false, under3: 0, ages3to9: 0, ages10plus: 2, ways: 1 }, llppIncluded: [] }) },
+];
+
+async function loadV3Transport(page) {
+  const read = () => page.evaluate(() => ({ app: getAppState(), cost: document.getElementById('cs-transport-val').textContent, input: document.getElementById('b-transport').value }));
+  await selectTrip(page, TRIP_V3_MEARS);
+  const withMears = await read();
+  await selectTrip(page, TRIP_V3_OTHER);
+  const other = await read();
+  const checks = [
+    ['Mears on: other transport 0, the cost is Mears alone ($64, not counted twice)', withMears.app.otherTransport === 0 && withMears.cost === '$64' && withMears.app.transport === 64],
+    ['Mears on: Mears stays on', withMears.app.mears.enabled === true],
+    ['Mears off with transport 40: other transport 40, the cost is $40', other.app.otherTransport === 40 && other.cost === '$40' && other.app.transport === 40 && other.input === '40'],
+    ['Mears off: Mears stays off', other.app.mears.enabled === false],
+    ['both trips are saved as v4', withMears.app.stateVersion === 4 && other.app.stateVersion === 4],
+  ];
+  const failed = checks.filter(([, ok]) => !ok).map(([label]) => label);
+  console.log(JSON.stringify({ withMears: [withMears.app.otherTransport, withMears.cost], other: [other.app.otherTransport, other.cost] }));
+  if (failed.length) { console.error(`FAIL: v3 trips split transport into Mears and other: ${failed.join('; ')}`); process.exitCode = 1; } else console.log('PASS: v3 trips split transport into Mears and other');
 }
 
 const USERINFO = { email: 'test@example.com', name: 'Test User', given_name: 'Test', picture: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' };
@@ -179,6 +207,7 @@ const SHEETS_STATES = {
   'sheets:load-switch': signedIn({}, (page) => selectTrip(page, TRIP_MARCH)),
   'sheets:load-empty-tab': signedIn({}, (page) => selectTrip(page, TRIP_EMPTY)),
   'sheets:load-missing-keys': signedIn({ tabs: LOAD_MISSING_KEYS_TABS, localStorage: { sheets_tab_name: TRIP_FULL } }, loadMissingKeys),
+  'sheets:load-v3-transport': signedIn({ tabs: V3_TABS, localStorage: { sheets_tab_name: TRIP_V3_MEARS } }, loadV3Transport),
   'sheets:load-v2-guests': signedIn({ tabs: V2_TABS, localStorage: { sheets_tab_name: TRIP_V2_MEARS } }, loadV2Guests),
   'sheets:load-error': signedIn({}, async (page) => { await fail(page, 'sheets.values.get'); await selectTrip(page, TRIP_MARCH); }),
   'sheets:switch-dirty': signedIn({}, async (page) => { await page.evaluate(() => markDirty()); await selectTrip(page, TRIP_MARCH); }),

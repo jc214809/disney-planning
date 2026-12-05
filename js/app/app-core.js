@@ -36,7 +36,7 @@ let budget = {
   flightsMode: 'person',   // 'person' | 'total'
   arriveAt: '',            // datetime-local string
   departAt: '',            // datetime-local string
-  transport:  0,
+  otherTransport: 0,        // rental car, rideshare, parking: counts on top of Mears (whose price is computed, never stored)
   ticketPerPersonPerDay: 0, // ages 10+ (and ages 3-9 while ticketChildPerDay is 0)
   ticketChildPerDay: 0,     // ages 3-9; 0 = same as the adult price
   skippedParkDays: [],      // ['YYYY-MM-DD']: trip days that are not park days (tickets are charged for the rest)

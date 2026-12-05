@@ -145,7 +145,7 @@ function signOut() {
       travelers: 1,
       flights: 0,
       flightsMode: 'person',
-      transport: 0,
+      otherTransport: 0,
       annualPass: false,
       ticketPerPersonPerDay: 0,
       ticketChildPerDay: 0,

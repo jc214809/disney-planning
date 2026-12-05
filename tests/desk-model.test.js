@@ -97,7 +97,7 @@ test('the day header names the day, its position and the LL total', () => {
 
 const BUDGET = () => ({
   travelers: 2, hotels: [{ id: 1, resort: 'Yacht Club Resort', checkIn: '2026-12-22', checkOut: '2026-12-26', rateMode: 'night', rateValue: 600 }],
-  flights: 420, flightsMode: 'person', transport: 0, ticketPerPersonPerDay: 150, annualPass: false,
+  flights: 420, flightsMode: 'person', otherTransport: 0, ticketPerPersonPerDay: 150, annualPass: false,
   mears: { enabled: true }, cruise: { enabled: false, ship: '' }, dining: [{ id: 1, restaurantId: null, meal: 'Dinner', adults: 2, children: 0, costPerPerson: 40 }],
 });
 const plannerWithDays = () => ({ '2026-12-22': {} });
@@ -114,6 +114,8 @@ test('budget lines carry the cost bar\'s numbers and a target in the budget pane
   assert.equal(lines.find(l => l.key === 'flights').sub, '$420 × 2 seats');
   assert.equal(lines.find(l => l.key === 'transport').sub, 'Mears Connect');
   assert.equal(lines.find(l => l.key === 'dining').sub, '1 reservation');
+  assert.equal(m.deskBudgetLines(costs, { ...b, otherTransport: 30 }, 5).find(l => l.key === 'transport').sub, 'Mears Connect + other transport');
+  assert.equal(m.deskBudgetLines(costs, { ...b, mears: { ...b.mears, enabled: false }, otherTransport: 30 }, 5).find(l => l.key === 'transport').sub, 'Other transport');
   assert.equal(lines.find(l => l.key === 'hotels').sub, 'Yacht Club Resort');
 });
 

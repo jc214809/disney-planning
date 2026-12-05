@@ -136,10 +136,6 @@
 .pb-pick-amt { margin-left: auto; font-size: 15px; }
 
 /* ── Transport ── */
-.pb-opt { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 14px; border: 1px solid var(--c-border); border-radius: 14px; background: var(--c-surface); cursor: pointer; }
-.pb-opt.is-on { border: 2px solid var(--c-primary); padding: 0 13px; }
-.pb-opt small { display: block; font-size: 12px; font-weight: 500; color: var(--c-muted); }
-.pb-opt input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--c-primary); }
 .pb-rrs { display: flex; flex-direction: column; }
 .pb-rr { display: flex; align-items: center; gap: 10px; min-height: 52px; border-top: 1px solid var(--c-border); font-size: 14px; }
 .pb-rr:first-child { border-top: 0; }

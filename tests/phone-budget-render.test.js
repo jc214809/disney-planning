@@ -134,19 +134,20 @@ test('dining add sheet: search, meal chips (one pressed), Characters chip, Where
   assert.match(r.pbDiningResultsHtml([], false), /could not be loaded/);
 });
 
-test("transport: Mears shows ways, the ages from Who's going (read only) and the total; Something else shows the amount", () => {
+test("transport: a Mears switch with ways and the ages from Who's going (read only) when on, and the other-transport amount always", () => {
   const rows = [{ field: 'ages10plus', label: 'Ages 10+', price: 16, count: 2, perWay: 32 }, { field: 'under3', label: 'Under 3', price: 0, count: 0, perWay: 0 }];
-  const on = r.pbTransportHtml({ head: head({ title: 'Getting around' }), mears: true, ways: 2, rows, total: 64, transport: 64 });
-  assert.match(on, /data-field="transport-mode" data-value="mears" value="mears" checked/);
+  const on = r.pbTransportHtml({ head: head({ title: 'Getting around' }), mears: true, ways: 2, rows, total: 64, other: 25 });
+  assert.match(on, /role="switch" data-field="mears-on" checked/);
   assert.match(on, /data-act="mears-ways" data-value="2"\s+aria-pressed="true"/);
   assert.ok(!/mears-step|pb-step/.test(on), 'the ages are not edited here');
   assert.match(on, /Ages 10\+<small>\$16 \/ way<\/small><\/span><output class="pb-count">2<\/output><b>\$32</);
   assert.match(on, /data-act="open" data-item="guests"><span>Change who's going/);
   assert.match(on, /Round trip<\/span><b>\$64/);
-  assert.ok(!/transport-amount/.test(on));
-  const off = r.pbTransportHtml({ head: head(), mears: false, ways: 2, rows, total: 0, transport: 25 });
+  assert.match(on, /value="25"[^>]*data-field="transport-amount"/, 'other transport shows beside Mears');
+  const off = r.pbTransportHtml({ head: head(), mears: false, ways: 2, rows, total: 0, other: 25 });
+  assert.ok(!/data-field="mears-on" checked/.test(off) && /data-field="mears-on"/.test(off));
+  assert.ok(!/mears-ways|Change who's going/.test(off));
   assert.match(off, /value="25"[^>]*data-field="transport-amount"/);
-  assert.ok(!/Change who's going/.test(off));
 });
 
 test('cruise: fields for ship, dates, nights and the three amounts, the live total and Remove', () => {

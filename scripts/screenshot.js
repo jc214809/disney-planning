@@ -129,10 +129,10 @@ async function loadRange(page, start, end) {
 // The LL keys match the rides/parks in the live Sep 5-9 2026 schedule the events states already load.
 const TRIP_FIXTURES = {
   rich: {
-    stateVersion: 3,
+    stateVersion: 4,
     startDate: '2026-09-05', endDate: '2026-09-09',
     travelers: 4, guests: { ages10plus: 2, ages3to9: 1, under3: 1 }, flights: 350, flightsMode: 'person', arriveAt: '2026-09-05T10:30', departAt: '2026-09-09T18:00',
-    transport: 0, annualPass: false, ticketPerPersonPerDay: 120, ticketChildPerDay: 90, skippedParkDays: ['2026-09-07'],
+    transport: 120, otherTransport: 30, annualPass: false, ticketPerPersonPerDay: 120, ticketChildPerDay: 90, skippedParkDays: ['2026-09-07'],
     activeParkFilters: ['Magic Kingdom', 'EPCOT'],
     hotels: [
       { id: 1, resort: 'Yacht Club Resort', checkIn: '2026-09-05', checkOut: '2026-09-07', ratePerNight: 600, rateMode: 'night', rateValue: 600 },
@@ -152,10 +152,10 @@ const TRIP_FIXTURES = {
     llppIncluded: [['Magic Kingdom|2026-09-05', true], ['EPCOT|2026-09-06', false]],
   },
   pass: {
-    stateVersion: 3,
+    stateVersion: 4,
     startDate: '2026-09-06', endDate: '2026-09-08',
     travelers: 2, guests: { ages10plus: 1, ages3to9: 1, under3: 0 }, flights: 700, flightsMode: 'total', arriveAt: '', departAt: '',
-    transport: 85, annualPass: true, ticketPerPersonPerDay: 0, ticketChildPerDay: 0, skippedParkDays: [],
+    transport: 85, otherTransport: 85, annualPass: true, ticketPerPersonPerDay: 0, ticketChildPerDay: 0, skippedParkDays: [],
     activeParkFilters: ['Hollywood Studios', 'Animal Kingdom', 'Magic Kingdom'],
     hotels: [
       { id: 7, resort: 'Beach Club Resort', checkIn: '2026-09-06', checkOut: '2026-09-08', rateMode: 'total', rateValue: 1000, ratePerNight: 500 },
@@ -206,7 +206,7 @@ const STATES = {
     const result = await page.evaluate(() => {
       // Populate every area, then reset, as loading an empty tab does
       applyAppState({
-        travelers: 5, guests: { ages10plus: 2, ages3to9: 2, under3: 1 }, flights: 900, transport: 120, annualPass: true, ticketPerPersonPerDay: 150,
+        travelers: 5, guests: { ages10plus: 2, ages3to9: 2, under3: 1 }, flights: 900, otherTransport: 120, annualPass: true, ticketPerPersonPerDay: 150,
         ticketChildPerDay: 60, skippedParkDays: ['2030-01-02'],
         hotels: [{ id: 1, resort: 'Yacht Club', checkIn: '2026-12-01', checkOut: '2026-12-05', ratePerNight: 500 }],
         dining: [{ id: 1, restaurantId: 'x', date: '2026-12-02', meal: 'Dinner', adults: 2, children: 0, costPerPerson: 50, childCostPerPerson: 0 }],
