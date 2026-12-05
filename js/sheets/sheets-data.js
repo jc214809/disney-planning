@@ -96,8 +96,8 @@ async function saveToSheet() {
     offerRenameIfSuggested();
     return true;
   } catch (e) {
+    showSaveFailedToast(); // phone only (css/phone-feedback.css); js/planner/phone-unsaved.js; first, so the status toast defers to it
     setSheetsStatus('Save failed: ' + sheetsErrorMessage(e), true);
-    showSaveFailedToast(); // phone only (css/phone-feedback.css); js/planner/phone-unsaved.js
     return false;
   } finally {
     saveInFlight = false;

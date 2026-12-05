@@ -126,7 +126,7 @@ test('dining add sheet: search, meal chips (one pressed), Characters chip, Where
   assert.match(html, /placeholder="Search 136 restaurants"[^>]*value="che"/);
   assert.match(html, /data-act="add-meal" data-value="Dinner" aria-pressed="true"/);
   assert.match(html, /data-act="add-meal" data-value="Lunch" aria-pressed="false"/);
-  assert.match(html, /data-act="add-chars" data-value="characters" aria-pressed="true"/);
+  assert.match(html, /data-act="add-chars" data-value="characters" aria-pressed="true" aria-label="Character dining" title="Character dining"><svg class="pb-char pb-char-chip" aria-hidden="true"/); // the Mickey mark, labelled on the button
   assert.match(html, /<option value="Beach Club" selected>/);
   assert.match(html, /Priced for 2 adults/);
   assert.match(html, /data-act="dining-pick" data-id="a"/);

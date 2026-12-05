@@ -11,9 +11,10 @@ const prAmount = (n, logo) => (logo ? prFns().apLogoHtml() : prMoney(n)); // the
 const prMoney = n => `$${Math.round(n || 0).toLocaleString('en-US')}`;
 
 // The character-dining mark (icons/character-dining.svg, a Mickey-head silhouette) shown right after a restaurant's name instead of a "Characters" chip.
-const PR_CHARACTER = '<svg class="pb-char" role="img" aria-label="Character dining" viewBox="50 10 560 460" fill="currentColor"><title>Character dining</title>'
-  + '<circle cx="288" cy="318" r="152"/><circle cx="368" cy="100" r="86"/><circle cx="512" cy="282" r="86"/>'
-  + '<path d="M146 290H112C92 292 76 306 76 336C80 378 122 408 168 424L214 446Z"/><ellipse cx="73" cy="283" rx="17" ry="29" transform="rotate(-18 73 283)"/></svg>';
+const PR_CHARACTER_PATHS = '<circle cx="288" cy="318" r="152"/><circle cx="368" cy="100" r="86"/><circle cx="512" cy="282" r="86"/>'
+  + '<path d="M146 290H112C92 292 76 306 76 336C80 378 122 408 168 424L214 446Z"/><ellipse cx="73" cy="283" rx="17" ry="29" transform="rotate(-18 73 283)"/>';
+const PR_CHARACTER = '<svg class="pb-char" role="img" aria-label="Character dining" viewBox="50 10 560 460" fill="currentColor"><title>Character dining</title>' + PR_CHARACTER_PATHS + '</svg>';
+const PR_CHARACTER_CHIP = '<svg class="pb-char pb-char-chip" aria-hidden="true" viewBox="50 10 560 460" fill="currentColor">' + PR_CHARACTER_PATHS + '</svg>'; // the button carries the label
 const prRestaurantName = (name, characters) => prEsc(name) + (characters ? PR_CHARACTER : '');
 
 const PR_BACK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
@@ -193,7 +194,8 @@ function pbDiningEditHtml(v) {
     + `<button type="button" class="pb-danger" data-act="dining-remove" ${id}>Remove reservation</button>`), 'Dining');
 }
 
-const prChip = (act, value, text, on) => `<button type="button" class="pb-chip" data-act="${act}" data-value="${prEsc(value)}" aria-pressed="${on}">${prEsc(text)}</button>`;
+// `icon`: the Mickey mark instead of the text, which then becomes the aria-label and title.
+const prChip = (act, value, text, on, icon = false) => `<button type="button" class="pb-chip" data-act="${act}" data-value="${prEsc(value)}" aria-pressed="${on}"${icon ? ` aria-label="${prEsc(text)}" title="${prEsc(text)}"` : ''}>${icon ? PR_CHARACTER_CHIP : prEsc(text)}</button>`;
 
 function prResultHtml(r) {
   return `<button type="button" class="pb-pick" data-act="dining-pick" data-id="${prEsc(r.id)}"><span><b>${prRestaurantName(r.name, r.characters)}</b><small>${prEsc(r.sub)}</small></span><b class="pb-pick-amt">${prMoney(r.estimate)}</b></button>`;
@@ -208,7 +210,7 @@ function pbDiningResultsHtml(results, loaded) {
 /** v: { heading, filter: { query, meal, characters, where }, meals, locations, adults, results, loaded, count }. */
 function pbDiningAddHtml(v) {
   const f = v.filter;
-  const chips = v.meals.map(m => prChip('add-meal', m, m, f.meal === m)).join('') + prChip('add-chars', 'characters', 'Characters', f.characters);
+  const chips = v.meals.map(m => prChip('add-meal', m, m, f.meal === m)).join('') + prChip('add-chars', 'characters', 'Character dining', f.characters, true);
   const where = `<select class="pb-chip pb-where" data-field="add-where" aria-label="Where">${prOption('', 'Anywhere', !f.where)}${v.locations.map(l => prOption(l, l, l === f.where)).join('')}</select>`;
   return `<div class="pb-sheet-grab" aria-hidden="true"></div>`
     + `<div class="pb-sheet-head"><span><span class="pb-kicker">${prEsc(v.heading)}</span><h2 class="pb-sheet-title" tabindex="-1">Add a meal</h2></span>`

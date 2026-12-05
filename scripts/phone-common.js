@@ -23,4 +23,14 @@ async function loadPhoneTrip(page, applyTripFixture) {
   await page.waitForSelector('.phone-agenda .ph-day');
 }
 
-module.exports = { PHONE_TRIP, report, loadPhoneTrip };
+// The add-a-meal filter row: every chip and the Where select sit on one line (same offsetTop) and inside the row.
+async function chipRowReport(page, label) {
+  const r = await page.evaluate(() => {
+    const row = document.querySelector('.pb-chips'), items = [...row.children];
+    return { n: items.length, tops: new Set(items.map((el) => el.offsetTop)).size, hasWhere: Boolean(row.querySelector('.pb-where')), fits: row.scrollWidth <= row.clientWidth + 1,
+      widths: items.map((el) => Math.round(el.getBoundingClientRect().width)), row: Math.round(row.clientWidth) };
+  });
+  report(`add-a-meal filters (${label}) stay on one line`, [[`all ${r.n} chips + Where share one offsetTop, no overflow (widths ${r.widths.join('/')} in ${r.row}px)`, r.n > 1 && r.hasWhere && r.tops === 1 && r.fits]]);
+}
+
+module.exports = { chipRowReport, PHONE_TRIP, report, loadPhoneTrip };

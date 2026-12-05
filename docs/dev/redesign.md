@@ -288,7 +288,7 @@ step it was silent, and the desktop grid then shows the cached data. Nothing els
 
 **Save failure**: `saveToSheet()` now resolves `true`/`false`. On failure it also calls `showSaveFailedToast()` (a `role="alert"` toast above the tab bar:
 "Couldn't save to Google Sheets / Your changes are still here. Nothing was lost." + Retry, which calls `saveToSheet()` again). The state stays dirty;
-`clearDirty()` hides the toast. The toast is `display: none` on desktop, where the Sheets status line is the only message, as before.
+`clearDirty()` hides the toast. The toast is `display: none` on desktop. **Sheets status toast**: `setSheetsStatus` (`js/sheets/sheets-trips.js`) still writes the hidden `#sheets-status` (rename errors read it) and also shows finished messages in `.sheets-toast` (`css/sheets.css`, `role="status"`): info auto-hides after 4 s (hover/focus pauses), errors stay until dismissed; progress ("Saving…") is not toasted, and a phone save failure defers to the 4c toast. It stacks above the Save bar like that toast; `trips:toast` asserts it. The add-a-meal Characters chip is the Mickey icon (aria-label/title "Character dining") and the filter row never wraps (`pb:dining-add`, `db:dining-add` assert one line).
 
 **Unsaved changes on trip switch**: `onTripSelectChange` (sheets-ui.js) reverts the select and calls `promptUnsavedSwitch(value)`, which hands the same two
 actions to the phone sheet (`showPhoneUnsavedSheet`) or the desktop banner (`showUnsavedBanner`): save then switch (`saveThenSwitch`), or discard and switch.

@@ -3,3 +3,39 @@
 .sheets-status { font-size: 0.78rem; min-height: 1.2em; color: var(--c-muted); }
 .sheets-status.sheets-status-error { color: var(--c-accent); font-weight: 700; }
 .sheets-status.sheets-status-info { color: var(--c-good); }
+
+/* Sheets status toast (showSheetsToast in js/sheets/sheets-trips.js): bottom-centre on desktop; on the phone it sits above the tab bar
+   and, with the floating Save bar up, above that too (like the save-failed toast, css/phone-feedback.css). Errors use the accent pair. */
+.sheets-toast:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 625; /* above the save-failed toast (620), below the sheets (650+) */
+  width: max-content;
+  max-width: min(520px, calc(100vw - 24px));
+  padding: 10px 8px 10px 16px;
+  border-radius: 12px;
+  background: var(--c-head);
+  color: var(--c-head-ink);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--c-ink) 35%, transparent);
+}
+.sheets-toast[hidden] { display: none; }
+.sheets-toast.is-error { background: var(--c-accent-soft); color: var(--c-accent); border: 1px solid var(--c-accent); }
+.st-text { min-width: 0; overflow-wrap: anywhere; }
+.st-close { flex: none; width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+.st-close:hover { background: color-mix(in srgb, currentColor 15%, transparent); }
+.st-close:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+@keyframes st-slide { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .sheets-toast:not([hidden]) { animation: st-slide 0.25s ease-out; }
+}
+@media (max-width: 999px) {
+  .sheets-toast:not([hidden]) { bottom: calc(var(--ph-tabs-h) + 12px + env(safe-area-inset-bottom)); }
+  body.has-savebar .sheets-toast:not([hidden]) { bottom: calc(var(--ph-tabs-h) + var(--ph-savebar-h) + 12px + env(safe-area-inset-bottom)); }
+}
