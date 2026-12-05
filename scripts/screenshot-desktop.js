@@ -106,6 +106,24 @@ async function weekCheck(page) {
   return { first, second, back };
 }
 
+// Each day: do the first ride row and the Multi Pass row sit at the same offsetTop in every park column (the events rows share one height)?
+async function alignCheck(page) {
+  const dates = await page.evaluate(() => [...document.querySelectorAll('.dk-card')].map(c => c.dataset.date));
+  const out = [];
+  for (const date of dates) {
+    await page.click(`.dk-card[data-date="${date}"]`);
+    out.push(await page.evaluate(() => {
+      const parks = [...document.querySelectorAll('.dk-park')];
+      const same = sel => new Set(parks.map(p => p.querySelector(sel)?.offsetTop - p.offsetTop)).size === 1;
+      const counts = parks.map(p => p.querySelectorAll('.dk-events .dk-chip').length);
+      const inset = parks.every(p => p.getBoundingClientRect().right - p.querySelector('.dk-multi').getBoundingClientRect().right >= 8);
+      return { inset, rides: same('.dk-ride'), multi: same('.dk-multi'), uneven: counts.some(n => n > 0) && counts.some(n => n === 0) };
+    }));
+  }
+  await page.click(`.dk-card[data-date="${dates[0]}"]`);
+  return out;
+}
+
 async function dayCheck(page) {
   await page.click('.dk-card[data-date="2026-12-24"]');
   const viaCard = await deskSnapshot(page);
@@ -234,10 +252,14 @@ function deskStates({ applyTripFixture }) {
     async desk(page) {
       await loadDeskTrip(page, applyTripFixture);
       const r = await deskSnapshot(page);
+      r.align = await alignCheck(page);
       report('desktop view renders the strip, day and budget', [
         ['five day cards, the first one selected', r.cards.length === 5 && r.cards[0][0] === '2026-12-22' && r.cards.every(([, p], i) => p === (i === 0 ? 'true' : 'false'))],
         ['heading and "Day 1 of 5"', r.heading === 'Tuesday, Dec 22' && r.sub.startsWith('Day 1 of 5')],
         ['four park panels in order', r.parks.join() === 'mk,epcot,hs,ak'], ['budget column total = cost bar = phone summary', r.deskTotal === r.costBar && r.costBar === r.phoneTotal],
+        ['events rows line up: on every day the first ride and the Multi Pass start at the same height in all parks', r.align.every(d => d.rides && d.multi)],
+        ['the Multi Pass row ends at least 8px inside each card\'s right edge', r.align.every(d => d.inset)],
+        ['at least one day has events in some parks only (so the check means something)', r.align.some(d => d.uneven)],
         ['budget lines', r.lines.join() === 'hotels,tickets,flights,ll,dining,transport,extras'], ['top bar texts', r.bar.includes('Dec 22 – 26') && r.bar.includes('2 guests') && r.bar.includes('Christmas Week')],
       ]);
     },

@@ -129,3 +129,11 @@ test('the park name and its hours share one header line', () => {
   const html = r.dayDetailHtml(view({ parks: [{ park: park(), chips: [] }] }));
   assert.match(html, /<div class="dk-park-head"><h3 class="dk-park-name">.*<\/h3><span class="dk-hours">[^<]*<\/span><\/div>/);
 });
+
+test('each park has an events section under its header: its chips, or a muted "No events"; the ride rows follow in a body', () => {
+  const none = r.dayDetailHtml(view({ parks: [{ park: park(), chips: [] }] }));
+  assert.match(none, /<\/div><div class="dk-events"><span class="dk-no-events">No events<\/span><\/div><div class="dk-park-body"><hr>/);
+  const some = r.dayDetailHtml(view({ parks: [{ park: park(), chips: [{ name: 'Holiday', kind: 'inc', price: '' }] }] }));
+  assert.match(some, /<div class="dk-events"><span class="dk-chip dk-chip-inc">Holiday<\/span><\/div>/);
+  assert.ok(!some.includes('No events'));
+});
