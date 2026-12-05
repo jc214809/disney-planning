@@ -9,14 +9,26 @@ function sheetsListen(id, type, handler) {
   document.getElementById(id)?.addEventListener(type, handler);
 }
 
-// Switches to another trip tab: selects it in the trip list, shows its name, drops the dirty flag and loads it
-function doTripSwitch(value) {
-  currentSheetName = value;
-  localStorage.setItem('sheets_tab_name', value);
-  for (const sel of tripSelects()) sel.value = value;
-  showTripName(value);
+// Points the app (current trip, remembered tab, trip list, name) at `name`; null = no open trip (the saved tab is left for the next visit).
+function setOpenTrip(name) {
+  currentSheetName = name;
+  if (name) localStorage.setItem('sheets_tab_name', name);
+  for (const sel of tripSelects()) sel.value = name || '';
+  if (name) showTripName(name);
+}
+
+// Switches to another trip tab: selects it in the trip list, shows its name, drops the dirty flag and loads it. If the load fails the
+// previous trip's data is still on screen, so everything goes back to that trip (and its dirty state): never point at a tab whose
+// data is not what is shown (a later Save would overwrite that tab with the other trip).
+async function doTripSwitch(value) {
+  const previous = currentSheetName;
+  const wasDirty = stateDirty;
+  setOpenTrip(value);
   clearDirty();
-  loadFromSheet();
+  if (await loadFromSheet()) return;
+  setOpenTrip(previous);
+  stateDirty = wasDirty;
+  refreshTripsUi();
 }
 
 // Save the open trip, then switch. A failed save keeps you on the trip with its changes (the old banner switched anyway and lost them).

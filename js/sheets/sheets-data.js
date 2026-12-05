@@ -77,10 +77,18 @@ function offerRenameIfSuggested() {
   }
 }
 
+// False (with an error toast) when the data on screen is not the open tab's: writing it would overwrite another trip.
+function refuseUnlessLoaded() {
+  if (canSaveTo(loadedSheetName, currentSheetName)) return true;
+  setSheetsStatus(`Not saved: the data on screen is not "${currentSheetName}". Reload the trip, then try again.`, true);
+  return false;
+}
+
 // Resolves true when the save went through, false when it did not (the state stays dirty, so nothing is lost; callers that
 // were about to leave the trip must not).
 async function saveToSheet() {
   if (!currentSpreadsheetId || !currentSheetName || saveInFlight) return false;
+  if (!refuseUnlessLoaded()) return false;
   setSheetsStatus('Saving…');
   saveInFlight = true;
   refreshTripsUi();
@@ -136,14 +144,19 @@ function showRenamePrompt(suggested) {
 
 // ── Load ──────────────────────────────────────────────────────────────────────
 // Loading an empty tab: don't leave the previous trip's values on screen, a later Save would write them into this tab
-function startBlankTrip() {
+function startBlankTrip(name) {
+  loadedSheetName = null; // until the apply finishes
   applyAppState(blankAppState());
+  loadedSheetName = name;
   clearDirty();
   setSheetsStatus(`"${currentSheetName}" has no saved data yet — started a blank trip. Set dates/hotels and Save.`, true);
 }
 
+// Resolves true when the open tab's data is now on screen, false when it is not (a failed load leaves the previous trip's data untouched:
+// the caller must point the app back at that trip, see doTripSwitch).
 async function loadFromSheet() {
-  if (!currentSpreadsheetId || !currentSheetName) return;
+  if (!currentSpreadsheetId || !currentSheetName) return false;
+  const name = currentSheetName;
   setSheetsStatus('Loading…');
 
   try {
@@ -154,16 +167,20 @@ async function loadFromSheet() {
     });
     const rows = res.result.values || [];
     if (rows.length < 2) {
-      startBlankTrip();
-      return;
+      startBlankTrip(name);
+      return true;
     }
 
     // Old (v1) tabs are upgraded first. Blank defaults underneath, so a key the tab was saved without doesn't keep the previous trip's value
+    loadedSheetName = null; // until the apply finishes: a half-applied state must not be saveable
     applyAppState({ ...blankAppState(), ...migrateState(rowsToState(rows)) });
+    loadedSheetName = name;
     clearDirty();
-    setSheetsStatus(`Loaded "${currentSheetName}".`);
+    setSheetsStatus(`Loaded "${name}".`);
+    return true;
   } catch (e) {
     setSheetsStatus('Load failed: ' + sheetsErrorMessage(e), true);
+    return false;
   }
 }
 
@@ -211,6 +228,7 @@ async function renameCurrentTab() {
   const newName = document.getElementById('sheets-tab-name')?.value.trim();
   if (!newName || !currentSpreadsheetId || !currentSheetName) return;
 
+  if (!refuseUnlessLoaded()) return;
   setSheetsStatus('Saving…');
   try {
     await ensureToken();
@@ -222,6 +240,7 @@ async function renameCurrentTab() {
     if (newName !== currentSheetName && !(await renameSheetTab(newName))) return;
 
     currentSheetName = newName;
+    loadedSheetName = newName; // the data on screen was just saved into this very tab
     localStorage.setItem('sheets_tab_name', newName);
     setTripNameDisplay(newName);
     clearDirty();

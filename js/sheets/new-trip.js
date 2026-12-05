@@ -108,6 +108,7 @@ async function addTripTab(form) {
   currentSheetName = form.newName;
   localStorage.setItem('sheets_tab_name', form.newName);
   applyStarterState(form);
+  loadedSheetName = form.newName; // the starter state on screen belongs to the new tab
   showTripName(form.newName);
 }
 

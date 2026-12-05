@@ -25,7 +25,7 @@ const deskGlobals = { renderDesktop: 'readonly', renderDeskBudget: 'readonly' };
 const sheetsGlobals = { markDirty: 'readonly', refreshSheetsTabName: 'readonly' };
 const sheetsModelGlobals = {
   stateToRows: 'readonly', rowsToState: 'readonly', staleRowsRange: 'readonly', sheetRange: 'readonly',
-  starterState: 'readonly', sheetsErrorMessage: 'readonly', migrateState: 'readonly',
+  starterState: 'readonly', canSaveTo: 'readonly', sheetsErrorMessage: 'readonly', migrateState: 'readonly',
 };
 const tripSortGlobals = {
   tripStartDate: 'readonly', startDateFromRows: 'readonly', START_DATE_ROWS: 'readonly', tripStartDates: 'readonly', formatTripDates: 'readonly',
@@ -115,7 +115,7 @@ export default [
   scriptFile('js/sheets/sheets-data.js', {
     ...appGlobals, ...tripSortGlobals, ...sheetsModelGlobals, ...externalGlobals,
     ...readonly('currentSpreadsheetId', 'defaultTabName', 'ensureToken', 'hideSaveFailedToast', 'resortTripSelects', 'setSheetsStatus', 'setTripNameDisplay', 'showSaveFailedToast', 'signedIn', 'tripSelects', 'refreshTripsUi'),
-    currentSheetName: 'writable', stateDirty: 'writable',
+    currentSheetName: 'writable', stateDirty: 'writable', loadedSheetName: 'writable',
   }),
   scriptFile('js/sheets/sheets-trips.js', {
     ...appGlobals, ...tripSortGlobals, ...sheetsModelGlobals, ...externalGlobals,
@@ -124,8 +124,8 @@ export default [
   }),
   scriptFile('js/sheets/sheets-ui.js', {
     ...readonly('clearDirty', 'closeDeleteTripModal', 'deleteCurrentTab', 'loadFromSheet', 'phoneMode', 'showPhoneUnsavedSheet', 'saveToSheet', 'showTripName',
-      'showUnsavedBanner', 'stateDirty', 'tripSelects'),
-    currentSheetName: 'writable',
+      'showUnsavedBanner', 'refreshTripsUi', 'tripSelects'),
+    currentSheetName: 'writable', stateDirty: 'writable',
   }),
   // trips-model.js and trips-render.js (the trips and account UI, step 14) are pure and also run under Node's require (tests), hence `module` / `require`.
   scriptFile('js/sheets/trips-model.js', { module: 'writable' }),
@@ -133,7 +133,7 @@ export default [
   // new-trip.js: the New Trip sheet; trips-ui.js (DOM side) calls it and it uses the sheet helpers there.
   scriptFile('js/sheets/new-trip.js', { ...tripSortGlobals, ...sheetsModelGlobals, ...externalGlobals,
     ...readonly('validateTripRange', 'tripStep', 'currentSpreadsheetId', 'ensureToken', 'saveToSheet', 'setSheetsStatus', 'showTripName', 'resortTripSelects', 'tripSelects', 'stateDirty', 'showTrSheet', 'hideTrSheet'),
-    getAppState: 'readonly', applyAppState: 'readonly', currentSheetName: 'writable',
+    getAppState: 'readonly', applyAppState: 'readonly', currentSheetName: 'writable', loadedSheetName: 'writable',
   }),
   // trips-ui.js: the trips and account UI's DOM side. It owns no Google logic: every button calls the existing Sheets flows.
   scriptFile('js/sheets/trips-ui.js', { ...tripSortGlobals,
@@ -208,7 +208,7 @@ export default [
     files: ['scripts/**/*.js'],
     languageOptions: {
       sourceType: 'commonjs',
-      globals: { ...globals.node, ...globals.browser, ...apiGlobals, ...appGlobals, ...sheetsGlobals, renameCurrentTab: 'readonly', setTripNameDisplay: 'readonly', setSheetsStatus: 'readonly', signedIn: 'writable', currentSheetName: 'writable', gapiReady: 'readonly', gisReady: 'readonly', load: 'readonly', stateDirty: 'readonly', openDeskBudget: 'readonly', setMearsEnabled: 'readonly', payingGuests: 'readonly', setGuests: 'readonly', saveInFlight: 'readonly', setPremierPass: 'readonly', setOtherTransport: 'readonly', STATE_VERSION: 'readonly', renderPlanner: 'readonly', lastPlannerData: 'readonly', addEventExtra: 'readonly', addExtra: 'readonly' },
+      globals: { ...globals.node, ...globals.browser, ...apiGlobals, ...appGlobals, ...sheetsGlobals, renameCurrentTab: 'readonly', setTripNameDisplay: 'readonly', setSheetsStatus: 'readonly', signedIn: 'writable', currentSheetName: 'writable', loadedSheetName: 'readonly', saveToSheet: 'readonly', gapiReady: 'readonly', gisReady: 'readonly', load: 'readonly', stateDirty: 'readonly', openDeskBudget: 'readonly', setMearsEnabled: 'readonly', payingGuests: 'readonly', setGuests: 'readonly', saveInFlight: 'readonly', setPremierPass: 'readonly', setOtherTransport: 'readonly', STATE_VERSION: 'readonly', renderPlanner: 'readonly', lastPlannerData: 'readonly', addEventExtra: 'readonly', addExtra: 'readonly' },
     },
   },
   // The fake gapi/GIS injected into the page by scripts/sheets-fake.js runs in the browser as a plain script.
