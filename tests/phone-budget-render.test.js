@@ -134,3 +134,13 @@ test('cruise: fields for ship, dates, nights and the three amounts, the live tot
   assert.match(html, /data-live="cruise-total">\$2,950</);
   assert.match(html, /data-act="cruise-remove"/);
 });
+
+test('a head with back === null is the desktop editor: a dialog heading, Close instead of Back, same live pieces and body', () => {
+  const html = r.pbTicketsHtml({ head: head({ title: 'Tickets', back: null }), annualPass: false, price: 150, days: '5 days' });
+  assert.ok(!/data-act="back"/.test(html));
+  assert.match(html, /<h2 class="pb-title" tabindex="-1">Tickets<\/h2>/);
+  assert.match(html, /data-act="close" aria-label="Close budget editor"/);
+  assert.match(html, /data-live="amount">\$1,560</);
+  assert.match(html, /data-live="math">4 nights/);
+  assert.match(html, /data-field="ticket-price"/);
+});

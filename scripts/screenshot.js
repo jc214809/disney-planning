@@ -15,7 +15,10 @@
 //   budget:cruise          budget panel open, Cruise section toggled on
 //   budget:mears            budget panel open, Transportation + Mears Connect toggled on
 //   budget:dining           budget panel open, a dining reservation row added
-//   header-budget-click     clicks the header "Budget" button (real user path)
+//                           (these budget states, trip-state* and budget-interactions are in scripts/screenshot-budget.js; at desktop width they
+//                           open the desktop budget editor on the matching item instead of the old panel, which is no longer shown there)
+//   header-budget-click     clicks the header "Budget" button (real user path; opens the desktop budget editor at desktop width)
+//   db:hotels|tickets|flights|ll|dining|transport|cruise|cruise-off|dining-add|nav, db:edit-*   the desktop budget editor (scripts/screenshot-desktop-budget.js)
 //   blank-trip              asserts blankAppState() fully resets a populated trip (exits 1 on mismatch)
 //   events-dec              loads Dec 22–26 2026 (holiday-crowded notes row)
 //   events-sept             loads Sep 5–9 2026 through the real Load button, prints Notes + Events rows
@@ -63,6 +66,8 @@ const { SHEETS_STATES, installFake, collectSheets } = require('./sheets-fake');
 const { DUMP_VARIANTS, parseName, fileBase, applyTheme } = require('./screenshot-variants');
 const { phoneStates, PHONE_STATES } = require('./screenshot-phone');
 const { deskStates } = require('./screenshot-desktop');
+const { deskBudgetStates } = require('./screenshot-desktop-budget');
+const { budgetPanelStates } = require('./screenshot-budget');
 const { flightStates } = require('./screenshot-flights');
 const { premierStates } = require('./screenshot-premier');
 
@@ -183,38 +188,6 @@ async function roundTripFixture(page, name) {
   }, TRIP_FIXTURES[name]);
 }
 
-// Scripted user input for 'budget-interactions': [selector, property to set, value, event to dispatch], run in order.
-// Rows are re-rendered by some events, so each step looks its element up afresh.
-const INTERACTIONS = [
-  ['.hotel-row[data-hotel-id="5"] .hotel-resort-select', 'selectedIndex', 3, 'input'],
-  ['.hotel-row[data-hotel-id="5"] .hotel-rate-input', 'value', '310', 'input'],
-  ['.hotel-row[data-hotel-id="5"] .hotel-checkin', 'value', '2026-08-01', 'input'], // before the trip: clamps to the start
-  ['.hotel-row[data-hotel-id="1"] .hotel-checkout', 'value', '2030-01-01', 'input'], // after the trip: clamps to the end
-  ['.hotel-row[data-hotel-id="2"] .hotel-checkout', 'value', '2026-09-07', 'input'],
-  ['.dining-row[data-dining-id="4"] .dining-meal-select', 'value', 'Lunch', 'input'], // no restaurant yet: no re-price
-  ['.dining-row[data-dining-id="4"] .dining-name-select', 'value', 'dd39f200-6465-42e6-bff1-6a8b25512e6e', 'input'],
-  ['.dining-row[data-dining-id="4"] .dining-meal-select', 'value', 'Breakfast', 'input'], // restaurant set: re-prices
-  ['.dining-row[data-dining-id="4"] .dining-adults-input', 'value', '3', 'input'],
-  ['.dining-row[data-dining-id="4"] .dining-children-input', 'value', '1', 'input'],
-  ['.dining-row[data-dining-id="4"] .dining-cost-input', 'value', '55', 'input'],
-  ['.dining-row[data-dining-id="4"] .dining-child-cost-input', 'value', '22', 'input'],
-  ['.dining-row[data-dining-id="3"] .dining-date-input', 'value', '2026-09-06T09:30', 'input'],
-  ['.llsp-riders-select[data-key="Seven Dwarfs Mine Train|2026-09-08"]', 'value', '2', 'change'],
-  ['.llmp-include-check[data-key="Magic Kingdom|2026-09-06"]', 'checked', true, 'change'], // clears EPCOT|2026-09-06
-  ['.llmp-include-check[data-key="Magic Kingdom|2026-09-05"]', 'checked', false, 'change'],
-];
-
-async function runInteractions(page) {
-  await page.evaluate((steps) => {
-    for (const [selector, prop, value, eventType] of steps) {
-      const el = document.querySelector(selector);
-      if (!el) throw new Error(`no element for ${selector}`);
-      el[prop] = value;
-      el.dispatchEvent(new Event(eventType, { bubbles: true }));
-    }
-  }, INTERACTIONS);
-}
-
 // What getAppState() must report after blankAppState() is applied over a populated trip.
 const BLANK_TRIP_EXPECTED = {
   travelers: 1, flights: 0, transport: 0, annualPass: false, ticket: 0, hotels: 0, dining: 0, cruise: false, mears: false, premier: false,
@@ -224,33 +197,6 @@ const BLANK_TRIP_EXPECTED = {
 const STATES = {
   async full() {
     // default state, nothing to do
-  },
-  async budget(page) {
-    await openBudgetPanel(page);
-  },
-  async 'budget:cruise'(page) {
-    await openBudgetPanel(page);
-    await toggleCheckbox(page, 'toggle-cruise');
-  },
-  async 'budget:mears'(page) {
-    await openBudgetPanel(page);
-    await toggleCheckbox(page, 'b-mears-toggle');
-  },
-  async 'budget:dining'(page) {
-    await openBudgetPanel(page);
-    await page.evaluate(() => {
-      addDining();
-      const res = budget.dining[budget.dining.length - 1];
-      res.restaurantId = 'dd39f200-6465-42e6-bff1-6a8b25512e6e'; // 1900 Park Fare (flatRate pricing)
-      res.meal = 'Breakfast';
-      res.children = 2;
-      const match = diningData.find(d => d.id === res.restaurantId);
-      const price = diningMealPrice(match, res.meal);
-      res.costPerPerson = price.adult;
-      res.childCostPerPerson = price.child;
-      renderDining();
-      recalcTotals();
-    });
   },
   async 'header-budget-click'(page) {
     await page.click('#header-open-budget-btn');
@@ -280,19 +226,6 @@ const STATES = {
     const ok = Object.entries(BLANK_TRIP_EXPECTED).every(([key, expected]) => result[key] === expected);
     if (!ok) { console.error('FAIL: blank trip did not fully reset'); process.exitCode = 1; }
     else console.log('PASS: blank trip fully resets');
-  },
-  async 'trip-state'(page) {
-    await openBudgetPanel(page);
-    await applyTripFixture(page, 'rich');
-  },
-  async 'trip-state:pass'(page) {
-    await openBudgetPanel(page);
-    await applyTripFixture(page, 'pass');
-  },
-  async 'budget-interactions'(page) {
-    await openBudgetPanel(page);
-    await applyTripFixture(page, 'rich');
-    await runInteractions(page);
   },
   async 'state-roundtrip'(page) {
     let ok = true;
@@ -346,11 +279,13 @@ const STATES = {
       document.getElementById('end-date').value = '2026-08-07';
     });
   },
+  ...budgetPanelStates({ applyTripFixture, openBudgetPanel, toggleCheckbox }), // scripts/screenshot-budget.js: budget, budget:*, trip-state*, budget-interactions
   ...SHEETS_STATES,
   ...phoneStates({ applyTripFixture }), // scripts/screenshot-phone.js: run with @phone
   ...premierStates({ applyTripFixture }), // scripts/screenshot-premier.js: Premier Pass picks (premier, premier@phone)
   ...flightStates({ applyTripFixture }), // scripts/screenshot-flights.js: flight times on Plan (flights, flights@phone)
   ...deskStates({ applyTripFixture }), // scripts/screenshot-desktop.js: desktop Layout 2 (week strip, day detail, budget column, settings panel)
+  ...deskBudgetStates({ applyTripFixture }), // scripts/screenshot-desktop-budget.js: the desktop budget editor (step 7b)
 };
 
 // Fixed stand-in for the themeparks.wiki schedule API, so a dump never depends on live hours or prices. Every day of the

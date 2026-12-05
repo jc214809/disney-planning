@@ -69,7 +69,7 @@ export default [
   // budget-costs.js is pure and also runs under Node's require (tests), hence `module`.
   scriptFile('js/budget/budget-costs.js', { module: 'writable' }),
   scriptFile('js/planner/calendar.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('PARK_ICONS', 'activeParkFilters', 'budget', 'escAttr', 'formatTime', 'hotelTierOnDate', 'lastPlannerData', 'llmpIncluded', 'llppIncluded', 'llspRiders', 'localDate', 'recalcTotals', 'showPremierPass'), ...phoneGlobals, ...feedbackGlobals, ...deskGlobals }),
-  scriptFile('js/budget/budget-events.js', { ...apiGlobals, ...sheetsGlobals, ...readonly('setHotelRateMode', 'setHotelResort', 'setHotelRate', 'setHotelDate', 'selectDiningRestaurant', 'refreshDining', 'changeDiningMeal', 'setDiningField', 'CRUISE_FIELDS', 'setCruiseField', 'setFlights', 'setFlightsMode', 'applyFlightsMode', 'setTransport', 'syncMearsPanel', 'calcMearsTotal', 'setMearsEnabled', 'stepMears', 'setMearsWays', 'setFlightTime', 'setTicketPrice', 'setAnnualPass', 'setInputValue', 'applyAnnualPass'), ...fromApp('addDining', 'addHotel', 'budget', 'diningData', 'diningFilter', 'diningMealPrice', 'diningSubtotal', 'fmtMoney', 'hotelEffectiveRate', 'lastPlannerData', 'llmpIncluded', 'llppIncluded', 'llspRiders', 'recalcTotals', 'removeDining', 'removeHotel', 'renderDining', 'renderHotels', 'renderPlanner', 'updateHotelNoteInPlace', 'updateResortTier') }),
+  scriptFile('js/budget/budget-events.js', { ...apiGlobals, ...sheetsGlobals, ...readonly('setHotelRateMode', 'setHotelResort', 'setHotelRate', 'setHotelDate', 'selectDiningRestaurant', 'refreshDining', 'changeDiningMeal', 'setDiningField', 'CRUISE_FIELDS', 'setCruiseField', 'setFlights', 'setFlightsMode', 'applyFlightsMode', 'setTransport', 'syncMearsPanel', 'calcMearsTotal', 'setMearsEnabled', 'stepMears', 'setMearsWays', 'setFlightTime', 'setTicketPrice', 'setAnnualPass', 'setInputValue', 'applyAnnualPass', 'phoneMode', 'openDeskBudget', 'dbItemForTarget'), ...fromApp('addDining', 'addHotel', 'budget', 'diningData', 'diningFilter', 'diningMealPrice', 'diningSubtotal', 'fmtMoney', 'hotelEffectiveRate', 'lastPlannerData', 'llmpIncluded', 'llppIncluded', 'llspRiders', 'recalcTotals', 'removeDining', 'removeHotel', 'renderDining', 'renderHotels', 'renderPlanner', 'updateHotelNoteInPlace', 'updateResortTier') }),
   // budget-setters.js: the one path that writes budget state (the old panel's listeners and the phone Budget editors both call it).
   scriptFile('js/budget/budget-setters.js', {
     ...sheetsGlobals, ...fromApp('budget', 'lastPlannerData', 'diningData', 'diningMealPrice', 'hotelEffectiveRate', 'recalcTotals', 'renderPlanner', 'renderHotels', 'renderDining',
@@ -90,7 +90,21 @@ export default [
       'setTransport', 'setAnnualPass', 'setDiningField', 'setCruiseField', 'setMearsEnabled', 'setMearsWays', 'stepMears', 'selectDiningRestaurant', 'changeDiningMeal',
       'refreshDining', 'addDiningFor', 'budgetChanged', 'syncBudgetPanelFromState', 'pbHeader', 'pbOverviewRows', 'pbPickCount', 'pbBarSegments', 'pbBarLabel', 'pbNightCoverage',
       'pbLlGroups', 'pbDiningDays', 'pbDatesBetween', 'pbDiningSearch', 'pbMearsRows', 'pbDayLabel', 'pbTimeText', 'pbPlural', 'PB_MEALS', 'pbOverviewHtml', 'pbHotelsHtml',
-      'pbTicketsHtml', 'pbFlightsHtml', 'pbLlHtml', 'pbDiningHtml', 'pbDiningEditHtml', 'pbDiningAddHtml', 'pbDiningResultsHtml', 'pbTransportHtml', 'pbCruiseHtml'),
+      'pbTicketsHtml', 'pbFlightsHtml', 'pbLlHtml', 'pbDiningHtml', 'pbDiningEditHtml', 'pbDiningAddHtml', 'pbDiningResultsHtml', 'pbTransportHtml', 'pbCruiseHtml',
+      'dbIsOpen', 'dbRender', 'dbRefresh', 'dbClose', 'dbAddOpen', 'openDeskSettings'),
+  }),
+  // desk-budget-model.js and desk-budget-render.js (the desktop budget editor, step 7b) are pure and also run under Node's require (tests), hence
+  // `module` / `require`; the render's shared pieces come from phone-budget-render.js (browser globals there, a require() under Node).
+  scriptFile('js/budget/desk-budget-model.js', { module: 'writable' }),
+  scriptFile('js/budget/desk-budget-render.js', {
+    module: 'writable', require: 'readonly', ...readonly('prEsc', 'prMoney', 'prEditor', 'prCard', 'prField', 'prMoneyIn', 'prChip', 'prOption', 'pbDiningResultsHtml'),
+  }),
+  // desk-budget.js: the desktop budget editor's DOM side. It reuses the phone Budget screens and handlers (phone-budget.js) and the pure files above.
+  scriptFile('js/budget/desk-budget.js', {
+    ...readonly('PB_SCREENS', 'PB_CLICKS', 'PB_MEALS', 'pbState', 'pbLastCosts', 'pbHead', 'pbTripDates', 'pbAddView', 'pbFocusTarget', 'pbFocusAfter', 'pbRefreshLive', 'onBudgetInput', 'onBudgetChange',
+      'pbDatesBetween', 'pbDiningDays', 'pbDiningSearch', 'pbDiningResultsHtml', 'addDiningFor', 'setCruiseEnabled', 'setChecked', 'toDateTimeInputValue', 'diningData', 'budget',
+      'deskBudgetLines', 'getTripDays', 'trapDialogTab', 'PHONE_QUERY', 'phoneMode', 'DB_ITEMS', 'dbRailRows', 'dbDiningGroups', 'dbRailHtml', 'dbCruiseOffHtml', 'dbReservationHtml',
+      'dbAddHtml', 'dbDiningHtml'),
   }),
   scriptFile('js/app/app-state.js', { ...apiGlobals, ...sheetsGlobals, STATE_VERSION: 'readonly', ...fromApp('activeParkFilters', 'applyMearsToTransport', 'budget', 'llmpIncluded', 'llppIncluded', 'llspRiders', 'load', 'nextDiningId', 'nextHotelId', 'recalcTotals', 'renderDining', 'renderHotels', 'showPremierPass', 'syncMearsWayBtns', 'updateCruiseNote', 'updateResortTier') }),
   scriptFile('js/app/app-init.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('recalcTotals') }),
@@ -146,7 +160,7 @@ export default [
   scriptFile('js/planner/desk-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'fmtMoneyText') }),
   scriptFile('js/planner/desk.js', {
     ...readonly('agendaContext', 'buildAgenda', 'countdownInfo', 'formatTripRange', 'localDate', 'getTripDays', 'budget', 'lastPlannerData', 'llspRiders', 'showPremierPass',
-      'setLlspRiders', 'setLlmpIncluded', 'setLlppIncluded', 'renderPlanner', 'openBudgetPanel', 'focusBudgetTarget', 'openDeskSettings', 'openPriceCompare', 'cheapestByRide', 'cheapestLlDay', 'rideHint',
+      'setLlspRiders', 'setLlmpIncluded', 'setLlppIncluded', 'renderPlanner', 'openDeskBudget', 'openDeskSettings', 'openPriceCompare', 'cheapestByRide', 'cheapestLlDay', 'rideHint',
       'DESK_WEEK_SIZE', 'keepSelectedDate', 'weekOffsetFor', 'pagedOffset', 'adjacentDate', 'deskDayCard', 'deskDayHeader', 'deskDayChips', 'deskParkChips', 'deskBudgetLines',
       'weekStripHtml', 'dayDetailHtml', 'budgetColumnHtml', 'deskEmptyHtml', 'deskNoDataHtml'),
   }),
@@ -178,7 +192,7 @@ export default [
     files: ['scripts/**/*.js'],
     languageOptions: {
       sourceType: 'commonjs',
-      globals: { ...globals.node, ...globals.browser, ...apiGlobals, ...appGlobals, ...sheetsGlobals, renameCurrentTab: 'readonly', setTripNameDisplay: 'readonly', setSheetsStatus: 'readonly', signedIn: 'writable', currentSheetName: 'writable', gapiReady: 'readonly', gisReady: 'readonly', load: 'readonly', stateDirty: 'readonly' },
+      globals: { ...globals.node, ...globals.browser, ...apiGlobals, ...appGlobals, ...sheetsGlobals, renameCurrentTab: 'readonly', setTripNameDisplay: 'readonly', setSheetsStatus: 'readonly', signedIn: 'writable', currentSheetName: 'writable', gapiReady: 'readonly', gisReady: 'readonly', load: 'readonly', stateDirty: 'readonly', openDeskBudget: 'readonly', setMearsEnabled: 'readonly' },
     },
   },
   // The fake gapi/GIS injected into the page by scripts/sheets-fake.js runs in the browser as a plain script.

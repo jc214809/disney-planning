@@ -1,0 +1,128 @@
+/* Desktop budget editor (step 7b; viewport 1000px and wider; js/budget/desk-budget.js): a right-hand dialog over the day view with a rail
+   (trip total + one button per budget item) and the item's editor. The editors reuse the phone Budget screens' markup and their
+   `.pb-*` rules (css/phone-budget.css, css/phone-budget-items.css); this file adds the dialog, the rail, the wider sizes and the Dining
+   editor's day rows. Hidden below 1000px. Role colours only. See docs/dev/redesign.md. */
+
+.desk-budget, .db-scrim { display: none; }
+
+@media (min-width: 1000px) {
+  .db-scrim:not([hidden]) {
+    display: block;
+    position: fixed;
+    top: 0; /* desk-budget.js moves both below the top bar */
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 640;
+    background: color-mix(in srgb, var(--c-ink) 22%, transparent);
+  }
+
+  .desk-budget:not([hidden]) {
+    display: flex;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 650;
+    width: 700px;
+    max-width: 100vw;
+    box-sizing: border-box;
+    border-left: 1px solid var(--c-border);
+    background: var(--c-surface);
+    color: var(--c-ink);
+    box-shadow: -20px 0 50px color-mix(in srgb, var(--c-ink) 18%, transparent);
+  }
+
+  .desk-budget button, .desk-budget input, .desk-budget select { font-family: inherit; }
+  .desk-budget :focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+
+  /* ── Rail ── */
+  .db-rail { flex: none; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; width: 220px; padding: 18px 10px; overflow-y: auto; border-right: 1px solid var(--c-border); background: var(--c-raised); }
+  .db-total { display: flex; flex-direction: column; padding: 0 12px 6px; }
+  .db-kicker { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: var(--c-muted); }
+  .db-total b { font-size: 26px; font-weight: 800; }
+  .db-total small { font-size: 12px; color: var(--c-muted); }
+  .db-list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+
+  .db-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 46px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--c-ink);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .db-nav b { margin-left: auto; font-size: 13px; }
+  .db-nav:hover { background: color-mix(in srgb, var(--c-primary) 6%, transparent); }
+  .db-nav[aria-current="true"] { background: color-mix(in srgb, var(--c-primary) 12%, var(--c-surface)); color: var(--c-head); font-weight: 800; }
+  .db-nav.is-off { color: var(--c-muted); }
+  .db-nav.is-off b { font-weight: 600; }
+
+  /* ── Editor ── */
+  .db-main { flex: 1; min-width: 0; box-sizing: border-box; padding: 18px 24px; overflow-y: auto; }
+  /* The header is a <header>, which the page styles as its top bar (desk.css): undo that here. */
+  .desk-budget .pb-head { display: block; margin: 0 0 14px; padding: 0; border: 0; background: none; color: inherit; }
+  .desk-budget .pb-title-row { align-items: baseline; gap: 10px; }
+  .desk-budget .pb-title { font-size: 26px; }
+  .desk-budget .pb-math { font-size: 14px; }
+
+  .pb-x {
+    flex: none;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-left: 8px;
+    border: 1px solid var(--c-border);
+    border-radius: 20px;
+    background: var(--c-surface);
+    color: var(--c-ink);
+    cursor: pointer;
+  }
+
+  .desk-budget .pb-body { gap: 16px; }
+  .desk-budget .pb-in { height: 44px; }
+  .desk-budget .pb-seg-ctl { width: 260px; }
+  .desk-budget .pb-plan-link { margin-top: 0; }
+
+  /* ── Dining: a heading row per day, reservations with their fields, the add-a-meal search under the day ── */
+  .db-days { display: flex; flex-direction: column; }
+  .db-day { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-top: 1px solid var(--c-border); }
+  .db-day:first-child { padding-top: 0; border-top: 0; }
+  .db-day-head { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: 14px; }
+  .db-day-note { font-size: 13px; color: var(--c-muted); }
+  .db-day-add { margin-left: auto; height: 32px; padding: 0 10px; border: 1px solid var(--c-border); border-radius: 9px; background: var(--c-raised); color: var(--c-primary); font-size: 12px; font-weight: 700; cursor: pointer; }
+
+  .db-res { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border: 1px solid var(--c-border); border-radius: 14px; background: var(--c-surface); }
+  .db-res-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .db-res-name { font-size: 15px; font-weight: 800; }
+  .db-res-top small { font-size: 12px; color: var(--c-muted); }
+  .db-res-amt { margin-left: auto; font-size: 16px; font-weight: 800; }
+  .db-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  .db-grid > :nth-child(1), .db-grid > :nth-child(3) { grid-column: span 4; }
+  .db-grid > :nth-child(2) { grid-column: span 2; }
+  .db-grid > :nth-child(6), .db-grid > :nth-child(7) { grid-column: span 3; }
+  .db-res .pb-in { height: 38px; padding: 0 10px; border-radius: 10px; font-size: 13px; }
+  .db-res .pb-lab { font-size: 11px; }
+  .db-res-foot { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--c-muted); }
+  .db-res-foot .pb-danger { min-height: 32px; margin-left: auto; }
+
+  .db-add { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 2px solid var(--c-primary); border-radius: 14px; }
+  .db-add-top { display: flex; align-items: center; gap: 8px; }
+  .db-add-top .pb-in { flex: 1; height: 40px; }
+  .db-add-close { flex: none; height: 36px; padding: 0 12px; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-surface); color: var(--c-ink); font-size: 13px; font-weight: 700; cursor: pointer; }
+  .db-add .pb-chip { height: 32px; font-size: 12px; }
+  .db-add .pb-results { max-height: 260px; }
+  .db-add .pb-pick { min-height: 54px; }
+}

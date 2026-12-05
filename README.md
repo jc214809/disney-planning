@@ -145,7 +145,7 @@ Below 1000px the page shows a phone layout instead of the calendar grid: a summa
 
 ### The desktop layout (1000px and wider)
 
-At 1000px and wider the page is a week strip with a day detail: a top bar (trip name, countdown, dates / guests / Premier Pass / Cruise buttons that open the trip settings panel, and a Theme menu), five day cards (arrows page through longer trips; each card shows the day's events and Lightning Lane total), the selected day's park panels side by side (hours, events, Single Pass riders steppers, a Multi Pass box) and a budget column (trip total, per person, and one line per cost; a line opens the budget panel at its field). Trip settings is a dialog with the same fields as the phone sheet (name, dates with automatic reload and an error for an invalid range, travelers, parks, Premier Pass, Cruise). Clicking a Lightning Lane price opens a popover with that price on every trip day (cheapest day highlighted, steppers to pick from it, "Go to" the cheapest day); a ride's price turns green on its cheapest day and says "Fri $15 cheapest" on the others, and the week strip marks the cheapest Lightning Lane day. It renders from the same data and pick maps as the phone agenda, so a pick made here is what Save writes to the sheet. The old calendar grid is still built but hidden on desktop; the phone layout and the budget panel read its controls. Details for developers are in `docs/dev/redesign.md`.
+At 1000px and wider the page is a week strip with a day detail: a top bar (trip name, countdown, dates / guests / Premier Pass / Cruise buttons that open the trip settings panel, and a Theme menu), five day cards (arrows page through longer trips; each card shows the day's events and Lightning Lane total), the selected day's park panels side by side (hours, events, Single Pass riders steppers, a Multi Pass box) and a budget column (trip total, per person, and one line per cost; a line opens the budget editor, a right-hand panel with a rail of every cost and that cost's fields, over the day view). Trip settings is a dialog with the same fields as the phone sheet (name, dates with automatic reload and an error for an invalid range, travelers, parks, Premier Pass, Cruise). Clicking a Lightning Lane price opens a popover with that price on every trip day (cheapest day highlighted, steppers to pick from it, "Go to" the cheapest day); a ride's price turns green on its cheapest day and says "Fri $15 cheapest" on the others, and the week strip marks the cheapest Lightning Lane day. It renders from the same data and pick maps as the phone agenda, so a pick made here is what Save writes to the sheet. The old calendar grid is still built but hidden on desktop; the phone layout and the budget panel read its controls. Details for developers are in `docs/dev/redesign.md`.
 
 ### The stylesheets (`css/*.css`)
 
@@ -386,7 +386,7 @@ Hotel tier (Value / Moderate / Deluxe) is detected automatically from the resort
 
 ### The cost bar
 
-Clicking any cost category in the sticky bar at the bottom opens the budget panel and scrolls to + highlights that field so you can quickly edit it.
+Clicking any cost category in the sticky bar at the bottom opens the budget panel and scrolls to + highlights that field so you can quickly edit it. (At 1000px and wider the bar is hidden and the budget opens in the desktop budget editor instead, from the budget column or the header Budget button.)
 
 ---
 

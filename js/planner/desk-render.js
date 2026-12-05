@@ -98,8 +98,8 @@ function dayDetailHtml(view) {
 }
 
 /**
- * view: { total, perPerson, travelers, lines: [{ key, name, sub, amount, target }] }. Each line opens the budget panel at its field
- * for now; step 7 swaps that for an inline editor, and the price-by-day popover (step 6) hooks the Lightning Lane line.
+ * view: { total, perPerson, travelers, lines: [{ key, name, sub, amount, target }] }. Each line opens the desktop budget editor on its item
+ * (`data-line`, js/budget/desk-budget.js); `data-target` is the old budget-panel field it used to open.
  */
 function budgetColumnHtml(view) {
   const lines = view.lines.map(l => `<button type="button" class="dk-line" data-act="budget-line" data-line="${l.key}" data-target="${dkEsc(l.target)}">`

@@ -10,7 +10,7 @@
 //                    hints and the "Cheapest LL day" chip on the week strip (step 6)
 //   desk:compare-pick  steppers / Multi Pass boxes in the popover go through setLlspRiders / setLlmpIncluded (state, markDirty, totals, focus kept)
 //   desk:compare-go  "Go to Fri 25" selects that day; the popover's Tab trap, Escape and scrim close
-//   desk:line        a budget line opens the existing budget panel at its field
+//   desk:line        a budget line opens the desktop budget editor on its item (the editor's own states: db:*, scripts/screenshot-desktop-budget.js)
 //   desk:empty       before any trip is loaded: the empty state offers "Pick your dates"
 //   desk:settings    the settings panel open (a signed-in trip, so the name field shows); asserts focus moved into it, dialog semantics, fields
 //   desk:error       an end date before the start: asserts the inline error, aria-invalid and that no load ran / dates unchanged
@@ -312,9 +312,12 @@ function deskStates({ applyTripFixture }) {
     async 'desk:line'(page) {
       await loadDeskTrip(page, applyTripFixture);
       await page.click('.dk-line[data-line="flights"]');
-      await page.waitForTimeout(400);
-      const r = await page.evaluate(() => ({ open: document.getElementById('budget-panel').classList.contains('open'), focus: document.activeElement.id }));
-      report('a budget line opens the budget panel at its field', [['panel open', r.open], ['flights field focused', r.focus === 'b-flights']]);
+      await page.waitForSelector('.desk-budget:not([hidden]) [data-screen="flights"]');
+      const r = await page.evaluate(() => ({
+        open: !document.querySelector('.desk-budget').hidden, focus: document.activeElement.classList.contains('pb-title'), title: document.querySelector('.desk-budget .pb-title').textContent,
+        oldPanel: document.getElementById('budget-panel').classList.contains('open'),
+      }));
+      report('a budget line opens the budget editor on its item', [['editor open on Flights', r.open && r.title === 'Flights'], ['its heading focused', r.focus], ['the old panel stays closed', !r.oldPanel]]);
     },
     async 'desk:empty'(page) {
       const r = await page.evaluate(() => ({ text: document.querySelector('.dk-day').textContent, hasBtn: !!document.querySelector('.dk-day [data-act="open-settings"]'), cards: document.querySelectorAll('.dk-card').length }));

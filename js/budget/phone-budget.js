@@ -20,7 +20,8 @@ const pbScreenEl = () => pbEl('.phone-budget .pb-screen');
 const pbSheetEl = () => pbEl('.pb-sheet');
 const pbActive = () => phoneMode() && document.body.dataset.phoneTab === 'budget';
 const pbTripDates = () => [document.getElementById('start-date').value, document.getElementById('end-date').value];
-const pbHead = key => pbHeader(key, budget, pbLastCosts, getTripDays());
+// `back: null` marks the desktop editor (desk-budget.js), which shares these screens: its header has Close instead of Back.
+const pbHead = key => ({ ...pbHeader(key, budget, pbLastCosts, getTripDays()), ...(dbIsOpen() ? { back: null } : {}) });
 
 // The Premier picks count (and list) only while the trip's Premier switch is on; they stay saved either way.
 const pbPremierPicks = () => (showPremierPass ? llppIncluded : new Map());
@@ -95,10 +96,11 @@ function pbScreenHtml() {
 }
 
 // ── Rendering ─────────────────────────────────────────────────────────────────
-// Copies the `[data-live]` pieces of a fresh render into the open screen, leaving every input (and the focus) where it is.
-function pbRefreshLive(el) {
+// Copies the `[data-live]` pieces of a fresh render (`html`: the open screen's markup) into the open screen, leaving every input (and the
+// focus) where it is. Shared with the desktop editor.
+function pbRefreshLive(el, html = pbScreenHtml()) {
   const next = document.createElement('div');
-  next.innerHTML = pbScreenHtml();
+  next.innerHTML = html;
   for (const node of el.querySelectorAll('[data-live]')) {
     const fresh = next.querySelector(`[data-live="${node.dataset.live}"]`);
     if (fresh && fresh.innerHTML !== node.innerHTML) node.innerHTML = fresh.innerHTML;
@@ -106,27 +108,34 @@ function pbRefreshLive(el) {
 }
 
 // What focus was on, so a re-render can give it back: [data-field][data-id] or [data-act][data-value|data-item|data-id].
-function pbFocusTarget() {
+function pbFocusTarget(root = pbScreenEl()) {
   const a = document.activeElement;
-  if (!a || !pbScreenEl()?.contains(a)) return null;
+  if (!a || !root?.contains(a)) return null;
   const pick = ['field', 'act', 'id', 'value', 'item', 'date'].filter(k => a.dataset[k] !== undefined);
   return pick.length ? pick.map(k => `[data-${k}="${CSS.escape(a.dataset[k])}"]`).join('') : null;
 }
 
+// Moves focus after a render: `keep` is a selector, or 'title' for the screen's heading. Shared with the desktop editor.
+function pbFocusAfter(el, keep) {
+  if (keep === 'title') el.querySelector('.pb-title')?.focus();
+  else if (keep) (el.querySelector(keep) || el.querySelector('.pb-title, .pb-tile'))?.focus();
+}
+
 // Full render of the open screen. `focus`: a selector to focus afterwards, or 'title' for the screen's heading; default: keep focus.
 function pbRender(focus) {
+  if (dbIsOpen()) { dbRender(focus); return; } // the desktop editor shares this file's handlers and screens
   const el = pbScreenEl();
   if (!el || !pbLastCosts) return;
   const keep = focus || pbFocusTarget();
   el.innerHTML = pbScreenHtml();
   document.body.dataset.pb = pbState.screen === 'overview' ? 'overview' : 'item';
-  if (keep === 'title') el.querySelector('.pb-title')?.focus();
-  else if (keep) (el.querySelector(keep) || el.querySelector('.pb-title, .pb-tile'))?.focus();
+  pbFocusAfter(el, keep);
 }
 
 // Called by recalcTotals with the fresh costs. The overview has no inputs, so it re-renders; an editor refreshes its live pieces.
 function renderPhoneBudget(costs) {
   if (costs) pbLastCosts = costs;
+  if (dbIsOpen()) { dbRefresh(); return; }
   if (!pbLastCosts || !pbActive() || !pbScreenEl()) return;
   if (pbState.screen === 'overview') pbRender();
   else pbRefreshLive(pbScreenEl());
@@ -222,6 +231,7 @@ function pbDiningRemove(btn) {
 function pbCruiseRemove() {
   setCruiseEnabled(false);
   setChecked('toggle-cruise', false);
+  if (dbIsOpen()) { dbRender('title'); return; } // the desktop editor stays on Cruise, now showing "Add a cruise"
   pbState.screen = 'overview';
   window.scrollTo(0, 0);
   pbRender('.pb-tile');
@@ -235,13 +245,13 @@ function pbSetMode(btn, apply) {
 const PB_CLICKS = {
   open: btn => pbPush(btn.dataset.item),
   back: pbBack,
-  'go-plan': () => setPhoneTab('plan'),
-  'open-settings': btn => openTripSettings(btn),
+  'go-plan': () => (dbIsOpen() ? dbClose('.dk-h1') : setPhoneTab('plan')),
+  'open-settings': btn => (dbIsOpen() ? openDeskSettings(btn) : openTripSettings(btn)),
   'hotel-add': pbHotelAdd,
   'hotel-remove': btn => { removeHotel(Number(btn.dataset.id)); pbRender('[data-act="hotel-add"]'); },
   'hotel-mode': btn => { const hotel = pbHotel(btn); if (hotel) { setHotelRateMode(hotel, btn.dataset.value); pbRender(); } },
   'flights-mode': btn => pbSetMode(btn, setFlightsMode),
-  'dining-add': btn => openDiningSheet(btn.dataset.date),
+  'dining-add': btn => (dbIsOpen() ? dbAddOpen(btn.dataset.date) : openDiningSheet(btn.dataset.date)),
   'dining-edit': btn => { pbState.editId = Number(btn.dataset.id); pbPush('dining', 'dining-edit'); },
   'dining-remove': pbDiningRemove,
   'mears-step': btn => { stepMears(btn.dataset.field, Number(btn.dataset.dir)); pbRender(); },

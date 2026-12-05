@@ -415,4 +415,4 @@ const PHONE_BUDGET_STATES = [
   'pb:edit-hotels', 'pb:edit-dining', 'pb:edit-flights', 'pb:edit-tickets', 'pb:edit-transport', 'pb:edit-cruise', 'pb:edit-ll',
 ];
 
-module.exports = { phoneBudgetStates, PHONE_BUDGET_STATES };
+module.exports = { phoneBudgetStates, PHONE_BUDGET_STATES, PB_TRIP, CRUISE_TRIP };
