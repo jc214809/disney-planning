@@ -31,14 +31,22 @@ function pbOverviewHtml(o) {
 }
 
 // ── Editor shell and shared pieces ────────────────────────────────────────────
-/** head: { title, amount, math }; back: the label of the screen "back" returns to. */
+/**
+ * head: { title, amount, math, back? }; back: the label of the screen "back" returns to. `head.back === null` marks the desktop editor
+ * (desk-budget.js): a dialog heading with the math beside it and a Close button instead of Back.
+ */
 function prHeadHtml(head, back) {
+  const amount = `<span class="pb-amount" data-live="amount">${prMoney(head.amount)}</span>`;
+  const math = `<span class="pb-math" data-live="math">${prEsc(head.math)}</span>`;
+  if (back === null) {
+    return `<header class="pb-head"><div class="pb-title-row"><h2 class="pb-title" tabindex="-1">${prEsc(head.title)}</h2>${math}${amount}`
+      + `<button type="button" class="pb-x" data-act="close" aria-label="Close budget editor">${PR_CLOSE}</button></div></header>`;
+  }
   return `<header class="pb-head"><button type="button" class="pb-back" data-act="back">${PR_BACK}${prEsc(back)}</button>`
-    + `<div class="pb-title-row"><h1 class="pb-title" tabindex="-1">${prEsc(head.title)}</h1><span class="pb-amount" data-live="amount">${prMoney(head.amount)}</span></div>`
-    + `<span class="pb-math" data-live="math">${prEsc(head.math)}</span></header>`;
+    + `<div class="pb-title-row"><h1 class="pb-title" tabindex="-1">${prEsc(head.title)}</h1>${amount}</div>${math}</header>`;
 }
 
-const prEditor = (key, head, body, back = 'Budget') => `<div class="pb-editor" data-screen="${key}">${prHeadHtml(head, back)}<div class="pb-body">${body}</div></div>`;
+const prEditor = (key, head, body, back = 'Budget') => `<div class="pb-editor" data-screen="${key}">${prHeadHtml(head, head.back === null ? null : back)}<div class="pb-body">${body}</div></div>`;
 
 const prCard = (html, extra = '') => `<section class="pb-card${extra}">${html}</section>`;
 const prField = (label, control) => `<label class="pb-field"><span class="pb-lab">${prEsc(label)}</span>${control}</label>`;
@@ -221,5 +229,7 @@ if (typeof module !== 'undefined') {
   module.exports = {
     pbOverviewHtml, pbHotelsHtml, pbTicketsHtml, pbFlightsHtml, pbLlHtml, pbDiningHtml, pbDiningEditHtml, pbDiningAddHtml,
     pbDiningResultsHtml, pbTransportHtml, pbCruiseHtml,
+    // the pieces the desktop editor's own markup (desk-budget-render.js) is built from
+    prEsc, prMoney, prEditor, prCard, prField, prMoneyIn, prChip, prOption, PR_CLOSE,
   };
 }

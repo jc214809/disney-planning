@@ -149,7 +149,7 @@ function onDeskClick(e) {
   const act = btn.dataset.act;
   if (act === 'open-settings') { openDeskSettings(btn); return; }
   if (act === 'compare') { openPriceCompare(btn); return; } // price-compare.js
-  if (act === 'budget-line') { openBudgetPanel(); focusBudgetTarget(btn.dataset.target); return; }
+  if (act === 'budget-line') { openDeskBudget(btn.dataset.line, btn); return; } // desk-budget.js
   if (!DESK_ACTIONS[act]) return;
   const was = focusSignature(btn);
   DESK_ACTIONS[act](btn);

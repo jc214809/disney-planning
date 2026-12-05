@@ -5,7 +5,7 @@
 
 // The controls inside `root` that Tab can reach (visible and enabled).
 function dialogFocusable(root) {
-  return [...root.querySelectorAll('button, input, summary, [tabindex="0"]')].filter(el => !el.disabled && el.offsetParent !== null);
+  return [...root.querySelectorAll('button, input, select, textarea, summary, [tabindex="0"]')].filter(el => !el.disabled && el.offsetParent !== null);
 }
 
 // Call from the dialog's keydown handler for a Tab: wraps focus from the last control to the first (and back with Shift), and treats

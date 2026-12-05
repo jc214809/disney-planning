@@ -131,8 +131,8 @@ A load in flight dims the view (`body:has(#status.loading:not(:empty))`); load e
 Moving between days only re-renders the desktop view. The Single Pass price is `.dk-price[data-slot="price-by-day"]`, the price-by-day button (step 6).
 
 **Budget column**: lines (`deskBudgetLines`): Hotels, Tickets, Flights, Lightning Lane (single + multi), Dining, Getting around, and Cruise
-only when switched on. A line is a button (`data-act="budget-line"`, `data-target`) that opens the existing budget panel at that field
-via `focusBudgetTarget` (budget-events.js, shared with the cost bar). Not built: "Who's going" and "Events & extras" lines.
+only when switched on. A line is a button (`data-act="budget-line"`, `data-line`) that opens the desktop budget editor on that item (step 7b
+below; the Lightning Lane line opens its read-only list; `data-target` is the old panel field it used to open). Not built: "Who's going" and "Events & extras" lines.
 
 **Settings panel**: the top bar's name / dates / guests / Premier / Cruise buttons (and the empty state's "Pick your dates") open it
 (`role="dialog"`, `aria-modal`; focus to its title, Tab trapped, Escape / Done / scrim close and return focus to the opener). Same rules and
@@ -150,20 +150,20 @@ the phone picker keeps `phone-theme`). Picking calls `setTheme` and refreshes bo
 **Hidden, not deleted, on desktop**: `#planner` (the old grid is still rendered; the phone layout, the budget panel and the harness read its
 controls), `.controls` (date inputs, Load, Premier/Cruise checkboxes: the settings panel writes to them), `#park-toggles`, `#cost-summary-bar`.
 `#trip-name-bar` (Save and status) and the legacy header (logo, Budget, + New Trip, trip select, sign-in, trip-name slot) stay, restyled
-with the theme's header colours. Still old-dark: the budget panel and modals (steps 7+).
+with the theme's header colours. Still old-dark: modals (the budget panel is no longer shown on desktop, step 7b).
 
-**Hooks for later steps**: (price-by-day popover: done, step 6 below); inline budget-line editors replace
-the `budget-line` click (step 7); `.dk-slot[data-slot="save-state"]` is the saved/unsaved indicator (step 4c); events "Add to budget" (step 10).
+**Hooks for later steps**: (price-by-day popover: done, step 6 below; the budget-line editors: done, step 7b below);
+`.dk-slot[data-slot="save-state"]` is the saved/unsaved indicator (step 4c); events "Add to budget" (step 10).
 
 **Harness** (`scripts/screenshot-desktop.js`, default desktop size, so they are in the default dump; `desk` also as `desk#main-street` and
 `desk#park-day`): `desk`, `desk:day`, `desk:week`, `desk:pick` (asserts the pick reaches `getAppState()`, `markDirty`, and that the budget
 column, cost bar and phone summary show one total), `desk:line`, `desk:empty`, `desk:settings`, `desk:error`, `desk:dates`, `desk:controls`,
-`desk:theme`. The old-grid states `events-sept` / `events-dec` call `load()` directly and wait for the grid `attached` (it is hidden).
+`desk:theme`; `desk:line` asserts a budget line opens the budget editor. The old-grid states `events-sept` / `events-dec` call `load()` directly and wait for the grid `attached` (it is hidden).
 
 ## Phone Budget screens (step 7a)
 
 Phone only (under 1000px). Replaces the old dark panel on the Budget tab with the approved design: an overview, and one editor per budget item
-pushed over it. Desktop still opens the old `#budget-panel` (the desktop budget editor is step 7b); `openBudgetPanel` is not used on phone any more.
+pushed over it. `openBudgetPanel` is not used on phone any more; the desktop editor (step 7b, next section) reuses these models, markup and handlers.
 
 **Files**: `js/budget/budget-setters.js` (shared setters), `js/budget/phone-budget-model.js` (pure, `tests/phone-budget-model.test.js`),
 `js/budget/phone-budget-render.js` (pure HTML, `tests/phone-budget-render.test.js`), `js/budget/phone-budget.js` (DOM), `css/phone-budget.css` (overview,
@@ -209,6 +209,54 @@ amount separate from Mears, Premier Pass picks and its note (Lightning Lane), th
 **Harness** (`scripts/screenshot-phone-budget.js`, `@phone`): `pb:overview`, `pb:hotels|tickets|flights|ll|dining|transport|cruise` (open and focused, amount = cost bar),
 `pb:transport-other`, `pb:dining-edit`, `pb:dining-add`, `pb:nav` (Back / Escape / focus), and `pb:edit-hotels|dining|flights|tickets|transport|cruise|ll` (each edit reaches
 `getAppState()`, the editor amount, the summary card and the cost bar; `pb:edit-transport` also checks the old desktop panel is mirrored on resize).
+
+## Desktop budget editor (step 7b)
+
+At **1000px and wider**. Clicking a line in the desktop budget column (or the header "Budget" button, or a cost-bar button) opens a right-hand dialog (~700px)
+over the day view instead of the old dark `#budget-panel`: a **rail** on the left (trip total, per person, one button per item with its amount, the
+open one `aria-current="true"`; Cruise is always listed, "off" while it is not on the trip) and the **item's editor** on the right. The line opens its item;
+the header Budget button and the cost bar's total open Hotels; the cost bar's category buttons open their item (`dbItemForTarget`).
+
+**Files**: `js/budget/desk-budget-model.js` (pure, `tests/desk-budget-model.test.js`: `DB_ITEMS`, `dbItemForTarget`, `dbRailRows`, `dbDiningGroups`),
+`js/budget/desk-budget-render.js` (pure, `tests/desk-budget-render.test.js`: `dbRailHtml`, `dbCruiseOffHtml`, `dbReservationHtml`, `dbAddHtml`, `dbDiningHtml`),
+`js/budget/desk-budget.js` (DOM: open/close, rail, render, events), `css/desk-budget.css`; static markup in `index.html` (`.db-scrim`, `.desk-budget`, no ids).
+Load order: the three files right after `phone-budget.js` (phone-budget.js calls `dbIsOpen` / `dbRender` / `dbRefresh` / `dbClose` / `dbAddOpen` at run
+time only). Every name in them starts with `db` / `DB_`.
+
+**One set of editors, two shells**: Hotels, Tickets, Flights, Lightning Lane, Getting around and Cruise are the phone's screens (`PB_SCREENS` in
+`phone-budget.js`, the models in `phone-budget-model.js`, the markup in `phone-budget-render.js`) with no copies. While the editor is open `pbHead` adds
+`back: null` to the header, which `prHeadHtml` renders as a dialog heading (`h2.pb-title`, the math beside it) with a Close button instead of Back; the
+same `data-field` / `data-act` names are handled by the same `PB_TYPED` / `PB_CHANGED` / `PB_CLICKS` tables, so every edit goes through `budget-setters.js`
+(the one write path) exactly as on the phone. `pbRender` / `renderPhoneBudget` hand over to `dbRender` / `dbRefresh` while the editor is open (typing
+refreshes only the `[data-live]` pieces and the rail's figures, so a field keeps its caret; a discrete edit re-renders the editor and restores focus).
+Differences that are the desktop's own: Lightning Lane's "Pick more on Plan" closes the editor and focuses the day heading; Flights' Seats row opens the
+desktop settings panel (Escape closes only that, focus returns to Seats); Cruise "Remove" leaves the editor on Cruise showing "+ Add a cruise to this trip"
+(`setCruiseEnabled(true)` and the settings switch), and a cruise switched on or off in trip settings while it shows redraws it.
+
+**Dining** is laid out for width (`dbDiningHtml`): a heading row per trip day ("Nothing booked", "+ Add"), each reservation a card with its fields inline
+(restaurant, meal, date and time, adults, children, adult and child price: the phone's `data-field` names, so the same handlers write them; there is
+no separate Edit screen), a remove button, and the add-a-meal search **spanning the day** under its heading (`dbAddHtml`: search, meal and Characters
+chips, Where, results; `+ Add` again or Cancel closes it; a pick calls `addDiningFor` and focuses the new card). Reservations dated outside the trip are
+under "Other dates". The day annotations ("Christmas Eve") stay unbuilt, as on the phone.
+
+**Dialog rules**: `role="dialog"`, `aria-modal`; opening focuses the heading; Tab stays inside (`trapDialogTab`, which does not count `select`s as stops);
+Escape closes the add panel first, then the editor, and focus returns to the clicked line (found again by `data-line`: the budget column is re-created on every
+recalculation) or the header button; the scrim and the Close button close; the rail buttons switch item and keep focus. The panel sits below the top bar
+(`desk-budget.js` sets `top` from the bar's position).
+
+**CSS**: the `.pb-*` rules of `css/phone-budget.css` / `phone-budget-items.css` are no longer wrapped in `max-width: 999px` (only the page-level phone rules
+are), so the desktop editor shares them; `css/desk-budget.css` (inside `min-width: 1000px`) adds the dialog, rail, wider sizes and the Dining rows.
+
+**The old `#budget-panel`** is no longer opened on desktop: the header button, the cost bar and the budget column all go to the editor (`openBudgetFor` in
+`budget-events.js`). Its DOM stays, and these still read it: `syncBudgetPanelFromState()` (re-mirrors it when the viewport grows to desktop), the setters'
+`renderHotels()` / `renderDining()` / `updateCruiseNote()` lists, `applyAppState` (writes its controls), `sheets-trips.js` (hides it with the trip UI),
+`openBudgetPanel` / `closeBudgetPanel` (Escape, `setPhoneTab`), the `#b-*` / `#bs-*` ids behind the cost bar's `data-target`s, and the harness (`budget.html` dump,
+`sheets-fake.js`). Nothing renders it on screen except a harness state that forces it open below 1000px.
+
+**Harness** (`scripts/screenshot-desktop-budget.js`, default desktop size; `db:hotels` and `db:dining` also in Park Day): `db:<item>` (dialog semantics,
+focus, rail / header / budget column / phone summary / cost bar agree), `db:cruise`, `db:cruise-off`, `db:dining-add`, `db:nav` (open / close / focus rules,
+Tab trap, Escape order, scrim, Seats), `db:edit-hotels|dining|flights|tickets|transport|cruise|ll` (each edit reaches `getAppState()` and every total). The
+legacy `budget*`, `trip-state*` and `budget-interactions` states (now `scripts/screenshot-budget.js`) open the editor on the matching item at desktop width.
 
 ## Loading, error and unsaved-changes states (step 4c)
 
@@ -384,7 +432,10 @@ Three light themes, picked per device (localStorage `theme`): `castle` (default)
 | `js/budget/budget-setters.js` | The budget's shared setters (flights, tickets, transport, Mears, cruise, hotels, dining) used by the old panel's listeners and the phone Budget editors; `syncBudgetPanelFromState` |
 | `js/budget/phone-budget-model.js` | Pure model for the phone Budget screens: overview rows and bar, editor headers, hotel nights, Lightning Lane picks by day, dining days and search, Mears rows (Node-testable) |
 | `js/budget/phone-budget-render.js` | Pure HTML strings for the phone Budget overview, each editor and the Dining add sheet (Node-testable) |
-| `js/budget/phone-budget.js` | Phone Budget tab DOM side: screens, navigation and focus, the add sheet, typing vs discrete edits, `renderPhoneBudget` |
+| `js/budget/phone-budget.js` | Phone Budget tab DOM side: screens, navigation and focus, the add sheet, typing vs discrete edits, `renderPhoneBudget` (also the handlers and screens the desktop editor reuses) |
+| `js/budget/desk-budget-model.js` | Pure model for the desktop budget editor: rail rows (Cruise listed, "off"), cost-bar target -> item, dining groups with editable fields (Node-testable) |
+| `js/budget/desk-budget-render.js` | Pure HTML strings for the desktop editor's own pieces: rail, Cruise "off" panel, Dining day rows, inline reservation cards, add-a-meal panel (Node-testable) |
+| `js/budget/desk-budget.js` | Desktop budget editor DOM side: open / close / focus, rail, render and live refresh over the phone Budget screens (`docs/dev/redesign.md`, step 7b) |
 | `js/planner/price-model.js` | Pure price-by-day rules: `priceByDay` (a ride's or park's Multi Pass price per trip day, cheapest day(s), no-price/closed days, trip total), `cheapestByRide`, `rideHint`, `cheapestLlDay` (Node-testable) |
 | `js/planner/price-render.js` | Pure HTML strings for the price-by-day dialog (`priceCompareHtml`); escapes all text (Node-testable) |
 | `js/planner/price-compare.js` | Price-by-day dialog DOM side (phone sheet / desktop popover): `openPriceCompare`, `closePriceCompare`; picks use `setLlspRiders` / `setLlmpIncluded` |
@@ -397,4 +448,4 @@ Three light themes, picked per device (localStorage `theme`): `castle` (default)
 
 | File | Owns |
 |---|---|
-| `css/*.css` | All styling, linked in `index.html` in cascade order: `theme` (colour-role variables, first), `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar, header top row), `sheets` (Sheets panel, unsaved/rename banners), `trips` (trip selector/name bar, New Trip modal), `dining`, `signin`, `phone` (phone shell, under 1000px), `phone-agenda` (phone Plan agenda), `switch` (settings switches, shared), `switch` (settings switches, shared), `phone-settings` (settings sheet, theme picker), `desk` (desktop Layout 2, 1000px+), `desk-settings` (desktop settings panel), `phone-feedback` (skeleton, error banners, toast, unsaved sheet), `price-compare` (price-by-day sheet / popover, linked last), `phone-budget` (phone Budget overview, editor shell, shared controls), `phone-budget-items` (per-item editor pieces, Dining add sheet) |
+| `css/*.css` | All styling, linked in `index.html` in cascade order: `theme` (colour-role variables, first), `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar, header top row), `sheets` (Sheets panel, unsaved/rename banners), `trips` (trip selector/name bar, New Trip modal), `dining`, `signin`, `phone` (phone shell, under 1000px), `phone-agenda` (phone Plan agenda), `switch` (settings switches, shared), `switch` (settings switches, shared), `phone-settings` (settings sheet, theme picker), `desk` (desktop Layout 2, 1000px+), `desk-settings` (desktop settings panel), `phone-feedback` (skeleton, error banners, toast, unsaved sheet), `price-compare` (price-by-day sheet / popover, linked last), `phone-budget` (phone Budget overview, editor shell, shared controls), `phone-budget-items` (per-item editor pieces, Dining add sheet; both files' editor rules are shared with the desktop editor), `desk-budget` (desktop budget editor: dialog, rail, Dining rows) |

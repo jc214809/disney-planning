@@ -19,7 +19,7 @@ Read before changing that area.
 
 | Note | Read before |
 |---|---|
-| `docs/dev/redesign.md` | Changing the redesign UI (themes, colour roles, `css/theme.css`, the phone layout and Plan agenda, the desktop week strip + day detail, price by day); has the full file rows and stylesheet list |
+| `docs/dev/redesign.md` | Changing the redesign UI (themes, colour roles, `css/theme.css`, the phone layout and Plan agenda, the desktop week strip + day detail, price by day, the phone and desktop budget editors); has the full file rows and stylesheet list |
 | `docs/dev/sheets.md` | Changing Google Sheets sync, trips or saved-trip state (full `js/sheets/` rows) |
 | `docs/dev/screenshot-harness.md` | Changing `scripts/screenshot*.js`, or running a visual check / before-after dump (states, variants, dump contents, assertion states) |
 
@@ -35,6 +35,7 @@ Read before changing that area.
 | `js/budget/budget-events.js` | Budget panel and its input listeners (they call the shared setters) |
 | `js/budget/budget-setters.js` | Shared budget setters (old panel + phone Budget editors write through these) |
 | `js/budget/phone-budget-model.js`, `phone-budget-render.js`, `phone-budget.js` | Phone Budget tab: model, HTML strings, DOM side (`docs/dev/redesign.md`) |
+| `js/budget/desk-budget-model.js`, `desk-budget-render.js`, `desk-budget.js` | Desktop budget editor (1000px+): rail, Dining day rows, DOM side over the phone Budget screens; the old `#budget-panel` is no longer shown (`docs/dev/redesign.md`, step 7b) |
 | `js/app/app-state.js` | `getAppState` / `blankAppState` / `applyAppState` (a table of one small apply function per state section) |
 | `js/app/app-init.js` | Initial dates and first render |
 | `js/planner/api.js` | Disney API fetches + special-events JSON (raw.githubusercontent `data` branch) |

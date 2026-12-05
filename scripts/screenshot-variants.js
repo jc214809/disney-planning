@@ -28,6 +28,7 @@ const DUMP_VARIANTS = [
   'pb:cruise@phone', 'pb:dining-edit@phone', 'pb:dining-add@phone', 'pb:nav@phone', 'pb:edit-hotels@phone', 'pb:edit-dining@phone', 'pb:edit-flights@phone',
   'pb:edit-tickets@phone', 'pb:edit-transport@phone', 'pb:edit-cruise@phone', 'pb:edit-ll@phone', 'pb:overview@phone#main-street', 'pb:overview@phone#park-day',
   'premier@phone', 'flights@phone', 'compare@phone', 'compare:pick@phone', 'compare:keys@phone', 'compare:last-seen@phone', 'compare@phone#main-street', 'desk:compare#main-street',
+  'db:hotels#park-day', 'db:dining#park-day',
 ];
 
 // 'budget@phone#park-day' -> { state: 'budget', viewport: {width, height}, theme: 'park-day' }; throws on an unknown viewport or theme.

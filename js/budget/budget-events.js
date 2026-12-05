@@ -12,8 +12,14 @@ function closeBudgetPanel() {
 
 document.getElementById('budget-toggle-btn').addEventListener('click', closeBudgetPanel);
 document.getElementById('budget-backdrop').addEventListener('click', closeBudgetPanel);
-document.getElementById('cs-open-budget').addEventListener('click', openBudgetPanel);
-document.getElementById('header-open-budget-btn').addEventListener('click', openBudgetPanel);
+// On desktop the budget opens in the editor (desk-budget.js, `target` picks the item; the total and the header button open the first). The
+// old panel is only opened below 1000px, where nothing reaches it any more (the phone has its own Budget tab); kept, with its listeners.
+function openBudgetFor(target, opener) {
+  if (phoneMode()) { openBudgetPanel(); if (target) focusBudgetTarget(target); } else openDeskBudget(dbItemForTarget(target), opener);
+}
+
+document.getElementById('cs-open-budget').addEventListener('click', e => openBudgetFor('', e.currentTarget));
+document.getElementById('header-open-budget-btn').addEventListener('click', e => openBudgetFor('', e.currentTarget));
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeBudgetPanel();
 });
@@ -274,7 +280,7 @@ document.getElementById('planner').addEventListener('change', e => {
   if (e.target.classList.contains('llpp-include-check')) setLlppIncluded(e.target.dataset.key, e.target.dataset.date, e.target.checked);
 });
 
-// Opens nothing itself: the caller opens the budget panel first. Section targets (bs-dining) scroll to the section; input targets
+// Opens nothing itself: the caller opens the budget panel first (openBudgetFor). Section targets (bs-dining) scroll to the section; input targets
 // scroll to, focus and briefly highlight the field. Shared by the cost bar and the desktop budget column.
 function focusBudgetTarget(targetId) {
   // For section targets (like bs-dining), scroll to the section
@@ -295,7 +301,5 @@ function focusBudgetTarget(targetId) {
 
 document.getElementById('cost-summary-bar').addEventListener('click', e => {
   const btn = e.target.closest('[data-target]');
-  if (!btn) return;
-  openBudgetPanel();
-  focusBudgetTarget(btn.dataset.target);
+  if (btn) openBudgetFor(btn.dataset.target, btn);
 });
