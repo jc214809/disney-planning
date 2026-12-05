@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Disney Trip Planner</title>
 <link rel="icon" type="image/svg+xml" href="icons/favicon-transparent.svg">
-<link rel="apple-touch-icon" href="icons/icon-192.svg">
+<!-- Home-screen icon and name ("Add to Home Screen"); icons/*.png come from scripts/build-app-icons.js -->
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Trip Planner">
+<meta name="application-name" content="Trip Planner">
 <script>
 // Sets the saved theme before first paint. Keep this list in sync with THEMES in js/app/theme.js (tests/theme.test.js checks).
 (function () {

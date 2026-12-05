@@ -74,7 +74,8 @@ config.example.js   — A safe template showing what config.js should look like
 scraper/scrape-events.py — Python script that fetches event pricing from mousesavers.com
 scraper/scrape_events_data.py   — the scraper's event tables (add or change an event here)
 scraper/scrape_events_report.py — the scraper's date pruning and change report
-icons/              — Park logo SVGs (Magic Kingdom, EPCOT, etc.)
+icons/              — Park logo SVGs (Magic Kingdom, EPCOT, etc.), the favicon, and the app icon (icon-512.svg is the source)
+manifest.webmanifest — Home-screen name ("Trip Planner") and icon PNGs; regenerate the PNGs with `node scripts/build-app-icons.js`
 docs/MOUSETOOLS.md  — Reference doc for the MouseTools Python library (future use)
 .github/workflows/  — GitHub Actions automation (runs the scraper weekly)
 ```
