@@ -252,6 +252,7 @@ function renderCostBar(costs) {
   // The dining and cruise lines may be absent from the page; the rest always exist.
   if (document.getElementById('cs-dining-val')) setCostText('cs-dining-val', costs.dining);
   if (document.getElementById('cs-cruise-val')) setCostText('cs-cruise-val', costs.cruise);
+  if (document.getElementById('cs-extras-val')) setCostText('cs-extras-val', costs.extras);
   setCostText('cs-hotel-val',     costs.hotels);
   setCostText('cs-flights-val',   costs.flights);
   setCostText('cs-transport-val', costs.transport);

@@ -110,6 +110,13 @@ test('a trip that already has guests keeps them through migration', () => {
   assert.deepEqual(m.migrateState({ stateVersion: 2, travelers: 2, guests }).guests, guests);
 });
 
+test('extras round-trip through the sheet rows, and a current trip saved without them loads with none (no migration step)', () => {
+  const extras = [{ id: 1, kind: 'event', name: "Mickey's Very Merry Christmas Party", date: '2026-12-22', amount: 487.78 }, { id: 2, kind: 'custom', name: 'Spa', amount: 90 }];
+  assert.deepEqual(m.rowsToState(m.stateToRows({ stateVersion: 4, extras })).extras, extras);
+  const old = { stateVersion: 4, travelers: 2 };
+  assert.deepEqual(m.migrateState(old), old, 'a default of [] comes from blankAppState, so nothing is added here');
+});
+
 test('v3 trips (one `transport` amount) get otherTransport: 0 when Mears was on (transport was its computed price), else the old transport', () => {
   const v3 = over => ({ stateVersion: 3, travelers: 2, guests: ONE_ADULT, llppIncluded: [], ...over });
   const mears = enabled => ({ mears: { enabled, under3: 0, ages3to9: 0, ages10plus: 2, ways: 2 } });

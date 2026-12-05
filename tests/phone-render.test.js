@@ -45,7 +45,7 @@ test('park row: expandable button only with LL data; collapsed body is hidden; c
   assert.ok(!noLl.includes('<button'));
 });
 
-test('featured event says TONIGHT only on its own date, and has no button yet', () => {
+test('featured event says TONIGHT only on its own date; with no price it has no budget button', () => {
   const featured = { name: 'Party', park: 'Magic Kingdom', price: '$10.00 adult' };
   assert.ok(agendaHtml([day({ featured })], ctx()).includes('TONIGHT · MAGIC KINGDOM'));
   assert.ok(agendaHtml([day({ featured })], ctx({ today: '2026-12-01' })).includes('EVENT · MAGIC KINGDOM'));
@@ -139,4 +139,23 @@ test('Premier Pass row is a checkbox with price x travelers, and a warning shows
   const plain = agendaHtml([day({ parks: [park({ premier: [{ ...premier[0], included: false }] })] })], ctx());
   assert.ok(!/ph-warn/.test(plain));
   assert.ok(!/data-act="premier"[^>]*checked/.test(plain));
+});
+
+const party = (over = {}) => ({ name: 'Party <b>', park: 'Magic Kingdom', price: '$10.00 adult', date: '2026-12-22', addAmount: 487.78, added: null, ...over });
+
+test('the featured event offers "Add to budget" with the amount, carrying its date and name', () => {
+  const html = agendaHtml([day({ featured: party() })], ctx());
+  assert.match(html, /<button type="button" class="ph-add" data-act="extra-add" data-date="2026-12-22" data-name="Party &lt;b&gt;"/);
+  assert.ok(html.includes('Add to budget<b>$487.78</b>'));
+  assert.ok(!html.includes('In budget'));
+  assert.ok(!agendaHtml([day({ featured: party({ addAmount: null }) })], ctx()).includes('extra-add'));
+});
+
+test('an event already in the budget says so with the amount, and offers Open and Remove (not Add)', () => {
+  const html = agendaHtml([day({ featured: party({ added: { id: 7, amount: 487.78 } }) })], ctx());
+  assert.ok(html.includes('In budget · $487.78'));
+  assert.match(html, /data-act="extra-open" data-date="2026-12-22" data-name="Party &lt;b&gt;"/);
+  assert.match(html, /data-act="extra-remove" data-id="7" data-date="2026-12-22"/);
+  assert.ok(!html.includes('data-act="extra-add"'));
+  assert.ok(agendaHtml([day({ featured: party({ addAmount: null, added: { id: 7, amount: 1000 } }) })], ctx()).includes('In budget · $1,000.00'), 'an added event stays removable even if its price vanished');
 });

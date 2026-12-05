@@ -37,7 +37,8 @@ function adjacentDate(dates, date, step) {
   return dates[Math.min(dates.length - 1, Math.max(0, i + step))];
 }
 
-const deskChip = (ev, kind) => ({ name: ev.name, kind, price: ev.price || '' });
+// A ticketed event's chip also carries the event row (date, "Add to budget" amount, `added`), which the day detail's budget control reads.
+const deskChip = (ev, kind) => ({ name: ev.name, kind, price: ev.price || '', ...(kind === 'tk' && ev.date ? { event: ev } : {}) });
 
 // Every ticketed event of the day (featured first), as { name, park, price }.
 function deskTicketed(day) {
@@ -114,6 +115,8 @@ function deskTicketsSub(b, days) {
   return deskTicketsMath(b, days);
 }
 
+const deskExtrasSub = extras => (extras?.length ? deskPlural(extras.length, 'item') : 'None added');
+
 function deskTransportSub(b) {
   const parts = [b.mears.enabled ? 'Mears Connect' : '', b.otherTransport ? 'other transport' : ''].filter(Boolean);
   if (!parts.length) return 'Not added';
@@ -134,6 +137,7 @@ function deskBudgetLines(costs, budget, days) {
     { key: 'll', name: 'Lightning Lane', sub: 'Picked by day', amount: costs.llsp + costs.llmp + (costs.llpp || 0), target: '' },
     { key: 'dining', name: 'Dining', sub: budget.dining.length ? deskPlural(budget.dining.length, 'reservation') : 'None added', amount: costs.dining, target: 'bs-dining' },
     { key: 'transport', name: 'Getting around', sub: deskTransportSub(budget), amount: costs.transport, target: 'b-transport' },
+    { key: 'extras', name: 'Events & extras', sub: deskExtrasSub(budget.extras), amount: costs.extras || 0, target: 'b-extras' },
   ];
   if (budget.cruise.enabled) lines.push({ key: 'cruise', name: 'Cruise', sub: budget.cruise.ship || 'Cabin and fees', amount: costs.cruise, target: 'b-cruise-cabin' });
   return lines;

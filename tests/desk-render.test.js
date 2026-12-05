@@ -105,3 +105,15 @@ test('a picked Premier Pass is checked and a conflicting pick shows the warning'
   assert.match(html, /class="dk-warn" role="status">Premier Pass already covers/);
   assert.ok(!/dk-warn/.test(r.dayDetailHtml(view({ parks: [{ park: park({ premier }), chips: [] }] }))));
 });
+
+test('a ticketed event chip in the day detail carries its budget control; free chips do not', () => {
+  const event = { name: 'Party', date: '2026-12-22', addAmount: 487.78, added: null };
+  const add = r.dayDetailHtml(view({ dayChips: [{ name: 'Party', kind: 'tk', price: '$243.89 adult', event }, { name: 'Holiday', kind: 'inc', price: '' }] }));
+  assert.match(add, /<span class="dk-evt"><span class="dk-chip dk-chip-tk">Party · \$243.89 adult<\/span>/);
+  assert.match(add, /class="dk-add" data-act="extra-add" data-date="2026-12-22" data-name="Party"/);
+  assert.equal((add.match(/dk-evt/g) || []).length, 1);
+  const added = r.dayDetailHtml(view({ dayChips: [{ name: 'Party', kind: 'tk', price: '', event: { ...event, added: { id: 3, amount: 487.78 } } }] }));
+  assert.ok(added.includes('In budget · $487.78'));
+  assert.match(added, /dk-feature-btns/);
+  assert.ok(!added.includes('extra-add'));
+});

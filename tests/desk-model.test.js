@@ -106,7 +106,7 @@ test('budget lines carry the cost bar\'s numbers and a target in the budget pane
   const b = BUDGET();
   const costs = computeCosts(b, 5, { riders: new Map(), included: new Map(), plannerData: plannerWithDays() });
   const lines = m.deskBudgetLines(costs, b, 5);
-  assert.deepEqual(lines.map(l => l.key), ['hotels', 'tickets', 'flights', 'll', 'dining', 'transport']);
+  assert.deepEqual(lines.map(l => l.key), ['hotels', 'tickets', 'flights', 'll', 'dining', 'transport', 'extras']);
   assert.equal(lines.find(l => l.key === 'hotels').amount, costs.hotels);
   assert.equal(lines.find(l => l.key === 'll').amount, costs.llsp + costs.llmp);
   assert.equal(lines.reduce((sum, l) => sum + l.amount, 0), costs.total);
@@ -117,6 +117,17 @@ test('budget lines carry the cost bar\'s numbers and a target in the budget pane
   assert.equal(m.deskBudgetLines(costs, { ...b, otherTransport: 30 }, 5).find(l => l.key === 'transport').sub, 'Mears Connect + other transport');
   assert.equal(m.deskBudgetLines(costs, { ...b, mears: { ...b.mears, enabled: false }, otherTransport: 30 }, 5).find(l => l.key === 'transport').sub, 'Other transport');
   assert.equal(lines.find(l => l.key === 'hotels').sub, 'Yacht Club Resort');
+});
+
+test('the Events & extras line carries the extras cost and counts its items', () => {
+  const b = { ...BUDGET(), extras: [{ id: 1, kind: 'event', name: 'Party', date: '2026-12-22', amount: 487.78 }, { id: 2, kind: 'custom', name: 'Spa', amount: 100 }] };
+  const costs = computeCosts(b, 5, { riders: new Map(), included: new Map(), plannerData: plannerWithDays() });
+  const line = m.deskBudgetLines(costs, b, 5).find(l => l.key === 'extras');
+  assert.equal(line.name, 'Events & extras');
+  assert.equal(line.sub, '2 items');
+  assert.equal(line.amount, costs.extras);
+  assert.equal(m.deskBudgetLines(costs, b, 5).reduce((sum, l) => sum + l.amount, 0), costs.total);
+  assert.equal(m.deskBudgetLines(computeCosts(BUDGET(), 5, { riders: new Map(), included: new Map(), plannerData: plannerWithDays() }), BUDGET(), 5).find(l => l.key === 'extras').sub, 'None added');
 });
 
 test('the Lightning Lane line includes Premier picks, so the lines still add up to the total', () => {

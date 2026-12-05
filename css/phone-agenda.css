@@ -19,6 +19,7 @@
   /* Featured paid event card */
   .ph-feature {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 12px;
     margin-bottom: 8px;
@@ -32,6 +33,24 @@
   .ph-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; opacity: 0.85; }
   .ph-feature-name { font-size: 15px; font-weight: 800; }
   .ph-feature-price { font-size: 13px; opacity: 0.85; }
+  /* "Add to budget" / "In budget" row of the featured card (step 10) */
+  .ph-feature-act { flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--c-on-primary) 30%, transparent); }
+  .ph-add, .ph-feature-btns button {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--c-on-primary);
+    border-radius: 12px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .ph-add { display: inline-flex; align-items: center; gap: 8px; background: var(--c-on-primary); color: var(--c-accent); }
+  .ph-add b { font-weight: 800; }
+  .ph-in-budget { font-size: 14px; font-weight: 800; }
+  .ph-feature-btns { display: flex; gap: 8px; }
+  .ph-feature-btns button { background: transparent; color: var(--c-on-primary); }
+  .ph-add:focus-visible, .ph-feature-btns button:focus-visible { outline: 3px solid var(--c-on-primary); outline-offset: 2px; }
 
   /* Other ticketed events and note rows */
   .ph-event, .ph-note {

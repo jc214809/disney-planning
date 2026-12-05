@@ -94,6 +94,7 @@ function dbPlace() {
 // opener itself may be gone by then; it is found again by its data-line or id.
 function dbOpenerSelector(opener) {
   if (opener?.dataset?.line) return `.dk-line[data-line="${opener.dataset.line}"]`;
+  if (opener?.dataset?.act === 'extra-open') return `[data-act="extra-open"][data-date="${opener.dataset.date}"][data-name="${CSS.escape(opener.dataset.name)}"]`; // "Open" on an event in the day detail
   return opener?.id ? `#${opener.id}` : '';
 }
 

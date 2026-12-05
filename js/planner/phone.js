@@ -19,7 +19,7 @@ const phoneEl = selector => document.querySelector(selector);
 
 function agendaContext() {
   return {
-    eventsFor: getEventsForDate, riders: llspRiders, included: llmpIncluded, premierIncluded: llppIncluded, travelers: payingGuests(budget),
+    eventsFor: getEventsForDate, riders: llspRiders, included: llmpIncluded, premierIncluded: llppIncluded, travelers: payingGuests(budget), guests: budget.guests, extras: budget.extras,
     tierOnDate: hotelTierOnDate, showPremier: showPremierPass, parks: activeParkFilters, fmtTime: formatTime,
     arriveAt: budget.arriveAt, departAt: budget.departAt, today: localDate(new Date()), failed: phoneLoad.failed, lastSeen: phoneLoad.lastSeen,
     isOpen: (day, park) => parkOpen.get(`${day.date}|${park.name}`) ?? (park.picks || `${day.date}|${park.name}` === defaultOpenKey),
@@ -144,6 +144,17 @@ function ridersClick(btn, agenda) {
   rerenderKeepingFocus(agenda);
 }
 
+// "Add to budget" / "Remove" on a ticketed event (step 10): the click writes through the extras setters (budget-setters.js), which re-render Plan, so
+// focus moves to the control that took the used one's place (`nextAct`, found by the event's date and name).
+function focusEventControl(root, nextAct, date, name) {
+  [...root.querySelectorAll(`[data-act="${nextAct}"]`)].find(el => el.dataset.date === date && el.dataset.name === name)?.focus();
+}
+
+const eventClick = (write, nextAct) => (btn, root) => {
+  write(btn);
+  focusEventControl(root, nextAct, btn.dataset.date, btn.dataset.name);
+};
+
 // What each data-act button in the agenda does. retry-load / retry-events: the error banner and the events note (phone-load.js).
 const AGENDA_CLICKS = {
   'goto-trips': () => setPhoneTab('trips'),
@@ -152,6 +163,9 @@ const AGENDA_CLICKS = {
   'toggle-park': toggleParkRow,
   riders: ridersClick,
   compare: btn => openPriceCompare(btn), // price-compare.js: the price-by-day sheet
+  'extra-add': eventClick(btn => addEventExtra(btn.dataset.date, btn.dataset.name), 'extra-remove'),
+  'extra-remove': eventClick(btn => removeExtra(Number(btn.dataset.id)), 'extra-add'),
+  'extra-open': btn => openExtrasEditor(btn), // phone-budget.js: the Events & extras editor
 };
 
 function onAgendaClick(e) {

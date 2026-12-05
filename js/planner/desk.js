@@ -143,13 +143,26 @@ const DESK_ACTIONS = {
   riders: onDeskRiders,
 };
 
+// Buttons that open or write something outside the day view: the settings panel, price by day, the budget editor, and the events' "Add to
+// budget" control (step 10: the extras setters re-render Plan, then focus moves to the control that replaced the one used).
+const eventAction = (write, nextAct) => btn => {
+  write(btn);
+  focusEventControl(deskEl('.desk'), nextAct, btn.dataset.date, btn.dataset.name); // phone.js
+};
+const DESK_OPENERS = {
+  'open-settings': btn => openDeskSettings(btn),
+  compare: btn => openPriceCompare(btn), // price-compare.js
+  'budget-line': btn => openDeskBudget(btn.dataset.line, btn), // desk-budget.js
+  'extra-add': eventAction(btn => addEventExtra(btn.dataset.date, btn.dataset.name), 'extra-remove'),
+  'extra-remove': eventAction(btn => removeExtra(Number(btn.dataset.id)), 'extra-add'),
+  'extra-open': btn => openExtrasEditor(btn), // phone-budget.js
+};
+
 function onDeskClick(e) {
   const btn = e.target.closest('[data-act]');
   if (!btn || btn.disabled) return;
   const act = btn.dataset.act;
-  if (act === 'open-settings') { openDeskSettings(btn); return; }
-  if (act === 'compare') { openPriceCompare(btn); return; } // price-compare.js
-  if (act === 'budget-line') { openDeskBudget(btn.dataset.line, btn); return; } // desk-budget.js
+  if (DESK_OPENERS[act]) { DESK_OPENERS[act](btn); return; }
   if (!DESK_ACTIONS[act]) return;
   const was = focusSignature(btn);
   DESK_ACTIONS[act](btn);

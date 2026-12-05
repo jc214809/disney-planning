@@ -53,7 +53,7 @@ const prEditor = (key, head, body, back = 'Budget') => `<div class="pb-editor" d
 
 const prCard = (html, extra = '') => `<section class="pb-card${extra}">${html}</section>`;
 const prField = (label, control) => `<label class="pb-field"><span class="pb-lab">${prEsc(label)}</span>${control}</label>`;
-const prMoneyIn = (attrs, value, label) => `<span class="pb-money"><span aria-hidden="true">$</span><input class="pb-in" type="number" inputmode="decimal" min="0" step="1" placeholder="0" value="${prNum(value)}" aria-label="${prEsc(label)}" ${attrs}></span>`;
+const prMoneyIn = (attrs, value, label, step = '1') => `<span class="pb-money"><span aria-hidden="true">$</span><input class="pb-in" type="number" inputmode="decimal" min="0" step="${step}" placeholder="0" value="${prNum(value)}" aria-label="${prEsc(label)}" ${attrs}></span>`;
 
 function prSeg(label, options, current, act, attrs = '') {
   const buttons = options.map(([value, text]) => `<button type="button" data-act="${act}" data-value="${value}" ${attrs} aria-pressed="${String(value) === String(current)}">${prEsc(text)}</button>`).join('');
@@ -230,6 +230,40 @@ function pbTransportHtml(v) {
   return prEditor('transport', v.head, mearsSwitch + (v.mears ? mears : '') + other);
 }
 
+// ── Events & extras ───────────────────────────────────────────────────────────
+// fmtCentsText is a browser global from phone-render.js, and a require() under Node.
+const prCents = n => (typeof require === 'function' ? require('../planner/phone-render.js').fmtCentsText : fmtCentsText)(n);
+
+// A ticketed event on the trip dates that is not in the budget: its prices and "Add $X" (the amount to snapshot); no button while it has no price.
+function prSuggestionHtml(x, party) {
+  const add = x.amount == null ? '' : `<button type="button" class="pb-add-ev" data-act="extra-suggest" data-date="${prEsc(x.date)}" data-name="${prEsc(x.name)}">Add ${prCents(x.amount)}</button>`;
+  return `<section class="pb-card pb-ev"><span class="pb-ev-top"><span class="pb-ev-kicker">${prEsc(x.kicker)}</span><b>${prEsc(x.name)}</b><small>${prEsc(x.price || 'No price yet')}</small></span>`
+    + `<div class="pb-ev-foot"><span>${x.amount == null ? 'Nothing to add until it has a price' : prEsc(party)}</span>${add}</div></section>`;
+}
+
+// One saved extra: name, date (optional for a custom extra), amount (a snapshot for an event: edit it if the price changed) and Remove.
+function prExtraCardHtml(x) {
+  const id = `data-id="${x.id}"`;
+  const isEvent = x.kind === 'event';
+  const name = prField(isEvent ? 'Event' : 'Name', `<input class="pb-in" type="text" maxlength="80" placeholder="Souvenirs, spa, tour" data-field="extra-name" ${id} value="${prEsc(x.name)}">`);
+  const date = prField(isEvent ? 'Date' : 'Date (optional)', `<input class="pb-in" type="date" data-field="extra-date" ${id} value="${prEsc(x.date || '')}">`);
+  const amount = prField('Amount', prMoneyIn(`data-field="extra-amount" ${id}`, x.amount, `Amount for ${x.name || 'this extra'}`, '0.01'));
+  return prCard(`${isEvent ? '<span class="pb-badge">Ticketed event · price when added</span>' : ''}${name}<div class="pb-two">${date}${amount}</div>`
+    + `<button type="button" class="pb-danger" data-act="extra-remove" ${id} aria-label="Remove ${prEsc(x.name || 'extra')}">Remove</button>`);
+}
+
+const prExtraSection = (label, items) => (items.length ? `<span class="pb-lab pb-pad pb-caps">${prEsc(label)}</span>${items.join('')}` : '');
+
+/** v: { head, party ("2 adults"), suggestions (pbExtraSuggestions), groups: { events, custom } (pbExtraGroups) }. */
+function pbExtrasHtml(v) {
+  const body = prExtraSection('ON YOUR DATES · NOT ADDED', v.suggestions.map(x => prSuggestionHtml(x, v.party)))
+    + prExtraSection('EVENTS IN YOUR BUDGET', v.groups.events.map(prExtraCardHtml))
+    + prExtraSection('YOUR EXTRAS', v.groups.custom.map(prExtraCardHtml));
+  const empty = body ? '' : '<p class="pb-empty-card">No ticketed events fall on your dates yet. Add a dessert party, a tour or souvenirs below.</p>';
+  return prEditor('extras', v.head, `${empty}${body}<button type="button" class="pb-add" data-act="extra-add-custom">+ Add your own extra</button>`
+    + '<span class="pb-hint pb-pad">For a dessert party, tour or souvenirs: a name and an amount.</span>');
+}
+
 // ── Who's going ───────────────────────────────────────────────────────────────
 function prGuestRow(row) {
   const step = (dir, glyph, label, on) => `<button type="button" data-act="guest-step" data-field="${row.field}" data-dir="${dir}" aria-label="${label} ${prEsc(row.label)}"${on ? '' : ' disabled'}>${glyph}</button>`;
@@ -260,7 +294,7 @@ function pbCruiseHtml(v) {
 if (typeof module !== 'undefined') {
   module.exports = {
     pbOverviewHtml, pbHotelsHtml, pbTicketsHtml, pbFlightsHtml, pbLlHtml, pbDiningHtml, pbDiningEditHtml, pbDiningAddHtml,
-    pbDiningResultsHtml, pbTransportHtml, pbCruiseHtml, pbGuestsHtml,
+    pbDiningResultsHtml, pbTransportHtml, pbCruiseHtml, pbGuestsHtml, pbExtrasHtml,
     // the pieces the desktop editor's own markup (desk-budget-render.js) is built from
     prEsc, prMoney, prEditor, prCard, prField, prMoneyIn, prChip, prOption, PR_CLOSE,
   };

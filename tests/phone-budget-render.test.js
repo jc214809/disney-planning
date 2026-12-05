@@ -183,3 +183,35 @@ test("Who's going: a stepper per age (disabled at the limits), no amount in the 
   assert.ok(html.includes('Free: &lt;x&gt;'), 'text is escaped');
   assert.match(html, /Used by[\s\S]*Flights<\/span><b>× 3 seats</);
 });
+
+// ── Events & extras ───────────────────────────────────────────────────────────
+const SUGGESTION = { date: '2026-12-22', kicker: 'TUE DEC 22 · MAGIC KINGDOM', name: 'Party <b>', price: '$243.89 adult · $233.24 child', amount: 487.78 };
+
+test('the Events & extras editor lists suggestions with "Add $X", saved events and custom extras with their fields', () => {
+  const html = r.pbExtrasHtml({
+    head: head({ title: 'Events & extras', amount: 100, math: '1 event · 1 extra' }), party: '2 adults', suggestions: [SUGGESTION, { ...SUGGESTION, name: 'Late', amount: null, price: 'TBD' }],
+    groups: {
+      events: [{ id: 4, kind: 'event', name: 'Jollywood', date: '2026-12-23', amount: 423.88 }],
+      custom: [{ id: 5, kind: 'custom', name: 'Spa', amount: 90.5 }],
+    },
+  });
+  assert.match(html, /data-screen="extras"/);
+  assert.ok(html.includes('ON YOUR DATES · NOT ADDED'));
+  assert.match(html, /data-act="extra-suggest" data-date="2026-12-22" data-name="Party &lt;b&gt;">Add \$487.78</);
+  assert.equal((html.match(/data-act="extra-suggest"/g) || []).length, 1, 'an event with no price has no Add button');
+  assert.ok(html.includes('2 adults'));
+  assert.match(html, /data-field="extra-name" data-id="4" value="Jollywood"/);
+  assert.match(html, /data-field="extra-date" data-id="4" value="2026-12-23"/);
+  assert.match(html, /value="423.88"[^>]*data-field="extra-amount" data-id="4"/);
+  assert.match(html, /data-field="extra-name" data-id="5" value="Spa"/);
+  assert.match(html, /data-field="extra-date" data-id="5" value=""/);
+  assert.equal((html.match(/data-act="extra-remove"/g) || []).length, 2);
+  assert.match(html, /data-act="extra-add-custom">\+ Add your own extra</);
+  assert.ok(!html.includes('<b>Party <b>'), 'text is escaped');
+});
+
+test('with nothing to show the editor says so and still offers "Add your own extra"', () => {
+  const html = r.pbExtrasHtml({ head: head({ title: 'Events & extras', amount: 0, math: 'Nothing added yet' }), party: '2 adults', suggestions: [], groups: { events: [], custom: [] } });
+  assert.ok(html.includes('pb-empty-card'));
+  assert.match(html, /data-act="extra-add-custom"/);
+});

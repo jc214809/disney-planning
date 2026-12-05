@@ -72,13 +72,28 @@ function parkHtml(park, ctx) {
     + `${parkBodyHtml(park, ctx)}</section>`;
 }
 
+// An amount with cents ("$487.78"): event extras are exact prices x guests, so they are shown to the cent (totals elsewhere round to dollars).
+const fmtCentsText = n => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+// The featured card's budget control: "Add to budget" (the event has a price), or "In budget · $X" with Open (the Events & extras editor) and Remove.
+// Every control carries the event's date and name, so a click finds the event again whichever layout drew it.
+function eventBudgetHtml(ev, cls = 'ph') {
+  const at = `data-date="${escHtml(ev.date)}" data-name="${escHtml(ev.name)}"`;
+  if (ev.added) {
+    return `<span class="${cls}-feature-act"><span class="${cls}-in-budget">In budget · ${fmtCentsText(ev.added.amount)}</span><span class="${cls}-feature-btns">`
+      + `<button type="button" data-act="extra-open" ${at} aria-label="Open ${escHtml(ev.name)} in Events &amp; extras">Open</button>`
+      + `<button type="button" data-act="extra-remove" data-id="${ev.added.id}" ${at} aria-label="Remove ${escHtml(ev.name)} from budget">Remove</button></span></span>`;
+  }
+  if (ev.addAmount == null) return '';
+  return `<span class="${cls}-feature-act"><button type="button" class="${cls}-add" data-act="extra-add" ${at} aria-label="Add ${escHtml(ev.name)} to budget, ${fmtCentsText(ev.addAmount)}">`
+    + `Add to budget<b>${fmtCentsText(ev.addAmount)}</b></button></span>`;
+}
+
 function featuredHtml(ev, isToday) {
   const where = ev.park ? ` · ${escHtml(ev.park.toUpperCase())}` : '';
   return `<section class="ph-feature" aria-label="Featured event"><span class="ph-feature-text">`
     + `<span class="ph-eyebrow">${isToday ? 'TONIGHT' : 'EVENT'}${where}</span><span class="ph-feature-name">${escHtml(ev.name)}</span>`
-    + `${ev.price ? `<span class="ph-feature-price">${escHtml(ev.price)}</span>` : ''}</span>`
-    // "Add to budget" arrives with Events & extras (step 10); the card has no button until then.
-    + '</section>';
+    + `${ev.price ? `<span class="ph-feature-price">${escHtml(ev.price)}</span>` : ''}</span>${eventBudgetHtml(ev)}</section>`;
 }
 
 function ticketedHtml(ev) {
@@ -145,5 +160,5 @@ function skeletonHtml(headings, copy) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { escHtml, agendaHtml, emptyAgendaHtml, noDataHtml, fmtMoneyText, loadErrorHtml, eventsNoteHtml, skeletonHtml };
+  module.exports = { escHtml, fmtCentsText, eventBudgetHtml, agendaHtml, emptyAgendaHtml, noDataHtml, fmtMoneyText, loadErrorHtml, eventsNoteHtml, skeletonHtml };
 }

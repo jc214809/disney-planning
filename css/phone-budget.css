@@ -63,6 +63,7 @@
 .pb-sw[data-key="ll"], .pb-seg[data-key="ll"] { background: var(--c-head); }
 .pb-sw[data-key="dining"], .pb-seg[data-key="dining"] { background: var(--c-countdown); }
 .pb-sw[data-key="transport"], .pb-seg[data-key="transport"] { background: var(--c-muted); }
+.pb-sw[data-key="extras"], .pb-seg[data-key="extras"] { background: color-mix(in srgb, var(--c-primary) 45%, var(--c-countdown)); }
 .pb-sw[data-key="cruise"], .pb-seg[data-key="cruise"] { background: color-mix(in srgb, var(--c-accent) 55%, var(--c-primary)); }
 
 /* ── Editor shell ── */
