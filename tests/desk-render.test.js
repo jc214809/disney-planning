@@ -88,3 +88,11 @@ test('the Multi Pass price is its own button beside the checkbox label', () => {
   assert.match(html, /<label class="dk-multi-pick"><input type="checkbox" data-act="multi"[^>]* checked><span>Multi Pass<\/span><\/label><button type="button" class="dk-price" data-slot="price-by-day" data-act="compare" data-kind="multi"/);
   assert.match(html, /\$26 × 2<\/button>/);
 });
+
+test('flight lines show on the day card and in the day detail, and only when there are some', () => {
+  const strip = r.weekStripHtml([card({ flights: ['Lands 10:05 AM'] }), card({ date: '2026-12-23' })], null);
+  assert.equal((strip.match(/class="dk-flight"/g) || []).length, 1);
+  assert.match(strip, /<span class="dk-flight">Lands 10:05 AM<\/span><span class="dk-card-ll/);
+  assert.match(r.dayDetailHtml(view({ flights: ['Flight home 6:00 PM'] })), /<div class="dk-flights"><span class="dk-flight">Flight home 6:00 PM<\/span><\/div>/);
+  assert.ok(!r.dayDetailHtml(view({ flights: [] })).includes('dk-flights'));
+});

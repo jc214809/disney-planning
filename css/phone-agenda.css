@@ -49,6 +49,7 @@
   .ph-event { background: var(--c-accent-soft); color: var(--c-accent); }
   .ph-event > span:first-child { flex: 1; }
   .ph-event-price { font-weight: 600; }
+  .ph-flight { margin: 0 0 8px; padding: 0 4px; font-size: 13px; font-weight: 700; color: var(--c-primary); }
   .ph-note { margin-top: 8px; background: var(--c-good-soft); color: var(--c-good); }
   .ph-none { margin: 0 4px 8px; font-size: 13px; color: var(--c-muted); }
 

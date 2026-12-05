@@ -123,6 +123,25 @@ function buildPark(name, rec, date, events, ctx) {
   };
 }
 
+// "2026-12-22T10:05" (a datetime-local value) -> { date: '2026-12-22', time: '10:05 AM' }; null for a blank or malformed value.
+function parseFlightTime(value) {
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/.exec(value || '');
+  if (!m) return null;
+  const h = Number(m[2]);
+  if (h > 23 || Number(m[3]) > 59) return null;
+  return { date: m[1], time: `${h % 12 || 12}:${m[3]} ${h < 12 ? 'AM' : 'PM'}` };
+}
+
+// The flight lines for one day: "Lands 10:05 AM" on the first trip day, "Flight home 6:00 PM" on the last. A time on any other date shows nothing.
+function dayFlights(date, isFirst, isLast, ctx) {
+  const out = [];
+  const arrive = parseFlightTime(ctx.arriveAt);
+  const depart = parseFlightTime(ctx.departAt);
+  if (isFirst && arrive?.date === date) out.push(`Lands ${arrive.time}`);
+  if (isLast && depart?.date === date) out.push(`Flight home ${depart.time}`);
+  return out;
+}
+
 const eventRow = ev => ({ name: ev.name, park: ev.park || '', price: priceText(ev) });
 
 function buildDay(date, index, data, ctx) {
@@ -131,7 +150,7 @@ function buildDay(date, index, data, ctx) {
   const rest = events.filter(ev => ev !== featured);
   const parks = AGENDA_PARKS.filter(p => ctx.parks.has(p) && data[date]?.[p]).map(p => buildPark(p, data[date][p], date, events, ctx));
   return {
-    date, number: index + 1, heading: formatDayHeading(date), llTotal: dayLlTotal(date, data, ctx), parks,
+    date, number: index + 1, flights: [], heading: formatDayHeading(date), llTotal: dayLlTotal(date, data, ctx), parks,
     featured: featured && eventRow(featured),
     ticketed: rest.filter(ev => ev.requiresTicket).map(eventRow),
     notes: rest.filter(ev => !ev.requiresTicket && !AGENDA_PARKS.includes(ev.park)).map(ev => ({ name: ev.name, detail: ev.priceNote || '' })),
@@ -140,14 +159,18 @@ function buildDay(date, index, data, ctx) {
 
 /**
  * ctx: { eventsFor(date) -> event[], riders: Map, included: Map, travelers, tierOnDate(date) -> tier,
- *        showPremier, parks: Set of park names to show, fmtTime(iso) -> text }
- * Returns days in date order; each day is { date, number, heading, llTotal, parks[], featured, ticketed[], notes[] }.
+ *        showPremier, parks: Set of park names to show, fmtTime(iso) -> text, arriveAt / departAt: datetime-local strings or '' (optional) }
+ * Returns days in date order; each day is { date, number, flights[], heading, llTotal, parks[], featured, ticketed[], notes[] }.
  */
 function buildAgenda(data, ctx) {
   const dates = Object.keys(data || {}).sort();
-  return dates.map((date, i) => buildDay(date, i, data, ctx));
+  return dates.map((date, i) => {
+    const day = buildDay(date, i, data, ctx);
+    day.flights = dayFlights(date, i === 0, i === dates.length - 1, ctx);
+    return day;
+  });
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { buildAgenda, countdownInfo, formatDayHeading, formatTripRange, daysBetween, datesInRange, pickChip, priceText };
+  module.exports = { buildAgenda, countdownInfo, formatDayHeading, formatTripRange, daysBetween, datesInRange, pickChip, parseFlightTime, dayFlights, priceText };
 }

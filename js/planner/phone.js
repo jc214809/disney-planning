@@ -21,7 +21,7 @@ function agendaContext() {
   return {
     eventsFor: getEventsForDate, riders: llspRiders, included: llmpIncluded, travelers: budget.travelers,
     tierOnDate: hotelTierOnDate, showPremier: showPremierPass, parks: activeParkFilters, fmtTime: formatTime,
-    today: localDate(new Date()), failed: phoneLoad.failed, lastSeen: phoneLoad.lastSeen,
+    arriveAt: budget.arriveAt, departAt: budget.departAt, today: localDate(new Date()), failed: phoneLoad.failed, lastSeen: phoneLoad.lastSeen,
     isOpen: (day, park) => parkOpen.get(`${day.date}|${park.name}`) ?? (park.picks || `${day.date}|${park.name}` === defaultOpenKey),
   };
 }
@@ -188,6 +188,8 @@ function wirePhone() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && phoneMode() && document.body.dataset.phoneTab === 'budget') setPhoneTab('plan'); });
   // Crossing the breakpoint: rebuild both layouts from the pick maps, so neither shows picks made in the other.
   window.matchMedia(PHONE_QUERY).addEventListener('change', () => { if (lastPlannerData) renderPlanner(lastPlannerData); });
+  // The flight times (budget panel) show on the first and last day. The listener sits on document so it runs after budget-events.js has stored the value.
+  document.addEventListener('change', e => { if ((e.target.id === 'b-arrive' || e.target.id === 'b-depart') && lastPlannerData) renderPlanner(lastPlannerData); });
   renderPhoneAgenda();
 }
 

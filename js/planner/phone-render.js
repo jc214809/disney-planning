@@ -80,6 +80,8 @@ function ticketedHtml(ev) {
   return `<div class="ph-event"><span>${escHtml(ev.name)}${where}</span>${ev.price ? `<span class="ph-event-price">${escHtml(ev.price)}</span>` : ''}</div>`;
 }
 
+const flightHtml = text => `<div class="ph-flight">${escHtml(text)}</div>`;
+
 const noteHtml = n => `<div class="ph-note">${escHtml(n.name)}${n.detail ? ` · ${escHtml(n.detail)}` : ''}</div>`;
 
 function dayHtml(day, ctx) {
@@ -88,7 +90,7 @@ function dayHtml(day, ctx) {
     ? `<div class="ph-parks">${day.parks.map(p => parkHtml(p, ctx)).join('')}</div>`
     : `<p class="ph-none">${ctx.failed ? 'Park hours unavailable right now.' : 'No park hours for this day.'}</p>`;
   return `<section class="ph-day" data-date="${escHtml(day.date)}"><h2 class="ph-dh"><b>${escHtml(day.heading)}</b><span>${escHtml(sub)}</span></h2>`
-    + `${day.featured ? featuredHtml(day.featured, day.date === ctx.today) : ''}${day.ticketed.map(ticketedHtml).join('')}${parks}`
+    + `${(day.flights || []).map(flightHtml).join('')}${day.featured ? featuredHtml(day.featured, day.date === ctx.today) : ''}${day.ticketed.map(ticketedHtml).join('')}${parks}`
     + `${day.notes.map(noteHtml).join('')}</section>`;
 }
 

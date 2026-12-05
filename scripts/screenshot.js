@@ -63,6 +63,7 @@ const { SHEETS_STATES, installFake, collectSheets } = require('./sheets-fake');
 const { DUMP_VARIANTS, parseName, fileBase, applyTheme } = require('./screenshot-variants');
 const { phoneStates, PHONE_STATES } = require('./screenshot-phone');
 const { deskStates } = require('./screenshot-desktop');
+const { flightStates } = require('./screenshot-flights');
 
 const PORT = 8765;
 // Assertion state whose dump records only its console result: stale-load stubs the schedule API with its own delays, and its
@@ -344,6 +345,7 @@ const STATES = {
   },
   ...SHEETS_STATES,
   ...phoneStates({ applyTripFixture }), // scripts/screenshot-phone.js: run with @phone
+  ...flightStates({ applyTripFixture }), // scripts/screenshot-flights.js: flight times on Plan (flights, flights@phone)
   ...deskStates({ applyTripFixture }), // scripts/screenshot-desktop.js: desktop Layout 2 (week strip, day detail, budget column, settings panel)
 };
 
