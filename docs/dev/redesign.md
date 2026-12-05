@@ -185,7 +185,7 @@ Getting around, Cruise only when on). The tiles reuse `deskBudgetLines` (desk-mo
 tile always equals the cost bar's figure. Item colours are role colours chosen in `css/phone-budget.css` by `data-key`.
 
 **Editors**: header (Back, title, amount, one-line math from `pbHeader`) then the item's fields. Hotels: nights-covered bar (gap / overlap), a card per stay
-(resort, dates, per night / whole stay, rate, overlap note), add / remove. Tickets: Annual Pass switch, price per guest per day. Flights: per person / whole
+(resort, dates, per night / whole stay, rate, overlap note), add / remove. Tickets: Annual Pass switch, a Park days card (one toggle per trip day, step 11), price per guest per day ("per adult" plus a child price once Who's going has ages 3-9). Flights: per person / whole
 party, fare, a Seats row that opens Who's going, arrival / departure (through `setFlightTime`, which re-renders Plan so the times show on its first and last day). Lightning Lane: the picks made on Plan by day (priced with
 `llspCost` / `llmpCost` on one entry each), a link to Plan; read only. Dining: one group per trip day with "+ Add", reservation cards with Edit; "+ Add" opens
 the add-a-meal sheet (search, meal chips, Characters, Where, estimate for the party) and a pick creates the reservation (`addDiningFor`: that day, 6 PM, the
@@ -202,7 +202,7 @@ Budget tab always starts on the overview.
 (amount, math, nights bar, notes, subtotals), so a field being typed in keeps its caret. Number fields write on `input` (`PB_TYPED`); selects, dates, switches and
 radios write on `change` and the screen re-renders with focus put back on the control (`PB_CHANGED`).
 
-**Not built yet (needs new saved state or a later step, so left out, not stubbed)**: park-day selection and the child ticket price (Tickets), Events & extras (`BI-Events`, "From your plan, not in budget"), the other-transport
+**Not built yet (needs new saved state or a later step, so left out, not stubbed)**: Events & extras (`BI-Events`, "From your plan, not in budget"), the other-transport
 amount separate from Mears, Premier Pass picks and its note (Lightning Lane), the "On your plan" hints (Flights), the day annotations in Dining ("party night",
 "Christmas Eve"), and the Edit-in-place of a Lightning Lane pick (picks are made on Plan).
 
@@ -401,11 +401,26 @@ Fields and the default an older trip gets (each implemented by its own PR; the t
 | Field | Default for an older trip |
 |---|---|
 | `guests {ages10plus, ages3to9, under3}` | The Mears ages if `mears.enabled` and their sum > 0, else `{ages10plus: travelers, ages3to9: 0, under3: 0}`. **Implemented in step 9 as `MIGRATIONS[2]` (v2 -> v3)**: trips the beta saved as v2 since #23 have no `guests`, so the step runs for them too. `travelers` is still saved (the guest total) so an older app reads the tab; the saved `mears` ages always mirror `guests` |
-| `skippedParkDays []` | `[]` |
-| `ticketChildPerDay` | `0` |
+| `skippedParkDays []` | `[]` (**implemented in step 11**: no migration step and no version bump, because the default is static: a v3 tab without the key loads `blankAppState()`'s `[]` through `loadFromSheet`'s `{ ...blankAppState(), ...migrateState(rows) }`) |
+| `ticketChildPerDay` | `0` (**implemented in step 11**, same way: `0` means children pay the adult price) |
 | `otherTransport` | `0` if `mears.enabled`, else the old `transport` |
 | `llppIncluded []` | `[]` (Premier picks; **implemented in step 8**: the v1 step adds it, `blankAppState` has it) |
 | `extras []` (`{id, kind: 'event' \| 'custom', name, date?, amount}`) | `[]` |
+
+## Park days and the child ticket price (step 11)
+
+- **State**: `budget.skippedParkDays` (`['YYYY-MM-DD']`, the trip days that are NOT park days; exclusions, so a trip-date change never needs a clean-up: dates outside the trip are ignored
+  and come back with the dates) and `budget.ticketChildPerDay` (ages 3-9, per day; `0` = same as the adult price). Both are in `getAppState` / `blankAppState` / `applyAppState`
+  (`skippedParkDays` when an array, `ticketChildPerDay` when set). `ticketPerPersonPerDay` stays the adult (ages 10+) price.
+- **Cost** (`budget-costs.js`, pure): `parkDayCount(start, end, skipped)`, `toggledParkDays(skipped, date, on)`, `ticketsCost(budget, parkDays)` = park days x (adult price x ages 10+ +
+  child price x ages 3-9) (under 3 free; annual pass 0; a state without `guests` is all adults), `ticketsMath(budget, parkDays, money)` (the "$150 × 2 adults × 4 park days + $120 × 1 child × 4"
+  line, "guests" and no child part when there are no children). `computeCosts`' `days` argument is now the park-day count; `getParkDays()` (`budget.js`) is what `recalcTotals`, the
+  phone editor headers and the desktop budget lines pass (it replaced `getTripDays`, which was removed).
+- **Write path** (`budget-setters.js`): `setParkDay(date, on)`, `setChildTicketPrice(value)` (and `setAnnualPass(false)` clears both prices). Plan shows no park-day state (the design has none), so
+  a park-day change only recalculates the totals; Lightning Lane picks on a skipped day are kept and still counted (they are separate from tickets).
+- **UI**: the Tickets editor (`pbTicketsHtml`, shared by the phone and the desktop editor): the Park days card is a grid of `.pb-day` buttons (`data-act="park-day"`, `aria-pressed`, `pbParkDays`
+  model) with "N of M trip days"; the child price field (`data-field="ticket-child-price"`) is shown only while `guests.ages3to9 > 0`. The old `#budget-panel` has no controls for either.
+- **Harness**: `parkdays` (desktop) and `parkdays@phone` (`scripts/screenshot-parkdays.js`); the `rich` saved-trip fixture carries both keys with non-default values for `state-roundtrip`.
 
 ## Themes (moved from CLAUDE.md)
 
@@ -468,5 +483,5 @@ Trip-level guests by age are the source of truth: `budget.guests = { ages10plus,
   `PB_CLICKS.open` calls `dbSelect` while the desktop editor is open. Flights' Seats row and Mears' "Change who's going" link open it. Dining: a new reservation defaults to
   ages 10+ adults and ages 3-9 children; the add-a-meal search prices for the adults. New Trip's "Travelers" field makes that many ages 10+ (`applyAppState` turns a state with
   only `travelers` into guests).
-- **Not done**: the child ticket price (Tickets) and Events & extras still wait for their saved fields; Tickets keeps one price for every paying guest.
+- **Not done**: Events & extras still wait for their saved field. (The child ticket price and park days are done, step 11 below.)
 - **Harness**: `pb:edit-guests` (phone) and `db:edit-guests` (desktop) share `scripts/screenshot-guests.js`; `sheets:load-v2-guests` loads two v2 tabs (Mears on with ages; travelers only).

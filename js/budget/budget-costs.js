@@ -105,8 +105,58 @@ function flightsCost({ flights, flightsMode, travelers }) {
   return flightsMode === 'total' ? flights : flights * travelers;
 }
 
-function ticketsCost(budget, days) {
-  return budget.annualPass ? 0 : budget.ticketPerPersonPerDay * payingGuests(budget) * days;
+// ── Tickets and park days ─────────────────────────────────────────────────────
+// Every date start..end inclusive ('YYYY-MM-DD'); [] for a missing or backwards range.
+function isoDatesBetween(start, end) {
+  if (!start || !end || start > end) return [];
+  const out = [];
+  const day = new Date(start + 'T12:00:00Z');
+  while (day.toISOString().slice(0, 10) <= end && out.length < 400) {
+    out.push(day.toISOString().slice(0, 10));
+    day.setUTCDate(day.getUTCDate() + 1);
+  }
+  return out;
+}
+
+// Trip days that are park days: every day of start..end except the `skipped` ones. Skipped dates outside the range are ignored (so
+// changing the trip dates never needs a clean-up, and a date that comes back into range is skipped again).
+function parkDayCount(start, end, skipped) {
+  const off = new Set(skipped || []);
+  return isoDatesBetween(start, end).filter(d => !off.has(d)).length;
+}
+
+// The skipped-days list after turning `date` on (a park day) or off: sorted, no duplicates; the input is not changed.
+function toggledParkDays(skipped, date, on) {
+  const off = new Set(skipped || []);
+  if (on) off.delete(date); else off.add(date);
+  return [...off].sort();
+}
+
+// Ticket-paying guests by price: ages 10+ pay the adult price, ages 3-9 the child price (the adult price while no child price is set),
+// under 3 are free. Older state without `guests` is all adults.
+function ticketHeads(budget) {
+  return budget.guests ? { adults: budget.guests.ages10plus, children: budget.guests.ages3to9 } : { adults: budget.travelers, children: 0 };
+}
+
+function ticketPrices(budget) {
+  const adult = budget.ticketPerPersonPerDay || 0;
+  return { adult, child: budget.ticketChildPerDay || adult };
+}
+
+function ticketsCost(budget, parkDays) {
+  if (budget.annualPass) return 0;
+  const { adults, children } = ticketHeads(budget);
+  const { adult, child } = ticketPrices(budget);
+  return parkDays * (adult * adults + child * children);
+}
+
+// "$150 × 2 guests × 5 park days", or with children "$150 × 2 adults × 4 park days + $120 × 1 child × 4"; `money` formats a price.
+function ticketsMath(budget, parkDays, money) {
+  const { adults, children } = ticketHeads(budget);
+  const { adult, child } = ticketPrices(budget);
+  const days = `${parkDays} park day${parkDays === 1 ? '' : 's'}`;
+  if (!children) return `${money(adult)} × ${adults} guest${adults === 1 ? '' : 's'} × ${days}`;
+  return `${money(adult)} × ${adults} adult${adults === 1 ? '' : 's'} × ${days} + ${money(child)} × ${children} child${children === 1 ? '' : 'ren'} × ${parkDays}`;
 }
 
 function cruiseCost(cruise) {
@@ -180,6 +230,7 @@ function llppCost(llppIncluded, plannerData, travelers) {
 // ── All cost lines ────────────────────────────────────────────────────────────
 // `ll` is { riders, included, plannerData, premier, showPremier }: the LL selection maps and the last loaded planner data. Premier picks
 // (a Map like `included`) count only while `showPremier` is true: switching Premier off hides them and keeps them saved.
+// `days` is the number of park days (parkDayCount): it only prices tickets.
 function computeCosts(budget, days, ll) {
   const hotels    = hotelsCost(budget.hotels);
   const flights   = flightsCost(budget);
@@ -199,6 +250,7 @@ if (typeof module !== 'undefined') {
   module.exports = {
     nightsBetween, overlappingHotelIds, hotelEffectiveRate, hotelsCost, diningMealPrice, diningSubtotal, diningCost,
     GUEST_FIELDS, GUESTS_MAX, guestTotal, normalizeGuests, guestsFromTravelers, payingGuests, steppedGuests,
+    isoDatesBetween, parkDayCount, toggledParkDays, ticketHeads, ticketPrices, ticketsMath,
     flightsCost, ticketsCost, cruiseCost, splitLlKey, llspCost, llmpCost, llppCost, llppDayCost, computeCosts,
   };
 }

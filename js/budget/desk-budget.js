@@ -15,11 +15,11 @@ const dbEl = selector => document.querySelector(selector);
 const dbRoot = () => dbEl('.desk-budget');
 const dbBodyEl = () => dbEl('.desk-budget .db-main');
 const dbIsOpen = () => Boolean(dbRoot()) && !dbRoot().hidden;
-const dbTripDays = () => (pbTripDates().every(Boolean) ? getTripDays() : 0);
+const dbParkDays = () => (pbTripDates().every(Boolean) ? getParkDays() : 0);
 
 // ── Rail ──────────────────────────────────────────────────────────────────────
 function dbRailView() {
-  const lines = deskBudgetLines(pbLastCosts, budget, dbTripDays());
+  const lines = deskBudgetLines(pbLastCosts, budget, dbParkDays());
   return { total: pbLastCosts.total, perPerson: pbLastCosts.perPerson, travelers: budget.travelers, rows: dbRailRows(lines), current: dbState.item };
 }
 

@@ -65,28 +65,28 @@ export default [
   // app.js was split by area (docs/CODE-HEALTH-PLAN.md 2c); each file declares the names it takes from the others.
   scriptFile('js/app/app-constants.js', { ...apiGlobals, ...sheetsGlobals }),
   scriptFile('js/app/app-core.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('RESORT_GROUPS') }),
-  scriptFile('js/budget/budget.js', { ...readonly('payingGuests'), ...apiGlobals, ...sheetsGlobals, ...fromApp('RESORT_GROUPS', 'budget', 'computeCosts', 'diningMealPrice', 'diningSubtotal', 'overlappingHotelIds', 'diningData', 'filteredDiningData', 'fmtMoney', 'lastPlannerData', 'llmpIncluded', 'llppIncluded', 'llspRiders', 'nextDiningId', 'nextHotelId', 'renderPlanner', 'showPremierPass', 'toDateTimeInputValue', 'updateResortTier'), ...phoneGlobals, ...deskGlobals }),
+  scriptFile('js/budget/budget.js', { ...readonly('payingGuests', 'parkDayCount'), ...apiGlobals, ...sheetsGlobals, ...fromApp('RESORT_GROUPS', 'budget', 'computeCosts', 'diningMealPrice', 'diningSubtotal', 'overlappingHotelIds', 'diningData', 'filteredDiningData', 'fmtMoney', 'lastPlannerData', 'llmpIncluded', 'llppIncluded', 'llspRiders', 'nextDiningId', 'nextHotelId', 'renderPlanner', 'showPremierPass', 'toDateTimeInputValue', 'updateResortTier'), ...phoneGlobals, ...deskGlobals }),
   // budget-costs.js is pure and also runs under Node's require (tests), hence `module`.
   scriptFile('js/budget/budget-costs.js', { module: 'writable' }),
   scriptFile('js/planner/calendar.js', { ...readonly('payingGuests'), ...apiGlobals, ...sheetsGlobals, ...fromApp('PARK_ICONS', 'activeParkFilters', 'budget', 'escAttr', 'formatTime', 'hotelTierOnDate', 'lastPlannerData', 'llmpIncluded', 'llppIncluded', 'llspRiders', 'localDate', 'recalcTotals', 'showPremierPass'), ...phoneGlobals, ...feedbackGlobals, ...deskGlobals }),
   scriptFile('js/budget/budget-events.js', { ...readonly('setGuests'), ...apiGlobals, ...sheetsGlobals, ...readonly('setHotelRateMode', 'setHotelResort', 'setHotelRate', 'setHotelDate', 'selectDiningRestaurant', 'refreshDining', 'changeDiningMeal', 'setDiningField', 'CRUISE_FIELDS', 'setCruiseField', 'setFlights', 'setFlightsMode', 'applyFlightsMode', 'setTransport', 'syncMearsPanel', 'calcMearsTotal', 'setMearsEnabled', 'stepMears', 'setMearsWays', 'setFlightTime', 'setTicketPrice', 'setAnnualPass', 'setInputValue', 'applyAnnualPass', 'phoneMode', 'openDeskBudget', 'dbItemForTarget'), ...fromApp('addDining', 'addHotel', 'budget', 'diningData', 'diningFilter', 'diningMealPrice', 'diningSubtotal', 'fmtMoney', 'hotelEffectiveRate', 'lastPlannerData', 'llmpIncluded', 'llppIncluded', 'llspRiders', 'recalcTotals', 'removeDining', 'removeHotel', 'renderDining', 'renderHotels', 'renderPlanner', 'updateHotelNoteInPlace', 'updateResortTier') }),
   // budget-setters.js: the one path that writes budget state (the old panel's listeners and the phone Budget editors both call it).
-  scriptFile('js/budget/budget-setters.js', { ...readonly('normalizeGuests', 'guestTotal', 'steppedGuests'),
+  scriptFile('js/budget/budget-setters.js', { ...readonly('normalizeGuests', 'guestTotal', 'steppedGuests', 'toggledParkDays'),
     ...sheetsGlobals, ...fromApp('budget', 'lastPlannerData', 'diningData', 'diningMealPrice', 'hotelEffectiveRate', 'recalcTotals', 'renderPlanner', 'renderHotels', 'renderDining',
       'updateResortTier', 'toDateTimeInputValue', 'newDiningReservation'),
     ...readonly('updateCruiseNote', 'setChecked', 'setHidden', 'setText', 'setInputValue', 'applyFlightsMode', 'applyAnnualPass', 'syncMearsWayBtns'),
   }),
   // phone-budget-model.js and phone-budget-render.js are pure and also run under Node's require (tests), hence `module`; the model's
   // budget-costs functions are browser globals there and a require() under Node (render: escHtml from phone-render.js).
-  scriptFile('js/budget/phone-budget-model.js', { ...readonly('payingGuests', 'steppedGuests'),
+  scriptFile('js/budget/phone-budget-model.js', { ...readonly('payingGuests', 'steppedGuests', 'ticketsMath'),
     module: 'writable', require: 'readonly', ...readonly('llspCost', 'llmpCost', 'llppCost', 'splitLlKey', 'nightsBetween', 'overlappingHotelIds', 'hotelEffectiveRate', 'diningMealPrice', 'diningSubtotal'),
   }),
   scriptFile('js/budget/phone-budget-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml') }),
   // phone-budget.js: the phone Budget tab's DOM side; it calls the pure model/render files and the shared setters.
   scriptFile('js/budget/phone-budget.js', { ...readonly('dbSelect', 'pbGuestsText', 'pbGuestsHtml', 'pbGuestRows', 'pbGuestUses', 'payingGuests', 'stepGuests'),
-    ...readonly('trapDialogTab', 'phoneMode', 'PHONE_QUERY', 'setPhoneTab', 'openTripSettings', 'getTripDays', 'deskBudgetLines', 'budget', 'lastPlannerData', 'llspRiders', 'llmpIncluded', 'llppIncluded', 'showPremierPass',
+    ...readonly('trapDialogTab', 'phoneMode', 'PHONE_QUERY', 'setPhoneTab', 'openTripSettings', 'getParkDays', 'deskBudgetLines', 'budget', 'lastPlannerData', 'llspRiders', 'llmpIncluded', 'llppIncluded', 'showPremierPass',
       'diningData', 'overlappingHotelIds', 'diningSubtotal', 'resortTier', 'resortSelectHtml', 'toDateTimeInputValue', 'calcMearsTotal', 'addHotel', 'removeHotel', 'removeDining',
-      'setCruiseEnabled', 'setChecked', 'setHotelRateMode', 'setHotelRate', 'setHotelResort', 'setHotelDate', 'setTicketPrice', 'setFlights', 'setFlightsMode', 'setFlightTime',
+      'setCruiseEnabled', 'setChecked', 'setHotelRateMode', 'setHotelRate', 'setHotelResort', 'setHotelDate', 'setTicketPrice', 'setChildTicketPrice', 'setParkDay', 'pbParkDays', 'setFlights', 'setFlightsMode', 'setFlightTime',
       'setTransport', 'setAnnualPass', 'setDiningField', 'setCruiseField', 'setMearsEnabled', 'setMearsWays', 'stepMears', 'selectDiningRestaurant', 'changeDiningMeal',
       'refreshDining', 'addDiningFor', 'budgetChanged', 'syncBudgetPanelFromState', 'pbHeader', 'pbOverviewRows', 'pbPickCount', 'pbBarSegments', 'pbBarLabel', 'pbNightCoverage',
       'pbLlGroups', 'pbDiningDays', 'pbDatesBetween', 'pbDiningSearch', 'pbMearsRows', 'pbDayLabel', 'pbTimeText', 'pbPlural', 'PB_MEALS', 'pbOverviewHtml', 'pbHotelsHtml',
@@ -103,7 +103,7 @@ export default [
   scriptFile('js/budget/desk-budget.js', {
     ...readonly('PB_SCREENS', 'PB_CLICKS', 'PB_MEALS', 'pbState', 'pbLastCosts', 'pbHead', 'pbTripDates', 'pbAddView', 'pbFocusTarget', 'pbFocusAfter', 'pbRefreshLive', 'onBudgetInput', 'onBudgetChange',
       'pbDatesBetween', 'pbDiningDays', 'pbDiningSearch', 'pbDiningResultsHtml', 'addDiningFor', 'setCruiseEnabled', 'setChecked', 'toDateTimeInputValue', 'diningData', 'budget',
-      'deskBudgetLines', 'getTripDays', 'trapDialogTab', 'PHONE_QUERY', 'phoneMode', 'DB_ITEMS', 'dbRailRows', 'dbDiningGroups', 'dbRailHtml', 'dbCruiseOffHtml', 'dbReservationHtml',
+      'deskBudgetLines', 'getParkDays', 'trapDialogTab', 'PHONE_QUERY', 'phoneMode', 'DB_ITEMS', 'dbRailRows', 'dbDiningGroups', 'dbRailHtml', 'dbCruiseOffHtml', 'dbReservationHtml',
       'dbAddHtml', 'dbDiningHtml'),
   }),
   scriptFile('js/app/app-state.js', { ...readonly('normalizeGuests', 'guestTotal', 'guestsFromTravelers', 'syncMearsAges'), ...apiGlobals, ...sheetsGlobals, STATE_VERSION: 'readonly', ...fromApp('activeParkFilters', 'applyMearsToTransport', 'budget', 'llmpIncluded', 'llppIncluded', 'llspRiders', 'load', 'nextDiningId', 'nextHotelId', 'recalcTotals', 'renderDining', 'renderHotels', 'showPremierPass', 'syncMearsWayBtns', 'updateCruiseNote', 'updateResortTier') }),
@@ -156,10 +156,10 @@ export default [
     ...readonly('createSettingsController', 'themeOptionsHtml', 'THEMES', 'setTheme', 'PHONE_QUERY', 'phoneMode', 'renderPhoneSummary'),
   }),
   // desk-model.js and desk-render.js are pure and also run under Node's require (tests), hence `module` (render also `require`s phone-render).
-  scriptFile('js/planner/desk-model.js', { module: 'writable', require: 'readonly', ...readonly('payingGuests') }),
+  scriptFile('js/planner/desk-model.js', { module: 'writable', require: 'readonly', ...readonly('ticketsMath') }),
   scriptFile('js/planner/desk-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'fmtMoneyText') }),
   scriptFile('js/planner/desk.js', { ...readonly('payingGuests'),
-    ...readonly('agendaContext', 'buildAgenda', 'countdownInfo', 'formatTripRange', 'localDate', 'getTripDays', 'budget', 'lastPlannerData', 'llspRiders', 'showPremierPass',
+    ...readonly('agendaContext', 'buildAgenda', 'countdownInfo', 'formatTripRange', 'localDate', 'getParkDays', 'budget', 'lastPlannerData', 'llspRiders', 'showPremierPass',
       'setLlspRiders', 'setLlmpIncluded', 'setLlppIncluded', 'renderPlanner', 'openDeskBudget', 'openDeskSettings', 'openPriceCompare', 'cheapestByRide', 'cheapestLlDay', 'rideHint',
       'DESK_WEEK_SIZE', 'keepSelectedDate', 'weekOffsetFor', 'pagedOffset', 'adjacentDate', 'deskDayCard', 'deskDayHeader', 'deskDayChips', 'deskParkChips', 'deskBudgetLines',
       'weekStripHtml', 'dayDetailHtml', 'budgetColumnHtml', 'deskEmptyHtml', 'deskNoDataHtml'),

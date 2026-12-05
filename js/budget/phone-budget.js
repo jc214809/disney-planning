@@ -21,14 +21,14 @@ const pbSheetEl = () => pbEl('.pb-sheet');
 const pbActive = () => phoneMode() && document.body.dataset.phoneTab === 'budget';
 const pbTripDates = () => [document.getElementById('start-date').value, document.getElementById('end-date').value];
 // `back: null` marks the desktop editor (desk-budget.js), which shares these screens: its header has Close instead of Back.
-const pbHead = key => ({ ...pbHeader(key, budget, pbLastCosts, getTripDays()), ...(dbIsOpen() ? { back: null } : {}) });
+const pbHead = key => ({ ...pbHeader(key, budget, pbLastCosts, getParkDays()), ...(dbIsOpen() ? { back: null } : {}) });
 
 // The Premier picks count (and list) only while the trip's Premier switch is on; they stay saved either way.
 const pbPremierPicks = () => (showPremierPass ? llppIncluded : new Map());
 
 // ── Screen views (model + budget state -> markup) ─────────────────────────────
 function pbOverviewScreen() {
-  const rows = pbOverviewRows(deskBudgetLines(pbLastCosts, budget, getTripDays()), pbPickCount(llspRiders, llmpIncluded, pbPremierPicks()));
+  const rows = pbOverviewRows(deskBudgetLines(pbLastCosts, budget, getParkDays()), pbPickCount(llspRiders, llmpIncluded, pbPremierPicks()));
   return pbOverviewHtml({ rows, bar: pbBarSegments(rows), barLabel: pbBarLabel(rows), guests: pbGuestsText(budget.guests) });
 }
 
@@ -43,7 +43,8 @@ function pbHotelsScreen() {
 }
 
 const pbTicketsScreen = () => pbTicketsHtml({
-  head: pbHead('tickets'), annualPass: budget.annualPass, price: budget.ticketPerPersonPerDay, days: pbPlural(getTripDays(), 'day'),
+  head: pbHead('tickets'), annualPass: budget.annualPass, price: budget.ticketPerPersonPerDay, childPrice: budget.ticketChildPerDay,
+  hasChildren: budget.guests.ages3to9 > 0, parkDays: pbParkDays(...pbTripDates(), budget.skippedParkDays),
 });
 
 const pbFlightsScreen = () => pbFlightsHtml({
@@ -244,6 +245,12 @@ function pbSetMode(btn, apply) {
   pbRender();
 }
 
+// A park-day button: the pressed state flips, then the screen re-renders (the amount, the math and the count follow) with focus kept.
+function pbParkDayClick(btn) {
+  setParkDay(btn.dataset.date, btn.getAttribute('aria-pressed') !== 'true');
+  pbRender(`[data-act="park-day"][data-date="${btn.dataset.date}"]`);
+}
+
 const PB_CLICKS = {
   open: btn => (dbIsOpen() ? dbSelect(btn.dataset.item) : pbPush(btn.dataset.item)),
   back: pbBack,
@@ -252,6 +259,7 @@ const PB_CLICKS = {
   'hotel-remove': btn => { removeHotel(Number(btn.dataset.id)); pbRender('[data-act="hotel-add"]'); },
   'hotel-mode': btn => { const hotel = pbHotel(btn); if (hotel) { setHotelRateMode(hotel, btn.dataset.value); pbRender(); } },
   'flights-mode': btn => pbSetMode(btn, setFlightsMode),
+  'park-day': pbParkDayClick,
   'dining-add': btn => (dbIsOpen() ? dbAddOpen(btn.dataset.date) : openDiningSheet(btn.dataset.date)),
   'dining-edit': btn => { pbState.editId = Number(btn.dataset.id); pbPush('dining', 'dining-edit'); },
   'dining-remove': pbDiningRemove,
@@ -285,6 +293,7 @@ const pbDining = el => budget.dining.find(r => r.id === Number(el.dataset.id));
 const PB_TYPED = {
   rate: el => { const hotel = pbHotel(el); if (hotel) setHotelRate(hotel, el.value); },
   'ticket-price': el => setTicketPrice(el.value),
+  'ticket-child-price': el => setChildTicketPrice(el.value),
   fare: el => setFlights(el.value),
   'transport-amount': el => setTransport(el.value),
   adults: el => setDiningField(pbDining(el), 'adults', el.value),

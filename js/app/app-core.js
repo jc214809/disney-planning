@@ -37,7 +37,9 @@ let budget = {
   arriveAt: '',            // datetime-local string
   departAt: '',            // datetime-local string
   transport:  0,
-  ticketPerPersonPerDay: 0,
+  ticketPerPersonPerDay: 0, // ages 10+ (and ages 3-9 while ticketChildPerDay is 0)
+  ticketChildPerDay: 0,     // ages 3-9; 0 = same as the adult price
+  skippedParkDays: [],      // ['YYYY-MM-DD']: trip days that are not park days (tickets are charged for the rest)
   annualPass: false,
   mears: {
     enabled: false,

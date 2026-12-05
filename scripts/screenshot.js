@@ -70,6 +70,7 @@ const { deskBudgetStates } = require('./screenshot-desktop-budget');
 const { budgetPanelStates } = require('./screenshot-budget');
 const { flightStates } = require('./screenshot-flights');
 const { premierStates } = require('./screenshot-premier');
+const { parkDayStates } = require('./screenshot-parkdays');
 
 const PORT = 8765;
 // Assertion state whose dump records only its console result: stale-load stubs the schedule API with its own delays, and its
@@ -131,7 +132,7 @@ const TRIP_FIXTURES = {
     stateVersion: 3,
     startDate: '2026-09-05', endDate: '2026-09-09',
     travelers: 4, guests: { ages10plus: 2, ages3to9: 1, under3: 1 }, flights: 350, flightsMode: 'person', arriveAt: '2026-09-05T10:30', departAt: '2026-09-09T18:00',
-    transport: 0, annualPass: false, ticketPerPersonPerDay: 120,
+    transport: 0, annualPass: false, ticketPerPersonPerDay: 120, ticketChildPerDay: 90, skippedParkDays: ['2026-09-07'],
     activeParkFilters: ['Magic Kingdom', 'EPCOT'],
     hotels: [
       { id: 1, resort: 'Yacht Club Resort', checkIn: '2026-09-05', checkOut: '2026-09-07', ratePerNight: 600, rateMode: 'night', rateValue: 600 },
@@ -154,7 +155,7 @@ const TRIP_FIXTURES = {
     stateVersion: 3,
     startDate: '2026-09-06', endDate: '2026-09-08',
     travelers: 2, guests: { ages10plus: 1, ages3to9: 1, under3: 0 }, flights: 700, flightsMode: 'total', arriveAt: '', departAt: '',
-    transport: 85, annualPass: true, ticketPerPersonPerDay: 0,
+    transport: 85, annualPass: true, ticketPerPersonPerDay: 0, ticketChildPerDay: 0, skippedParkDays: [],
     activeParkFilters: ['Hollywood Studios', 'Animal Kingdom', 'Magic Kingdom'],
     hotels: [
       { id: 7, resort: 'Beach Club Resort', checkIn: '2026-09-06', checkOut: '2026-09-08', rateMode: 'total', rateValue: 1000, ratePerNight: 500 },
@@ -190,7 +191,7 @@ async function roundTripFixture(page, name) {
 
 // What getAppState() must report after blankAppState() is applied over a populated trip.
 const BLANK_TRIP_EXPECTED = {
-  travelers: 1, guests: '1/0/0', flights: 0, transport: 0, annualPass: false, ticket: 0, hotels: 0, dining: 0, cruise: false, mears: false, premier: false,
+  travelers: 1, guests: '1/0/0', flights: 0, transport: 0, annualPass: false, ticket: 0, childTicket: 0, skipped: 0, hotels: 0, dining: 0, cruise: false, mears: false, premier: false,
   notOldDates: true,
 };
 
@@ -206,6 +207,7 @@ const STATES = {
       // Populate every area, then reset, as loading an empty tab does
       applyAppState({
         travelers: 5, guests: { ages10plus: 2, ages3to9: 2, under3: 1 }, flights: 900, transport: 120, annualPass: true, ticketPerPersonPerDay: 150,
+        ticketChildPerDay: 60, skippedParkDays: ['2030-01-02'],
         hotels: [{ id: 1, resort: 'Yacht Club', checkIn: '2026-12-01', checkOut: '2026-12-05', ratePerNight: 500 }],
         dining: [{ id: 1, restaurantId: 'x', date: '2026-12-02', meal: 'Dinner', adults: 2, children: 0, costPerPerson: 50, childCostPerPerson: 0 }],
         cruise: { enabled: true, ship: 'Wish', nights: 4, cabinCost: 2000 },
@@ -217,7 +219,7 @@ const STATES = {
       const s = getAppState();
       return {
         travelers: s.travelers, guests: [s.guests.ages10plus, s.guests.ages3to9, s.guests.under3].join('/'), flights: s.flights, transport: s.transport, annualPass: s.annualPass,
-        ticket: s.ticketPerPersonPerDay, hotels: s.hotels.length, dining: s.dining.length,
+        ticket: s.ticketPerPersonPerDay, childTicket: s.ticketChildPerDay, skipped: s.skippedParkDays.length, hotels: s.hotels.length, dining: s.dining.length,
         cruise: s.cruise.enabled, mears: s.mears.enabled, premier: s.showPremierPass,
         start: s.startDate, notOldDates: s.startDate !== '2030-01-01',
       };
@@ -283,6 +285,7 @@ const STATES = {
   ...SHEETS_STATES,
   ...phoneStates({ applyTripFixture }), // scripts/screenshot-phone.js: run with @phone
   ...premierStates({ applyTripFixture }), // scripts/screenshot-premier.js: Premier Pass picks (premier, premier@phone)
+  ...parkDayStates({ applyTripFixture }), // scripts/screenshot-parkdays.js: park days + child ticket price (parkdays, parkdays@phone)
   ...flightStates({ applyTripFixture }), // scripts/screenshot-flights.js: flight times on Plan (flights, flights@phone)
   ...deskStates({ applyTripFixture }), // scripts/screenshot-desktop.js: desktop Layout 2 (week strip, day detail, budget column, settings panel)
   ...deskBudgetStates({ applyTripFixture }), // scripts/screenshot-desktop-budget.js: the desktop budget editor (step 7b)

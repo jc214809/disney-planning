@@ -169,7 +169,7 @@ The brain of the app. Everything about what you see in the calendar, how the bud
 | `js/app/app-constants.js` | `DCL_SHIPS`, `RESORT_GROUPS`, `PARK_ICONS` tables |
 | `js/app/app-core.js` | Dining data fetch and filter, shared state (`budget`, `llspRiders`, `llmpIncluded`, `lastPlannerData`), small helpers |
 | `js/budget/budget-costs.js` | Pure cost arithmetic with no DOM (`computeCosts` and one function per cost line: `hotelsCost`, `flightsCost`, `ticketsCost`, `llspCost`, `llmpCost`, `cruiseCost`, `diningCost`; the hotel/dining helpers `nightsBetween`, `overlappingHotelIds`, `hotelEffectiveRate`, `diningMealPrice`, `diningSubtotal`); unit-tested in `tests/budget-costs.test.js` |
-| `js/budget/budget.js` | Hotel and dining rows (`renderDining` builds each row from small `dining*Field` helpers), `getTripDays`, `recalcTotals` |
+| `js/budget/budget.js` | Hotel and dining rows (`renderDining` builds each row from small `dining*Field` helpers), `getParkDays`, `recalcTotals` |
 | `js/planner/calendar.js` | `renderPlanner`, `setStatus`, `load`, park/Premier/cruise toggle listeners |
 | `js/budget/budget-events.js` | Budget panel open/close and all budget input listeners (hotels, dining, cruise, flights, transport, Mears, tickets, planner and cost-bar clicks) |
 | `js/app/app-state.js` | `getAppState`, `blankAppState`, `applyAppState` (runs the `APP_STATE_SECTIONS` table: one small apply function per saved-state section) |
@@ -185,6 +185,8 @@ let budget = {
   flightsMode: 'person', // 'person' (per person) or 'total' (flat total)
   transport: 0,
   ticketPerPersonPerDay: 0,
+  ticketChildPerDay: 0,     // ages 3-9; 0 = the adult price
+  skippedParkDays: [],      // trip days that are not park days
   annualPass: false,
 };
 
@@ -356,7 +358,7 @@ The whole thing is assembled as one giant HTML string and set with `innerHTML`. 
 
 ### Step 6: `recalcTotals()` updates the bottom bar
 
-After rendering, all the cost numbers in the sticky bar at the bottom are recalculated from scratch: hotel nights × rate, flights × travelers (or flat total), transport, tickets × travelers × days, LL Single rider selections × prices, LLMP checkboxes × traveler count × price.
+After rendering, all the cost numbers in the sticky bar at the bottom are recalculated from scratch: hotel nights × rate, flights × travelers (or flat total), transport, tickets × paying guests × park days, LL Single rider selections × prices, LLMP checkboxes × traveler count × price.
 
 ---
 
@@ -381,7 +383,9 @@ The app calculates nights automatically and shows the subtotal inline. If two ho
 Hotel tier (Value / Moderate / Deluxe) is detected automatically from the resort name and affects calendar behavior (Early Entry, Extended Hours).
 
 ### Tickets
-- **Tickets / person / day** — Your average ticket cost. Multiply by travelers and trip days for total.
+- **Tickets / person / day** — Your average ticket cost (ages 10+). Multiplied by the paying guests and the park days for the total; under 3 are free.
+- **Child price** — Ages 3–9 pay their own price when one is set (it appears once Who's going has children), otherwise the adult price.
+- **Park days** — Every trip day is a park day unless you switch it off in the Tickets editor; tickets are charged for park days only.
 - **Annual Pass** — Check this to zero out the ticket cost (AP holders don't pay per day).
 
 ### The cost bar

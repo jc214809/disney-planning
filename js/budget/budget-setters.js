@@ -59,10 +59,22 @@ function setTicketPrice(value) {
   budgetChanged();
 }
 
-// Turning the pass off clears the price, as the panel always has.
+function setChildTicketPrice(value) {
+  budget.ticketChildPerDay = parseFloat(value) || 0;
+  budgetChanged();
+}
+
+// The one write path for park days: `on` false marks `date` as not a park day (kept as an exclusion, so a trip-date change never
+// loses it). Plan shows no park-day state, so only the totals follow.
+function setParkDay(date, on) {
+  budget.skippedParkDays = toggledParkDays(budget.skippedParkDays, date, on);
+  budgetChanged();
+}
+
+// Turning the pass off clears the prices, as the panel always has.
 function setAnnualPass(on) {
   budget.annualPass = Boolean(on);
-  if (!budget.annualPass) budget.ticketPerPersonPerDay = 0;
+  if (!budget.annualPass) { budget.ticketPerPersonPerDay = 0; budget.ticketChildPerDay = 0; }
   budgetChanged();
 }
 

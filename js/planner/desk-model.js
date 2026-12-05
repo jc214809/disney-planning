@@ -105,12 +105,13 @@ function deskFlightsSub(b) {
 }
 
 // budget-costs.js is a classic script in the browser (its functions are globals) and a module under Node.
-const deskPaying = b => (typeof require === 'function' ? require('../budget/budget-costs.js') : { payingGuests }).payingGuests(b);
+const deskTicketsMath = (b, days) => (typeof require === 'function' ? require('../budget/budget-costs.js') : { ticketsMath }).ticketsMath(b, days, deskMoney);
 
+// `days` is the number of park days.
 function deskTicketsSub(b, days) {
   if (b.annualPass) return 'Annual Pass';
-  if (!b.ticketPerPersonPerDay) return 'Not added';
-  return `${deskMoney(b.ticketPerPersonPerDay)} × ${deskPaying(b)} × ${deskPlural(days, 'day')}`;
+  if (!b.ticketPerPersonPerDay && !b.ticketChildPerDay) return 'Not added';
+  return deskTicketsMath(b, days);
 }
 
 const deskTransportSub = b => (b.mears.enabled ? 'Mears Connect' : (b.transport ? 'Entered by hand' : 'Not added'));
