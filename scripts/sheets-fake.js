@@ -140,36 +140,70 @@ const RECONNECT = { sheets_spreadsheet_id: WORKBOOK_ID, sheets_user_email: 'test
 
 const settle = (page) => page.waitForTimeout(300);
 const fail = (page, method) => page.evaluate((m) => window.__fake.fail.add(m), method);
-const click = (page, selector) => page.evaluate((s) => document.querySelector(s).click(), selector);
+
+// ── Driving the trips and account UI (js/sheets/trips-ui.js) at either layout ──
+// Phone (under 1000px): the Trips tab. Desktop: the top bar's trip switcher and avatar menu. The same helpers drive both, so a state
+// written once runs at either size (`<state>@phone` or the default desktop size).
+const phoneSized = (page) => page.viewportSize().width < 1000;
+async function goTripsTab(page) {
+  if (phoneSized(page)) await page.evaluate(() => { if (document.body.dataset.phoneTab !== 'trips') document.querySelector('.phone-tab[data-tab="trips"]').click(); });
+}
+const tap = (page, selector) => page.locator(`${selector}:visible`).first().click(); // the first one on screen: the other layout's copy is hidden
+const byName = (name) => `[data-tr="open-trip"][data-name=${JSON.stringify(name)}]`;
 
 async function signIn(page) {
-  // The sign-in button lives on the phone layout's Trips tab
-  await page.evaluate(() => { if (window.matchMedia('(max-width: 999px)').matches) document.querySelector('.phone-tab[data-tab="trips"]').click(); });
-  await page.click('#google-auth-btn');
+  await goTripsTab(page);
+  await tap(page, '[data-tr="sign-in"]');
   await settle(page);
+}
+// Opens the menu holding the open trip's actions: its ⋯ on the phone, the trip switcher on desktop (also lists every trip).
+async function openTripMenu(page) {
+  if (phoneSized(page)) { await goTripsTab(page); await tap(page, '.tr-more'); } else await tap(page, '.dk-bar-name');
 }
 async function selectTrip(page, name) {
-  await page.selectOption('#header-trip-select', name);
+  if (phoneSized(page)) await goTripsTab(page); else await tap(page, '.dk-bar-name');
+  await tap(page, byName(name));
   await settle(page);
 }
+async function openRename(page) {
+  await openTripMenu(page);
+  await tap(page, '[data-tr="rename"]');
+}
 async function editName(page, name) {
-  await page.click('#trip-name-edit-btn');
-  await page.fill('#sheets-tab-name', name);
+  await openRename(page);
+  await page.fill('.tr-rename [data-field="name"]', name);
+}
+const submitRename = (page) => tap(page, '[data-tr="rename-ok"]');
+async function openDelete(page) {
+  await openTripMenu(page);
+  await tap(page, '[data-tr="delete"]');
+}
+async function signOutUi(page) {
+  if (phoneSized(page)) { await goTripsTab(page); await tap(page, '.tr-account [data-tr="sign-out"]'); } else { await tap(page, '.dk-av'); await tap(page, '.dk-account [data-tr="sign-out"]'); }
 }
 async function saveChangedTrip(page) {
   await page.evaluate(() => {
     applyAppState({ startDate: '2027-01-10', endDate: '2027-01-12', travelers: 5 });
     markDirty();
   });
-  await page.click('#sheets-save-btn');
+  await tap(page, '[data-tr="save"]');
   await settle(page);
 }
+async function openNewTripSheet(page) {
+  if (phoneSized(page)) await goTripsTab(page); else await tap(page, '.dk-bar-name');
+  await tap(page, '[data-tr="new-trip"]');
+}
+async function stepTo(page, who, target) {
+  const now = Number(await page.textContent(`.tr-new [data-field="${who}"]`));
+  const dir = target > now ? 1 : -1;
+  for (let i = 0; i < Math.abs(target - now); i++) await page.click(`.tr-new [data-who="${who}"][data-dir="${dir}"]`);
+}
 async function openNewTrip(page) {
-  await page.click('#sheets-new-tab-btn');
-  await page.fill('#nt-start', '2027-05-01');
-  await page.fill('#nt-end', '2027-05-05');
-  await page.selectOption('#nt-resort', { label: 'Yacht Club Resort' });
-  await page.fill('#nt-travelers', '4');
+  await openNewTripSheet(page);
+  await page.fill('.tr-new [data-field="start"]', '2027-05-01');
+  await page.fill('.tr-new [data-field="end"]', '2027-05-05');
+  await stepTo(page, 'ages10plus', 4);
+  await stepTo(page, 'ages3to9', 1);
 }
 async function dirtyThenSwitch(page) {
   await signIn(page);
@@ -195,15 +229,14 @@ const SHEETS_STATES = {
   'sheets:reconnect': sheets({ localStorage: RECONNECT }, async () => {}),
   'sheets:reconnect-denied': sheets({ localStorage: RECONNECT, tokenError: 'interaction_required' }, async () => {}),
   'sheets:reconnect-load-error': sheets({ localStorage: RECONNECT, fail: ['sheets.get'] }, async () => {}),
-  'sheets:user-menu': signedIn({}, (page) => page.click('#google-auth-btn')),
-  'sheets:signout': signedIn({}, async (page) => { await page.click('#google-auth-btn'); await page.click('#google-signout-btn'); }),
-  'sheets:toggle-panel': sheets({}, (page) => click(page, '#sheets-toggle-btn')),
+  'sheets:user-menu': signedIn({}, (page) => (phoneSized(page) ? goTripsTab(page) : tap(page, '.dk-av'))),
+  'sheets:signout': signedIn({}, signOutUi),
 
   'sheets:save': signedIn({}, saveChangedTrip),
   'sheets:save-update-error': signedIn({}, async (page) => { await fail(page, 'sheets.values.update'); await saveChangedTrip(page); }),
   'sheets:save-clear-error': signedIn({}, async (page) => { await fail(page, 'sheets.values.clear'); await saveChangedTrip(page); }),
-  'sheets:rename-prompt-yes': signedIn({}, async (page) => { await saveChangedTrip(page); await page.click('.rename-prompt-yes'); await settle(page); }),
-  'sheets:rename-prompt-no': signedIn({}, async (page) => { await saveChangedTrip(page); await page.click('.rename-prompt-no'); }),
+  'sheets:rename-prompt-yes': signedIn({}, async (page) => { await saveChangedTrip(page); await goTripsTab(page); await tap(page, '.rename-prompt-yes'); await settle(page); }),
+  'sheets:rename-prompt-no': signedIn({}, async (page) => { await saveChangedTrip(page); await goTripsTab(page); await tap(page, '.rename-prompt-no'); }),
 
   'sheets:load-switch': signedIn({}, (page) => selectTrip(page, TRIP_MARCH)),
   'sheets:load-empty-tab': signedIn({}, (page) => selectTrip(page, TRIP_EMPTY)),
@@ -212,49 +245,50 @@ const SHEETS_STATES = {
   'sheets:load-v2-guests': signedIn({ tabs: V2_TABS, localStorage: { sheets_tab_name: TRIP_V2_MEARS } }, loadV2Guests),
   'sheets:load-error': signedIn({}, async (page) => { await fail(page, 'sheets.values.get'); await selectTrip(page, TRIP_MARCH); }),
   'sheets:switch-dirty': signedIn({}, async (page) => { await page.evaluate(() => markDirty()); await selectTrip(page, TRIP_MARCH); }),
-  'sheets:switch-dirty-save': sheets({}, async (page) => { await dirtyThenSwitch(page); await page.click('.unsaved-btn-save'); await settle(page); }),
-  'sheets:switch-dirty-discard': sheets({}, async (page) => { await dirtyThenSwitch(page); await page.click('.unsaved-btn-discard'); await settle(page); }),
+  'sheets:switch-dirty-save': sheets({}, async (page) => { await dirtyThenSwitch(page); await tap(page, '.unsaved-btn-save'); await settle(page); }),
+  'sheets:switch-dirty-discard': sheets({}, async (page) => { await dirtyThenSwitch(page); await tap(page, '.unsaved-btn-discard'); await settle(page); }),
 
-  'sheets:rename-open': signedIn({}, (page) => page.click('#trip-name-edit-btn')),
-  'sheets:rename-cancel': signedIn({}, async (page) => { await page.click('#trip-name-edit-btn'); await page.click('#trip-name-cancel-btn'); }),
-  'sheets:rename': signedIn({}, async (page) => { await editName(page, 'Renamed Trip'); await page.click('#sheets-rename-btn'); }),
-  'sheets:rename-same-name': signedIn({}, async (page) => { await editName(page, TRIP_DEC); await page.evaluate(() => renameCurrentTab()); }),
-  'sheets:rename-collision': signedIn({}, async (page) => { await editName(page, TRIP_MARCH); await page.click('#sheets-rename-btn'); }),
-  'sheets:rename-error': signedIn({}, async (page) => { await fail(page, 'sheets.values.update'); await editName(page, 'Renamed Trip'); await page.click('#sheets-rename-btn'); }),
+  'sheets:rename-open': signedIn({}, openRename),
+  'sheets:rename-cancel': signedIn({}, async (page) => { await openRename(page); await tap(page, '[data-tr="rename-cancel"]'); }),
+  'sheets:rename': signedIn({}, async (page) => { await editName(page, 'Renamed Trip'); await submitRename(page); }),
+  // the same-name path in renameCurrentTab itself (the dialog closes without calling it): set the name and call it, as before
+  'sheets:rename-same-name': signedIn({}, async (page) => { await page.evaluate((n) => { document.getElementById('sheets-tab-name').value = n; return renameCurrentTab(); }, TRIP_DEC); }),
+  'sheets:rename-collision': signedIn({}, async (page) => { await editName(page, TRIP_MARCH); await submitRename(page); }),
+  'sheets:rename-error': signedIn({}, async (page) => { await fail(page, 'sheets.values.update'); await editName(page, 'Renamed Trip'); await submitRename(page); }),
   'sheets:rename-tab-missing': signedIn({}, async (page) => {
     await page.evaluate((t) => window.__fake.dropTab(t), TRIP_DEC);
     await editName(page, 'Renamed Trip');
-    await page.evaluate(() => renameCurrentTab());
+    await submitRename(page);
   }),
 
-  'sheets:delete-open': signedIn({}, (page) => page.click('#trip-delete-btn')),
-  'sheets:delete-cancel': signedIn({}, async (page) => { await page.click('#trip-delete-btn'); await page.click('#dt-cancel-btn'); }),
-  'sheets:delete': signedIn({}, async (page) => { await page.click('#trip-delete-btn'); await page.click('#dt-confirm-btn'); }),
+  'sheets:delete-open': signedIn({}, openDelete),
+  'sheets:delete-cancel': signedIn({}, async (page) => { await openDelete(page); await page.click('#dt-cancel-btn'); }),
+  'sheets:delete': signedIn({}, async (page) => { await openDelete(page); await page.click('#dt-confirm-btn'); }),
   'sheets:delete-last-tab': signedIn({ tabs: [TABS[1]], localStorage: { sheets_tab_name: TRIP_MARCH } }, async (page) => {
-    await page.click('#trip-delete-btn');
+    await openDelete(page);
     await page.click('#dt-confirm-btn');
   }),
-  'sheets:delete-error': signedIn({}, async (page) => { await fail(page, 'sheets.batchUpdate'); await page.click('#trip-delete-btn'); await page.click('#dt-confirm-btn'); }),
+  'sheets:delete-error': signedIn({}, async (page) => { await fail(page, 'sheets.batchUpdate'); await openDelete(page); await page.click('#dt-confirm-btn'); }),
   'sheets:delete-tab-missing': signedIn({}, async (page) => {
     await page.evaluate((t) => window.__fake.dropTab(t), TRIP_DEC);
-    await page.click('#trip-delete-btn');
+    await openDelete(page);
     await page.click('#dt-confirm-btn');
   }),
 
-  'sheets:new-trip-open': signedIn({}, (page) => page.click('#sheets-new-tab-btn')),
-  'sheets:new-trip-cancel': signedIn({}, async (page) => { await page.click('#sheets-new-tab-btn'); await page.click('#nt-cancel-btn'); }),
-  'sheets:new-trip': signedIn({}, async (page) => { await openNewTrip(page); await page.click('#nt-create-btn'); }),
+  'sheets:new-trip-open': signedIn({}, openNewTripSheet),
+  'sheets:new-trip-cancel': signedIn({}, async (page) => { await openNewTripSheet(page); await tap(page, '[data-tr="nt-cancel"]'); }),
+  'sheets:new-trip': signedIn({}, async (page) => { await openNewTrip(page); await tap(page, '[data-tr="nt-create"]'); }),
   'sheets:new-trip-named': signedIn({}, async (page) => {
     await openNewTrip(page);
-    await page.fill('#nt-name', 'My Custom Trip');
-    await page.click('#nt-create-btn');
+    await page.fill('.tr-new [data-field="name"]', 'My Custom Trip');
+    await tap(page, '[data-tr="nt-create"]');
   }),
   'sheets:new-trip-collision': signedIn({}, async (page) => {
     await openNewTrip(page);
-    await page.fill('#nt-name', TRIP_MARCH);
-    await page.click('#nt-create-btn');
+    await page.fill('.tr-new [data-field="name"]', TRIP_MARCH);
+    await tap(page, '[data-tr="nt-create"]');
   }),
-  'sheets:new-trip-error': signedIn({}, async (page) => { await fail(page, 'sheets.batchUpdate'); await openNewTrip(page); await page.click('#nt-create-btn'); }),
+  'sheets:new-trip-error': signedIn({}, async (page) => { await fail(page, 'sheets.batchUpdate'); await openNewTrip(page); await tap(page, '[data-tr="nt-create"]'); }),
 };
 
 const consoleLogs = new WeakMap();
@@ -277,10 +311,12 @@ async function installFake(page, seed) {
 // The DOM the sheets scripts own, plus input values, storage, app state, console output and the fake's call log.
 async function collectSheets(page) {
   const dom = await page.evaluate(() => {
-    const ids = ['google-auth-area', 'trip-name-slot', 'trip-name-bar', 'unsaved-banner', 'rename-prompt', 'sheets-panel', 'new-trip-modal', 'delete-trip-modal'];
+    const ids = ['trip-name-bar', 'unsaved-banner', 'rename-prompt', 'delete-trip-modal'];
     const outer = (el) => (el ? el.outerHTML : '(absent)');
     const html = ids.map((id) => `<!-- #${id} -->\n${outer(document.getElementById(id))}`);
-    const visible = ['.controls', '#budget-panel', '#cost-summary-bar', '#header-trips'].map((sel) => {
+    const parts = ['.phone-trips', '.phone-savebar', '.desk-bar .dk-trip', '.desk-bar .dk-slot', '.desk-bar .dk-acct', '.tr-new', '.tr-rename'];
+    html.push(...parts.map((sel) => `<!-- ${sel} -->\n${outer(document.querySelector(sel))}`));
+    const visible = ['.controls', '#budget-panel', '#cost-summary-bar'].map((sel) => {
       const el = document.querySelector(sel);
       return `${sel} hidden=${el.hidden} class="${el.className}"`;
     });
@@ -300,4 +336,10 @@ async function collectSheets(page) {
 // For the phone feedback states (scripts/screenshot-phone-feedback.js), which drive the same flows at phone size.
 const phoneHelpers = { sheets, signedIn, signIn, selectTrip, fail, settle, TRIP_MARCH };
 
-module.exports = { SHEETS_STATES, installFake, collectSheets, phoneHelpers };
+// For the trips and account states (scripts/screenshot-trips.js): the fake spreadsheet's trips and the same UI helpers.
+const tripHelpers = {
+  sheets, signedIn, fail, settle, tap, byName, goTripsTab, phoneSized, signIn, selectTrip, openTripMenu, openRename, editName, submitRename, openDelete, signOutUi, openNewTripSheet, openNewTrip,
+  saveChangedTrip, stepTo, TABS, TRIP_JUNE, TRIP_MARCH, TRIP_DEC, TRIP_EMPTY, USERINFO, WORKBOOK_ID,
+};
+
+module.exports = { SHEETS_STATES, installFake, collectSheets, phoneHelpers, tripHelpers };

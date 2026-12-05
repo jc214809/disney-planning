@@ -22,6 +22,8 @@ const DUMP_VARIANTS = [
   'settings@phone', 'settings:error@phone', 'settings:dates@phone', 'settings:controls@phone', 'settings:name@phone', 'theme:pick@phone',
   'plan@phone#main-street', 'plan@phone#park-day', 'plan@tablet',
   'loading@phone', 'error@phone', 'error:retry@phone', 'error:last-seen@phone', 'events:error@phone', 'events:retry@phone',
+  'trips:signed-out@phone', 'trips:list@phone', 'trips:menu@phone', 'trips:switch@phone', 'trips:new@phone', 'trips:rename@phone', 'trips:delete@phone', 'trips:save@phone',
+  'trips:savebar@phone', 'trips:savebar-signed-out@phone', 'trips:sign-out@phone', 'trips:switcher-open@phone', 'trips:new@phone#park-day', 'trips:list@phone#main-street',
   'sheets:save-failed@phone', 'sheets:save-retry@phone', 'sheets:unsaved-sheet@phone', 'sheets:unsaved-save@phone', 'sheets:unsaved-discard@phone',
   'sheets:unsaved-stay@phone', 'sheets:unsaved-save-fails@phone',
   'pb:overview@phone', 'pb:hotels@phone', 'pb:tickets@phone', 'pb:flights@phone', 'pb:ll@phone', 'pb:dining@phone', 'pb:transport@phone', 'pb:transport-other@phone',

@@ -132,9 +132,9 @@ const eventsRead = (page) => read(page, () => ({
 const { signedIn, selectTrip, fail, settle, TRIP_MARCH } = phoneHelpers;
 
 const appRead = (page) => page.evaluate(() => ({
-  current: currentSheetName, dirty: stateDirty, saveClass: document.getElementById('sheets-save-btn').className, status: document.getElementById('sheets-status').textContent,
+  current: currentSheetName, dirty: stateDirty, bar: !document.querySelector('.phone-savebar').hidden, status: document.getElementById('sheets-status').textContent,
   toast: !document.querySelector('.phone-toast').hidden, sheetOpen: !document.querySelector('.phone-unsaved').hidden,
-  banner: Boolean(document.getElementById('unsaved-banner')), selects: [...document.querySelectorAll('#header-trip-select, #sheets-tab-select')].map((s) => s.value),
+  banner: Boolean(document.getElementById('unsaved-banner')), selects: [...document.querySelectorAll('#header-trip-select')].map((s) => s.value),
   updates: window.__fake.calls.filter((c) => c.fn === 'sheets.values.update').map((c) => c.args[0].range),
   gets: window.__fake.calls.filter((c) => c.fn === 'sheets.values.get').map((c) => c.args[0].range),
 }));
@@ -236,26 +236,29 @@ function phoneFeedbackStates() {
     'sheets:save-failed': signedIn({}, async (page) => {
       await page.evaluate(() => markDirty());
       await fail(page, UPDATE);
-      await page.click('#sheets-save-btn');
+      await page.click('.phone-savebar [data-tr="save"]');
       await settle(page);
       const r = await appRead(page);
-      const t = await page.evaluate(() => ({ role: document.querySelector('.phone-toast').getAttribute('role'), text: document.querySelector('.phone-toast').textContent }));
+      const t = await page.evaluate(() => {
+        const toast = document.querySelector('.phone-toast').getBoundingClientRect(), bar = document.querySelector('.phone-savebar').getBoundingClientRect();
+        return { role: document.querySelector('.phone-toast').getAttribute('role'), text: document.querySelector('.phone-toast').textContent, aboveBar: toast.bottom <= bar.top };
+      });
       report('a failed save shows the toast and keeps the state dirty', [
         ['toast shown as an alert', r.toast && t.role === 'alert'], ['title and "changes are still here"', t.text.includes("Couldn't save to Google Sheets") && t.text.includes('Your changes are still here')],
-        ['Retry button', t.text.includes('Retry')], ['still dirty', r.dirty === true && r.saveClass.includes('dirty')], ['status line also says it failed', r.status.startsWith('Save failed')],
+        ['Retry button', t.text.includes('Retry')], ['still dirty, the Save bar stays', r.dirty === true && r.bar], ['the toast stacks above the Save bar', t.aboveBar], ['status line also says it failed', r.status.startsWith('Save failed')],
       ]);
     }),
     'sheets:save-retry': signedIn({}, async (page) => {
       await page.evaluate(() => markDirty());
       await fail(page, UPDATE);
-      await page.click('#sheets-save-btn');
+      await page.click('.phone-savebar [data-tr="save"]');
       await settle(page);
       await page.evaluate((m) => window.__fake.fail.delete(m), UPDATE);
       await page.click('.phone-toast .pto-btn');
       await settle(page);
       const r = await appRead(page);
       report('the toast Retry saves the trip', [
-        ['toast gone', r.toast === false], ['dirty cleared', r.dirty === false && !r.saveClass.includes('dirty')], ['two update calls (failed, then saved)', r.updates.length === 2],
+        ['toast gone', r.toast === false], ['dirty cleared, the Save bar gone', r.dirty === false && !r.bar], ['two update calls (failed, then saved)', r.updates.length === 2],
         ['status says saved', r.status.startsWith('Saved to')],
       ]);
     }),

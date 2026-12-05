@@ -90,7 +90,7 @@ async function openCloseCheck(page) {
   await page.keyboard.press('Escape');
   out.escClosed = !(await isOpen(page));
   out.escFocus = await focusInfo(page);
-  await page.click('#header-open-budget-btn');
+  await page.click('.dk-line[data-line="hotels"]'); // the header Budget button is gone (step 14): the budget column's first line opens the first item
   await page.waitForSelector(`${EDITOR} [data-screen="hotels"]`);
   out.headerOpened = await dialogState(page);
   await page.click('.desk-budget .pb-x');
@@ -152,7 +152,7 @@ async function seatsCheck(page) {
 function navReport(o, rail, add, seats) {
   report('the desktop budget editor opens, closes and manages focus like a dialog', [
     ['a budget line opens it on that item; Escape closes it and focus returns to the line', all(o.opened.current[0] === 'flights', o.escClosed, o.escFocus.act === 'budget-line', o.escFocus.line === 'flights')],
-    ['the header Budget button opens the first item; the Close button closes it and focus returns to the button', all(o.headerOpened.current[0] === 'hotels', o.headerOpened.headingFocus, o.xClosed, o.xFocus.id === 'header-open-budget-btn')],
+    ['the Hotels line opens the first item; the Close button closes it and focus returns to the line', all(o.headerOpened.current[0] === 'hotels', o.headerOpened.headingFocus, o.xClosed, o.xFocus.act === 'budget-line', o.xFocus.line === 'hotels')],
     ['the cost bar routes to its item (dining) and the total to the first', o.costBarDining],
     ['a click on the scrim closes it', o.scrimClosed],
     ['a rail click switches item, moves aria-current and keeps focus on that button', all(rail.after.current.join() === 'dining', rail.after.focus === 'dining', rail.after.title === 'Dining')],
@@ -384,7 +384,7 @@ function deskBudgetStates({ applyTripFixture }) {
     'db:cruise': checked('cruise', CRUISE_TRIP),
     async 'db:cruise-off'(page) {
       await loadTrip(page, applyTripFixture);
-      await page.click('#header-open-budget-btn');
+      await page.click('.dk-line[data-line="hotels"]');
       await page.click('.db-nav[data-item="cruise"]');
       await page.waitForSelector(`${EDITOR} [data-act="cruise-add"]`);
     },

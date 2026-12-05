@@ -1,0 +1,117 @@
+/* Phone Trips tab (account card, trips grouped by year, per-trip menu, Theme card) and the phone Save bar (viewport under 1000px).
+   Redesign CSS: colours come only from var(--c-*). js/sheets/trips-ui.js fills it; the markup is static in index.html (no ids).
+   The old logo header bar is gone on every layout: `header` only holds hidden legacy state and the old budget drawer.
+   See docs/dev/redesign.md ("Trips and account"). */
+
+.phone-trips, .phone-savebar { display: none; }
+
+header { padding: 0; margin: 0; border: 0; background: none; }
+.controls, #trip-name-slot, #park-toggles { display: none !important; } /* hidden legacy controls; showTripControls unhides .controls */
+
+@media (max-width: 999px) {
+  :root { --ph-savebar-h: 68px; }
+
+  body[data-phone-tab="trips"] .phone-trips {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 16px 16px 24px;
+  }
+
+  body[data-phone-tab="trips"] #trip-name-bar { order: -1; } /* the status line sits above the Trips content */
+
+  .tr-head { display: flex; align-items: center; gap: 10px; }
+  .tr-title { margin: 0; font-size: 22px; font-weight: 800; color: var(--c-ink); }
+  .tr-head .tr-btn { margin-left: auto; min-height: 36px; font-size: 13px; padding: 0 12px; }
+
+  .tr-account-slot { display: flex; flex-direction: column; gap: 12px; }
+  .tr-card { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--c-border); border-radius: 16px; background: var(--c-surface); color: var(--c-ink); }
+  .tr-card .tr-btn { margin-left: auto; flex: none; }
+  .tr-av { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--c-accent); color: var(--c-surface); font-size: 13px; font-weight: 800; }
+  .tr-av-out { background: var(--c-raised); color: var(--c-muted); border: 1px dashed var(--c-border); }
+  .tr-acct-text { display: flex; flex-direction: column; min-width: 0; }
+  .tr-acct-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+  .tr-acct-text small { color: var(--c-muted); font-size: 12px; }
+
+  .tr-google {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    border: 1px solid var(--c-border);
+    border-radius: 12px;
+    background: var(--c-surface);
+    color: var(--c-ink);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .tr-google:focus-visible, .tr-trip-main:focus-visible, .tr-more:focus-visible, .tr-menu button:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+
+  .tr-list { display: flex; flex-direction: column; gap: 10px; }
+  .tr-year { margin: 4px 2px -4px; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: var(--c-muted); }
+  .tr-empty { margin: 4px 2px; font-size: 14px; color: var(--c-muted); }
+
+  .tr-trip { position: relative; display: flex; align-items: center; gap: 4px; min-height: 56px; padding-right: 4px; border: 1px solid var(--c-border); border-radius: 14px; background: var(--c-surface); color: var(--c-ink); }
+  .tr-trip.is-open { border-color: var(--c-primary); background: var(--c-sel); }
+  .tr-trip-main { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border: 0; border-radius: 14px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .tr-trip-main b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+  .tr-trip-main small { color: var(--c-muted); font-size: 12px; }
+  .tr-more { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: var(--c-muted); cursor: pointer; }
+
+  .tr-menu:not([hidden]) {
+    position: absolute;
+    right: 8px;
+    top: calc(100% - 6px);
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    min-width: 160px;
+    padding: 6px;
+    border: 1px solid var(--c-border);
+    border-radius: 14px;
+    background: var(--c-surface);
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--c-ink) 20%, transparent);
+  }
+
+  .tr-menu button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: var(--c-ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+  .tr-menu .tr-danger { color: var(--c-accent); font-weight: 700; }
+
+  /* ── Save bar: above the tab bar on every phone tab, only while signed in and unsaved ── */
+  .phone-savebar:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(var(--ph-tabs-h) + 8px + env(safe-area-inset-bottom));
+    z-index: 610; /* above the tab bar (600); the save-failed toast (620) stacks above it */
+    max-width: 616px;
+    min-height: calc(var(--ph-savebar-h) - 12px);
+    margin: 0 auto;
+    padding: 10px 12px 10px 16px;
+    border-radius: 16px;
+    background: var(--c-head);
+    color: var(--c-head-ink);
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--c-ink) 28%, transparent);
+  }
+
+  .psb-text { display: flex; flex-direction: column; min-width: 0; }
+  .psb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+  .psb-sub { font-size: 12px; opacity: 0.8; }
+  .psb-btn { flex: none; margin-left: auto; min-height: 40px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--c-countdown); color: var(--c-head); font: inherit; font-weight: 800; cursor: pointer; }
+  .psb-btn:disabled { opacity: 0.7; cursor: default; }
+  .psb-btn:focus-visible { outline: 2px solid var(--c-head-ink); outline-offset: 2px; }
+
+  /* Pages get room so the bar never covers their last row; the toast moves up to sit above the bar */
+  body.has-savebar { padding-bottom: calc(var(--ph-tabs-h) + var(--ph-savebar-h) + env(safe-area-inset-bottom)); }
+  body.has-savebar .phone-toast:not([hidden]) { bottom: calc(var(--ph-tabs-h) + var(--ph-savebar-h) + 12px + env(safe-area-inset-bottom)); }
+}

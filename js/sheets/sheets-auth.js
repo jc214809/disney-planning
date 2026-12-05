@@ -2,12 +2,12 @@
  * Google Sheets integration — Disney Trip Planner
  *
  * Flow:
- *   1. gapi + GIS load → "Sign in" button appears in header top-right.
- *   2. User clicks Sign in → OAuth popup → avatar + name shown.
+ *   1. gapi + GIS load → the "Sign in with Google" buttons appear (phone Trips tab, desktop top bar).
+ *   2. User clicks Sign in → OAuth popup → the account card / avatar menu shows the account.
  *   3. On sign-in: search Drive for "Disney Trip Planner" spreadsheet.
  *      Found → open it. Not found → create it with a "Sheet1" tab.
- *   4. Sheets panel shows tab dropdown + Save / Load / Rename / New tab.
- *   5. Clicking avatar shows a mini dropdown with Sign out.
+ *   4. The trips UI (trips-ui.js) lists the tabs: switch, New Trip, Rename, Delete, Save.
+ *   5. Sign out is in the phone account card / desktop avatar menu.
  *
  * GOOGLE_CLIENT_ID and GOOGLE_API_KEY loaded from config.js (gitignored).
  *
@@ -15,6 +15,7 @@
  *   sheets-model.js  pure save/load rules (Node-tested)        sheets-data.js   dirty flag, Save, Load, Rename
  *   sheets-auth.js   this file: sign-in, shared state          sheets-trips.js  dropdowns, tab list, Delete, New Trip
  *   sheets-ui.js     event wiring, runs on DOMContentLoaded
+ *   trips-model.js / trips-render.js / trips-ui.js / new-trip.js   the trips and account UI (pure rules, markup, DOM side, New Trip sheet)
  */
 
 const SCOPES        = 'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.profile';
@@ -32,6 +33,8 @@ let currentSpreadsheetId = null;
 let currentSheetName     = null;
 let signedIn             = false;
 let stateDirty           = false;
+let accountInfo          = null;   // Google userinfo of the signed-in account ({ email, name, picture }), when it could be read
+let reconnectPending     = false;  // a saved workbook is remembered but the Google session has expired: offer one-tap Reconnect
 
 // ── gapi / GIS bootstrap ──────────────────────────────────────────────────────
 function gapiLoaded() {
@@ -89,12 +92,8 @@ function checkReady() {
 }
 
 function showReconnectPrompt() {
-  const btn = document.getElementById('google-auth-btn');
-  if (!btn) return;
-  btn.hidden = false;
-  const savedEmail = localStorage.getItem('sheets_user_email') || '';
-  btn.innerHTML = `<svg class="g-logo" viewBox="0 0 24 24" width="16" height="16"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg><span class="g-name">Reconnect${savedEmail ? ' · ' + savedEmail.split('@')[0] : ''}</span>`;
-  btn.title = 'Click to reconnect' + (savedEmail ? ' as ' + savedEmail : '');
+  reconnectPending = true;
+  refreshTripsUi(); // js/sheets/trips-ui.js: the sign-in buttons say "Reconnect · email"
 }
 
 // ── Auth ──────────────────────────────────────────────────────────────────────
@@ -117,6 +116,7 @@ async function signIn() {
     return;
   }
   signedIn = true;
+  reconnectPending = false;
   await loadUserProfile();
   await findOrCreateWorkbook();
 }
@@ -126,16 +126,17 @@ function signOut() {
   if (token) google.accounts.oauth2.revoke(token.access_token, () => {});
   gapi.client.setToken(null);
   signedIn = false;
+  reconnectPending = false;
+  accountInfo = null;
   currentSpreadsheetId = null;
   currentSheetName     = null;
   localStorage.removeItem('sheets_spreadsheet_id');
   localStorage.removeItem('sheets_tab_name');
   localStorage.removeItem('sheets_user_email');
-  renderAuthButton();
   hideSheetsControls();
   setSheetsStatus('');
-  closeUserMenu();
   clearDirty();
+  renderAuthButton(); // after the trips are cleared: the trips UI shows the signed-out view
 
   // Reset all app state since it can no longer be saved
   if (typeof applyAppState === 'function') {
@@ -179,41 +180,11 @@ async function loadUserProfile() {
   }
 }
 
-// ── Auth button rendering ──────────────────────────────────────────────────────
+// ── Account UI ────────────────────────────────────────────────────────────────
+// Remembers who signed in (when Google told us) and redraws the account UI: the phone account card, the desktop avatar menu.
 function renderAuthButton(userInfo = null) {
-  const btn = document.getElementById('google-auth-btn');
-  if (!btn) return;
-
-  if (!gapiReady || !gisReady) {
-    btn.hidden = true;
-    return;
-  }
-
-  btn.hidden = false;
-
-  if (signedIn && userInfo) {
-    btn.innerHTML = userInfo.picture
-      ? `<img class="g-avatar" src="${userInfo.picture}" alt="${userInfo.name}" referrerpolicy="no-referrer"><span class="g-name">${userInfo.given_name || userInfo.name}</span>`
-      : `<span class="g-name">${userInfo.name}</span>`;
-    btn.title = 'Signed in as ' + userInfo.email;
-  } else if (signedIn) {
-    btn.innerHTML = `<span class="g-name">Signed in</span>`;
-  } else {
-    btn.innerHTML = `<svg class="g-logo" viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg><span class="g-name">Sign in</span>`;
-    btn.title = 'Sign in with Google';
-  }
-}
-
-// ── User menu ──────────────────────────────────────────────────────────────────
-function toggleUserMenu() {
-  const menu = document.getElementById('google-user-menu');
-  if (!menu) return;
-  menu.hidden = !menu.hidden;
-}
-
-function closeUserMenu() {
-  const menu = document.getElementById('google-user-menu');
-  if (menu) menu.hidden = true;
+  if (userInfo) accountInfo = userInfo;
+  refreshTripsUi(); // js/sheets/trips-ui.js
 }
 
 // ── Find or create workbook ───────────────────────────────────────────────────
@@ -252,6 +223,7 @@ async function findOrCreateWorkbook() {
 async function autoReconnect(id) {
   try {
     signedIn = true;
+    reconnectPending = false;
     await loadUserProfile();
     currentSpreadsheetId = id;
     await loadSheetTabs();

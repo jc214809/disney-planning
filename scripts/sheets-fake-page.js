@@ -6,7 +6,7 @@
   const seed = window.__FAKE_SEED;
   const calls = [];
   const fail = new Set(); // method names that reject, e.g. 'sheets.values.update'
-  const fake = { calls, fail, tokenError: seed.tokenError || null, token: null, workbook: seed.workbook };
+  const fake = { calls, fail, delay: 0, tokenError: seed.tokenError || null, token: null, workbook: seed.workbook }; // delay: ms every API call waits, to catch a "Saving…" state
   let nextSheetId = 2000;
   let sheets = seed.tabs.map((t, i) => ({ sheetId: 1000 + i, title: t.title, rows: t.rows.map((r) => [...r]) }));
 
@@ -21,6 +21,7 @@
   const api = (name, impl) => async (args) => {
     log(name, [args]);
     await tick();
+    if (fake.delay) await new Promise((resolve) => setTimeout(resolve, fake.delay));
     if (fail.has(name)) throw apiError('Fake API error: ' + name);
     return { result: impl(args) };
   };

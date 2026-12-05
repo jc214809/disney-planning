@@ -35,6 +35,24 @@ test('escapes quotes and ampersands in option values', () => {
   assert.ok(html.includes('value="Jun 1 – Jun 5 · Beach &amp; &quot;Club&quot;"'));
 });
 
+test('tripGroups: years oldest first, each in date order, undated tabs apart', () => {
+  t.tripStartDates.set('Dec 28 – Jan 3 · B', '2026-12-28');
+  t.tripStartDates.set('Jan 5 – Jan 9 · A', '2027-01-05');
+  t.tripStartDates.set('Mar 1 – Mar 5 · C', '2026-03-01');
+  assert.deepEqual(t.tripGroups(['Jan 5 – Jan 9 · A', 'Misc', 'Dec 28 – Jan 3 · B', 'Mar 1 – Mar 5 · C']), {
+    years: [{ year: 2026, names: ['Mar 1 – Mar 5 · C', 'Dec 28 – Jan 3 · B'] }, { year: 2027, names: ['Jan 5 – Jan 9 · A'] }],
+    undated: ['Misc'],
+  });
+});
+
+test('tripStartText shows the saved start date with its year, and nothing without one', () => {
+  t.tripStartDates.set('A', '2026-12-22');
+  assert.equal(t.tripStartText('A'), 'Dec 22, 2026');
+  assert.equal(t.tripStartText('Unknown'), '');
+  t.tripStartDates.set('Bad', 'nonsense');
+  assert.equal(t.tripStartText('Bad'), '');
+});
+
 test('formatTripDates has no year', () => {
   assert.doesNotMatch(t.formatTripDates('2026-12-28', '2027-01-03'), /20\d\d/);
 });

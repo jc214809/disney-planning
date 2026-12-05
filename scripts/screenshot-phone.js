@@ -4,7 +4,7 @@
 //   plan:pick       asserts a pick made on the phone agenda (stepper + Multi Pass box) reaches getAppState(), markDirty, the budget
 //                   total and the desktop grid's controls, and that Multi Pass stays one per day (exits 1 on mismatch)
 //   tab:budget      the same trip, Budget tab (the phone Budget overview, step 7a)
-//   tab:trips       the same trip, Trips tab (the existing header / Sheets controls, and the theme picker)
+//   tab:trips       the same trip, Trips tab signed out (the "not signed in" card and the theme picker)
 //   settings        the trip settings sheet open (a signed-in trip, so the name field shows); asserts focus moved into it
 //   settings:error  an end date before the start: asserts the inline error, aria-invalid and that no load ran / dates unchanged
 //   settings:dates  asserts two quick date edits reload the planner once with the new range, getAppState() has the new dates,
@@ -278,13 +278,7 @@ function phoneStates({ applyTripFixture }) {
     ...phoneCompareStates({ applyTripFixture }),
     async 'tab:trips'(page) {
       await loadPhoneTrip(page, applyTripFixture);
-      await page.evaluate(() => {
-        // normally revealed after sign-in
-        document.querySelector('.controls').hidden = false;
-        document.getElementById('trip-name-bar').hidden = false;
-        document.getElementById('trip-name-slot').hidden = false;
-      });
-      await page.click('.phone-tab[data-tab="trips"]');
+      await page.click('.phone-tab[data-tab="trips"]'); // signed out here: the Trips tab's signed-out view (scripts/screenshot-trips.js covers it signed in)
     },
   };
 }
