@@ -22,6 +22,7 @@ Read before changing `scripts/screenshot*.js`, or when a front-end change needs 
 | `scripts/screenshot-phone-budget.js` | Phone Budget states (`pb:overview`, `pb:<item>`, `pb:dining-add\|dining-edit\|transport-other`, `pb:nav`, `pb:edit-<item>`); run with `@phone`; the `pb:edit-*` and `pb:nav` states assert |
 | `scripts/screenshot-phone-compare.js` | Phone price-by-day states (`compare`, `compare:pick`, `compare:keys`, `compare:last-seen`); desktop ones (`desk:compare`, `desk:compare-pick`, `desk:compare-go`) are in `screenshot-desktop.js` |
 | `scripts/screenshot-flights.js` | Flight-time assertion state (`flights`, run at either layout; `flights@phone` is in the default dump) |
+| `scripts/screenshot-premier.js` | Premier Pass assertion state (`premier`, run at either layout; `premier@phone` is in the default dump): picks, cost bar / layout total / desktop LL line, the paying-twice warning, Premier off keeping picks saved |
 | `scripts/screenshot-variants.js` | Harness `@viewport` / `#theme` suffix parsing, `THEME`, `DUMP_VARIANTS` (extra default-dump entries) |
 
 ## Test-state assertions (moved from CLAUDE.md Gotchas)

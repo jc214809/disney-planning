@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildAgenda, countdownInfo, formatDayHeading, formatTripRange, daysBetween, datesInRange, pickChip, priceText } = require('../js/planner/agenda-model.js');
-const { llspCost, llmpCost, computeCosts } = require('../js/budget/budget-costs.js');
+const { buildAgenda, countdownInfo, formatDayHeading, formatTripRange, daysBetween, datesInRange, pickChip, premierWarning, priceText } = require('../js/planner/agenda-model.js');
+const { llspCost, llmpCost, llppCost, computeCosts } = require('../js/budget/budget-costs.js');
 const { processParkSchedules } = require('../js/planner/planner-data.js');
 
 // A two-day, two-park planner map built through the real schedule processor.
@@ -101,6 +101,55 @@ test('Premier Pass rows only when it is turned on; a park with no LL data is mar
   assert.equal(off.hasLl, true);
   const noLl = buildAgenda({ '2026-12-22': { EPCOT: { park: 'EPCOT', date: '2026-12-22', openTime: 'a', closeTime: 'b', specialEvents: [], llsp: [], llmp: [], llpp: [] } } }, baseCtx())[0].parks[0];
   assert.equal(noLl.hasLl, false);
+});
+
+function dataWithPremier() {
+  const data = sampleData();
+  for (const date of ['2026-12-22', '2026-12-23']) data[date]['Magic Kingdom'].llpp = [{ price: '$189', priceAmount: 18900, available: true }];
+  return data;
+}
+
+test('Premier Pass pick: item, chip, picks flag, and the day total follow the Premier map only while it is on', () => {
+  const premierIncluded = new Map([['Magic Kingdom|2026-12-22', true]]);
+  const days = buildAgenda(dataWithPremier(), baseCtx({ showPremier: true, premierIncluded }));
+  const mk = days[0].parks[0];
+  assert.deepEqual(mk.premier, [{ key: 'Magic Kingdom|2026-12-22', park: 'Magic Kingdom', date: '2026-12-22', price: '$189', available: true, included: true }]);
+  assert.equal(mk.chip, 'Premier Pass');
+  assert.equal(mk.picks, true);
+  assert.equal(mk.warning, '');
+  assert.equal(days[0].llTotal, 189 * 2);
+  assert.equal(days[0].llTotal, llppCost(premierIncluded, dataWithPremier(), 2));
+  assert.equal(days[1].parks[0].premier[0].included, false);
+  assert.equal(days[1].llTotal, 0);
+  const off = buildAgenda(dataWithPremier(), baseCtx({ showPremier: false, premierIncluded }));
+  assert.deepEqual(off[0].parks[0].premier, []);
+  assert.equal(off[0].llTotal, 0);
+  assert.equal(off[0].parks[0].picks, false);
+});
+
+test('Premier plus a Multi or Single Pass at the same park and day warns about paying twice; nothing else does', () => {
+  const premierIncluded = new Map([['Magic Kingdom|2026-12-22', true]]);
+  const ctx = over => baseCtx({ showPremier: true, premierIncluded, ...over });
+  const warn = (over) => buildAgenda(dataWithPremier(), ctx(over))[0].parks[0].warning;
+  assert.equal(warn({}), '');
+  assert.match(warn({ included: new Map([['Magic Kingdom|2026-12-22', true]]) }), /paying twice/);
+  assert.match(warn({ included: new Map([['Magic Kingdom|2026-12-22', true]]) }), /Multi Pass would/);
+  assert.match(warn({ riders: new Map([['Seven Dwarfs|2026-12-22', 1]]) }), /Single Pass would/);
+  assert.match(warn({ included: new Map([['Magic Kingdom|2026-12-22', true]]), riders: new Map([['Seven Dwarfs|2026-12-22', 1]]) }), /Multi Pass and Single Pass/);
+  // A Multi Pass at another park, or on another day, is not a conflict.
+  assert.equal(warn({ included: new Map([['EPCOT|2026-12-22', true]]) }), '');
+  assert.equal(warn({ included: new Map([['Magic Kingdom|2026-12-23', true]]) }), '');
+  assert.equal(buildAgenda(dataWithPremier(), baseCtx({ showPremier: true, included: new Map([['Magic Kingdom|2026-12-22', true]]) }))[0].parks[0].warning, '');
+});
+
+test('premierWarning and the Premier chip wording', () => {
+  const on = [{ included: true }];
+  assert.equal(premierWarning([], { included: true }, []), '');
+  assert.equal(premierWarning([{ included: false }], { included: true }, []), '');
+  assert.equal(premierWarning(on, null, [{ riders: 0 }]), '');
+  assert.match(premierWarning(on, null, [{ riders: 2 }]), /Single Pass would be paying twice/);
+  assert.equal(pickChip(null, [], on), 'Premier Pass');
+  assert.equal(pickChip({ included: true }, [{ riders: 2 }], on), 'Premier Pass + Multi Pass + 2');
 });
 
 test('empty or missing data gives no days', () => {

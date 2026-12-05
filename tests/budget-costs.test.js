@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   nightsBetween, overlappingHotelIds, hotelEffectiveRate, hotelsCost, diningMealPrice, diningSubtotal, diningCost,
-  flightsCost, ticketsCost, cruiseCost, splitLlKey, llspCost, llmpCost, computeCosts,
+  flightsCost, ticketsCost, cruiseCost, splitLlKey, llspCost, llmpCost, llppCost, computeCosts,
 } = require('../js/budget/budget-costs.js');
 
 // Small synthetic fixtures shaped like the app's budget and planner data.
@@ -88,6 +88,31 @@ test('llmpCost charges the first Multi Pass price per traveler for included days
   assert.equal(llmpCost(included, null, 4), 0);
 });
 
+test('llppCost charges the first Premier price per traveler for picked park days only', () => {
+  const data = { '2026-09-05': { 'Magic Kingdom': { llpp: [{ priceAmount: 18900 }, { priceAmount: 1 }] }, EPCOT: { llpp: [] } }, '2026-09-06': { EPCOT: { llpp: [{ priceAmount: null }] } } };
+  const picked = new Map([
+    ['Magic Kingdom|2026-09-05', true], ['EPCOT|2026-09-05', true], ['EPCOT|2026-09-06', true], ['Magic Kingdom|2026-09-05x', true],
+    ['Animal Kingdom|2026-09-05', true], ['Magic Kingdom|2026-09-07', true],
+  ]);
+  assert.equal(llppCost(picked, data, 2), 189 * 2);
+  assert.equal(llppCost(new Map([['Magic Kingdom|2026-09-05', false]]), data, 2), 0);
+  assert.equal(llppCost(picked, null, 2), 0);
+});
+
+test('computeCosts counts Premier picks only while Premier is on, and keeps them in the total', () => {
+  const data = { '2026-09-05': { 'Magic Kingdom': { llpp: [{ priceAmount: 18900 }], llmp: [], llsp: [] } } };
+  const budget = { travelers: 2, hotels: [], flights: 0, flightsMode: 'person', transport: 0, ticketPerPersonPerDay: 0, annualPass: false, cruise: { enabled: false }, dining: [] };
+  const premier = new Map([['Magic Kingdom|2026-09-05', true]]);
+  const base = { riders: new Map(), included: new Map(), plannerData: data, premier };
+  assert.equal(computeCosts(budget, 0, { ...base, showPremier: false }).llpp, 0);
+  assert.equal(computeCosts(budget, 0, base).llpp, 0);
+  const on = computeCosts(budget, 0, { ...base, showPremier: true });
+  assert.equal(on.llpp, 378);
+  assert.equal(on.total, 378);
+  assert.equal(on.perPerson, 189);
+  assert.equal(computeCosts(budget, 0, { riders: new Map(), included: new Map(), plannerData: data, showPremier: true }).llpp, 0);
+});
+
 test('computeCosts totals every line and divides by travelers', () => {
   const budget = {
     travelers: 4, hotels: [hotel(3, '2026-09-08', '2026-09-09', 200)], flights: 350, flightsMode: 'person', transport: 90,
@@ -100,7 +125,7 @@ test('computeCosts totals every line and divides by travelers', () => {
   };
   const costs = computeCosts(budget, 5, ll);
   assert.deepEqual(costs, {
-    hotels: 200, flights: 1400, transport: 90, tickets: 2400, llsp: 30, llmp: 80, cruise: 2950, dining: 130, total: 7280, perPerson: 1820,
+    hotels: 200, flights: 1400, transport: 90, tickets: 2400, llsp: 30, llmp: 80, llpp: 0, cruise: 2950, dining: 130, total: 7280, perPerson: 1820,
   });
 });
 

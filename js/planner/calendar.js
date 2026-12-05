@@ -125,16 +125,20 @@ function renderPlanner(data) {
       </div>`;
     });
 
-    const premierCells = !showPremierPass ? '' : rowCells(d => {
+    const premierCells = !showPremierPass ? '' : rowCells((d, date) => {
       if (!d) return `<div class="cal-cell cal-cell-empty"></div>`;
       if (!d.llpp.length) return `<div class="cal-cell"><span class="cell-none">—</span></div>`;
-      return `<div class="cal-cell">${d.llpp.map(r => `
-        <div class="cell-ll-item ${r.available ? 'available' : 'unavailable'}">
+      const ppKey = `${parkName}|${date}`;
+      const pp = d.llpp[0];
+      return `<div class="cal-cell">
+        <div class="cell-ll-item ${pp.available ? 'available' : 'unavailable'}">
           <div class="cell-ll-item-top">
+            <input type="checkbox" class="llpp-include-check" data-key="${escAttr(ppKey)}" data-date="${escAttr(date)}" ${llppIncluded.get(ppKey) ? 'checked' : ''}>
             <span class="cell-ll-name">Premier Pass</span>
-            <span class="cell-ll-price">${r.price || '—'}</span>
+            <span class="cell-ll-price">${pp.price || '—'}</span>
           </div>
-        </div>`).join('')}</div>`;
+        </div>
+      </div>`;
     });
 
     const parkNumRows   = numRows - (hasEvents ? 0 : 1);
@@ -266,6 +270,7 @@ document.getElementById('load-btn').addEventListener('click', load);
 // Shared by the desktop checkboxes and the phone settings sheet.
 function setPremierPass(on) {
   showPremierPass = on;
+  recalcTotals(); // Premier picks count only while it is on
   if (typeof markDirty === 'function') markDirty();
   if (document.getElementById('planner').innerHTML) load();
 }

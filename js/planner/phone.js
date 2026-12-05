@@ -19,7 +19,7 @@ const phoneEl = selector => document.querySelector(selector);
 
 function agendaContext() {
   return {
-    eventsFor: getEventsForDate, riders: llspRiders, included: llmpIncluded, travelers: budget.travelers,
+    eventsFor: getEventsForDate, riders: llspRiders, included: llmpIncluded, premierIncluded: llppIncluded, travelers: budget.travelers,
     tierOnDate: hotelTierOnDate, showPremier: showPremierPass, parks: activeParkFilters, fmtTime: formatTime,
     arriveAt: budget.arriveAt, departAt: budget.departAt, today: localDate(new Date()), failed: phoneLoad.failed, lastSeen: phoneLoad.lastSeen,
     isOpen: (day, park) => parkOpen.get(`${day.date}|${park.name}`) ?? (park.picks || `${day.date}|${park.name}` === defaultOpenKey),
@@ -167,10 +167,10 @@ function rememberParkOpen(control) {
 }
 
 function onAgendaChange(e) {
-  const box = e.target.closest('[data-act="multi"]');
+  const box = e.target.closest('[data-act="multi"], [data-act="premier"]');
   if (!box) return;
   rememberParkOpen(box);
-  setLlmpIncluded(box.dataset.key, box.dataset.date, box.checked);
+  (box.dataset.act === 'premier' ? setLlppIncluded : setLlmpIncluded)(box.dataset.key, box.dataset.date, box.checked);
   rerenderKeepingFocus(e.currentTarget);
 }
 

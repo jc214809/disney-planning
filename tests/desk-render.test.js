@@ -45,11 +45,11 @@ test('the stepper stops at 0 and at the traveler count', () => {
 });
 
 test('sold-out rides, parks without prices, Premier Pass and the day navigation render their own states', () => {
-  const html = r.dayDetailHtml(view({ parks: [{ park: park({ singles: [{ name: 'A', key: 'A|d', price: '', available: false, riders: 0 }], multi: null, premier: [{ price: '$189', available: true }] }), chips: [] },
+  const html = r.dayDetailHtml(view({ parks: [{ park: park({ singles: [{ name: 'A', key: 'A|d', price: '', available: false, riders: 0 }], multi: null, premier: [{ key: 'Magic Kingdom|d', date: 'd', price: '$189', available: true, included: false }] }), chips: [] },
     { park: park({ name: 'EPCOT', slug: 'epcot', singles: [], multi: null }), chips: [] }] }));
   assert.match(html, /is-sold-out/);
   assert.match(html, /Sold out/);
-  assert.match(html, /Premier Pass<\/span><b>\$189/);
+  assert.match(html, /data-act="premier" data-key="Magic Kingdom\|d" data-date="d"><span>Premier Pass<\/span><\/label><b>\$189 × 2/);
   assert.match(html, /No Lightning Lane prices yet\./);
   assert.match(html, /aria-label="Previous day" disabled/);
   assert.ok(!/aria-label="Next day" disabled/.test(html));
@@ -95,4 +95,13 @@ test('flight lines show on the day card and in the day detail, and only when the
   assert.match(strip, /<span class="dk-flight">Lands 10:05 AM<\/span><span class="dk-card-ll/);
   assert.match(r.dayDetailHtml(view({ flights: ['Flight home 6:00 PM'] })), /<div class="dk-flights"><span class="dk-flight">Flight home 6:00 PM<\/span><\/div>/);
   assert.ok(!r.dayDetailHtml(view({ flights: [] })).includes('dk-flights'));
+});
+
+test('a picked Premier Pass is checked and a conflicting pick shows the warning', () => {
+  const premier = [{ key: 'Magic Kingdom|d', date: 'd', price: '$189', available: true, included: true }];
+  const html = r.dayDetailHtml(view({ parks: [{ park: park({ premier, warning: 'Premier Pass already covers this park today. Single Pass would be paying twice.' }), chips: [] }] }));
+  assert.match(html, /data-act="premier"[^>]* checked/);
+  assert.match(html, /dk-premier is-on/);
+  assert.match(html, /class="dk-warn" role="status">Premier Pass already covers/);
+  assert.ok(!/dk-warn/.test(r.dayDetailHtml(view({ parks: [{ park: park({ premier }), chips: [] }] }))));
 });

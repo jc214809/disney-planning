@@ -44,7 +44,7 @@ const snap = page => page.evaluate((cells) => {
   const text = id => document.getElementById(id).textContent;
   return {
     app: JSON.parse(JSON.stringify(getAppState())), amount: document.querySelector('.pb-amount')?.textContent, math: document.querySelector('.pb-math')?.textContent,
-    summary: document.querySelector('.phone-summary .ps-total').textContent, costBar: text('cs-total-val'), llCells: [text('cs-llsp-val'), text('cs-llmp-val')],
+    summary: document.querySelector('.phone-summary .ps-total').textContent, costBar: text('cs-total-val'), llCells: [text('cs-llsp-val'), text('cs-llmp-val'), text('cs-llpp-val')],
     cell: Object.fromEntries(Object.entries(cells).map(([k, id]) => [k, document.getElementById(id)?.textContent])),
     focus: document.activeElement?.className || document.activeElement?.tagName,
   };
@@ -63,14 +63,14 @@ async function overviewCheck(page) {
     summaryShown: getComputedStyle(document.querySelector('.phone-summary')).display, summary: document.querySelector('.phone-summary .ps-total').textContent,
     costBar: document.getElementById('cs-total-val').textContent, per: document.querySelector('.ps-per-person').textContent,
     cells: ['cs-hotel-val', 'cs-tickets-val', 'cs-flights-val', 'cs-dining-val', 'cs-transport-val'].map(id => document.getElementById(id).textContent),
-    llCells: [document.getElementById('cs-llsp-val').textContent, document.getElementById('cs-llmp-val').textContent],
+    llCells: ['cs-llsp-val', 'cs-llmp-val', 'cs-llpp-val'].map(id => document.getElementById(id).textContent),
     pb: document.body.dataset.pb,
   }));
   const t = Object.fromEntries(r.tiles);
   report('budget overview tiles show the cost bar figures', [
     ['six tiles, no cruise', r.tiles.map(x => x[0]).join() === 'hotels,tickets,flights,ll,dining,transport'],
     ['hotels, tickets, flights, dining, transport match the cost bar', [t.hotels, t.tickets, t.flights, t.dining, t.transport].join() === r.cells.join()],
-    ['Lightning Lane tile = single + multi', num(t.ll) === num(r.llCells[0]) + num(r.llCells[1])],
+    ['Lightning Lane tile = single + multi + premier', num(t.ll) === num(r.llCells[0]) + num(r.llCells[1]) + num(r.llCells[2])],
     ['summary card shown with the cost bar total', all(r.summaryShown === 'block', r.summary === r.costBar, r.per.includes('/ person'))],
     ['bar has a segment per item with an amount and says the shares', all(r.segs === 6, /^Hotels \d+%/.test(r.bar))], ['overview mode', r.pb === 'overview'],
   ]);
@@ -79,7 +79,7 @@ async function overviewCheck(page) {
 async function editorCheck(page, key) {
   const s = await snap(page);
   const focus = await page.evaluate(() => document.activeElement.className);
-  const ll = num(s.llCells[0]) + num(s.llCells[1]);
+  const ll = num(s.llCells[0]) + num(s.llCells[1]) + num(s.llCells[2]);
   report(`${key} editor opens focused with the cost bar amount`, [
     ['heading has focus', focus === 'pb-title'], ['summary card agrees with the cost bar', s.summary === s.costBar],
     ['amount is the cost bar figure', key === 'll' ? num(s.amount) === ll : s.amount === s.cell[key]],
@@ -303,6 +303,25 @@ function cruiseReport(s) {
   ]);
 }
 
+// Premier on (the Plan toggle's change event), a Premier Pass picked at Magic Kingdom on Dec 23, then the Budget tab's Lightning Lane editor again.
+async function premierOnBudget(page) {
+  await page.evaluate(() => {
+    const box = document.getElementById('toggle-premier');
+    box.checked = true;
+    box.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await page.waitForFunction(() => !document.getElementById('status').textContent);
+  await page.click('.phone-tab[data-tab="plan"]');
+  await page.click('.ph-day[data-date="2026-12-23"] .ph-park[data-park="mk"] [data-act="premier"]');
+  await page.click('.phone-tab[data-tab="budget"]');
+  await page.click('.pb-tile[data-item="ll"]');
+  const on = await snap(page);
+  const items = await page.evaluate(() => [...document.querySelectorAll('.pb-li')].map(li => li.textContent));
+  await page.click('.pb-back');
+  const tile = await page.evaluate(() => document.querySelector('.pb-tile[data-item="ll"] b').textContent);
+  return { on, items, tile };
+}
+
 async function llEdit(page) {
   await openItem(page, 'll');
   const before = await page.evaluate(() => [...document.querySelectorAll('.pb-li')].map(li => li.textContent));
@@ -314,14 +333,19 @@ async function llEdit(page) {
   await page.click('.pb-tile[data-item="ll"]');
   const after = await snap(page);
   const days = await page.evaluate(() => [...document.querySelectorAll('.pb-dh')].map(h => h.textContent));
-  return { before, b, after, days };
+  const premier = await premierOnBudget(page);
+  return { before, b, after, days, premier };
 }
 
 function llReport(s) {
   report('the Lightning Lane editor lists the picks made on Plan and follows a change', [
     ['lists the Dec 22 picks', all(s.before.length === 2, /Multi Pass/.test(s.before.join()), /Seven Dwarfs/.test(s.before.join()))],
-    ['amount = single + multi in the cost bar', num(s.b.amount) === num(s.b.llCells[0]) + num(s.b.llCells[1])],
+    ['amount = single + multi in the cost bar (Premier off adds nothing)', num(s.b.amount) === num(s.b.llCells[0]) + num(s.b.llCells[1]) + num(s.b.llCells[2]) && num(s.b.llCells[2]) === 0],
     ['a Dec 23 Multi Pass added on Plan shows up and raises the total', all(s.days.some(d => d.startsWith('Wed, Dec 23')), num(s.after.amount) > num(s.b.amount), num(s.after.amount) === num(s.after.llCells[0]) + num(s.after.llCells[1]))],
+    ['Premier on and picked: listed as its own entry, the header and the overview tile = single + multi + premier (the cost bar figures)',
+      all(s.premier.items.some(t => /^Premier Pass · Magic Kingdom/.test(t)), num(s.premier.on.llCells[2]) > 0,
+        num(s.premier.on.amount) === num(s.premier.on.llCells[0]) + num(s.premier.on.llCells[1]) + num(s.premier.on.llCells[2]), num(s.premier.tile) === num(s.premier.on.amount),
+        /Premier Pass \$/.test(s.premier.on.math || ''))],
   ]);
 }
 

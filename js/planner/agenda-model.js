@@ -11,7 +11,7 @@ const AGENDA_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', '
 const AGENDA_WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 // budget-costs.js is a classic script in the browser (its functions are globals) and a module under Node.
-const agendaCosts = () => (typeof require === 'function' ? require('../budget/budget-costs.js') : { llspCost, llmpCost, splitLlKey });
+const agendaCosts = () => (typeof require === 'function' ? require('../budget/budget-costs.js') : { llspCost, llmpCost, llppCost, splitLlKey });
 
 // 'YYYY-MM-DD' -> { y, m (0-based), d, weekday (0 = Sunday) }, read in UTC so the time zone never shifts the day.
 function parseAgendaDate(date) {
@@ -82,9 +82,10 @@ function pickMapForDate(map, date) {
 
 // What one day's Lightning Lane picks cost, by the same rules as the budget.
 function dayLlTotal(date, data, ctx) {
-  const { llspCost: singles, llmpCost: multis } = agendaCosts();
+  const { llspCost: singles, llmpCost: multis, llppCost: premiers } = agendaCosts();
   const plannerData = { [date]: data[date] || {} };
-  return singles(pickMapForDate(ctx.riders, date), plannerData) + multis(pickMapForDate(ctx.included, date), plannerData, ctx.travelers);
+  const premier = ctx.showPremier && ctx.premierIncluded ? premiers(pickMapForDate(ctx.premierIncluded, date), plannerData, ctx.travelers) : 0;
+  return singles(pickMapForDate(ctx.riders, date), plannerData) + multis(pickMapForDate(ctx.included, date), plannerData, ctx.travelers) + premier;
 }
 
 // The notes shown under a park's hours: park-specific free events, extended hours and after-hours events.
@@ -101,10 +102,31 @@ function parkNotes(rec, events, ctx) {
 const llItem = (r, key, riders, park, date) => ({ name: r.name, key, park, date, price: r.price, available: r.available, riders: riders.get(key) ?? 0 });
 
 // The label on a park row summarising its picks: "Multi Pass", "Multi Pass + 2" (two single-pass riders), "2 Single", or ''.
-function pickChip(multi, singles) {
+// A Premier pick leads: "Premier Pass", "Premier Pass + Multi Pass".
+function pickChip(multi, singles, premier = []) {
   const riders = singles.reduce((sum, s) => sum + s.riders, 0);
-  if (multi?.included) return riders ? `Multi Pass + ${riders}` : 'Multi Pass';
-  return riders ? `${riders} Single` : '';
+  let chip = riders ? `${riders} Single` : '';
+  if (multi?.included) chip = riders ? `Multi Pass + ${riders}` : 'Multi Pass';
+  if (premier.some(p => p.included)) return chip ? `Premier Pass + ${chip}` : 'Premier Pass';
+  return chip;
+}
+
+/**
+ * The "paying twice" rule: a Premier Pass already covers the park's Lightning Lane, so picking it together with a Multi Pass or any
+ * Single Pass rider at the same park on the same day earns a warning. Returns the text, or '' when there is nothing to warn about.
+ */
+function premierWarning(premier, multi, singles) {
+  if (!premier.some(p => p.included)) return '';
+  const others = [multi?.included ? 'Multi Pass' : '', singles.some(s => s.riders > 0) ? 'Single Pass' : ''].filter(Boolean);
+  return others.length ? `Premier Pass already covers this park today. ${others.join(' and ')} would be paying twice.` : '';
+}
+
+// The park's Premier Pass as a one-item list (empty while Premier is off or the park has none), keyed like the Multi Pass.
+function premierItems(rec, name, date, ctx) {
+  const pp = rec.llpp[0];
+  if (!ctx.showPremier || !pp) return [];
+  const key = `${name}|${date}`;
+  return [{ key, park: name, date, price: pp.price, available: pp.available, included: ctx.premierIncluded?.get(key) ?? false }];
 }
 
 function buildPark(name, rec, date, events, ctx) {
@@ -114,12 +136,13 @@ function buildPark(name, rec, date, events, ctx) {
   const mp = rec.llmp[0];
   const mpKey = `${name}|${date}`;
   const multi = mp ? { key: mpKey, park: name, date, price: mp.price, available: mp.available, included: ctx.included.get(mpKey) ?? false } : null;
-  const premier = ctx.showPremier ? rec.llpp.map(r => ({ price: r.price, available: r.available })) : [];
+  const premier = premierItems(rec, name, date, ctx);
   return {
     name, slug: AGENDA_PARK_SLUGS[name], hours: `${ctx.fmtTime(open)} – ${ctx.fmtTime(rec.closeTime)}`,
     notes: parkNotes(rec, events, ctx), singles, multi, premier,
-    chip: pickChip(multi, singles), hasLl: singles.length > 0 || multi !== null || premier.length > 0,
-    picks: singles.some(s => s.riders > 0) || Boolean(multi?.included),
+    chip: pickChip(multi, singles, premier), hasLl: singles.length > 0 || multi !== null || premier.length > 0,
+    picks: Boolean(pickChip(multi, singles, premier)),
+    warning: premierWarning(premier, multi, singles),
   };
 }
 
@@ -158,7 +181,7 @@ function buildDay(date, index, data, ctx) {
 }
 
 /**
- * ctx: { eventsFor(date) -> event[], riders: Map, included: Map, travelers, tierOnDate(date) -> tier,
+ * ctx: { eventsFor(date) -> event[], riders: Map, included: Map, premierIncluded: Map (Premier picks), travelers, tierOnDate(date) -> tier,
  *        showPremier, parks: Set of park names to show, fmtTime(iso) -> text, arriveAt / departAt: datetime-local strings or '' (optional) }
  * Returns days in date order; each day is { date, number, flights[], heading, llTotal, parks[], featured, ticketed[], notes[] }.
  */
@@ -172,5 +195,5 @@ function buildAgenda(data, ctx) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { buildAgenda, countdownInfo, formatDayHeading, formatTripRange, daysBetween, datesInRange, pickChip, parseFlightTime, dayFlights, priceText };
+  module.exports = { buildAgenda, countdownInfo, formatDayHeading, formatTripRange, daysBetween, datesInRange, pickChip, premierWarning, parseFlightTime, dayFlights, priceText };
 }

@@ -263,13 +263,16 @@ function renderCostBar(costs) {
   renderTicketsCost(budget.annualPass, costs.tickets);
   setCostText('cs-llsp-val',      costs.llsp);
   setCostText('cs-llmp-val',      costs.llmp);
+  const premierWrap = document.getElementById('cs-llpp-wrap');
+  if (premierWrap) premierWrap.hidden = !showPremierPass;
+  if (document.getElementById('cs-llpp-val')) setCostText('cs-llpp-val', costs.llpp);
   setCostText('cs-total-val',     costs.total);
   setCostText('cs-perperson-val', costs.perPerson);
 }
 
 function recalcTotals() {
   const days  = getTripDays();
-  const costs = computeCosts(budget, days, { riders: llspRiders, included: llmpIncluded, plannerData: lastPlannerData });
+  const costs = computeCosts(budget, days, { riders: llspRiders, included: llmpIncluded, plannerData: lastPlannerData, premier: llppIncluded, showPremier: showPremierPass });
   renderCostBar(costs);
   renderTicketNote(budget.travelers, days);
   renderPhoneSummary(costs);

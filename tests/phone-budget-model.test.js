@@ -10,10 +10,10 @@ const baseBudget = (over = {}) => ({
   mears: { enabled: false, under3: 0, ages3to9: 0, ages10plus: 0, ways: 2 }, dining: [],
   cruise: { enabled: false, ship: '', sailDate: '', nights: 0, cabinCost: 0, portFees: 0, onboard: 0 }, ...over,
 });
-const parkDay = ({ llsp = [], llmp = [] } = {}) => ({ llsp, llmp });
+const parkDay = ({ llsp = [], llmp = [], llpp = [] } = {}) => ({ llsp, llmp, llpp });
 const data = {
   '2026-12-22': { 'Magic Kingdom': parkDay({ llsp: [{ name: 'TRON', priceAmount: 1800 }], llmp: [{ priceAmount: 2600 }] }) },
-  '2026-12-23': { EPCOT: parkDay({ llmp: [{ priceAmount: 2700 }] }) },
+  '2026-12-23': { EPCOT: parkDay({ llmp: [{ priceAmount: 2700 }], llpp: [{ priceAmount: 18900 }] }) },
   '2026-12-24': { EPCOT: parkDay() },
   '2026-12-25': { EPCOT: parkDay() },
 };
@@ -39,6 +39,26 @@ test('the bar skips empty items, weights by amount, and its label gives rounded 
 
 test('pick count counts Single Pass rides with riders and Multi Pass days', () => {
   assert.equal(m.pbPickCount(new Map([['a|d', 2], ['b|d', 0]]), new Map([['MK|d', true], ['EP|d', false]])), 2);
+});
+
+test('pick count includes Premier days', () => {
+  assert.equal(m.pbPickCount(new Map([['a|d', 2]]), new Map([['MK|d', true]]), new Map([['EP|d', true], ['AK|d', false]])), 3);
+});
+
+test('Lightning Lane header and groups include Premier picks', () => {
+  const b = baseBudget();
+  const costs = { llsp: 36, llmp: 106, llpp: 378, dining: 0, transport: 0, cruise: 0 };
+  const ll = m.pbHeader('ll', b, costs, 5);
+  assert.equal(ll.amount, 520);
+  assert.equal(ll.math, 'Picked on Plan · Multi Pass $106 · Single Pass $36 · Premier Pass $378');
+  const premier = new Map([['EPCOT|2026-12-23', true], ['Magic Kingdom|2026-12-22', false]]);
+  const g = m.pbLlGroups(data, { riders: new Map(), included: new Map(), premier, travelers: 2 });
+  assert.equal(g.days.length, 1);
+  assert.equal(g.days[0].items[0].title, 'Premier Pass · EPCOT');
+  assert.equal(g.days[0].items[0].detail, '2 riders × $189');
+  assert.equal(g.days[0].items[0].amount, 378);
+  assert.equal(g.days[0].total, 378);
+  assert.equal(m.pbLlGroups(data, { riders: new Map(), included: new Map(), travelers: 2 }).days.length, 0);
 });
 
 test('headers give the amount and the one-line math for each item', () => {

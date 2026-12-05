@@ -53,7 +53,7 @@ ids**, so the desktop `--dump` (`.fields.html` lists every id) stays identical.
 **Data in**: `renderPlanner(data)` (and its empty path) calls `renderPhoneAgenda(data)` right after setting `lastPlannerData`, so
 the grid and the agenda always come from the same `load()` result (the `loadSeq` stale guard applies to both). `load()` shows the
 loading skeleton until the render lands (step 4c). `recalcTotals()` calls `renderPhoneSummary(costs)`, so the summary total is the cost
-bar's total. A day's "LL $" uses `llspCost` / `llmpCost` from `budget-costs.js` on that day's slice of the pick maps.
+bar's total. A day's "LL $" uses `llspCost` / `llmpCost` (and `llppCost` while Premier is on) from `budget-costs.js` on that day's slice of the pick maps.
 
 **Picks out**: the stepper (Single Pass riders) and the Multi Pass box call `setLlspRiders(key, n)` / `setLlmpIncluded(key, date,
 on)` in `budget-events.js`, the same functions the desktop grid's `change` handlers now use (update the map, `recalcTotals`,
@@ -93,7 +93,7 @@ state on open and every field writes through the path the old control uses.
 - Travelers: `setTravelers(n)` in `budget-events.js` (also what the budget panel's input calls); the sheet also writes `#b-travelers`.
 - Park chips: `toggleParkFilter(park)` in `calendar.js` (also the desktop park buttons; mirrors the desktop button class, reloads).
 - Premier Pass / Cruise: `setPremierPass(on)` / `setCruiseEnabled(on)` in `calendar.js` (also the desktop checkboxes); the sheet
-  also sets those checkboxes. As on desktop, the park filter and Premier Pass toggles do not call `markDirty` (the cruise one does).
+  also sets those checkboxes. `setPremierPass` and `setCruiseEnabled` call `markDirty` (the park filter toggle does not).
 - Trip name: shown only when signed in with an open trip tab (hidden otherwise). Committing a changed name (blur / Enter) puts it in
   `#sheets-tab-name` and calls `renameCurrentTab()` (sheets-data.js: saves first, then renames); on failure the sheet shows the
   Sheets status text and restores the old name; Escape abandons an unsaved rename.
@@ -315,6 +315,32 @@ saved as `arriveAt` / `departAt`; no new saved fields) show on the Plan views.
   is on `document` (not the inputs) so it runs after `budget-events.js` has stored the value; no budget file was touched.
 - **Harness**: `flights` / `flights@phone` (`scripts/screenshot-flights.js`) set the inputs, check first/last day only, outside-trip nothing, 12 AM / 12 PM, and cleared.
 
+## Premier Pass picks (step 8)
+
+Premier Pass stays hidden behind the trip's Premier switch (`showPremierPass`, `setPremierPass`). While it is on, every park/day that has a
+Premier Pass price gets a **pick** (the first `llpp` price x guests, guests = `budget.travelers`) that counts in the Lightning Lane total.
+
+- **Saved field**: `llppIncluded`, entries `["<park>|<date>", boolean]` exactly like `llmpIncluded` (`llppIncluded` Map in `app-core.js`;
+  `getAppState` / `blankAppState` / `applyAppState` rows in `app-state.js`; the sign-out reset in `sheets-auth.js`). A v1 trip gets `[]`
+  from the v1 step in `MIGRATIONS` (`stateVersion` stays 2).
+- **Cost**: `llppCost` / `llppDayCost` in `budget-costs.js` (shared `pickedPassCost` with `llmpCost`). `computeCosts(budget, days, ll)` takes
+  `ll.premier` (the Map) and `ll.showPremier`, returns `llpp` and adds it to `total`. **Premier off keeps the picks saved but excludes them from
+  every cost and hides the pick rows** (no data is lost by toggling); turning it on again brings them back. No exclusion between parks (each park/day is its own pick).
+  Everything reads `computeCosts`: the cost bar gets an "LL Premier" item (`#cs-llpp`, in `#cs-llpp-wrap`, hidden while Premier is off, shown by `renderCostBar`),
+  the phone summary and desktop total are the cost bar's total, and the desktop budget column's Lightning Lane line is `llsp + llmp + llpp`. A day's "LL $" (`dayLlTotal`)
+  adds `llppCost` for the day's slice of `ctx.premierIncluded` while `ctx.showPremier`.
+- **Picks out**: `setLlppIncluded(key, date, on)` in `budget-events.js` next to `setLlmpIncluded` (update the map, `recalcTotals`, `markDirty`). The phone
+  agenda's park row (`data-act="premier"`, `phone.js` `onAgendaChange`), the desktop day detail's park column (`desk.js` `onDeskChange`) and the hidden
+  legacy grid (`.llpp-include-check` in `calendar.js`'s `premierCells`, the `#planner` change listener) all call it. `setPremierPass` now also calls `recalcTotals`.
+- **Model**: `buildPark` gives each park `premier` (a one-item list `{key, park, date, price, available, included}`, empty while Premier is off or the park has none), the
+  chip ("Premier Pass", "Premier Pass + Multi Pass + 2"), `picks` and `warning`. `premierWarning(premier, multi, singles)` (pure, `agenda-model.js`) is the "paying twice" rule:
+  a Premier pick plus a Multi Pass pick or any Single Pass rider at the **same park on the same day** gives "Premier Pass already covers this park today. Multi Pass
+  [and Single Pass] would be paying twice."; otherwise `''`. Phone shows it as `.ph-warn`, desktop as `.dk-warn` (role colours, `role="status"`).
+- **Phone Budget tab**: the Lightning Lane tile and editor header are `costs.llsp + llmp + llpp` (`pbHeader`, `deskBudgetLines`); the editor lists Premier days as their own
+  entries ("Premier Pass · Magic Kingdom", `pbLlPicks` via `llppCost`) while Premier is on (`pbPremierPicks()` in `phone-budget.js` is the Map, or an empty one when off), and `pbPickCount` counts them. Harness: `pb:overview`, `pb:edit-ll`.
+- **Price-by-day**: Premier is not in the dialog (its price chip is not a button); the Premier row shows its price and guest count only.
+- **Harness**: `premier` / `premier@phone` (`scripts/screenshot-premier.js`); the `full` and `pass` saved-trip fixtures carry `llppIncluded` for `state-roundtrip`.
+
 ## Saved-trip versions
 
 Trips are key/value rows in a Google Sheet tab. `getAppState()` / `blankAppState()` write `stateVersion: 2` (`STATE_VERSION` in
@@ -331,7 +357,7 @@ Planned v2 fields (each implemented by its own later PR) and the default a v1 tr
 | `skippedParkDays []` | `[]` |
 | `ticketChildPerDay` | `0` |
 | `otherTransport` | `0` if `mears.enabled`, else the old `transport` |
-| `llppIncluded []` | `[]` (Premier picks) |
+| `llppIncluded []` | `[]` (Premier picks; **implemented in step 8**: the v1 step adds it, `blankAppState` has it) |
 | `extras []` (`{id, kind: 'event' \| 'custom', name, date?, amount}`) | `[]` |
 
 ## Themes (moved from CLAUDE.md)

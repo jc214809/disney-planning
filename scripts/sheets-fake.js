@@ -35,7 +35,7 @@ const FULL_STATE = {
   cruise: { enabled: true, ship: 'Wish', sailDate: '2030-01-05', nights: 4, cabinCost: 2000, portFees: 100, onboard: 50 },
   dining: [{ id: 1, restaurantId: 'x', date: '2030-01-02', meal: 'Dinner', adults: 2, children: 0, costPerPerson: 50, childCostPerPerson: 0 }],
   showPremierPass: true,
-  llspRiders: [['Seven Dwarfs Mine Train|2030-01-02', 2]], llmpIncluded: [['Magic Kingdom|2030-01-02', true]],
+  llspRiders: [['Seven Dwarfs Mine Train|2030-01-02', 2]], llmpIncluded: [['Magic Kingdom|2030-01-02', true]], llppIncluded: [['EPCOT|2030-01-02', true]],
 };
 const LOAD_MISSING_KEYS_TABS = [
   { title: TRIP_FULL, rows: rowsFor(FULL_STATE) },

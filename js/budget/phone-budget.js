@@ -22,9 +22,12 @@ const pbActive = () => phoneMode() && document.body.dataset.phoneTab === 'budget
 const pbTripDates = () => [document.getElementById('start-date').value, document.getElementById('end-date').value];
 const pbHead = key => pbHeader(key, budget, pbLastCosts, getTripDays());
 
+// The Premier picks count (and list) only while the trip's Premier switch is on; they stay saved either way.
+const pbPremierPicks = () => (showPremierPass ? llppIncluded : new Map());
+
 // ── Screen views (model + budget state -> markup) ─────────────────────────────
 function pbOverviewScreen() {
-  const rows = pbOverviewRows(deskBudgetLines(pbLastCosts, budget, getTripDays()), pbPickCount(llspRiders, llmpIncluded));
+  const rows = pbOverviewRows(deskBudgetLines(pbLastCosts, budget, getTripDays()), pbPickCount(llspRiders, llmpIncluded, pbPremierPicks()));
   return pbOverviewHtml({ rows, bar: pbBarSegments(rows), barLabel: pbBarLabel(rows) });
 }
 
@@ -47,7 +50,7 @@ const pbFlightsScreen = () => pbFlightsHtml({
 });
 
 const pbLlScreen = () => pbLlHtml({
-  head: pbHead('ll'), groups: pbLlGroups(lastPlannerData, { riders: llspRiders, included: llmpIncluded, travelers: budget.travelers }),
+  head: pbHead('ll'), groups: pbLlGroups(lastPlannerData, { riders: llspRiders, included: llmpIncluded, premier: pbPremierPicks(), travelers: budget.travelers }),
 });
 
 const pbDiningScreen = () => pbDiningHtml({ head: pbHead('dining'), groups: pbDiningDays(pbDatesBetween(...pbTripDates()), budget.dining, diningData, budget.travelers) });

@@ -8,7 +8,7 @@
 // budget-costs.js is a classic script in the browser (its functions are globals) and a module under Node.
 const pbCosts = () => (typeof require === 'function'
   ? require('./budget-costs.js')
-  : { llspCost, llmpCost, splitLlKey, nightsBetween, overlappingHotelIds, hotelEffectiveRate, diningMealPrice, diningSubtotal });
+  : { llspCost, llmpCost, llppCost, splitLlKey, nightsBetween, overlappingHotelIds, hotelEffectiveRate, diningMealPrice, diningSubtotal });
 
 const pbMoney = n => `$${Math.round(n || 0).toLocaleString('en-US')}`;
 const pbPlural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -59,8 +59,9 @@ function pbRuns(dates) {
 const pbRunText = ([a, b]) => (a === b ? pbShortDay(a) : `${pbShortDay(a)} – ${pbShortDay(b)}`);
 
 // ── Overview ──────────────────────────────────────────────────────────────────
-// How many Lightning Lane picks the trip holds: Single Pass rides with riders plus Multi Pass days.
-const pbPickCount = (riders, included) => [...riders.values()].filter(n => n > 0).length + [...included.values()].filter(Boolean).length;
+// How many Lightning Lane picks the trip holds: Single Pass rides with riders, Multi Pass days and (while Premier is on: pass an empty Map when off) Premier days.
+const pbPickCount = (riders, included, premier = new Map()) => [...riders.values()].filter(n => n > 0).length
+  + [...included.values()].filter(Boolean).length + [...premier.values()].filter(Boolean).length;
 
 /**
  * The overview tiles from the shared budget lines (deskBudgetLines in desk-model.js: key, name, sub, amount); the Lightning Lane
@@ -125,7 +126,7 @@ function pbHeader(key, budget, costs, days) {
     hotels: () => ['Hotels', costs.hotels, pbHotelsMath(budget.hotels)],
     tickets: () => ['Tickets', costs.tickets, pbTicketsMath(budget, days)],
     flights: () => ['Flights', costs.flights, pbFlightsMath(budget)],
-    ll: () => ['Lightning Lane', costs.llsp + costs.llmp, `Picked on Plan · Multi Pass ${pbMoney(costs.llmp)} · Single Pass ${pbMoney(costs.llsp)}`],
+    ll: () => ['Lightning Lane', costs.llsp + costs.llmp + (costs.llpp || 0), pbLlMath(costs)],
     dining: () => ['Dining', costs.dining, pbDiningMath(budget.dining)],
     transport: () => ['Getting around', costs.transport, pbTransportMath(budget)],
     cruise: () => ['Cruise', costs.cruise, pbCruiseMath(budget.cruise)],
@@ -154,15 +155,25 @@ function pbNightCoverage(start, end, hotels) {
 }
 
 // ── Lightning Lane ────────────────────────────────────────────────────────────
+// costs.llpp is 0 while Premier is off, and then the Premier part is left out.
+const pbLlMath = costs => `Picked on Plan · Multi Pass ${pbMoney(costs.llmp)} · Single Pass ${pbMoney(costs.llsp)}${costs.llpp ? ` · Premier Pass ${pbMoney(costs.llpp)}` : ''}`;
+
+// One list entry per picked park day of a per-park pass ("Multi Pass" / "Premier Pass"), priced by `cost` on that one pick.
+function pbParkPassItems(label, picks, date, travelers, cost) {
+  const { splitLlKey } = pbCosts();
+  return [...picks].filter(([key, on]) => on && splitLlKey(key).date === date).map(([key]) => {
+    const amount = cost(new Map([[key, true]]));
+    return { title: `${label} · ${splitLlKey(key).name}`, detail: `${pbPlural(travelers, 'rider')} × ${pbMoney(amount / travelers)}`, amount };
+  });
+}
+
 function pbLlPicks(date, data, ll) {
-  const { llspCost, llmpCost, splitLlKey } = pbCosts();
+  const { llspCost, llmpCost, llppCost, splitLlKey } = pbCosts();
   const one = { [date]: data[date] };
-  const items = [];
-  for (const [key, included] of ll.included) {
-    if (!included || splitLlKey(key).date !== date) continue;
-    const amount = llmpCost(new Map([[key, true]]), one, ll.travelers);
-    items.push({ title: `Multi Pass · ${splitLlKey(key).name}`, detail: `${pbPlural(ll.travelers, 'rider')} × ${pbMoney(amount / ll.travelers)}`, amount });
-  }
+  const items = [
+    ...pbParkPassItems('Multi Pass', ll.included, date, ll.travelers, picked => llmpCost(picked, one, ll.travelers)),
+    ...pbParkPassItems('Premier Pass', ll.premier ?? [], date, ll.travelers, picked => llppCost(picked, one, ll.travelers)),
+  ];
   for (const [key, riders] of ll.riders) {
     if (!(riders > 0) || splitLlKey(key).date !== date) continue;
     const amount = llspCost(new Map([[key, riders]]), one);
@@ -173,7 +184,7 @@ function pbLlPicks(date, data, ll) {
 
 /**
  * The trip's Lightning Lane picks by day, priced by the budget's own functions. `data` is the loaded planner data (null: not loaded),
- * `ll` is { riders, included, travelers }. Returns { loaded, days: [{ date, heading, total, items }], idle } where `idle` says which
+ * `ll` is { riders, included, premier (a Map, empty while Premier is off), travelers }. Returns { loaded, days: [{ date, heading, total, items }], idle } where `idle` says which
  * days have no picks ("Thu 24 – Sat 26").
  */
 function pbLlGroups(data, ll) {

@@ -157,10 +157,10 @@ function onDeskClick(e) {
 }
 
 function onDeskChange(e) {
-  const box = e.target.closest('[data-act="multi"]');
+  const box = e.target.closest('[data-act="multi"], [data-act="premier"]');
   if (!box) return;
   const was = focusSignature(box);
-  setLlmpIncluded(box.dataset.key, box.dataset.date, box.checked);
+  (box.dataset.act === 'premier' ? setLlppIncluded : setLlmpIncluded)(box.dataset.key, box.dataset.date, box.checked);
   rerenderDeskKeepingFocus(was, true);
 }
 

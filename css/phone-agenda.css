@@ -97,6 +97,7 @@
   .ph-lr.is-sold-out .ph-lr-name { color: var(--c-muted); }
   .ph-lr input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--c-primary); }
   .ph-sub { font-size: 13px; color: var(--c-muted); }
+  .ph-warn { margin: 4px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--c-accent-soft); color: var(--c-accent); font-size: 12px; font-weight: 600; }
 
   .ph-price {
     display: flex;

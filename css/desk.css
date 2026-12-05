@@ -256,8 +256,12 @@
   .dk-multi .dk-price { margin-left: auto; margin-right: -6px; font-size: 13px; white-space: nowrap; }
   .dk-multi span { white-space: nowrap; }
   .dk-multi input { width: 18px; height: 18px; margin: 0; accent-color: var(--c-primary); }
-  .dk-premier { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--c-muted); font-weight: 600; }
-  .dk-premier b { color: var(--c-ink); }
+  .dk-premier { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin-top: auto; padding: 10px; border-radius: 10px; background: var(--c-raised); font-size: 13px; font-weight: 700; }
+  .dk-premier.is-on { background: var(--c-sel); }
+  .dk-premier input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--c-primary); }
+  .dk-premier span { white-space: nowrap; }
+  .dk-premier b { color: var(--c-ink); white-space: nowrap; margin-left: auto; }
+  .dk-warn { margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--c-accent-soft); color: var(--c-accent); font-size: 12px; font-weight: 600; }
 
   /* ── Budget column ── */
   .dk-budget {

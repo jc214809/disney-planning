@@ -30,7 +30,7 @@ const STATE_VERSION = 2;
 
 // One step per version: MIGRATIONS[n] upgrades a vN state to v(N+1). A later PR adds a field + default here.
 const MIGRATIONS = {
-  1: state => ({ ...state }),
+  1: state => ({ ...state, llppIncluded: state.llppIncluded ?? [] }),
 };
 
 // Upgrade a loaded state to STATE_VERSION. Pure; never mutates its input; a current-version state comes back equal.
