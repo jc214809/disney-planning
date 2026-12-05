@@ -43,14 +43,20 @@ function multiHtml(multi, travelers, lastSeen) {
     + `${priceButtonHtml(multi, `Multi Pass ${multi.price || 'no price'} per guest${mark ? ', last seen' : ''}. Compare prices by day`, price, mark ? '<small>last seen</small>' : '')}</div>`;
 }
 
-function premierHtml(p) {
-  return `<div class="ph-lr"><span class="ph-lr-name">Premier Pass${p.available ? '' : '<small>Sold out</small>'}</span><span class="ph-sub">${escHtml(p.price || '—')}</span></div>`;
+// The Premier Pass row (only while the trip's Premier switch is on): a pick like the Multi Pass, price x guests.
+function premierHtml(p, travelers) {
+  return `<div class="ph-lr${p.available ? '' : ' is-sold-out'}"><label class="ph-lr-pick">`
+    + `<input type="checkbox" data-act="premier" data-key="${escHtml(p.key)}" data-date="${escHtml(p.date)}"${p.included ? ' checked' : ''}>`
+    + `<span class="ph-lr-name">Premier Pass${p.available ? '' : '<small>Sold out</small>'}</span></label>`
+    + `<span class="ph-sub">${escHtml(p.price ? `${p.price} × ${travelers}` : '—')}</span></div>`;
 }
+
+const warnHtml = text => (text ? `<p class="ph-warn" role="status">${escHtml(text)}</p>` : '');
 
 function parkBodyHtml(park, ctx) {
   const rows = park.singles.map(s => singleHtml(s, ctx.travelers, ctx.lastSeen)).join('')
     + (park.multi ? multiHtml(park.multi, ctx.travelers, ctx.lastSeen) : '')
-    + park.premier.map(premierHtml).join('');
+    + park.premier.map(pp => premierHtml(pp, ctx.travelers)).join('') + warnHtml(park.warning);
   return `<div class="ph-ll"${ctx.isOpen(park) ? '' : ' hidden'}>${rows}</div>`;
 }
 

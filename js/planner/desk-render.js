@@ -67,14 +67,20 @@ function dkMultiHtml(multi, travelers) {
     + `${dkPriceButton(multi, `Multi Pass ${multi.price || 'no price'} per guest. Compare prices by day`, price)}</div>`;
 }
 
-const dkPremierRow = p => `<div class="dk-premier"><span>Premier Pass${p.available ? '' : ' <small>Sold out</small>'}</span><b>${dkEsc(p.price || '—')}</b></div>`;
+// The Premier Pass row (only while the trip's Premier switch is on): a pick like the Multi Pass, price x guests.
+function dkPremierRow(p, travelers) {
+  return `<div class="dk-premier${p.included ? ' is-on' : ''}${p.available ? '' : ' is-sold-out'}"><label class="dk-multi-pick">`
+    + `<input type="checkbox" data-act="premier" data-key="${dkEsc(p.key)}" data-date="${dkEsc(p.date)}"${p.included ? ' checked' : ''}>`
+    + `<span>Premier Pass${p.available ? '' : ' <small>Sold out</small>'}</span></label><b>${dkEsc(p.price ? `${p.price} × ${travelers}` : '—')}</b></div>`;
+}
 
 function dkParkPanelHtml(park, chips, travelers, hints = {}) {
-  const body = park.singles.map(s => dkSingleHtml(s, travelers, hints[s.name])).join('') + park.premier.map(dkPremierRow).join('');
+  const body = park.singles.map(s => dkSingleHtml(s, travelers, hints[s.name])).join('');
+  const premier = park.premier.map(pp => dkPremierRow(pp, travelers)).join('') + (park.warning ? `<p class="dk-warn" role="status">${dkEsc(park.warning)}</p>` : '');
   return `<section class="dk-park${park.picks ? ' has-picks' : ''}" data-park="${park.slug}" aria-label="${dkEsc(park.name)}">`
     + `<h3 class="dk-park-name"><span class="dk-dot" aria-hidden="true"></span>${dkEsc(park.name)}</h3><span class="dk-hours">${dkEsc(park.hours)}</span>`
     + `${chips.map(dkChipHtml).join('')}<hr>${body || '<p class="dk-none">No Lightning Lane prices yet.</p>'}`
-    + `${park.multi ? dkMultiHtml(park.multi, travelers) : ''}</section>`;
+    + `${premier}${park.multi ? dkMultiHtml(park.multi, travelers) : ''}</section>`;
 }
 
 /**

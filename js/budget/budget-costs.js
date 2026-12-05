@@ -122,20 +122,36 @@ function llmpDayCost(dayData, parkName, travelers) {
   return mp && mp.priceAmount ? (mp.priceAmount / 100) * travelers : 0;
 }
 
-function llmpCost(llmpIncluded, plannerData, travelers) {
+// A pass picked per park per day ("<park>|<date>" -> true): the sum of `dayCost(dayData, park, travelers)` over the picked entries.
+function pickedPassCost(included, plannerData, travelers, dayCost) {
   let total = 0;
   if (!plannerData) return total;
-  for (const [key, included] of llmpIncluded.entries()) {
-    if (!included) continue;
+  for (const [key, on] of included.entries()) {
+    if (!on) continue;
     const { name, date } = splitLlKey(key);
     const dayData = plannerData[date];
-    if (dayData) total += llmpDayCost(dayData, name, travelers);
+    if (dayData) total += dayCost(dayData, name, travelers);
   }
   return total;
 }
 
+function llmpCost(llmpIncluded, plannerData, travelers) {
+  return pickedPassCost(llmpIncluded, plannerData, travelers, llmpDayCost);
+}
+
+// Premier Pass: the park's first Premier price x guests, for every park/day picked.
+function llppDayCost(dayData, parkName, travelers) {
+  const pass = dayData[parkName]?.llpp?.[0];
+  return pass && pass.priceAmount ? (pass.priceAmount / 100) * travelers : 0;
+}
+
+function llppCost(llppIncluded, plannerData, travelers) {
+  return pickedPassCost(llppIncluded, plannerData, travelers, llppDayCost);
+}
+
 // ── All cost lines ────────────────────────────────────────────────────────────
-// `ll` is { riders, included, plannerData }: the LL selection maps and the last loaded planner data.
+// `ll` is { riders, included, plannerData, premier, showPremier }: the LL selection maps and the last loaded planner data. Premier picks
+// (a Map like `included`) count only while `showPremier` is true: switching Premier off hides them and keeps them saved.
 function computeCosts(budget, days, ll) {
   const hotels    = hotelsCost(budget.hotels);
   const flights   = flightsCost(budget);
@@ -143,16 +159,17 @@ function computeCosts(budget, days, ll) {
   const tickets   = ticketsCost(budget, days);
   const llsp      = llspCost(ll.riders, ll.plannerData);
   const llmp      = llmpCost(ll.included, ll.plannerData, budget.travelers);
+  const llpp      = ll.showPremier && ll.premier ? llppCost(ll.premier, ll.plannerData, budget.travelers) : 0;
   const cruise    = cruiseCost(budget.cruise);
   const dining    = diningCost(budget.dining);
-  const total     = hotels + flights + transport + tickets + llsp + llmp + cruise + dining;
+  const total     = hotels + flights + transport + tickets + llsp + llmp + llpp + cruise + dining;
   const perPerson = budget.travelers > 0 ? total / budget.travelers : 0;
-  return { hotels, flights, transport, tickets, llsp, llmp, cruise, dining, total, perPerson };
+  return { hotels, flights, transport, tickets, llsp, llmp, llpp, cruise, dining, total, perPerson };
 }
 
 if (typeof module !== 'undefined') {
   module.exports = {
     nightsBetween, overlappingHotelIds, hotelEffectiveRate, hotelsCost, diningMealPrice, diningSubtotal, diningCost,
-    flightsCost, ticketsCost, cruiseCost, splitLlKey, llspCost, llmpCost, computeCosts,
+    flightsCost, ticketsCost, cruiseCost, splitLlKey, llspCost, llmpCost, llppCost, llppDayCost, computeCosts,
   };
 }

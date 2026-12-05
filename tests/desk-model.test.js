@@ -117,6 +117,16 @@ test('budget lines carry the cost bar\'s numbers and a target in the budget pane
   assert.equal(lines.find(l => l.key === 'hotels').sub, 'Yacht Club Resort');
 });
 
+test('the Lightning Lane line includes Premier picks, so the lines still add up to the total', () => {
+  const b = BUDGET();
+  const data = { '2026-12-22': { EPCOT: { llpp: [{ priceAmount: 18900 }], llmp: [], llsp: [] } } };
+  const costs = computeCosts(b, 5, { riders: new Map(), included: new Map(), plannerData: data, premier: new Map([['EPCOT|2026-12-22', true]]), showPremier: true });
+  const lines = m.deskBudgetLines(costs, b, 5);
+  assert.equal(costs.llpp, 189 * b.travelers);
+  assert.equal(lines.find(l => l.key === 'll').amount, costs.llsp + costs.llmp + costs.llpp);
+  assert.equal(lines.reduce((sum, l) => sum + l.amount, 0), costs.total);
+});
+
 test('the cruise line appears only when the cruise is on; empty lines say so', () => {
   const b = { ...BUDGET(), hotels: [], flights: 0, dining: [], mears: { enabled: false }, ticketPerPersonPerDay: 0 };
   const costs = computeCosts(b, 0, { riders: new Map(), included: new Map(), plannerData: {} });

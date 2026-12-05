@@ -129,3 +129,14 @@ test('flight lines render under the day heading, escaped, and a day without any 
   assert.match(html, /<\/h2><div class="ph-flight">Lands 10:05 AM<\/div><div class="ph-flight">Flight &lt;home&gt;<\/div>/);
   assert.ok(!agendaHtml([day({ flights: [] })], ctx()).includes('ph-flight'));
 });
+
+test('Premier Pass row is a checkbox with price x travelers, and a warning shows under the picks', () => {
+  const premier = [{ key: 'Magic Kingdom|2026-12-22', date: '2026-12-22', price: '$189', available: true, included: true }];
+  const html = agendaHtml([day({ parks: [park({ premier, warning: 'Premier Pass already covers this park today. Multi Pass would be paying twice.' })] })], ctx());
+  assert.match(html, /data-act="premier" data-key="Magic Kingdom\|2026-12-22" data-date="2026-12-22" checked/);
+  assert.match(html, /\$189 × /);
+  assert.match(html, /class="ph-warn" role="status">Premier Pass already covers/);
+  const plain = agendaHtml([day({ parks: [park({ premier: [{ ...premier[0], included: false }] })] })], ctx());
+  assert.ok(!/ph-warn/.test(plain));
+  assert.ok(!/data-act="premier"[^>]*checked/.test(plain));
+});

@@ -155,6 +155,7 @@ function signOut() {
       showPremierPass: false,
       llspRiders: [],
       llmpIncluded: [],
+      llppIncluded: [],
     });
   }
   document.getElementById('start-date').value = '';

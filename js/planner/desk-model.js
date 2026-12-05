@@ -122,7 +122,7 @@ function deskBudgetLines(costs, budget, days) {
     { key: 'hotels', name: 'Hotels', sub: deskHotelSub(budget.hotels), amount: costs.hotels, target: 'b-hotel' },
     { key: 'tickets', name: 'Tickets', sub: deskTicketsSub(budget, days), amount: costs.tickets, target: 'b-tickets' },
     { key: 'flights', name: 'Flights', sub: deskFlightsSub(budget), amount: costs.flights, target: 'b-flights' },
-    { key: 'll', name: 'Lightning Lane', sub: 'Picked by day', amount: costs.llsp + costs.llmp, target: '' },
+    { key: 'll', name: 'Lightning Lane', sub: 'Picked by day', amount: costs.llsp + costs.llmp + (costs.llpp || 0), target: '' },
     { key: 'dining', name: 'Dining', sub: budget.dining.length ? deskPlural(budget.dining.length, 'reservation') : 'None added', amount: costs.dining, target: 'bs-dining' },
     { key: 'transport', name: 'Getting around', sub: deskTransportSub(budget), amount: costs.transport, target: 'b-transport' },
   ];

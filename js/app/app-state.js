@@ -21,6 +21,7 @@ function getAppState() {
     showPremierPass:       showPremierPass,
     llspRiders:            [...llspRiders.entries()],
     llmpIncluded:          [...llmpIncluded.entries()],
+    llppIncluded:          [...llppIncluded.entries()],
   };
 }
 
@@ -42,7 +43,7 @@ function blankAppState() {
     cruise: { enabled: false, ship: '', sailDate: '', nights: 0, cabinCost: 0, portFees: 0, onboard: 0 },
     dining: [],
     showPremierPass: false,
-    llspRiders: [], llmpIncluded: [],
+    llspRiders: [], llmpIncluded: [], llppIncluded: [],
   };
 }
 
@@ -188,6 +189,7 @@ const APP_STATE_SECTIONS = [
   ['dining',                isArray,  applyDining],
   ['llspRiders',            isArray,  entries => replaceMapEntries(llspRiders, entries)],
   ['llmpIncluded',          isArray,  entries => replaceMapEntries(llmpIncluded, entries)],
+  ['llppIncluded',          isArray,  entries => replaceMapEntries(llppIncluded, entries)],
 ];
 
 function applyAppState(state) {

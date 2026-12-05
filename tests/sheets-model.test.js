@@ -61,12 +61,17 @@ test('sheetsErrorMessage prefers the gapi error message, then Error.message', ()
 });
 
 test('migrateState upgrades v1 trips (no stateVersion) to v2 and keeps their fields', () => {
-  assert.deepEqual(m.migrateState({}), { stateVersion: 2 });
-  assert.deepEqual(m.migrateState({ travelers: 3 }), { travelers: 3, stateVersion: 2 });
+  assert.deepEqual(m.migrateState({}), { stateVersion: 2, llppIncluded: [] });
+  assert.deepEqual(m.migrateState({ travelers: 3 }), { travelers: 3, stateVersion: 2, llppIncluded: [] });
   const withMears = { travelers: 4, transport: 0, mears: { enabled: true, under3: 0, ages3to9: 1, ages10plus: 3, ways: 2 } };
-  assert.deepEqual(m.migrateState(withMears), { ...withMears, stateVersion: 2 });
+  assert.deepEqual(m.migrateState(withMears), { ...withMears, stateVersion: 2, llppIncluded: [] });
   const mearsOff = { travelers: 2, transport: 80, mears: { enabled: false, under3: 0, ages3to9: 0, ages10plus: 0, ways: 2 } };
-  assert.deepEqual(m.migrateState(mearsOff), { ...mearsOff, stateVersion: 2 });
+  assert.deepEqual(m.migrateState(mearsOff), { ...mearsOff, stateVersion: 2, llppIncluded: [] });
+});
+
+test('a v1 trip gets empty Premier picks; picks already saved are kept', () => {
+  assert.deepEqual(m.migrateState({ travelers: 2 }).llppIncluded, []);
+  assert.deepEqual(m.migrateState({ llppIncluded: [['EPCOT|2026-12-22', true]] }).llppIncluded, [['EPCOT|2026-12-22', true]]);
 });
 
 test('migrateState does not mutate its input and is idempotent on v2', () => {

@@ -249,6 +249,13 @@ function setLlmpIncluded(key, date, included) {
   if (typeof markDirty === 'function') markDirty();
 }
 
+// Premier Pass picks (phone agenda, desktop day detail, legacy grid). No exclusion between parks; the cost is only counted while Premier is on.
+function setLlppIncluded(key, date, included) {
+  llppIncluded.set(key, included);
+  recalcTotals();
+  if (typeof markDirty === 'function') markDirty();
+}
+
 function setLlspRiders(key, riders) {
   llspRiders.set(key, riders);
   recalcTotals();
@@ -264,6 +271,7 @@ document.getElementById('planner').addEventListener('change', e => {
     setLlspRiders(e.target.dataset.key, parseInt(e.target.value));
   }
   if (e.target.classList.contains('llmp-include-check')) onLlmpIncludeChange(e.target);
+  if (e.target.classList.contains('llpp-include-check')) setLlppIncluded(e.target.dataset.key, e.target.dataset.date, e.target.checked);
 });
 
 // Opens nothing itself: the caller opens the budget panel first. Section targets (bs-dining) scroll to the section; input targets

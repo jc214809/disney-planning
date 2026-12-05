@@ -8,7 +8,7 @@ const PHONE_TRIP = {
   mears: { enabled: false, under3: 0, ages3to9: 0, ages10plus: 0, ways: 2 },
   cruise: { enabled: false, ship: '', sailDate: '', nights: 0, cabinCost: 0, portFees: 0, onboard: 0 },
   dining: [], showPremierPass: false,
-  llspRiders: [['Seven Dwarfs Mine Train|2026-12-22', 2]], llmpIncluded: [['Magic Kingdom|2026-12-22', true]],
+  llspRiders: [['Seven Dwarfs Mine Train|2026-12-22', 2]], llmpIncluded: [['Magic Kingdom|2026-12-22', true]], llppIncluded: [],
 };
 
 // Phone assertions: [label, condition] pairs; prints each failure and sets the exit code.

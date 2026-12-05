@@ -64,6 +64,7 @@ const { DUMP_VARIANTS, parseName, fileBase, applyTheme } = require('./screenshot
 const { phoneStates, PHONE_STATES } = require('./screenshot-phone');
 const { deskStates } = require('./screenshot-desktop');
 const { flightStates } = require('./screenshot-flights');
+const { premierStates } = require('./screenshot-premier');
 
 const PORT = 8765;
 // Assertion state whose dump records only its console result: stale-load stubs the schedule API with its own delays, and its
@@ -142,6 +143,7 @@ const TRIP_FIXTURES = {
     showPremierPass: true,
     llspRiders: [['Seven Dwarfs Mine Train|2026-09-05', 2], ['TRON Lightcycle / Run|2026-09-06', 0], ['Seven Dwarfs Mine Train|2026-09-07', 4]],
     llmpIncluded: [['Magic Kingdom|2026-09-05', true], ['Magic Kingdom|2026-09-06', false], ['EPCOT|2026-09-06', true]],
+    llppIncluded: [['Magic Kingdom|2026-09-05', true], ['EPCOT|2026-09-06', false]],
   },
   pass: {
     stateVersion: 2,
@@ -158,6 +160,7 @@ const TRIP_FIXTURES = {
     dining: [{ id: 9, restaurantId: 'x-unknown', date: '2026-09-07T12:00', meal: 'Lunch', partySize: 3, costPerPerson: 30, childCostPerPerson: 0 }],
     showPremierPass: false,
     llspRiders: [['TRON Lightcycle / Run|2026-09-07', 1]], llmpIncluded: [['Magic Kingdom|2026-09-07', true]],
+    llppIncluded: [['Animal Kingdom|2026-09-07', true]], // picked, then Premier switched off: kept saved
   },
 };
 
@@ -345,6 +348,7 @@ const STATES = {
   },
   ...SHEETS_STATES,
   ...phoneStates({ applyTripFixture }), // scripts/screenshot-phone.js: run with @phone
+  ...premierStates({ applyTripFixture }), // scripts/screenshot-premier.js: Premier Pass picks (premier, premier@phone)
   ...flightStates({ applyTripFixture }), // scripts/screenshot-flights.js: flight times on Plan (flights, flights@phone)
   ...deskStates({ applyTripFixture }), // scripts/screenshot-desktop.js: desktop Layout 2 (week strip, day detail, budget column, settings panel)
 };

@@ -62,6 +62,7 @@ let nextDiningId = 1;
 // LL rider/include state
 const llspRiders   = new Map(); // "rideName|date" -> rider count
 const llmpIncluded = new Map(); // "parkName|date" -> boolean
+const llppIncluded = new Map(); // "parkName|date" -> boolean (Premier Pass picks)
 
 // Last loaded planner data
 let lastPlannerData = null;
