@@ -344,13 +344,12 @@
   <span class="dk-bar-right">
     <button type="button" class="dk-hb" data-act="open-settings" aria-haspopup="dialog" data-bar="dates">Pick dates</button>
     <button type="button" class="dk-hb" data-act="open-settings" aria-haspopup="dialog" data-bar="guests">1 guest</button>
-    <button type="button" class="dk-hb" data-act="open-settings" aria-haspopup="dialog" data-bar="premier">Premier Pass: off</button>
-    <button type="button" class="dk-hb" data-act="open-settings" aria-haspopup="dialog" data-bar="cruise">Cruise: off</button>
     <!-- Saved / unsaved pill (signed in only): filled by js/sheets/trips-ui.js -->
     <span class="dk-slot" data-slot="save-state"></span>
     <span class="dk-acct">
       <button type="button" class="dk-signin" data-tr="sign-in" hidden>Sign in</button>
-      <button type="button" class="dk-av" data-tr="account-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Account"><span data-field="initials">?</span></button>
+      <!-- Signed in: the Google photo (initials under it) and the first name; signed out: only a menu icon (Theme and Trip settings stay reachable) -->
+      <button type="button" class="dk-av is-out" data-tr="account-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Menu"><span class="dk-av-pic"></span><span class="dk-who" data-field="first-name"></span><svg class="dk-av-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button>
       <div class="dk-menu dk-account" role="menu" aria-label="Account" hidden>
         <p class="dk-menu-h" data-field="email">Not signed in</p>
         <details class="dk-theme">
@@ -547,10 +546,10 @@
         <button type="button" class="pst-go" data-act="guests" aria-label="Edit who's going"><span data-field="guests" aria-live="polite">1 guest</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
       <div class="pst-row pst-row-col"><b>Parks to show</b>
         <div class="pst-chips">
-          <button type="button" class="pk" data-park="Magic Kingdom" aria-pressed="true">Magic Kingdom</button>
-          <button type="button" class="pk" data-park="EPCOT" aria-pressed="true">EPCOT</button>
-          <button type="button" class="pk" data-park="Hollywood Studios" aria-pressed="true">Hollywood Studios</button>
-          <button type="button" class="pk" data-park="Animal Kingdom" aria-pressed="true">Animal Kingdom</button>
+          <button type="button" class="pk" data-park="Magic Kingdom" aria-pressed="true" aria-label="Magic Kingdom" title="Magic Kingdom"><img src="icons/magic-kingdom.svg" alt="" width="18" height="18"><span>MK</span></button>
+          <button type="button" class="pk" data-park="EPCOT" aria-pressed="true" aria-label="EPCOT" title="EPCOT"><img src="icons/epcot.svg" alt="" width="18" height="18"><span>EPCOT</span></button>
+          <button type="button" class="pk" data-park="Hollywood Studios" aria-pressed="true" aria-label="Hollywood Studios" title="Hollywood Studios"><img src="icons/hollywood-studios.svg" alt="" width="18" height="18"><span>HS</span></button>
+          <button type="button" class="pk" data-park="Animal Kingdom" aria-pressed="true" aria-label="Animal Kingdom" title="Animal Kingdom"><img src="icons/animal-kingdom.svg" alt="" width="18" height="18"><span>AK</span></button>
         </div>
       </div>
       <label class="pst-row"><span class="pst-row-text"><b>Premier Pass</b><small>Adds a Premier Pass you can pick on each park day</small></span><input type="checkbox" role="switch" data-field="premier"></label>
@@ -583,11 +582,13 @@
   <div class="dst-rows">
     <div class="dst-row"><span class="dst-row-text"><b>Who's going</b><small>Ages set once; used for flights, tickets, Lightning Lane</small></span>
       <button type="button" class="dst-go" data-act="guests" aria-label="Edit who's going"><span data-field="guests" aria-live="polite">1 guest</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
-    <div class="dst-row dst-row-wrap"><b>Parks to show</b>
-      <button type="button" class="pk" data-park="Magic Kingdom" aria-pressed="true">Magic Kingdom</button>
-      <button type="button" class="pk" data-park="EPCOT" aria-pressed="true">EPCOT</button>
-      <button type="button" class="pk" data-park="Hollywood Studios" aria-pressed="true">Hollywood Studios</button>
-      <button type="button" class="pk" data-park="Animal Kingdom" aria-pressed="true">Animal Kingdom</button>
+    <div class="dst-row dst-row-col"><b>Parks to show</b>
+      <div class="dst-chips">
+        <button type="button" class="pk" data-park="Magic Kingdom" aria-pressed="true">Magic Kingdom</button>
+        <button type="button" class="pk" data-park="EPCOT" aria-pressed="true">EPCOT</button>
+        <button type="button" class="pk" data-park="Hollywood Studios" aria-pressed="true">Hollywood Studios</button>
+        <button type="button" class="pk" data-park="Animal Kingdom" aria-pressed="true">Animal Kingdom</button>
+      </div>
     </div>
     <label class="dst-row"><span class="dst-row-text"><b>Premier Pass</b><small>Adds a Premier Pass you can pick on each park day</small></span><input type="checkbox" role="switch" data-field="premier"></label>
     <label class="dst-row"><span class="dst-row-text"><b>Cruise</b><small>Adds cruise costs to the budget</small></span><input type="checkbox" role="switch" data-field="cruise"></label>

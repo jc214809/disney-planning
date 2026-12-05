@@ -81,7 +81,7 @@ export default [
   scriptFile('js/budget/phone-budget-model.js', { ...readonly('payingGuests', 'steppedGuests', 'ticketsMath', 'eventExtraAmount', 'findEventExtra', 'priceText'),
     module: 'writable', require: 'readonly', ...readonly('llspCost', 'llmpCost', 'llppCost', 'splitLlKey', 'nightsBetween', 'overlappingHotelIds', 'hotelEffectiveRate', 'diningMealPrice', 'diningSubtotal'),
   }),
-  scriptFile('js/budget/phone-budget-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'fmtCentsText') }),
+  scriptFile('js/budget/phone-budget-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'fmtCentsText', 'apLogoHtml') }),
   // phone-budget.js: the phone Budget tab's DOM side; it calls the pure model/render files and the shared setters.
   scriptFile('js/budget/phone-budget.js', { ...readonly('dbSelect', 'pbGuestsText', 'pbGuestsHtml', 'pbGuestRows', 'pbGuestUses', 'payingGuests', 'stepGuests'),
     ...readonly('addExtra', 'addEventExtra', 'updateExtra', 'removeExtra', 'getEventsForDate', 'openDeskBudget', 'pbExtrasHtml', 'pbEventParty', 'pbExtraGroups', 'pbExtraSuggestions'),
@@ -98,7 +98,7 @@ export default [
   // `module` / `require`; the render's shared pieces come from phone-budget-render.js (browser globals there, a require() under Node).
   scriptFile('js/budget/desk-budget-model.js', { module: 'writable' }),
   scriptFile('js/budget/desk-budget-render.js', {
-    module: 'writable', require: 'readonly', ...readonly('prEsc', 'prMoney', 'prEditor', 'prCard', 'prField', 'prMoneyIn', 'prChip', 'prOption', 'pbDiningResultsHtml'),
+    module: 'writable', require: 'readonly', ...readonly('prEsc', 'prMoney', 'prAmount', 'prRestaurantName', 'prEditor', 'prCard', 'prField', 'prMoneyIn', 'prChip', 'prOption', 'pbDiningResultsHtml'),
   }),
   // desk-budget.js: the desktop budget editor's DOM side. It reuses the phone Budget screens and handlers (phone-budget.js) and the pure files above.
   scriptFile('js/budget/desk-budget.js', {
@@ -137,7 +137,7 @@ export default [
   }),
   // trips-ui.js: the trips and account UI's DOM side. It owns no Google logic: every button calls the existing Sheets flows.
   scriptFile('js/sheets/trips-ui.js', { ...tripSortGlobals,
-    ...readonly('tripInitials', 'tripsPhase', 'tripSaveState', 'tripSaveBarShown', 'phoneAccountHtml', 'phoneTripListHtml', 'deskTripMenuHtml', 'deskSaveHtml', 'saveBarHtml', 'trSignInLabel',
+    ...readonly('tripInitials', 'tripAccountView', 'trAvatarInner', 'dbIsOpen', 'dbHide', 'tripsPhase', 'tripSaveState', 'tripSaveBarShown', 'phoneAccountHtml', 'phoneTripListHtml', 'deskTripMenuHtml', 'deskSaveHtml', 'saveBarHtml', 'trSignInLabel',
       'signedIn', 'currentSheetName', 'currentSpreadsheetId', 'stateDirty', 'saveInFlight', 'accountInfo', 'reconnectPending', 'gapiReady', 'gisReady', 'tripSelects', 'trapDialogTab',
       'signIn', 'signOut', 'saveToSheet', 'renameCurrentTab', 'openDeleteTripModal', 'onTripSelectChange', 'openNewTripModal', 'closeNewTripModal', 'ntStepGuests', 'createNewTab',
       'openDeskSettings', 'renderPhoneSummary', 'renderDeskBar'),
@@ -173,7 +173,7 @@ export default [
   }),
   // desk-model.js and desk-render.js are pure and also run under Node's require (tests), hence `module` (render also `require`s phone-render).
   scriptFile('js/planner/desk-model.js', { module: 'writable', require: 'readonly', ...readonly('ticketsMath') }),
-  scriptFile('js/planner/desk-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'fmtMoneyText', 'eventBudgetHtml') }),
+  scriptFile('js/planner/desk-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'fmtMoneyText', 'eventBudgetHtml', 'apLogoHtml') }),
   scriptFile('js/planner/desk.js', { ...readonly('payingGuests', 'addEventExtra', 'removeExtra', 'openExtrasEditor', 'focusEventControl'),
     ...readonly('agendaContext', 'buildAgenda', 'countdownInfo', 'formatTripRange', 'localDate', 'getParkDays', 'budget', 'lastPlannerData', 'llspRiders', 'showPremierPass',
       'setLlspRiders', 'setLlmpIncluded', 'setLlppIncluded', 'renderPlanner', 'openDeskBudget', 'openDeskSettings', 'openPriceCompare', 'cheapestByRide', 'cheapestLlDay', 'rideHint',

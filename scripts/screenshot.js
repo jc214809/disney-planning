@@ -73,6 +73,7 @@ const { flightStates } = require('./screenshot-flights');
 const { premierStates } = require('./screenshot-premier');
 const { parkDayStates } = require('./screenshot-parkdays');
 const { extrasStates } = require('./screenshot-extras');
+const { accountStates } = require('./screenshot-account');
 
 const PORT = 8765;
 // Assertion state whose dump records only its console result: stale-load stubs the schedule API with its own delays, and its
@@ -295,6 +296,7 @@ const STATES = {
   ...extrasStates({ applyTripFixture }), // scripts/screenshot-extras.js: events & extras (extras, extras:card|added|editor; extras@phone)
   ...flightStates({ applyTripFixture }), // scripts/screenshot-flights.js: flight times on Plan (flights, flights@phone)
   ...deskStates({ applyTripFixture }), // scripts/screenshot-desktop.js: desktop Layout 2 (week strip, day detail, budget column, settings panel)
+  ...accountStates({ applyTripFixture }), // scripts/screenshot-account.js: account avatar, menus over the editor, settings parks, Annual Pass logo, top bar
   ...deskBudgetStates({ applyTripFixture }), // scripts/screenshot-desktop-budget.js: the desktop budget editor (step 7b)
 };
 

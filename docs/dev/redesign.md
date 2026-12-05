@@ -134,7 +134,11 @@ Moving between days only re-renders the desktop view. The Single Pass price is `
 only when switched on. A line is a button (`data-act="budget-line"`, `data-line`) that opens the desktop budget editor on that item (step 7b
 below; the Lightning Lane line opens its read-only list; `data-target` is the old panel field it used to open). The "Events & extras" line is the 7th (step 10); "Who's going" has no line (it is the rail's first button).
 
-**Settings panel**: the top bar's name / dates / guests / Premier / Cruise buttons (and the empty state's "Pick your dates") open it
+**Top bar (owner feedback round)**: the countdown is `<b>N</b> days to go` (number 38px / weight 800 in `--c-countdown`, label 15px in `--c-head-ink`; built by `renderDeskCount` in `desk.js`). The Premier Pass and Cruise chips are gone (they are switches in Trip settings); the dates and guests chips stay. Each park panel's header is `.dk-park-head`: name left, hours (13px, muted, `nowrap`) after it on the same line, and the hours wrap below the name (flex-wrap) only when the column is too narrow; nothing is truncated (at 1280px with the budget column beside the day, only a very short name fits; at wide windows all do).
+
+**Annual Pass logo**: while `budget.annualPass` is on, the Tickets amount is the old cost bar's logo, `<img src="icons/annual-pass.png" class="ap-logo" alt="Annual Pass">` (`apLogoHtml` in `phone-render.js`; `.ap-logo` in `css/base.css`, height 1.15em), on the phone overview tile, the Tickets editor header, the desktop budget column line and the desktop editor rail. The flag travels as `logo` on the budget line (`deskBudgetLines`), the overview row (`pbOverviewRows`), the rail row (`dbRailRows`) and the editor head (`pbHeader`); `prAmount(amount, logo)` renders it. Harness: `budget:logo` (and `@phone`).
+
+**Settings panel**: the top bar's name / dates / guests buttons (and the empty state's "Pick your dates") open it
 (`role="dialog"`, `aria-modal`; focus to its title, Tab trapped, Escape / Done / scrim close and return focus to the opener). Same rules and
 writes as the phone sheet: valid range -> `#start-date` / `#end-date`, `onTripDatesChange()`, `load()` after `RELOAD_DELAY_MS`; invalid range
 -> inline error, `aria-invalid`, nothing changes; travelers `setTravelers`; chips `toggleParkFilter`; `setPremierPass` / `setCruiseEnabled`;
@@ -231,7 +235,7 @@ Differences that are the desktop's own: Lightning Lane's "Pick more on Plan" clo
 (`setCruiseEnabled(true)` and the settings switch), and a cruise switched on or off in trip settings while it shows redraws it.
 
 **Dining** is laid out for width (`dbDiningHtml`): a heading row per trip day ("Nothing booked", "+ Add"), each reservation a card with its fields inline
-(restaurant, meal, date and time, adults, children, adult and child price: the phone's `data-field` names, so the same handlers write them; there is
+(three rows on a 12-column `.db-grid`: Restaurant alone; Meal + Date and time; Adults + Children (narrow) + Adult price + Child price; DOM order = visual order; the phone's `pbDiningEditHtml` keeps one field per row with the two pairs as `pb-two` 2-column rows, which already fit at 390px: the phone's `data-field` names, so the same handlers write them; there is
 no separate Edit screen), a remove button, and the add-a-meal search **spanning the day** under its heading (`dbAddHtml`: search, meal and Characters
 chips, Where, results; `+ Add` again or Cancel closes it; a pick calls `addDiningFor` and focuses the new card). Reservations dated outside the trip are
 under "Other dates". The day annotations ("Christmas Eve") stay unbuilt, as on the phone.
@@ -498,7 +502,7 @@ New Trip sheet), `css/phone-trips.css`, `css/desk-account.css`, the sheet and no
 `trips-render.js`; clicks are `data-tr="..."` attributes handled by one delegated listener (`TR_ACTIONS`). Tests: `tests/trips-model.test.js`.
 
 **Signed out (owner's rule)**: there are **no local-only trips**. Signed out, the phone Trips tab shows only the "Not signed in - sign in to create and save trips" card,
-"Sign in with Google" and the Theme card; the desktop avatar slot shows a "Sign in" button (plus a small "?" avatar menu so Theme and Trip settings stay reachable);
+"Sign in with Google" and the Theme card; the desktop top bar shows a "Sign in" button plus a small person-icon menu button (no "?" circle) so Theme and Trip settings stay reachable;
 "+ New trip", Save, Rename, Delete, the Save bar and the save pill are not rendered. `markDirty` already ignores edits when signed out. The planner itself (dates,
 prices, picks) stays usable for browsing but nothing says it is saved. Reconnect (a saved workbook id but an expired Google session) is a signed-out view whose button says
 "Reconnect . email". The app writes no trip state to localStorage: only `theme` and the reconnect keys `sheets_spreadsheet_id`, `sheets_user_email`, `sheets_tab_name`
@@ -528,7 +532,7 @@ add it on the Budget tab), then saves. A failed create stays in the sheet with t
 
 **Desktop (3A)**: the top bar's trip name is the trip switcher when signed in (a menu button, `aria-expanded`): trips grouped by year, the open trip checked, "+ New trip", "Rename…" and
 "Delete…" (two items where the drawing has one "Rename · Delete…"). Signed out it is the Trip settings button as before. Right side: the save pill in `.dk-slot` ("Saved", "Unsaved · Save" which saves on click,
-"Saving…"; nothing signed out) and the avatar menu (`.dk-av`: email, Theme submenu, Trip settings, Sign out). The top bar's chips (dates, guests, Premier, Cruise) are unchanged. Menus
+"Saving…"; nothing signed out) and the account button (`.dk-av`: the Google profile photo over the initials, then the first name; signed out only a person icon; its menu: email, Theme submenu, Trip settings, Sign out). The top bar's chips are dates and guests (Premier and Cruise moved to Trip settings only). Menus (`.dk-menu`, z-index 700) draw above the desktop budget editor (650) and its scrim (640); "Trip settings" closes the editor first. Menus
 are buttons with `aria-expanded`; Escape closes and returns focus, ArrowUp / ArrowDown move between items, a click outside closes.
 
 **Legacy DOM that remains (hidden, still read by code)**: `#header-trip-select` (the trip list; the UI renders from its options), `#trip-name-slot` with `#trip-name-text` (the name

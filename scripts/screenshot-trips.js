@@ -46,7 +46,7 @@ const view = (page) => evalIn(page, () => {
     storage: Object.keys(localStorage), themeInputs: document.querySelectorAll('.phone-theme-options input, .dk-theme-options input').length,
     barText: document.querySelector('.phone-savebar').textContent, barBottom: rect('.phone-savebar').bottom, barTop: rect('.phone-savebar').top,
     tabsTop: rect('.phone-tabs').top, bodyPad: parseFloat(getComputedStyle(document.body).paddingBottom), tabsH: rect('.phone-tabs').height, barH: rect('.phone-savebar').height,
-    avatar: document.querySelector('.dk-av [data-field="initials"]').textContent, menuEmail: document.querySelector('.dk-account [data-field="email"]').textContent,
+    avatar: document.querySelector('.dk-av .dk-av-pic').textContent, menuEmail: document.querySelector('.dk-account [data-field="email"]').textContent,
   };
 });
 
@@ -105,7 +105,7 @@ const listPhone = (r) => [
 const listDesk = (open) => [
   ['the top bar name is the switcher', open.switcherAttr === 'trip-switcher'], ['grouped by year', joined(open.switcherHeads) === YEARS],
   ['all four trips, in date order', joined(open.switcherItems) === ALL_TRIPS], ['the open trip is the checked one', joined(open.switcherChecked) === open.current],
-  ['avatar shows initials, Saved pill', all(open.avatar === 'TE', open.deskSlot === 'Saved')],
+  ['avatar shows the initials from the name, Saved pill', all(open.avatar === 'TU', open.deskSlot === 'Saved')],
 ];
 
 async function listCheck(page) {

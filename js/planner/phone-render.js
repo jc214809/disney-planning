@@ -117,6 +117,9 @@ function dayHtml(day, ctx) {
 
 const fmtMoneyText = n => `$${Math.round(n).toLocaleString('en-US')}`;
 
+// The Tickets amount while the Annual Pass is on: the pass logo instead of a dollar figure (the old cost bar did the same).
+const apLogoHtml = () => '<img src="icons/annual-pass.png" class="ap-logo" alt="Annual Pass">';
+
 /**
  * ctx: { travelers, today ('YYYY-MM-DD'), isOpen(park) -> bool, parkKey(park) -> string }
  */
@@ -160,5 +163,5 @@ function skeletonHtml(headings, copy) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { escHtml, fmtCentsText, eventBudgetHtml, agendaHtml, emptyAgendaHtml, noDataHtml, fmtMoneyText, loadErrorHtml, eventsNoteHtml, skeletonHtml };
+  module.exports = { escHtml, fmtCentsText, eventBudgetHtml, agendaHtml, emptyAgendaHtml, noDataHtml, fmtMoneyText, apLogoHtml, loadErrorHtml, eventsNoteHtml, skeletonHtml };
 }

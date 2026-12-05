@@ -9,9 +9,10 @@
 // Helpers shared with the phone editors: browser globals from phone-budget-render.js, and a require() under Node.
 const dbShared = () => (typeof require === 'function'
   ? require('./phone-budget-render.js')
-  : { prEsc, prMoney, prEditor, prCard, prField, prMoneyIn, prChip, prOption, pbDiningResultsHtml });
+  : { prEsc, prMoney, prAmount, prRestaurantName, prEditor, prCard, prField, prMoneyIn, prChip, prOption, pbDiningResultsHtml });
 const dbEsc = s => dbShared().prEsc(s);
 const dbMoney = n => dbShared().prMoney(n);
+const dbAmount = r => dbShared().prAmount(r.amount, r.logo);
 
 // ── Rail ──────────────────────────────────────────────────────────────────────
 /**
@@ -21,7 +22,7 @@ const dbMoney = n => dbShared().prMoney(n);
 function dbRailHtml(v) {
   const guests = `${v.travelers} guest${v.travelers === 1 ? '' : 's'}`;
   const rows = v.rows.map(r => `<li><button type="button" class="db-nav${r.off ? ' is-off' : ''}" data-act="db-item" data-item="${r.key}"${r.key === v.current ? ' aria-current="true"' : ''}>`
-    + `${dbEsc(r.name)}<b data-rail="amt-${r.key}">${r.off ? 'off' : dbMoney(r.amount)}</b></button></li>`).join('');
+    + `${dbEsc(r.name)}<b data-rail="amt-${r.key}">${r.off ? 'off' : dbAmount(r)}</b></button></li>`).join('');
   const who = `<button type="button" class="db-nav db-who" data-act="db-item" data-item="guests"${v.current === 'guests' ? ' aria-current="true"' : ''}>`
     + `Who's going<b data-rail="amt-guests">${guests}</b></button>`;
   return `<div class="db-total"><span class="db-kicker">TRIP TOTAL</span><b data-rail="total">${dbMoney(v.total)}</b>`
@@ -53,7 +54,7 @@ function dbReservationHtml(r, restaurants, meals) {
   const when = prField('Date and time', `<input class="pb-in" type="datetime-local" data-field="date" ${id} value="${dbEsc(e.date)}">`);
   const adult = prField('Adult price', prMoneyIn(`data-field="cost" ${id}`, e.cost, 'Adult price'));
   const child = prField('Child price', prMoneyIn(`data-field="child-cost" ${id}`, e.childCost, 'Child price'));
-  return `<section class="db-res"><div class="db-res-top"><b class="db-res-name">${dbEsc(r.name)}</b><small>${dbEsc(r.sub)}</small>${dbBadges(r.badges)}`
+  return `<section class="db-res"><div class="db-res-top"><b class="db-res-name">${dbShared().prRestaurantName(r.name, r.characters)}</b><small>${dbEsc(r.sub)}</small>${dbBadges(r.badges)}`
     + `<b class="db-res-amt" data-live="res-${r.id}">${dbMoney(r.amount)}</b></div>`
     + `<div class="db-grid">${restaurant}${meal}${when}${num('Adults', 'adults', e.adults)}${num('Children', 'children', e.children)}${adult}${child}</div>`
     + `<div class="db-res-foot"><span>${dbEsc(r.party)}</span><button type="button" class="pb-danger" data-act="dining-remove" ${id}>Remove reservation</button></div></section>`;

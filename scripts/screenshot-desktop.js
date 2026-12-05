@@ -238,7 +238,7 @@ function deskStates({ applyTripFixture }) {
         ['five day cards, the first one selected', r.cards.length === 5 && r.cards[0][0] === '2026-12-22' && r.cards.every(([, p], i) => p === (i === 0 ? 'true' : 'false'))],
         ['heading and "Day 1 of 5"', r.heading === 'Tuesday, Dec 22' && r.sub.startsWith('Day 1 of 5')],
         ['four park panels in order', r.parks.join() === 'mk,epcot,hs,ak'], ['budget column total = cost bar = phone summary', r.deskTotal === r.costBar && r.costBar === r.phoneTotal],
-        ['budget lines', r.lines.join() === 'hotels,tickets,flights,ll,dining,transport'], ['top bar texts', r.bar.includes('Dec 22 – 26') && r.bar.includes('2 guests') && r.bar.includes('Christmas Week')],
+        ['budget lines', r.lines.join() === 'hotels,tickets,flights,ll,dining,transport,extras'], ['top bar texts', r.bar.includes('Dec 22 – 26') && r.bar.includes('2 guests') && r.bar.includes('Christmas Week')],
       ]);
     },
     async 'desk:day'(page) {
@@ -383,7 +383,7 @@ function deskStates({ applyTripFixture }) {
         ['Animal Kingdom off in state, chip and old button', !r.parks.includes('Animal Kingdom') && r.chip === 'false' && !r.oldChip],
         ['Premier Pass in state and old checkbox', r.premier === true && r.oldPremier === true], ['Cruise in state and old checkbox', r.cruise === true && r.oldCruise === true],
         ['planner reloaded for park/Premier', r.loadCalls >= 2], ['panels drop the hidden park', !r.panels.includes('ak')], ['cruise budget line appears', r.cruiseLine],
-        ['top bar says 3 guests, Premier on, Cruise on', r.bar.includes('3 guests') && r.bar.includes('Premier Pass: on') && r.bar.includes('Cruise: on')],
+        ['top bar says 3 guests (Premier and Cruise are only in Trip settings)', r.bar.includes('3 guests') && !r.bar.some(t => /Premier|Cruise/.test(t))],
       ]);
     },
     async 'desk:theme'(page) {
