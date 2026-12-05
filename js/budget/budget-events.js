@@ -39,12 +39,11 @@ document.getElementById('budget-panel').addEventListener('click', e => {
   body.hidden = isOpen;
 });
 
-// Shared by the budget panel's Travelers input and the phone settings sheet's stepper.
+// The old budget panel's Travelers input (hidden now): a guest total, kept by changing the ages 10+ count.
 function setTravelers(count) {
-  budget.travelers = Math.max(1, count || 1);
-  if (lastPlannerData) renderPlanner(lastPlannerData);
-  else recalcTotals();
-  if (typeof markDirty === 'function') markDirty();
+  const others = budget.guests.ages3to9 + budget.guests.under3;
+  setGuests({ ages10plus: Math.max(0, (count || 1) - others) });
+  setInputValue('b-travelers', budget.travelers);
 }
 
 document.getElementById('b-travelers').addEventListener('input', e => setTravelers(parseInt(e.target.value)));

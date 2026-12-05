@@ -92,6 +92,9 @@
   .pst-row small { font-size: 12px; font-weight: 500; color: var(--c-muted); }
   /* The Premier Pass / Cruise switches are in css/switch.css, shared with the desktop panel. */
 
+  .pst-go { margin-left: auto; display: flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 8px 0 12px; border: 1px solid var(--c-border); border-radius: 12px; background: var(--c-raised); color: var(--c-ink); font: inherit; font-weight: 800; cursor: pointer; }
+  .pst-go svg { color: var(--c-muted); }
+  .pst-go:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
   .pst-step { margin-left: auto; display: flex; align-items: center; border: 1px solid var(--c-border); border-radius: 12px; overflow: hidden; }
   .pst-step button { width: 42px; height: 42px; border: 0; background: var(--c-raised); color: var(--c-ink); font: inherit; font-size: 19px; cursor: pointer; }
   .pst-step span { width: 34px; text-align: center; font-weight: 800; }

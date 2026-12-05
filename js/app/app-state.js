@@ -6,6 +6,7 @@ function getAppState() {
     startDate:             document.getElementById('start-date').value,
     endDate:               document.getElementById('end-date').value,
     travelers:             budget.travelers,
+    guests:                { ...budget.guests },
     flights:               budget.flights,
     flightsMode:           budget.flightsMode,
     arriveAt:              budget.arriveAt,
@@ -35,11 +36,12 @@ function blankAppState() {
   return {
     stateVersion: STATE_VERSION,
     startDate: ymd(start), endDate: ymd(end),
-    travelers: 1, flights: 0, flightsMode: 'person', arriveAt: '', departAt: '',
+    travelers: 1, guests: { ages10plus: 1, ages3to9: 0, under3: 0 },
+    flights: 0, flightsMode: 'person', arriveAt: '', departAt: '',
     transport: 0, annualPass: false, ticketPerPersonPerDay: 0,
     activeParkFilters: ['Magic Kingdom', 'EPCOT', 'Hollywood Studios', 'Animal Kingdom'],
     hotels: [],
-    mears:  { enabled: false, under3: 0, ages3to9: 0, ages10plus: 0, ways: 2 },
+    mears:  { enabled: false, under3: 0, ages3to9: 0, ages10plus: 1, ways: 2 }, // the Mears ages mirror `guests`
     cruise: { enabled: false, ship: '', sailDate: '', nights: 0, cabinCost: 0, portFees: 0, onboard: 0 },
     dining: [],
     showPremierPass: false,
@@ -117,8 +119,16 @@ function applyHotels(hotels) {
   renderHotels();
 }
 
+function applyGuests(guests) {
+  budget.guests = normalizeGuests(guests);
+  budget.travelers = guestTotal(budget.guests);
+  setInputValue('b-travelers', budget.travelers);
+  syncMearsAges();
+}
+
 function applyMears(mears) {
   budget.mears = { ...budget.mears, ...mears };
+  syncMearsAges(); // the ages come from Who's going, whatever an older save holds
   const m = budget.mears;
   setChecked('b-mears-toggle', m.enabled);
   setHidden('b-mears-fields', !m.enabled);
@@ -173,7 +183,7 @@ const isArray  = value => Array.isArray(value);
 const APP_STATE_SECTIONS = [
   ['startDate',             isTruthy, value => setInputValue('start-date', value)],
   ['endDate',               isTruthy, value => setInputValue('end-date', value)],
-  ['travelers',             isSet,    numberSection('travelers', 'b-travelers', 1)],
+  ['guests',                isSet,    applyGuests],
   ['flights',               isSet,    numberSection('flights', 'b-flights', 0)],
   ['flightsMode',           isTruthy, applyFlightsMode],
   ['transport',             isSet,    numberSection('transport', 'b-transport', 0)],
@@ -192,7 +202,9 @@ const APP_STATE_SECTIONS = [
   ['llppIncluded',          isArray,  entries => replaceMapEntries(llppIncluded, entries)],
 ];
 
-function applyAppState(state) {
+function applyAppState(saved) {
+  // A state with only a traveler count (a starter state, an older app version) is a party of that many ages 10+.
+  const state = saved.guests == null && saved.travelers != null ? { ...saved, guests: guestsFromTravelers(saved.travelers) } : saved;
   for (const [key, isPresent, apply] of APP_STATE_SECTIONS) {
     if (isPresent(state[key])) apply(state[key]);
   }

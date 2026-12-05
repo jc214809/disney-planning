@@ -126,7 +126,7 @@ function diningPartyFields(adults, children) {
   return `<div class="dining-field dining-field-adults">
             <label class="dining-field-label">Adults</label>
             <input class="dining-adults-input" type="number" min="0" max="20" step="1"
-              value="${adults}" placeholder="${budget.travelers}">
+              value="${adults}" placeholder="${budget.guests.ages10plus}">
           </div>
           <div class="dining-field dining-field-children">
             <label class="dining-field-label">Children</label>
@@ -201,8 +201,8 @@ function newDiningReservation(date) {
     _nameInput: '',
     date,
     meal: 'Dinner',
-    adults: budget.travelers,
-    children: 0,
+    adults: budget.guests.ages10plus,
+    children: budget.guests.ages3to9,
     costPerPerson: 0,
     childCostPerPerson: 0,
   };
@@ -274,7 +274,7 @@ function recalcTotals() {
   const days  = getTripDays();
   const costs = computeCosts(budget, days, { riders: llspRiders, included: llmpIncluded, plannerData: lastPlannerData, premier: llppIncluded, showPremier: showPremierPass });
   renderCostBar(costs);
-  renderTicketNote(budget.travelers, days);
+  renderTicketNote(payingGuests(budget), days);
   renderPhoneSummary(costs);
   renderPhoneBudget(costs);
   renderDeskBudget(costs);

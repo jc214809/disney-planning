@@ -16,6 +16,7 @@ const phoneSettings = createSettingsController({
     document.body.classList.remove('phone-sheet-open');
   },
   afterName: () => renderPhoneSummary(),
+  openGuests: () => { setPhoneTab('budget'); pbPush('guests'); }, // the Budget tab's Who's going editor
 });
 
 const openTripSettings = () => phoneSettings.open();
