@@ -172,6 +172,16 @@ async function diningEdit(page) {
   await page.fill('[data-field="children"][data-id="2"]', '1');
   await page.fill('[data-field="child-cost"][data-id="2"]', '20');
   steps.child = await snap(page);
+  const party = () => page.evaluate(() => document.querySelector('[data-live="party"]').textContent);
+  steps.partyChild = await party();
+  await page.fill('[data-field="children"][data-id="2"]', '2');
+  steps.partyTwo = [await party(), await page.evaluate(() => document.querySelector('[data-live="subtotal"]').textContent)];
+  await page.fill('[data-field="child-cost"][data-id="2"]', '25');
+  steps.partyPrice = await party();
+  await page.fill('[data-field="children"][data-id="2"]', '0');
+  steps.partyNone = await party();
+  await page.fill('[data-field="children"][data-id="2"]', '1');
+  await page.fill('[data-field="child-cost"][data-id="2"]', '20');
   await page.selectOption('[data-field="meal"][data-id="2"]', 'Breakfast');
   steps.meal = await snap(page);
   steps.subtotal = await page.evaluate(() => document.querySelector('[data-live="subtotal"]').textContent);
@@ -197,6 +207,11 @@ function diningReport(s) {
     ['added: amount = cost bar, two cards, focus on its Edit', all(agrees(s.added, 'dining'), s.addedFocus[0] === 'dining-edit', s.addedFocus[1] === 2)],
     ['adults 3 re-totals', all(s.adults.app.dining[1].adults === 3, onResAgrees(s.adults))],
     ['child count and price add to it', all(s.child.app.dining[1].children === 1, s.child.app.dining[1].childCostPerPerson === 20, onResAgrees(s.child))],
+    ['the math line follows Children and Child price, and its amount matches', (() => {
+      const c = s.child.app.dining[1], a = `${c.adults} adults × ${money(c.costPerPerson)}`;
+      return all(s.partyChild === `${a} + 1 child × $20`, s.partyTwo[0] === `${a} + 2 children × $20`, s.partyTwo[1] === money(c.adults * c.costPerPerson + 40),
+        s.partyPrice === `${a} + 2 children × $25`, s.partyNone === a);
+    })()],
     ['meal Breakfast re-prices from the restaurant and the live subtotal follows', all(s.meal.app.dining[1].meal === 'Breakfast', onResAgrees(s.meal), s.subtotal === s.meal.amount)],
     ['remove goes back to the list with the first reservation', all(s.removed.app.dining.length === 1, s.removedUi[0] === 'dining', s.removedUi[1] === 1, agrees(s.removed, 'dining'))],
   ]);

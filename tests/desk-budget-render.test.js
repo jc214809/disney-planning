@@ -28,7 +28,7 @@ test('the Cruise off panel offers to add it and has the dialog header', () => {
 });
 
 const res = (over = {}) => ({
-  id: 5, name: '1900 <Park> Fare', sub: 'Grand Floridian · Dinner · 6:00 PM', amount: 138, party: '2 adults × $69', badges: ['Reservation needed'], characters: true,
+  id: 5, name: '1900 <Park> Fare', sub: 'Grand Floridian · Dinner · 6:00 PM', amount: 138, party: '2 adults × $69', badges: ['Reservation'], characters: true,
   edit: { restaurantId: 'r1', meal: 'Dinner', date: '2026-12-24T18:00', adults: 2, children: 0, cost: 69, childCost: 44 }, ...over,
 });
 const restaurants = [{ id: 'r1', name: '1900 Park Fare', location: 'Grand Floridian' }, { id: 'r2', name: "'Ohana", location: 'Polynesian' }];
@@ -42,7 +42,7 @@ test('a reservation has every field inline, each naming its reservation, the sam
   assert.match(html, /data-live="res-5">\$138</);
   assert.match(html, /data-act="dining-remove" data-id="5"/);
   assert.ok(html.includes('1900 &lt;Park&gt; Fare'), 'text is escaped');
-  assert.match(html, /class="pb-badge">Reservation needed/);
+  assert.match(html, /class="pb-badge">Reservation</);
   assert.match(html, /&lt;Park&gt; Fare<svg class="pb-char" role="img" aria-label="Character dining"/); // the icon right after the name, no Characters chip
   assert.ok(!html.includes('>Characters<'));
 });

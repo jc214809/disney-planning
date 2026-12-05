@@ -108,12 +108,13 @@ const res = { id: 5, restaurantId: 'a', meal: 'Dinner', date: '2026-12-24T18:00'
 test('dining edit: every field names its reservation, the restaurant list marks the chosen one, Back goes to Dining', () => {
   const html = r.pbDiningEditHtml({
     head: head({ title: 'Chef Mickey\'s' }), res, restaurants: [{ id: 'a', name: 'Chef Mickey\'s', location: 'Contemporary' }, { id: 'b', name: 'Cape May', location: 'Beach Club' }],
-    meals: ['Breakfast', 'Lunch', 'Dinner'], subtotal: 138, note: 'Buffet', min: '2026-12-22T00:00', max: '2026-12-26T23:59',
+    meals: ['Breakfast', 'Lunch', 'Dinner'], subtotal: 138, party: '2 adults × $69 + 2 children × $40', note: 'Buffet', min: '2026-12-22T00:00', max: '2026-12-26T23:59',
   });
   for (const f of ['restaurant', 'meal', 'date', 'adults', 'children', 'cost', 'child-cost']) assert.match(html, new RegExp(`data-field="${f}" data-id="5"`));
   assert.match(html, /<option value="a" selected>/);
   assert.match(html, /<option value="Dinner" selected>/);
   assert.match(html, /data-live="subtotal">\$138</);
+  assert.match(html, /data-live="party">2 adults × \$69 \+ 2 children × \$40</);
   assert.match(html, /data-act="dining-remove" data-id="5"/);
   assert.match(html, /<\/svg>Dining<\/button>/);
 });

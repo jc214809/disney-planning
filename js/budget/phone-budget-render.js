@@ -188,7 +188,7 @@ function pbDiningEditHtml(v) {
   const party = `<div class="pb-two">${num('Adults', 'adults', r.adults ?? '')}${num('Children', 'children', r.children || 0)}</div>`;
   const cost = (label, field, value) => prField(label, prMoneyIn(`data-field="${field}" ${id}`, value, label));
   const prices = `<div class="pb-two">${cost('Adult price', 'cost', r.costPerPerson)}${cost('Child price', 'child-cost', r.childCostPerPerson)}</div>`;
-  const total = `<div class="pb-total-row"><span>Total</span><b data-live="subtotal">${prMoney(v.subtotal)}</b></div>`;
+  const total = `<div class="pb-total-row"><span>Total</span><b data-live="subtotal">${prMoney(v.subtotal)}</b></div><p class="pb-hint" data-live="party">${prEsc(v.party)}</p>`;
   const note = v.note ? `<p class="pb-hint">${prEsc(v.note)}</p>` : '';
   return prEditor('dining-edit', v.head, prCard(restaurant + meal + when + party + prices + total + note
     + `<button type="button" class="pb-danger" data-act="dining-remove" ${id}>Remove reservation</button>`), 'Dining');
