@@ -130,13 +130,13 @@ Just open `index.html` in Chrome or Firefox. No `npm install`. No build step. No
 
 The skeleton of the entire page. Every button, input, and panel lives here. Key sections:
 
-- **`.header-top`** — The "Disney Trip Planner" title on the left, and on the right: the trip dropdown (switches between saved trips) and the Google sign-in/avatar button.
+- **`header`** — No visible chrome since step 14 (the old logo bar is gone). It holds hidden legacy state the scripts still read (`#header-trip-select` is the trip list, `#trip-name-text`, `#sheets-tab-name`, the date controls) and the old budget drawer. Trips and sign-in live in the phone Trips tab (`.phone-trips`) and the desktop top bar (`.desk-bar`: trip switcher, save pill, avatar menu).
 - **`.controls`** — The date pickers (Start / End), the Load button, park filter toggles (Magic Kingdom, EPCOT, etc.), the Lightning Lane Premier Pass checkbox, and the Budget button. All on one row.
 - **`#budget-panel`** — Hidden by default, slides open when you click Budget. Contains the Travel, Hotels, and Tickets sections.
-- **`#trip-name-bar`** — Shown only when signed in to Google. Displays the current trip name with a pencil icon to rename it, a trash icon to delete it, a status message, and a Save button.
+- **`#trip-name-bar`** — The Sheets status line (hidden while empty); the rename offer and the desktop unsaved-changes banner appear right below it. Save is the phone Save bar (`.phone-savebar`) and the desktop save pill.
 - **`#planner`** — Empty `<div>` that `js/planner/calendar.js` fills in with the calendar grid when you load dates.
 - **`.cost-summary-bar`** — Sticky bar at the bottom of the page showing live cost totals.
-- **`#new-trip-modal`** — A popup dialog for creating a new trip (date pickers, hotel selector, traveler count, trip name).
+- **`.tr-new`** / **`.tr-rename`** — The New Trip sheet (name, dates, who's going; bottom sheet on the phone, dialog on desktop) and the Rename dialog (`js/sheets/new-trip.js`, `js/sheets/trips-ui.js`).
 - **`#delete-trip-modal`** — A confirmation popup that asks "Are you sure?" before deleting a trip tab from Google Sheets.
 
 ### The phone layout (under 1000px)
@@ -153,8 +153,8 @@ All visual styling, split per panel into plain CSS files (no preprocessors, each
 
 - **`.modal-backdrop[hidden] { display: none }`** (`css/trips.css`) — This is a critical rule. CSS `display: flex` on `.modal-backdrop` would normally override the HTML `hidden` attribute and show the modal even when it's supposed to be hidden. This rule fixes that by making `[hidden]` always win.
 - **`--num-rows`** (set inline by `js/planner/calendar.js`) — A CSS custom property set per park group. Controls how tall the park's left-side label column is. It's calculated dynamically in JavaScript based on how many rows are actually shown (events row is skipped if there's nothing to show).
-- **`#sheets-save-btn.dirty`** (`css/sheets.css`) — When you've made unsaved changes, the Save button turns amber and pulses with a glow animation. This is the visual "hey, save your work" signal.
-- **`.unsaved-banner`** (`css/sheets.css`) — The amber warning strip that appears when you try to switch trips with unsaved changes. It has "Save & Switch" and "Discard" buttons.
+- **`.phone-savebar`** (`css/phone-trips.css`) — The floating Save bar above the phone tab bar: shown only when signed in and there are unsaved changes (the desktop equivalent is the "Unsaved · Save" pill in the top bar).
+- **`.unsaved-banner`** (`css/trips.css`) — The warning strip (desktop) that appears when you try to switch trips with unsaved changes. It has "Save & Switch" and "Discard" buttons; the phone shows the same choice as a bottom sheet.
 
 ### Themes (`css/theme.css`, `js/app/theme.js`)
 
@@ -267,15 +267,15 @@ Pure response processing for `loadPlannerData()`, with no DOM or network access,
 
 ### The Sheets scripts (`js/sheets/sheets-model.js` ... `js/sheets/sheets-ui.js`)
 
-Handles everything Google: sign-in, finding/creating the spreadsheet, loading/saving trip data, renaming and deleting tabs, and the trip switcher dropdown. It used to be one `sheets.js`; it is five classic scripts that share globals (state such as `currentSheetName` is declared in `sheets-auth.js`), loaded by `index.html` after `trip-sort.js` in this order: `sheets-model.js`, `sheets-auth.js`, `sheets-data.js`, `sheets-trips.js`, `sheets-ui.js`. Nothing runs at load except `sheets-ui.js` registering `initSheetsUI` on `DOMContentLoaded`, so only the call-time order of names matters. The async Google scripts come last and their `onload` calls `gapiLoaded()` / `gisLoaded()` from `sheets-auth.js`.
+Handles everything Google: sign-in, finding/creating the spreadsheet, loading/saving trip data, renaming and deleting tabs, and the trip switcher dropdown. It used to be one `sheets.js`; it is classic scripts that share globals (the trips and account UI is `trips-model.js` / `trips-render.js` / `trips-ui.js` / `new-trip.js`, see `docs/dev/redesign.md`) (state such as `currentSheetName` is declared in `sheets-auth.js`), loaded by `index.html` after `trip-sort.js` in this order: `sheets-model.js`, `sheets-auth.js`, `sheets-data.js`, `sheets-trips.js`, `sheets-ui.js`. Nothing runs at load except `sheets-ui.js` registering `initSheetsUI` on `DOMContentLoaded`, so only the call-time order of names matters. The async Google scripts come last and their `onload` calls `gapiLoaded()` / `gisLoaded()` from `sheets-auth.js`.
 
 | File | Owns |
 |---|---|
 | `js/sheets/sheets-model.js` | Pure, Node-tested (`tests/sheets-model.test.js`): `stateToRows` / `rowsToState` (the key/value sheet format), `staleRowsRange`, `starterState` (New Trip), `sheetsErrorMessage` |
-| `js/sheets/sheets-auth.js` | `SCOPES`, `WORKBOOK_NAME`, the shared state `let`s, gapi/GIS bootstrap, `signIn` / `signOut`, silent reconnect, user menu, `findOrCreateWorkbook` |
+| `js/sheets/sheets-auth.js` | `SCOPES`, `WORKBOOK_NAME`, the shared state `let`s, gapi/GIS bootstrap, `signIn` / `signOut`, silent reconnect, `findOrCreateWorkbook`; the account UI is redrawn through `refreshTripsUi` |
 | `js/sheets/sheets-data.js` | `markDirty` / `clearDirty` and the unsaved banner, `saveToSheet`, `loadFromSheet`, `renameCurrentTab` |
-| `js/sheets/sheets-trips.js` | Status line, trip-name bar and edit row, `loadSheetTabs`, `populateSheetDropdown`, `deleteCurrentTab`, the New Trip modal and `createNewTab` |
-| `js/sheets/sheets-ui.js` | `initSheetsUI` (one `wire*` step per area) and trip switching |
+| `js/sheets/sheets-trips.js` | Status line, the hidden trip list, `loadSheetTabs`, `populateSheetDropdown`, `deleteCurrentTab` (`createNewTab` and the New Trip sheet are in `new-trip.js`) |
+| `js/sheets/sheets-ui.js` | Trip switching (`onTripSelectChange`, the unsaved-changes prompt) and the Delete modal wiring |
 
 The naming and default-tab rules (`tripTabName`, `newTripFormName`, `chooseDefaultTab`) are pure and live in `trip-sort.js`.
 
@@ -405,7 +405,7 @@ One Google Sheets workbook named **"Disney Trip Planner"** lives in your Google 
 The app uses **Google Identity Services (GIS)** — Google's modern OAuth 2.0 library — to handle sign-in. There are two ways you end up signed in:
 
 **First time (or after signing out):**
-1. Click the "Sign in" button in the top-right corner
+1. Click "Sign in with Google" (the phone Trips tab) or "Sign in" (the desktop top bar). Signed out there are no trips and no Save: nothing is saved without Google
 2. A Google account chooser popup appears
 3. You pick your account and approve the permissions
 4. The app gets an access token and uses it for all API calls
@@ -439,16 +439,16 @@ When you select a trip from the dropdown, `loadFromSheet()` reads the sheet tab,
 
 ### Unsaved changes protection
 
-Any time you change a budget field, add/remove a hotel, change dates, or adjust LL selections, `markDirty()` is called. The Save button turns amber and pulses. If you try to switch to a different trip while there are unsaved changes, the dropdown reverts and an amber warning banner appears:
+Any time you change a budget field, add/remove a hotel, change dates, or adjust LL selections, `markDirty()` is called. The phone Save bar appears above the tab bar (and the desktop pill says "Unsaved · Save"). If you try to switch to a different trip while there are unsaved changes, the trip does not change and a warning appears first (a bottom sheet on the phone, a banner on desktop):
 
 > **"You have unsaved changes to Jun 28 – Jul 4 · Grand Floridian."** [Save & Switch] [Discard]
 
 ### Trip management
 
-- **New Trip** — Opens a modal. Fill in dates, hotel, traveler count, and a name (auto-filled from your inputs). Creates a new tab in the spreadsheet and applies a starter state.
-- **Rename** — Click the pencil icon next to the trip name. Edit the name, click Rename. This saves the current state AND renames the sheet tab in one operation.
-- **Delete** — Click the trash icon. A confirmation modal appears asking "Are you sure?" before permanently deleting the tab. If it's the last tab, a blank "New Trip" tab is created first (Google Sheets requires at least one sheet).
-- **Switch trips** — Use the dropdown in the top-right header. Loads the selected trip automatically.
+- **New Trip** — Opens a sheet (a dialog on desktop). Fill in a name (auto-filled from the dates), start and end dates and who's going (guests 10+, children 3-9). Creates a new tab in the spreadsheet and applies a starter state (dates and guests; add the hotel on the Budget tab). Unsaved changes to the open trip are saved first.
+- **Rename** — Trip menu (the ⋯ on the open trip, or the trip switcher on desktop) > Rename. Edit the name; this saves the current state AND renames the sheet tab in one operation.
+- **Delete** — Trip menu > Delete. A confirmation appears asking "Are you sure?" before permanently deleting the tab. If it's the last tab, a blank "New Trip" tab is created first (Google Sheets requires at least one sheet).
+- **Switch trips** — Tap a trip in the phone Trips tab, or use the trip name in the desktop top bar. Loads the selected trip automatically.
 
 ### Auto-selecting the most upcoming trip
 

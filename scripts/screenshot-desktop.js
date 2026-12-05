@@ -16,7 +16,7 @@
 //   desk:error       an end date before the start: asserts the inline error, aria-invalid and that no load ran / dates unchanged
 //   desk:dates       asserts two quick date edits reload the planner once, the strip shows the new days, Escape closes and returns focus
 //   desk:controls    asserts the guests summary (and that it opens Who's going), a park chip, Premier Pass and Cruise reach getAppState()/the totals and the old controls
-//   desk:theme       asserts the top bar's Theme menu sets <html data-theme> and localStorage
+//   desk:theme       asserts the avatar menu's Theme submenu sets <html data-theme> and localStorage
 const { PHONE_TRIP } = require('./screenshot-phone');
 
 // [label, condition] pairs; prints each failure and sets the exit code.
@@ -388,6 +388,7 @@ function deskStates({ applyTripFixture }) {
     },
     async 'desk:theme'(page) {
       await loadDeskTrip(page, applyTripFixture);
+      await page.click('.dk-av'); // the Theme submenu is in the avatar menu (step 14)
       await page.click('.dk-theme summary');
       await page.click('.dk-theme-options input[value="park-day"]', { force: true });
       const r = await page.evaluate(() => ({

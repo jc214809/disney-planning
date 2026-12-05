@@ -1,150 +1,150 @@
-/* ── Header trip selector ── */
-#header-trips {
-  display: flex;
-  align-items: center;
-  gap: 0;
-}
+/* Trips: the notices bar (Sheets status line, rename offer, unsaved banner go below it), the New Trip and Rename sheets (phone bottom
+   sheet / desktop dialog) and the Delete Trip modal. The phone Trips tab is css/phone-trips.css, the desktop switcher and avatar menu
+   css/desk-account.css. Redesign CSS (everything above the delete modal): colours come only from var(--c-*). See docs/dev/redesign.md. */
 
-#header-trip-select {
-  background: rgba(30,41,59,0.7);
-  border: 1px solid rgba(99,155,255,0.2);
-  border-radius: 8px;
-  color: #e2e8f0;
-  font-size: 0.82rem;
-  font-family: inherit;
-  padding: 5px 28px 5px 10px;
-  outline: none;
-  cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 8px center;
-  transition: border-color 0.15s;
-}
-
-#header-trip-select:hover,
-#header-trip-select:focus {
-  border-color: rgba(99,155,255,0.45);
-}
-
-#header-trip-select option,
-#header-trip-select optgroup {
-  background: #1e293b;
-  color: #e2e8f0;
-}
-
-/* Year headings: bold label; trips under it are indented by the browser */
-#header-trip-select optgroup {
-  font-weight: 700;
-  color: #94a3b8;
-}
-
-#header-trip-select optgroup option {
-  font-weight: 400;
-  color: #e2e8f0;
-}
-
-/* ── Trip name bar (above planner) ── */
+/* ── Notices bar ── */
 #trip-name-bar {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 24px;
-  background: rgba(15,23,42,0.6);
-  border-bottom: 1px solid rgba(99,155,255,0.1);
+  padding: 10px 16px;
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-border);
   flex-wrap: wrap;
 }
 
-/* Trip name slot — standalone row directly above the Start/End date row */
-#trip-name-slot {
+#trip-name-bar:has(#sheets-status:empty) { display: none; }
+#trip-name-bar .sheets-status { margin-left: 0; }
+
+/* ── Rename offer (after a save) and the desktop unsaved-changes banner: they can now show on any tab, so they use the theme ── */
+.rename-prompt, .unsaved-banner {
   display: flex;
   align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  min-width: 0;
-  margin-bottom: 12px;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: var(--c-sel);
+  border-bottom: 1px solid var(--c-border);
+  color: var(--c-ink);
+  font-size: 0.85rem;
 }
 
-#trip-name-text {
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: #e2e8f0;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
+.unsaved-banner { background: var(--c-accent-soft); }
+.rename-prompt-msg strong, .unsaved-banner-msg strong { color: var(--c-ink); }
+.rename-prompt-yes, .rename-prompt-no, .unsaved-btn-save, .unsaved-btn-discard {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-#trip-name-edit-btn,
-#trip-delete-btn {
-  display: flex;
+.rename-prompt-yes, .unsaved-btn-save { border-color: var(--c-primary); background: var(--c-primary); color: var(--c-on-primary); }
+.unsaved-btn-discard { color: var(--c-accent); border-color: var(--c-accent); }
+.rename-prompt-yes:focus-visible, .rename-prompt-no:focus-visible, .unsaved-btn-save:focus-visible, .unsaved-btn-discard:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+@media (min-width: 1000px) { .rename-prompt, .unsaved-banner { padding-inline: 32px; } }
+
+/* ── Buttons shared by the Trips tab and the sheets ── */
+.tr-btn {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: none;
-  border: none;
-  color: #64748b;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
   cursor: pointer;
-  padding: 3px;
-  border-radius: 4px;
-  transition: color 0.15s, background 0.15s;
 }
 
-#trip-name-edit-btn:hover {
-  color: #93c5fd;
-  background: rgba(99,155,255,0.1);
+.tr-btn:disabled { opacity: 0.55; cursor: default; }
+.tr-primary { background: var(--c-primary); color: var(--c-on-primary); }
+.tr-ghost { background: var(--c-raised); color: var(--c-ink); border-color: var(--c-border); }
+.tr-wide { width: 100%; min-height: 48px; font-size: 15px; }
+.tr-btn:focus-visible, .tr-stepper button:focus-visible, .tr-in:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+
+/* ── New Trip and Rename: bottom sheet on the phone, centred dialog on desktop ── */
+.tr-sheet, .tr-backdrop { display: none; }
+.tr-backdrop:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 650; background: color-mix(in srgb, var(--c-ink) 45%, transparent); }
+
+.tr-sheet:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: fixed;
+  z-index: 700; /* above the tab bar (600) and the backdrop (650), below the delete modal (1000) */
+  max-height: calc(100% - 40px);
+  overflow-y: auto;
+  padding: 10px 16px calc(18px + env(safe-area-inset-bottom));
+  background: var(--c-surface);
+  color: var(--c-ink);
+  box-shadow: 0 -8px 24px color-mix(in srgb, var(--c-ink) 22%, transparent);
 }
 
-#trip-delete-btn:hover {
-  color: #f87171;
-  background: rgba(239,68,68,0.1);
+@media (max-width: 999px) {
+  .tr-sheet:not([hidden]) { left: 0; right: 0; bottom: 0; max-width: 640px; margin: 0 auto; border-radius: 24px 24px 0 0; }
 }
 
-#sheets-tab-name {
-  min-width: 180px;
-  max-width: 320px;
-  background: rgba(30,41,59,0.8);
-  border: 1px solid rgba(99,155,255,0.35);
-  border-radius: 7px;
-  color: #e2e8f0;
-  font-size: 0.88rem;
-  font-weight: 500;
-  font-family: inherit;
-  padding: 5px 10px;
-  outline: none;
+@media (min-width: 1000px) {
+  .tr-sheet:not([hidden]) {
+    left: 50%;
+    top: 50%;
+    width: min(480px, calc(100vw - 32px));
+    padding: 22px 24px;
+    transform: translate(-50%, -50%);
+    border-radius: 20px;
+    box-shadow: 0 24px 64px color-mix(in srgb, var(--c-ink) 30%, transparent);
+  }
+  .tr-grab { display: none; }
 }
 
-#sheets-tab-name:focus {
-  border-color: rgba(99,155,255,0.6);
-  background: rgba(30,41,59,0.95);
+@media (prefers-reduced-motion: no-preference) and (max-width: 999px) {
+  .tr-sheet:not([hidden]) { animation: tr-up 0.22s ease-out; }
+  @keyframes tr-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 }
 
-#trip-name-cancel-btn {
-  background: none;
-  border: 1px solid rgba(99,155,255,0.15);
-  border-radius: 6px;
-  color: #64748b;
-  font-size: 0.8rem;
-  font-family: inherit;
-  padding: 4px 10px;
-  cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
+.tr-grab { align-self: center; flex: none; width: 40px; height: 5px; border-radius: 3px; background: var(--c-border); }
+.tr-sheet-head { display: flex; align-items: center; gap: 10px; flex: none; }
+.tr-sheet-head .tr-btn { margin-left: auto; }
+.tr-sheet-title { margin: 0; font-size: 22px; font-weight: 800; }
+.tr-sheet-title:focus { outline: none; }
+.tr-sheet-title:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 4px; border-radius: 6px; }
+
+.tr-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tr-lab { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: var(--c-muted); }
+.tr-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+.tr-in {
+  box-sizing: border-box;
+  width: 100%;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font: inherit;
+  font-size: 15px;
 }
 
-#trip-name-cancel-btn:hover {
-  color: #94a3b8;
-  border-color: rgba(99,155,255,0.3);
-}
+.tr-in[aria-invalid="true"] { border-color: var(--c-accent); }
+.tr-error { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--c-accent-soft); color: var(--c-accent); font-size: 13px; font-weight: 700; }
+.tr-hint { margin: 0; font-size: 12px; color: var(--c-muted); }
 
-/* Right-side action buttons */
+.tr-who { display: flex; flex-direction: column; gap: 8px; }
+.tr-who-row { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid var(--c-border); border-radius: 12px; background: var(--c-raised); font-size: 14px; font-weight: 600; }
+.tr-stepper { display: flex; align-items: center; margin-left: auto; border: 1px solid var(--c-border); border-radius: 12px; overflow: hidden; background: var(--c-surface); }
+.tr-stepper button { width: 40px; height: 40px; border: 0; background: var(--c-raised); color: var(--c-ink); font: inherit; font-size: 18px; font-weight: 800; cursor: pointer; }
+.tr-stepper output { min-width: 34px; text-align: center; font-weight: 800; }
 
-#trip-name-bar .sheets-status {
-  font-size: 0.78rem;
-  margin-left: auto;
-}
-
-/* ── New Trip Modal ── */
+/* ── Delete Trip modal (an in-page confirmation) ── */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -180,47 +180,6 @@
   background-clip: text;
 }
 
-.modal-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.modal-field label {
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: #94a3b8;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.modal-field input,
-.modal-field select {
-  background: rgba(30,41,59,0.8);
-  border: 1px solid rgba(51,65,85,0.8);
-  border-radius: 8px;
-  color: #e2e8f0;
-  font-size: 0.9rem;
-  font-family: inherit;
-  padding: 9px 12px;
-  outline: none;
-  transition: border-color 0.15s;
-}
-
-.modal-field input:focus,
-.modal-field select:focus {
-  border-color: rgba(99,155,255,0.5);
-}
-
-.modal-field select {
-  appearance: none;
-  -webkit-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 10px center;
-  padding-right: 30px;
-}
-
 .modal-actions {
   display: flex;
   justify-content: flex-end;
@@ -245,21 +204,6 @@
   color: #94a3b8;
   border-color: rgba(99,155,255,0.3);
 }
-
-.modal-btn-create {
-  background: linear-gradient(135deg, #1d4ed8, #7c3aed);
-  border: none;
-  border-radius: 8px;
-  color: white;
-  font-size: 0.88rem;
-  font-family: inherit;
-  font-weight: 600;
-  padding: 9px 24px;
-  cursor: pointer;
-  transition: opacity 0.15s;
-}
-
-.modal-btn-create:hover { opacity: 0.88; }
 
 .modal-btn-delete {
   padding: 10px 22px;

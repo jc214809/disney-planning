@@ -45,13 +45,18 @@ test('staleRowsRange starts just below the written rows', () => {
   assert.equal(m.staleRowsRange('Trip A', 12), "'Trip A'!A13:B1000");
 });
 
-test('starterState adds one hotel unless off-site or blank', () => {
-  assert.deepEqual(m.starterState('2027-05-01', '2027-05-05', 4, 'Yacht Club Resort'), {
-    startDate: '2027-05-01', endDate: '2027-05-05', travelers: 4,
-    hotels: [{ id: 1, resort: 'Yacht Club Resort', checkIn: '2027-05-01', checkOut: '2027-05-05', ratePerNight: 0 }],
+test('starterState: dates, guests, their total as travelers, no hotel', () => {
+  assert.deepEqual(m.starterState('2027-05-01', '2027-05-05', { ages10plus: 2, ages3to9: 1, under3: 0 }), {
+    startDate: '2027-05-01', endDate: '2027-05-05', travelers: 3, guests: { ages10plus: 2, ages3to9: 1, under3: 0 }, hotels: [],
   });
-  assert.deepEqual(m.starterState('2027-05-01', '2027-05-05', 2, m.OFF_SITE_RESORT).hotels, []);
-  assert.deepEqual(m.starterState('', '', 1, '').hotels, []);
+});
+
+test('starterState: always at least one guest aged 10+, never negative or fractional counts', () => {
+  assert.deepEqual(m.starterState('', '', undefined).guests, { ages10plus: 1, ages3to9: 0, under3: 0 });
+  assert.deepEqual(m.starterState('', '', { ages10plus: 0, ages3to9: 2 }).guests, { ages10plus: 1, ages3to9: 2, under3: 0 });
+  const odd = m.starterState('', '', { ages10plus: 2.7, ages3to9: -1, under3: 'x' });
+  assert.deepEqual(odd.guests, { ages10plus: 2, ages3to9: 0, under3: 0 });
+  assert.equal(odd.travelers, 2);
 });
 
 test('sheetsErrorMessage prefers the gapi error message, then Error.message', () => {

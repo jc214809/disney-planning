@@ -14,8 +14,8 @@
     padding-bottom: calc(var(--ph-tabs-h) + env(safe-area-inset-bottom));
   }
 
-  /* The old dark styling is reused on the Budget and Trips screens (restyled in later steps), so only Plan gets the light page. */
-  body[data-phone-tab="plan"] {
+  /* Plan and Trips get the light page (the Budget tab has its own: css/phone-budget.css). */
+  body[data-phone-tab="plan"], body[data-phone-tab="trips"] {
     background: var(--c-bg);
     background-image: none;
     color: var(--c-ink);
@@ -24,22 +24,11 @@
   /* Desktop-only pieces */
   #planner, #cost-summary-bar, .budget-backdrop, #header-open-budget-btn { display: none; }
 
-  /* ── Tab visibility: Plan shows the agenda; Budget shows the budget panel; Trips shows the header/Sheets controls ── */
+  /* ── Tab visibility: Plan shows the agenda, Budget the phone Budget screens, Trips the Trips tab (css/phone-trips.css) ── */
   body:not([data-phone-tab="plan"]) .phone-summary,
   body:not([data-phone-tab="plan"]) .phone-agenda { display: none; }
-  body[data-phone-tab="plan"] #trip-name-bar { display: none; }
-  body[data-phone-tab="plan"] header,
-  body[data-phone-tab="budget"] header { padding: 0; margin: 0; border: 0; background: none; }
-  body[data-phone-tab="plan"] .header-top,
-  body[data-phone-tab="plan"] #trip-name-slot,
-  body[data-phone-tab="plan"] .controls,
-  body[data-phone-tab="plan"] .sheets-panel,
-  body[data-phone-tab="budget"] .header-top,
-  body[data-phone-tab="budget"] #trip-name-slot,
-  body[data-phone-tab="budget"] .controls,
-  body[data-phone-tab="budget"] .sheets-panel,
+  body[data-phone-tab="plan"] #trip-name-bar,
   body[data-phone-tab="budget"] #trip-name-bar { display: none; }
-  body[data-phone-tab="trips"] header { margin-bottom: 0; padding: 16px; }
 
   /* Budget screen: the existing slide-out panel, full width, above the page and below the tab bar */
   .budget-panel {

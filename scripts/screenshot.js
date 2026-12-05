@@ -17,7 +17,7 @@
 //   budget:dining           budget panel open, a dining reservation row added
 //                           (these budget states, trip-state* and budget-interactions are in scripts/screenshot-budget.js; at desktop width they
 //                           open the desktop budget editor on the matching item instead of the old panel, which is no longer shown there)
-//   header-budget-click     clicks the header "Budget" button (real user path; opens the desktop budget editor at desktop width)
+//   header-budget-click     clicks the first line (Hotels) of the desktop budget column (the old header Budget button is gone, step 14; opens the budget editor)
 //   db:hotels|tickets|flights|ll|dining|transport|cruise|cruise-off|dining-add|nav, db:edit-*   the desktop budget editor (scripts/screenshot-desktop-budget.js)
 //   blank-trip              asserts blankAppState() fully resets a populated trip (exits 1 on mismatch)
 //   events-dec              loads Dec 22–26 2026 (holiday-crowded notes row)
@@ -63,6 +63,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const { SHEETS_STATES, installFake, collectSheets } = require('./sheets-fake');
+const { tripsStates } = require('./screenshot-trips'); // the trips and account states (step 14)
 const { DUMP_VARIANTS, parseName, fileBase, applyTheme } = require('./screenshot-variants');
 const { phoneStates, PHONE_STATES } = require('./screenshot-phone');
 const { deskStates } = require('./screenshot-desktop');
@@ -203,7 +204,7 @@ const STATES = {
     // default state, nothing to do
   },
   async 'header-budget-click'(page) {
-    await page.click('#header-open-budget-btn');
+    await page.click('.dk-line[data-line="hotels"]'); // the header Budget button is gone (step 14): the budget column's first line
   },
   async 'blank-trip'(page) {
     const result = await page.evaluate(() => {
@@ -287,6 +288,7 @@ const STATES = {
   },
   ...budgetPanelStates({ applyTripFixture, openBudgetPanel, toggleCheckbox }), // scripts/screenshot-budget.js: budget, budget:*, trip-state*, budget-interactions
   ...SHEETS_STATES,
+  ...tripsStates(), // scripts/screenshot-trips.js: trips:* (run at either layout)
   ...phoneStates({ applyTripFixture }), // scripts/screenshot-phone.js: run with @phone
   ...premierStates({ applyTripFixture }), // scripts/screenshot-premier.js: Premier Pass picks (premier, premier@phone)
   ...parkDayStates({ applyTripFixture }), // scripts/screenshot-parkdays.js: park days + child ticket price (parkdays, parkdays@phone)

@@ -51,11 +51,9 @@ function sortSheetNames(sheets) {
   });
 }
 
-// <option>s for the trip dropdowns, grouped under a year heading (<optgroup>) by start year.
-// Tabs with no usable date go last, ungrouped.
-function tripOptionsHtml(names) {
-  const esc = n => n.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-  const opt = n => `<option value="${esc(n)}">${esc(n)}</option>`;
+// Trip names grouped by start year, oldest year first and each year in date order: { years: [{ year, names }], undated: [name] }.
+// Tabs with no usable date go in `undated`.
+function tripGroups(names) {
   const byYear = new Map();
   const undated = [];
   for (const n of sortSheetNames(names)) {
@@ -65,8 +63,24 @@ function tripOptionsHtml(names) {
     if (!byYear.has(y)) byYear.set(y, []);
     byYear.get(y).push(n);
   }
-  const groups = [...byYear].map(([y, ns]) => `<optgroup label="${y}">${ns.map(opt).join('')}</optgroup>`);
+  return { years: [...byYear].map(([year, ns]) => ({ year, names: ns })), undated };
+}
+
+// <option>s for the (hidden) trip list, grouped under a year heading (<optgroup>) by start year.
+// Tabs with no usable date go last, ungrouped.
+function tripOptionsHtml(names) {
+  const esc = n => n.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const opt = n => `<option value="${esc(n)}">${esc(n)}</option>`;
+  const { years, undated } = tripGroups(names);
+  const groups = years.map(g => `<optgroup label="${g.year}">${g.names.map(opt).join('')}</optgroup>`);
   return groups.join('') + undated.map(opt).join('');
+}
+
+// "Dec 22, 2026": a trip's saved start date for the trips list; '' when the tab has no saved start date.
+function tripStartText(name) {
+  const iso = tripStartDates.get(name);
+  const d = iso ? new Date(iso + 'T12:00:00') : null;
+  return d && !isNaN(d) ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
 }
 
 // "Grand Floridian Resort & Spa" -> "Grand Floridian": how a hotel appears in a trip tab name.
@@ -115,7 +129,7 @@ function chooseDefaultTab(sheets, savedTab, now) {
 
 if (typeof module !== 'undefined') {
   module.exports = {
-    tripStartDates, START_DATE_ROWS, startDateFromRows, formatTripDates, parseSheetDate, tripStartDate, sortSheetNames, tripOptionsHtml,
+    tripStartDates, START_DATE_ROWS, startDateFromRows, formatTripDates, parseSheetDate, tripStartDate, sortSheetNames, tripOptionsHtml, tripGroups, tripStartText,
     shortResortName, tripTabName, newTripFormName, chooseDefaultTab,
   };
 }

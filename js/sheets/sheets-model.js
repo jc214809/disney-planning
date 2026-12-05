@@ -3,8 +3,6 @@
  * unit-tested in Node: `npm test`. Loaded in the browser before the other sheets scripts.
  */
 
-const OFF_SITE_RESORT = 'Off-site / Day Guest';
-
 // App state -> the two-column sheet: a key/value header, then one row per state key (objects as JSON).
 function stateToRows(state) {
   const rows = [['key', 'value']];
@@ -64,12 +62,12 @@ function staleRowsRange(sheetName, rowCount) {
   return `'${sheetName}'!A${rowCount + 1}:B1000`;
 }
 
-// App state for a brand-new trip from the New Trip form: its dates, travelers and (unless off-site) one hotel.
-function starterState(startDate, endDate, travelers, resortName) {
-  const hotels = (resortName && resortName !== OFF_SITE_RESORT)
-    ? [{ id: 1, resort: resortName, checkIn: startDate, checkOut: endDate, ratePerNight: 0 }]
-    : [];
-  return { startDate, endDate, travelers, hotels };
+// App state for a brand-new trip from the New Trip form: its dates and who's going (`guests` = { ages10plus, ages3to9, under3 }, at
+// least one guest aged 10+). `travelers` is the guest total, which the saved format keeps beside `guests`. No hotel: add it on the Budget tab.
+function starterState(startDate, endDate, guests) {
+  const count = n => Math.max(0, Math.floor(Number(n)) || 0);
+  const g = { ages10plus: Math.max(1, count(guests?.ages10plus)), ages3to9: count(guests?.ages3to9), under3: count(guests?.under3) };
+  return { startDate, endDate, travelers: g.ages10plus + g.ages3to9 + g.under3, guests: g, hotels: [] };
 }
 
 // Message to show for a failed gapi call (gapi rejects with { result: { error } }) or a plain Error.
@@ -78,5 +76,5 @@ function sheetsErrorMessage(e) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { OFF_SITE_RESORT, stateToRows, rowsToState, staleRowsRange, starterState, sheetsErrorMessage, STATE_VERSION, migrateState };
+  module.exports = { stateToRows, rowsToState, staleRowsRange, starterState, sheetsErrorMessage, STATE_VERSION, migrateState };
 }

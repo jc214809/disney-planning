@@ -27,7 +27,7 @@ Read before changing the redesign UI. The redesign is built on the `develop` bra
   `tests/theme.test.js` fails if they drift.
 - `js/app/theme.js` (classic script, also `require`-able) exports `THEMES`, `DEFAULT_THEME`, `resolveTheme(value)` and
   `setTheme(name)` (applies the attribute and saves to localStorage; storage failures are logged, the theme still applies).
-  The theme picker (phone: Trips tab, see "Settings sheet and theme picker (step 4b)") calls `setTheme`. The desktop one is the top bar's Theme menu (step 5).
+  The theme picker (phone: Trips tab, see "Settings sheet and theme picker (step 4b)") calls `setTheme`. The desktop one is the Theme submenu of the account (avatar) menu (step 14; it was the top bar's Theme menu in step 5).
 
 ## Contrast
 
@@ -63,7 +63,7 @@ pick the phone calls `renderPlanner(lastPlannerData)`, which rebuilds both the g
 breakpoint does the same, so neither layout shows stale picks. Focus is restored to the control that was used.
 
 **Tabs**: Plan = summary + agenda. Budget = the phone Budget screens (step 7a, below; before 7a it re-hosted the old dark panel). Trips =
-the existing header, trip name, date controls and Sheets bar, shown by CSS. Trips keeps the old dark styling, so Plan and Budget get the light page.
+the Trips tab (account, trips by year, Theme; step 14, "Trips and account" below). Plan and Trips get the light page.
 
 **Agenda rules**: each day has the featured paid event (first `requiresTicket` event of the day) as a card, other ticketed events
 as rows, park-specific free events in that park's sub-line, and non-park free events (holidays) as note rows. A park row expands
@@ -98,7 +98,7 @@ state on open and every field writes through the path the old control uses.
   `#sheets-tab-name` and calls `renameCurrentTab()` (sheets-data.js: saves first, then renames); on failure the sheet shows the
   Sheets status text and restores the old name; Escape abandons an unsaved rename.
 
-**Theme picker**: `.phone-theme` on the Trips tab: a radio group of cards (native radios, so arrow keys work) built from `THEMES` by
+**Theme picker**: `.phone-theme` (the Theme card at the bottom of the Trips tab, inside `.phone-trips`): a radio group of cards (native radios, so arrow keys work) built from `THEMES` by
 `themeOptionsHtml`; each swatch carries `data-theme` so it paints with that theme's own roles. Picking calls `setTheme`
 (localStorage `theme`).
 
@@ -144,16 +144,16 @@ name (signed in with an open tab only) goes through `renameCurrentTab()`. The fi
 A settings rule change goes in the controller (or `settings-model.js`) once. The Premier/Cruise switches are `css/switch.css`, shared by
 `.pst-row` (phone) and `.dst-row` (desktop).
 
-**Theme menu**: `<details class="dk-theme">` in the top bar, radios named `desk-theme` (`themeOptionsHtml(themes, current, group)`;
+**Theme menu**: since step 14 it is the Theme submenu (`<details class="dk-theme">`) of the account (avatar) menu, not a top-bar button; radios named `desk-theme` (`themeOptionsHtml(themes, current, group)`;
 the phone picker keeps `phone-theme`). Picking calls `setTheme` and refreshes both pickers.
 
 **Hidden, not deleted, on desktop**: `#planner` (the old grid is still rendered; the phone layout, the budget panel and the harness read its
 controls), `.controls` (date inputs, Load, Premier/Cruise checkboxes: the settings panel writes to them), `#park-toggles`, `#cost-summary-bar`.
-`#trip-name-bar` (Save and status) and the legacy header (logo, Budget, + New Trip, trip select, sign-in, trip-name slot) stay, restyled
-with the theme's header colours. Still old-dark: modals (the budget panel is no longer shown on desktop, step 7b).
+`#trip-name-bar` is now only the Sheets status line (step 14; no Save button; it hides itself while the status is empty). The old logo header bar is gone (step 14).
+Still old-dark: the Delete Trip modal (the budget panel is no longer shown on desktop, step 7b).
 
 **Hooks for later steps**: (price-by-day popover: done, step 6 below; the budget-line editors: done, step 7b below);
-`.dk-slot[data-slot="save-state"]` is the saved/unsaved indicator (step 4c); events "Add to budget" (done, step 10 below: the ticketed-event chips in the day detail).
+`.dk-slot[data-slot="save-state"]` is the saved/unsaved pill (step 14, "Trips and account"); events "Add to budget" (done, step 10 below: the ticketed-event chips in the day detail).
 
 **Harness** (`scripts/screenshot-desktop.js`, default desktop size, so they are in the default dump; `desk` also as `desk#main-street` and
 `desk#park-day`): `desk`, `desk:day`, `desk:week`, `desk:pick` (asserts the pick reaches `getAppState()`, `markDirty`, and that the budget
@@ -435,11 +435,12 @@ Three light themes, picked per device (localStorage `theme`): `castle` (default)
 | `js/planner/desk-render.js` | Pure HTML strings for the desktop week strip, day detail and budget column (Node-testable) |
 | `js/planner/desk.js` | Desktop Layout 2 DOM side (top bar, strip, day, budget column); picks use `setLlspRiders` / `setLlmpIncluded` |
 | `js/planner/settings-controller.js` | Shared settings controller (fields, validation, writes) for the phone sheet and the desktop panel |
-| `js/planner/desk-settings.js` | Desktop settings panel scrim and Theme menu (fields: `settings-controller.js`) |
+| `js/planner/desk-settings.js` | Desktop settings panel scrim and the Theme submenu's radios (fields: `settings-controller.js`) |
 | `js/planner/settings-model.js` | Pure rules for the phone settings sheet: date-range validation, traveler stepper limits, `debounce`, theme-card markup (Node-testable) |
 | `js/planner/feedback-model.js` | Pure rules and copy for phone loading/error/unsaved states: `createScheduleCache` + `resolveSchedule` (in-memory last-seen prices), `loadErrorCopy`, `unsavedCopy` (Node-testable) |
 | `js/planner/phone-load.js` | Plan agenda loading/error state (`phoneLoad`, `setPhoneLoading` / `setPhoneLoadResult` / `setPhoneLoadError`), skeleton, banners, events-note retry |
 | `js/planner/phone-unsaved.js` | Phone save-failed toast and unsaved-changes bottom sheet (`showPhoneUnsavedSheet`; opened by `promptUnsavedSwitch` in `sheets-ui.js`) |
+| `js/sheets/trips-model.js`, `trips-render.js`, `trips-ui.js`, `new-trip.js` | Trips and account UI (step 14): pure rules (Node-tested), pure markup (Node-tested), DOM side, the New Trip sheet ("Trips and account" below) |
 | `js/planner/phone-settings.js` | Phone trip settings sheet (opened from the summary card) and Trips-tab theme picker; writes through the existing setters (`setTravelers`, `toggleParkFilter`, `setPremierPass`, `setCruiseEnabled`, `onTripDatesChange` + `load()`) |
 | `js/budget/budget-setters.js` | The budget's shared setters (flights, tickets, transport, Mears, cruise, hotels, dining) used by the old panel's listeners and the phone Budget editors; `syncBudgetPanelFromState` |
 | `js/budget/phone-budget-model.js` | Pure model for the phone Budget screens: overview rows and bar, editor headers, hotel nights, Lightning Lane picks by day, dining days and search, Mears rows (Node-testable) |
@@ -460,7 +461,7 @@ Three light themes, picked per device (localStorage `theme`): `castle` (default)
 
 | File | Owns |
 |---|---|
-| `css/*.css` | All styling, linked in `index.html` in cascade order: `theme` (colour-role variables, first), `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar, header top row), `sheets` (Sheets panel, unsaved/rename banners), `trips` (trip selector/name bar, New Trip modal), `dining`, `signin`, `phone` (phone shell, under 1000px), `phone-agenda` (phone Plan agenda), `switch` (settings switches, shared), `switch` (settings switches, shared), `phone-settings` (settings sheet, theme picker), `desk` (desktop Layout 2, 1000px+), `desk-settings` (desktop settings panel), `phone-feedback` (skeleton, error banners, toast, unsaved sheet), `price-compare` (price-by-day sheet / popover, linked last), `phone-budget` (phone Budget overview, editor shell, shared controls), `phone-budget-items` (per-item editor pieces, Dining add sheet; both files' editor rules are shared with the desktop editor), `desk-budget` (desktop budget editor: dialog, rail, Dining rows) |
+| `css/*.css` | All styling, linked in `index.html` in cascade order: `theme` (colour-role variables, first), `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar), `sheets` (Sheets status line), `trips` (notices bar, rename offer and unsaved banner, New Trip / Rename sheets, Delete Trip modal), `dining`, `signin`, `phone` (phone shell, under 1000px), `phone-agenda` (phone Plan agenda), `switch` (settings switches, shared), `switch` (settings switches, shared), `phone-settings` (settings sheet, theme picker), `desk` (desktop Layout 2, 1000px+), `desk-settings` (desktop settings panel), `phone-feedback` (skeleton, error banners, toast, unsaved sheet), `price-compare` (price-by-day sheet / popover, linked last), `phone-budget` (phone Budget overview, editor shell, shared controls), `phone-budget-items` (per-item editor pieces, Dining add sheet; both files' editor rules are shared with the desktop editor), `desk-budget` (desktop budget editor: dialog, rail, Dining rows), `phone-trips` (phone Trips tab, Save bar; also hides the legacy header controls), `desk-account` (desktop trip switcher, save pill, avatar menu) |
 
 ## Who's going (step 9)
 
@@ -481,6 +482,64 @@ Trip-level guests by age are the source of truth: `budget.guests = { ages10plus,
   `PB_CLICKS.open` calls `dbSelect` while the desktop editor is open. Flights' Seats row and Mears' "Change who's going" link open it. Dining: a new reservation defaults to
   ages 10+ adults and ages 3-9 children; the add-a-meal search prices for the adults. New Trip's "Travelers" field makes that many ages 10+ (`applyAppState` turns a state with
   only `travelers` into guests).
+- **Not done**: Events & extras still wait for their saved field. (The child ticket price and park days are done, step 11 below.)
+- **Harness**: `pb:edit-guests` (phone) and `db:edit-guests` (desktop) share `scripts/screenshot-guests.js`; `sheets:load-v2-guests` loads two v2 tabs (Mears on with ages; travelers only).
+
+## Trips and account (step 14)
+
+Trips, sign-in and save state in the approved designs 1A (phone Trips tab), 2A (New Trip) and 3A (desktop). **The old logo header bar and the old Sheets
+panel are gone.** All Google flows stay in the existing modules (`sheets-auth.js` sign-in / out / reconnect, `sheets-data.js` Save / Load / Rename,
+`sheets-trips.js` list / Delete, `sheets-ui.js` switching with the 4c unsaved prompt); the new UI only calls them (`docs/dev/sheets.md`).
+
+**Files**: `js/sheets/trips-model.js` (pure: `tripInitials`, `tripsPhase`, `tripSaveState`, `tripSaveBarShown`, `tripStep`), `trips-render.js` (pure strings:
+`phoneAccountHtml`, `phoneTripListHtml`, `deskTripMenuHtml`, `deskSaveHtml`, `saveBarHtml`), `trips-ui.js` (DOM side: `refreshTripsUi()` redraws every
+piece from the shared state and is called wherever it changes; menus; the Rename dialog; the sheet helpers `showTrSheet` / `hideTrSheet`), `new-trip.js` (the
+New Trip sheet), `css/phone-trips.css`, `css/desk-account.css`, the sheet and notices rules in `css/trips.css`. Markup is static in `index.html` (no ids) or built by
+`trips-render.js`; clicks are `data-tr="..."` attributes handled by one delegated listener (`TR_ACTIONS`). Tests: `tests/trips-model.test.js`.
+
+**Signed out (owner's rule)**: there are **no local-only trips**. Signed out, the phone Trips tab shows only the "Not signed in - sign in to create and save trips" card,
+"Sign in with Google" and the Theme card; the desktop avatar slot shows a "Sign in" button (plus a small "?" avatar menu so Theme and Trip settings stay reachable);
+"+ New trip", Save, Rename, Delete, the Save bar and the save pill are not rendered. `markDirty` already ignores edits when signed out. The planner itself (dates,
+prices, picks) stays usable for browsing but nothing says it is saved. Reconnect (a saved workbook id but an expired Google session) is a signed-out view whose button says
+"Reconnect . email". The app writes no trip state to localStorage: only `theme` and the reconnect keys `sheets_spreadsheet_id`, `sheets_user_email`, `sheets_tab_name`
+(`trips:signed-out` asserts only `theme` is stored when signed out).
+
+**Phone Trips tab (1A)**: header "Trips" + "+ New trip"; account card (initials avatar, email, "Google · trips sync to Sheets", Sign out); one flat list grouped by start year
+(`tripGroups` in `trip-sort.js`, the same grouping the hidden select used), the open trip highlighted (`.is-open`, `aria-current`); the open trip has a ⋯ button (menu
+Rename / Delete trip; other trips have none: Rename and Delete act on the open trip, so open it first); tapping a trip goes through `onTripSelectChange`, so unsaved changes get the 4c
+sheet first. The Theme card (the step 4b picker) is the last block. The trips list is read from the options of the hidden `#header-trip-select`, so every place that already
+adds, renames or removes a trip there (`resortTripSelects`, `appendTripOption`, delete) updates the UI through `refreshTripsUi`.
+
+**Phone Save bar** (owner change to 1A): a floating bar pinned just above the tab bar on **every phone tab** (`.phone-savebar`, dark `--c-head`): trip name, "Unsaved changes" and
+a Save button. Shown only when signed in AND dirty (`tripSaveBarShown`); while a save runs (`saveInFlight`, set by `saveToSheet`) it says "Saving…" with the button disabled; a failed
+save leaves it (still dirty). `body.has-savebar` gives the page extra bottom padding so it never covers the last row. **Failure display (chosen)**: the 4c save-failed toast stays and
+stacks above the bar (the toast's `bottom` rises by the bar's height while `has-savebar`); the bar keeps its normal Save button as the retry. There is no change count (the app does
+not diff), so the text is "Unsaved changes".
+
+**New Trip (2A)**: `.tr-new`, a bottom sheet on the phone and a centred dialog on desktop (same `role="dialog"` markup): trip name (follows the dates until typed over), start / end
+(`validateTripRange`; inline error with `aria-invalid`, nothing is created), Who's going steppers (Guests 10+ min 1, Children 3-9; under 3 can be added later in Who's going) and Create.
+Prefilled from the open trip's dates and party. Create: saves the open trip first if it has unsaved changes (so the starter state cannot drop them; if that save fails nothing is
+created), adds the tab, applies `starterState(startDate, endDate, guests)` (it now carries `guests`, and `travelers` is their total; **no hotel**: the design has no hotel field,
+add it on the Budget tab), then saves. A failed create stays in the sheet with the error. Escape / backdrop / Cancel close it; focus returns to the opener.
+
+**Rename**: `.tr-rename` (the same sheet / dialog look): name field, "Your changes are saved first, then the trip is renamed" and one button; it calls `renameCurrentTab()`
+(saves first, then renames the tab); a failure (for example a taken name) stays in the dialog with the Sheets status text. **Delete**: the existing in-page `#delete-trip-modal`
+(no `confirm()`), now `role="alertdialog"` with focus on Cancel, Escape closing it and focus returning to the opener; it still has the old dark styling.
+
+**Desktop (3A)**: the top bar's trip name is the trip switcher when signed in (a menu button, `aria-expanded`): trips grouped by year, the open trip checked, "+ New trip", "Rename…" and
+"Delete…" (two items where the drawing has one "Rename · Delete…"). Signed out it is the Trip settings button as before. Right side: the save pill in `.dk-slot` ("Saved", "Unsaved · Save" which saves on click,
+"Saving…"; nothing signed out) and the avatar menu (`.dk-av`: email, Theme submenu, Trip settings, Sign out). The top bar's chips (dates, guests, Premier, Cruise) are unchanged. Menus
+are buttons with `aria-expanded`; Escape closes and returns focus, ArrowUp / ArrowDown move between items, a click outside closes.
+
+**Legacy DOM that remains (hidden, still read by code)**: `#header-trip-select` (the trip list; the UI renders from its options), `#trip-name-slot` with `#trip-name-text` (the name
+`desk.js` / `phone.js` read) and `#sheets-tab-name` (the input `renameCurrentTab` reads), `.controls` (start / end dates, Premier, Cruise), `#header-open-budget-btn`, the old `#budget-panel`
+and `#cost-summary-bar`, `#park-toggles` and `#planner`. `header` has no visible chrome (css/phone-trips.css). Removed: the logo bar, `#google-auth-area` / the user menu, `#sheets-new-tab-btn`,
+`#sheets-save-btn`, the Sheets panel and `#sheets-tab-select`, the trip name edit / delete / rename buttons, the old New Trip modal (and its hotel and travelers fields).
+
+**Harness** (`scripts/screenshot-trips.js`, each at either layout, in the default dump; `@phone` ones are in `DUMP_VARIANTS`): `trips:signed-out`, `trips:list`, `trips:menu`, `trips:switch`,
+`trips:new`, `trips:rename`, `trips:delete`, `trips:save`, `trips:savebar` (phone Save bar on Plan / Budget / Trips; at desktop it runs `trips:save`), `trips:savebar-signed-out`, `trips:sign-out`
+assert; `trips:switcher-open`, `trips:avatar-open` leave a menu open for screenshots. The `sheets:*` states drive the same UI through shared helpers in `scripts/sheets-fake.js`.
+
 - **Not done**: nothing here; the child ticket price and park days are step 11 and Events & extras step 10 (below).
 - **Harness**: `sheets:load-v3-transport` loads two v3 tabs (Mears on, transport 64 -> other 0, cost $64; Mears off, transport 40 -> other 40, cost $40); `pb:edit-guests` (phone) and `db:edit-guests` (desktop) share `scripts/screenshot-guests.js`; `sheets:load-v2-guests` loads two v2 tabs (Mears on with ages; travelers only).
 

@@ -1,7 +1,7 @@
 /* Phone trip settings sheet (opened from the summary card) and the theme picker on the Trips tab. Phone only (under 1000px);
    colours come only from var(--c-*). See docs/dev/redesign.md. */
 
-.phone-sheet, .phone-sheet-backdrop, .phone-theme { display: none; }
+.phone-sheet, .phone-sheet-backdrop { display: none; }
 
 @media (max-width: 999px) {
   body.phone-sheet-open { overflow: hidden; }
@@ -116,10 +116,8 @@
 
   .phone-sheet button:focus-visible, .phone-sheet input:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
 
-  /* ── Theme picker: the Trips tab only ── */
-  body[data-phone-tab="trips"] .phone-theme {
-    display: block;
-    margin: 0 16px 16px;
+  /* ── Theme picker: the Theme card at the bottom of the Trips tab (css/phone-trips.css) ── */
+  .phone-theme {
     padding: 14px 16px;
     border-radius: 16px;
     background: var(--c-surface);
