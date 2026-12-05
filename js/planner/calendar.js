@@ -32,7 +32,7 @@ function renderPlanner(data) {
       const price = ev.priceNote ? ` · ${ev.priceNote}` : '';
       const cls   = ev.requiresTicket ? 'ticketed-event' : 'festival-event';
       const icon  = ev.requiresTicket ? '🎟 ' : '🎪 ';
-      return `<span class="event-badge ${cls}">${icon}${ev.name}${price}</span>`;
+      return `<span class="event-badge ${cls}">${icon}${escHtml(ev.name)}${escHtml(price)}</span>`;
     }).join('');
     return `<div class="cal-cell cal-cell-notes"><div class="cell-events">${badges}</div></div>`;
   }).join('');
@@ -81,7 +81,7 @@ function renderPlanner(data) {
         const price = adult ? ` · ${adult}${child}` : (ev.priceNote ? ` · ${ev.priceNote}` : '');
         const cls   = ev.requiresTicket ? 'ticketed-event' : 'festival-event';
         const icon  = ev.requiresTicket ? '🎟 ' : '🎪 ';
-        return `<span class="event-badge ${cls}">${icon}${ev.name}${price}</span>`;
+        return `<span class="event-badge ${cls}">${icon}${escHtml(ev.name)}${escHtml(price)}</span>`;
       }).join('');
       return `<div class="cal-cell"><div class="cell-events">${badges}</div></div>`;
     });
@@ -100,7 +100,7 @@ function renderPlanner(data) {
         <div class="cell-ll-item ${r.available ? 'available' : 'unavailable'}">
           <div class="cell-ll-item-top">
             <select class="llsp-riders-select" data-key="${escAttr(key)}" title="Riders">${opts}</select>
-            <span class="cell-ll-name">${r.name}</span>
+            <span class="cell-ll-name">${escHtml(r.name)}</span>
             <span class="cell-ll-price">${r.price || '—'}</span>
           </div>
         </div>`;
@@ -149,7 +149,7 @@ function renderPlanner(data) {
       <div class="cal-park-group" style="--num-rows: ${parkNumRows}">
         <div class="cal-park-col">
           ${icon}
-          <span class="cal-park-name">${parkName}</span>
+          <span class="cal-park-name">${escHtml(parkName)}</span>
         </div>
         <div class="cal-subrows">
           <div class="cal-row">

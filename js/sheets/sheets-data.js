@@ -35,11 +35,13 @@ function showUnsavedBanner(onSave, onDiscard) {
   const banner = document.createElement('div');
   banner.id = 'unsaved-banner';
   banner.className = 'unsaved-banner';
+  // The tab title is user text: put it in with textContent, never into markup.
   banner.innerHTML = `
-    <span class="unsaved-banner-msg">You have unsaved changes to <strong>${currentSheetName}</strong>.</span>
+    <span class="unsaved-banner-msg">You have unsaved changes to <strong></strong>.</span>
     <button class="unsaved-btn-save">Save &amp; Switch</button>
     <button class="unsaved-btn-discard">Discard</button>
   `;
+  banner.querySelector('strong').textContent = currentSheetName;
   bar.insertAdjacentElement('afterend', banner);
 
   banner.querySelector('.unsaved-btn-save').addEventListener('click', async () => {
@@ -121,11 +123,12 @@ function showRenamePrompt(suggested) {
   bar.id = 'rename-prompt';
   bar.className = 'rename-prompt';
   bar.innerHTML = `
-    <span class="rename-prompt-msg">Rename sheet to <strong>"${suggested}"</strong>?</span>
+    <span class="rename-prompt-msg">Rename sheet to <strong></strong>?</span>
     <button class="rename-prompt-yes">Rename</button>
     <button class="rename-prompt-no">Keep current</button>
   `;
 
+  bar.querySelector('strong').textContent = `"${suggested}"`;
   bar.querySelector('.rename-prompt-yes').addEventListener('click', async () => {
     bar.remove();
     const input = document.getElementById('sheets-tab-name');
