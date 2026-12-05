@@ -216,6 +216,55 @@ function addDiningFor(day, restaurantId, meal) {
   return res;
 }
 
+// ── Events & extras ───────────────────────────────────────────────────────────
+// The one write path for budget.extras. An event extra shows on Plan (the event card says "In budget"), so Plan is re-rendered after a
+// change to one; a custom extra only moves the totals.
+const EXTRA_NAME_MAX = 80;
+
+function extrasChanged(extra) {
+  if (extra.kind === 'event' && lastPlannerData) renderPlanner(lastPlannerData);
+  budgetChanged();
+}
+
+// Adds { kind, name, date?, amount }; returns the new extra. An event already added for the same date comes back as it is (never twice).
+function addExtra({ kind, name = '', date = '', amount = 0 }) {
+  const existing = kind === 'event' ? findEventExtra(budget.extras, name, date) : null;
+  if (existing) return existing;
+  const extra = normalizeExtra({ id: nextExtraId(budget.extras), kind, name: String(name).slice(0, EXTRA_NAME_MAX), date, amount });
+  budget.extras.push(extra);
+  extrasChanged(extra);
+  return extra;
+}
+
+// Adds the paid event `name` on `date` from the loaded events data: the amount is a snapshot of today's prices x Who's going
+// (eventExtraAmount) and stays as it is when the prices change. Returns the extra, or null when the event is unknown or has no price.
+function addEventExtra(date, name) {
+  const ev = getEventsForDate(date).find(e => e.name === name && e.requiresTicket);
+  const amount = ev ? eventExtraAmount({ adult: ev.priceAdult, child: ev.priceChild }, budget.guests) : null;
+  return amount == null ? null : addExtra({ kind: 'event', name, date, amount });
+}
+
+const EXTRA_FIELD_PARSERS = {
+  name: (extra, v) => { extra.name = String(v).slice(0, EXTRA_NAME_MAX); },
+  date: (extra, v) => { if (v) extra.date = v; else delete extra.date; },
+  amount: (extra, v) => { extra.amount = Math.max(0, parseFloat(v) || 0); },
+};
+
+function updateExtra(id, field, value) {
+  const extra = budget.extras.find(e => e.id === id);
+  if (!extra || !EXTRA_FIELD_PARSERS[field]) return null;
+  EXTRA_FIELD_PARSERS[field](extra, value);
+  extrasChanged(extra);
+  return extra;
+}
+
+function removeExtra(id) {
+  const extra = budget.extras.find(e => e.id === id);
+  if (!extra) return;
+  budget.extras = budget.extras.filter(e => e.id !== id);
+  extrasChanged(extra);
+}
+
 // ── Old budget panel ──────────────────────────────────────────────────────────
 // Writes the Mears controls from `budget.mears` / `budget.otherTransport` (no recalculation). The one-way / round-trip buttons are
 // syncMearsWayBtns, called only where the panel always called it.

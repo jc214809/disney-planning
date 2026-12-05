@@ -157,3 +157,15 @@
 .pb-mr-lab { font-weight: 700; }
 .pb-mr.is-total { font-weight: 800; }
 .pb-mr.is-total b { text-align: right; font-size: 18px; }
+
+/* ── Events & extras (step 10) ── */
+.pb-caps { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 800; }
+.pb-ev { gap: 10px; }
+.pb-ev-top { display: flex; flex-direction: column; gap: 2px; }
+.pb-ev-kicker { font-size: 12px; font-weight: 800; letter-spacing: 0.04em; color: var(--c-accent); }
+.pb-ev-top b { font-size: 16px; font-weight: 800; }
+.pb-ev-top small { font-size: 13px; color: var(--c-muted); }
+.pb-ev-foot { display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--c-border); font-size: 13px; color: var(--c-muted); }
+.pb-add-ev { margin-left: auto; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--c-accent); color: var(--c-on-primary); font-size: 14px; font-weight: 800; cursor: pointer; }
+.pb-add-ev:focus-visible { outline: 3px solid var(--c-primary); outline-offset: 2px; }
+.pb-card .pb-badge { align-self: flex-start; }

@@ -87,9 +87,18 @@ const pbCruiseScreen = () => pbCruiseHtml({ head: pbHead('cruise'), c: budget.cr
 
 const pbGuestsScreen = () => pbGuestsHtml({ head: pbHead('guests'), rows: pbGuestRows(budget.guests), uses: pbGuestUses(budget) });
 
+// The trip dates' ticketed events not in the budget yet, then the saved events and custom extras.
+function pbExtrasScreen() {
+  const dates = pbDatesBetween(...pbTripDates());
+  return pbExtrasHtml({
+    head: pbHead('extras'), party: pbEventParty(budget.guests), groups: pbExtraGroups(budget.extras),
+    suggestions: pbExtraSuggestions(dates, getEventsForDate, budget.extras, budget.guests),
+  });
+}
+
 const PB_SCREENS = {
   hotels: pbHotelsScreen, tickets: pbTicketsScreen, flights: pbFlightsScreen, ll: pbLlScreen, dining: pbDiningScreen,
-  transport: pbTransportScreen, cruise: pbCruiseScreen, guests: pbGuestsScreen,
+  transport: pbTransportScreen, extras: pbExtrasScreen, cruise: pbCruiseScreen, guests: pbGuestsScreen,
 };
 
 function pbScreenHtml() {
@@ -251,6 +260,24 @@ function pbParkDayClick(btn) {
   pbRender(`[data-act="park-day"][data-date="${btn.dataset.date}"]`);
 }
 
+// Events & extras: add an event from the list of ticketed events on the trip dates (a snapshot of today's price), add a custom extra, remove one.
+function pbExtraSuggest(btn) {
+  const extra = addEventExtra(btn.dataset.date, btn.dataset.name);
+  pbRender(extra ? `[data-field="extra-amount"][data-id="${extra.id}"]` : undefined);
+}
+
+function pbExtraAddCustom() {
+  const extra = addExtra({ kind: 'custom' });
+  pbRender(`[data-field="extra-name"][data-id="${extra.id}"]`);
+}
+
+// Opens the Events & extras editor from Plan ("Open" on an event that is in the budget): the phone's Budget tab, or the desktop editor.
+function openExtrasEditor(opener) {
+  if (!phoneMode()) { openDeskBudget('extras', opener); return; } // desk-budget.js
+  setPhoneTab('budget');
+  pbPush('extras');
+}
+
 const PB_CLICKS = {
   open: btn => (dbIsOpen() ? dbSelect(btn.dataset.item) : pbPush(btn.dataset.item)),
   back: pbBack,
@@ -266,6 +293,9 @@ const PB_CLICKS = {
   'guest-step': btn => { stepGuests(btn.dataset.field, Number(btn.dataset.dir)); pbRender(); },
   'mears-ways': btn => pbSetMode(btn, value => setMearsWays(Number(value))),
   'cruise-remove': pbCruiseRemove,
+  'extra-suggest': pbExtraSuggest,
+  'extra-add-custom': pbExtraAddCustom,
+  'extra-remove': btn => { removeExtra(Number(btn.dataset.id)); pbRender('[data-act="extra-add-custom"]'); },
 };
 
 // The add sheet's own buttons (it lives outside the screen).
@@ -300,6 +330,8 @@ const PB_TYPED = {
   children: el => setDiningField(pbDining(el), 'children', el.value),
   cost: el => setDiningField(pbDining(el), 'cost', el.value),
   'child-cost': el => setDiningField(pbDining(el), 'childCost', el.value),
+  'extra-name': el => updateExtra(Number(el.dataset.id), 'name', el.value),
+  'extra-amount': el => updateExtra(Number(el.dataset.id), 'amount', el.value),
   'cruise-nights': el => setCruiseField('nights', el.value),
   'cruise-cabin': el => setCruiseField('cabinCost', el.value),
   'cruise-fees': el => setCruiseField('portFees', el.value),
@@ -318,6 +350,7 @@ const PB_CHANGED = {
   restaurant: el => { selectDiningRestaurant(pbDining(el), el.value); refreshDining(); },
   meal: el => { if (changeDiningMeal(pbDining(el), el.value)) refreshDining(); else budgetChanged(); },
   date: el => setDiningField(pbDining(el), 'date', el.value),
+  'extra-date': el => updateExtra(Number(el.dataset.id), 'date', el.value),
   'cruise-ship': el => setCruiseField('ship', el.value),
   'cruise-sail': el => setCruiseField('sailDate', el.value),
 };

@@ -205,3 +205,23 @@ test('parseFlightTime reads a datetime-local value and rejects blanks and bad ti
   assert.deepEqual(parseFlightTime('2026-12-22T09:00:00'), { date: '2026-12-22', time: '9:00 AM' });
   for (const bad of ['', undefined, null, '2026-12-22', '2026-12-22T24:00', '2026-12-22T10:60']) assert.equal(parseFlightTime(bad), null);
 });
+
+test('a ticketed event offers "Add to budget" with the amount for the party, and shows In budget once an extra holds it', () => {
+  const guests = { ages10plus: 2, ages3to9: 1, under3: 1 };
+  const plain = buildAgenda(sampleData(), baseCtx({ guests }));
+  assert.equal(plain[0].featured.date, '2026-12-22');
+  assert.equal(plain[0].featured.addAmount, 721.02, '2 x $243.89 + 1 x $233.24; the baby is free');
+  assert.equal(plain[0].featured.added, null);
+  assert.equal(plain[0].ticketed[0].addAmount, null, 'an event with only a price note has nothing to add');
+  const extras = [{ id: 4, kind: 'event', name: "Mickey's Very Merry Christmas Party", date: '2026-12-22', amount: 500 }];
+  const added = buildAgenda(sampleData(), baseCtx({ guests, extras }));
+  assert.deepEqual(added[0].featured.added, { id: 4, amount: 500 });
+  assert.equal(added[0].ticketed[0].added, null);
+  const otherDate = buildAgenda(sampleData(), baseCtx({ guests, extras: [{ ...extras[0], date: '2026-12-23' }] }));
+  assert.equal(otherDate[0].featured.added, null, 'the same event on another date is a different extra');
+});
+
+test('without guests in the context the amount is every traveler as an adult', () => {
+  const days = buildAgenda(sampleData(), baseCtx({ travelers: 3 }));
+  assert.equal(days[0].featured.addAmount, 731.67);
+});

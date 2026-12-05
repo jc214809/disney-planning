@@ -11,7 +11,7 @@ const AGENDA_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', '
 const AGENDA_WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 // budget-costs.js is a classic script in the browser (its functions are globals) and a module under Node.
-const agendaCosts = () => (typeof require === 'function' ? require('../budget/budget-costs.js') : { llspCost, llmpCost, llppCost, splitLlKey });
+const agendaCosts = () => (typeof require === 'function' ? require('../budget/budget-costs.js') : { llspCost, llmpCost, llppCost, splitLlKey, eventExtraAmount, findEventExtra });
 
 // 'YYYY-MM-DD' -> { y, m (0-based), d, weekday (0 = Sunday) }, read in UTC so the time zone never shifts the day.
 function parseAgendaDate(date) {
@@ -165,7 +165,21 @@ function dayFlights(date, isFirst, isLast, ctx) {
   return out;
 }
 
-const eventRow = ev => ({ name: ev.name, park: ev.park || '', price: priceText(ev) });
+/**
+ * A ticketed event as the agenda shows it: { name, park, price (text), date, addAmount, added }. `addAmount` is what "Add to budget" would add
+ * (adult price x guests aged 10+ + child price x ages 3-9 from the event's own prices; null while the event has no adult price, so there is no
+ * button), `added` is { id, amount } once the budget holds an event extra for this event on this date (ctx.extras), else null.
+ */
+function eventRow(ev, date, ctx) {
+  const { eventExtraAmount, findEventExtra } = agendaCosts();
+  const guests = ctx.guests || { ages10plus: ctx.travelers || 1 };
+  const extra = ev.requiresTicket ? findEventExtra(ctx.extras, ev.name, date) : null;
+  return {
+    name: ev.name, park: ev.park || '', price: priceText(ev), date,
+    addAmount: ev.requiresTicket ? eventExtraAmount({ adult: ev.priceAdult, child: ev.priceChild }, guests) : null,
+    added: extra ? { id: extra.id, amount: extra.amount } : null,
+  };
+}
 
 function buildDay(date, index, data, ctx) {
   const events = ctx.eventsFor(date);
@@ -174,15 +188,15 @@ function buildDay(date, index, data, ctx) {
   const parks = AGENDA_PARKS.filter(p => ctx.parks.has(p) && data[date]?.[p]).map(p => buildPark(p, data[date][p], date, events, ctx));
   return {
     date, number: index + 1, flights: [], heading: formatDayHeading(date), llTotal: dayLlTotal(date, data, ctx), parks,
-    featured: featured && eventRow(featured),
-    ticketed: rest.filter(ev => ev.requiresTicket).map(eventRow),
+    featured: featured && eventRow(featured, date, ctx),
+    ticketed: rest.filter(ev => ev.requiresTicket).map(ev => eventRow(ev, date, ctx)),
     notes: rest.filter(ev => !ev.requiresTicket && !AGENDA_PARKS.includes(ev.park)).map(ev => ({ name: ev.name, detail: ev.priceNote || '' })),
   };
 }
 
 /**
  * ctx: { eventsFor(date) -> event[], riders: Map, included: Map, premierIncluded: Map (Premier picks), travelers, tierOnDate(date) -> tier,
- *        showPremier, parks: Set of park names to show, fmtTime(iso) -> text, arriveAt / departAt: datetime-local strings or '' (optional) }
+ *        showPremier, guests ({ ages10plus, ages3to9, under3 }) and extras (budget.extras: the "Add to budget" amount and "In budget" state), parks: Set of park names to show, fmtTime(iso) -> text, arriveAt / departAt: datetime-local strings or '' (optional) }
  * Returns days in date order; each day is { date, number, flights[], heading, llTotal, parks[], featured, ticketed[], notes[] }.
  */
 function buildAgenda(data, ctx) {

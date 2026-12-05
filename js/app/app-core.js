@@ -49,6 +49,7 @@ let budget = {
     ways: 2,               // 1 = one-way, 2 = round trip
   },
   dining: [],               // [{ id, restaurantId, date, meal, adults, children, costPerPerson, childCostPerPerson }]
+  extras: [],               // [{ id, kind: 'event' | 'custom', name, date?, amount }]: paid events (amount snapshotted when added) and custom extras
   cruise: {
     enabled: false,
     ship: '',

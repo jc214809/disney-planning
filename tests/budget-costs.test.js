@@ -5,6 +5,7 @@ const {
   isoDatesBetween, parkDayCount, toggledParkDays, ticketsMath,
   flightsCost, ticketsCost, cruiseCost, splitLlKey, llspCost, llmpCost, llppCost, computeCosts, mearsTotal, transportCost,
   guestTotal, normalizeGuests, guestsFromTravelers, payingGuests, steppedGuests, GUESTS_MAX,
+  eventExtraAmount, extrasCost, findEventExtra, nextExtraId, normalizeExtra, normalizeExtras,
 } = require('../js/budget/budget-costs.js');
 
 // Small synthetic fixtures shaped like the app's budget and planner data.
@@ -164,13 +165,14 @@ test('computeCosts totals every line and divides by travelers', () => {
     ticketPerPersonPerDay: 120, annualPass: false,
     cruise: { enabled: true, cabinCost: 2400, portFees: 300, onboard: 250 },
     dining: [{ adults: 2, children: 2, costPerPerson: 40, childCostPerPerson: 25 }],
+    extras: [{ id: 1, kind: 'event', name: 'Party', date: '2026-09-05', amount: 487.78 }, { id: 2, kind: 'custom', name: 'Spa', amount: 100.22 }],
   };
   const ll = {
     riders: new Map([['Seven Dwarfs Mine Train|2026-09-05', 2]]), included: new Map([['Magic Kingdom|2026-09-05', true]]), plannerData,
   };
   const costs = computeCosts(budget, 5, ll);
   assert.deepEqual(costs, {
-    hotels: 200, flights: 1400, transport: 90, tickets: 2400, llsp: 30, llmp: 80, llpp: 0, cruise: 2950, dining: 130, total: 7280, perPerson: 1820,
+    hotels: 200, flights: 1400, transport: 90, tickets: 2400, llsp: 30, llmp: 80, llpp: 0, cruise: 2950, dining: 130, extras: 588, total: 7868, perPerson: 1967,
   });
 });
 
@@ -221,6 +223,56 @@ test('computeCosts: under 3 are free for tickets and Lightning Lane but fly and 
   assert.equal(costs.tickets, 600, '3 paying guests x $100 x 2 days');
   assert.equal(costs.llmp, 60, 'Multi Pass price x 3 paying guests (20 x 3)');
   assert.equal(costs.perPerson, costs.total / 4);
+});
+
+// ── Events & extras ───────────────────────────────────────────────────────────
+test('an event extra is the adult price x ages 10+ plus the child price x ages 3-9; under 3 are free', () => {
+  const party = { ages10plus: 2, ages3to9: 1, under3: 1 };
+  assert.equal(eventExtraAmount({ adult: 243.89, child: 233.24 }, party), 721.02, '2 x 243.89 + 233.24');
+  assert.equal(eventExtraAmount({ adult: 243.89, child: 233.24 }, { ages10plus: 2, ages3to9: 0, under3: 0 }), 487.78);
+  assert.equal(eventExtraAmount({ adult: 100, child: null }, party), 300, 'no child price: children pay the adult price');
+  assert.equal(eventExtraAmount({ adult: 100, child: 80 }, { ages10plus: 1, ages3to9: 0, under3: 3 }), 100);
+  assert.equal(eventExtraAmount({ adult: null, child: 80 }, party), null, 'no adult price: nothing to add');
+  assert.equal(eventExtraAmount({}, party), null);
+  assert.equal(eventExtraAmount({ adult: 10.1, child: 10.1 }, { ages10plus: 3, ages3to9: 0 }), 30.3, 'rounded to cents (no float drift)');
+});
+
+test('extrasCost adds every amount, ignoring bad ones; computeCosts counts it in the total', () => {
+  assert.equal(extrasCost([{ amount: 487.78 }, { amount: 12.22 }, { amount: 'x' }, {}]), 500);
+  assert.equal(extrasCost(undefined), 0);
+  const budget = { travelers: 2, hotels: [], flights: 0, flightsMode: 'person', transport: 0, ticketPerPersonPerDay: 0, annualPass: false, cruise: { enabled: false }, dining: [],
+    extras: [{ id: 1, kind: 'custom', name: 'Souvenirs', amount: 200 }] };
+  const costs = computeCosts(budget, 0, { riders: new Map(), included: new Map(), plannerData: null });
+  assert.equal(costs.extras, 200);
+  assert.equal(costs.total, 200);
+  assert.equal(costs.perPerson, 100);
+});
+
+test('findEventExtra matches an event by name and date only, and nextExtraId is past every id', () => {
+  const extras = [{ id: 3, kind: 'event', name: 'Party', date: '2026-12-22', amount: 1 }, { id: 7, kind: 'custom', name: 'Party', date: '2026-12-22', amount: 1 }];
+  assert.equal(findEventExtra(extras, 'Party', '2026-12-22').id, 3);
+  assert.equal(findEventExtra(extras, 'Party', '2026-12-23'), null);
+  assert.equal(findEventExtra(extras, 'Other', '2026-12-22'), null);
+  assert.equal(findEventExtra(undefined, 'Party', '2026-12-22'), null);
+  assert.equal(nextExtraId(extras), 8);
+  assert.equal(nextExtraId([]), 1);
+});
+
+test('saved extras are cleaned: bad entries dropped, unknown kinds custom, amounts numbers >= 0, ids unique', () => {
+  assert.deepEqual(normalizeExtras(undefined), []);
+  assert.deepEqual(normalizeExtras('nope'), []);
+  const out = normalizeExtras([
+    { id: 1, kind: 'event', name: 'Party', date: '2026-12-22', amount: '487.78' }, null, 'x', 5,
+    { id: 1, kind: 'weird', name: 7, amount: -4 }, { kind: 'custom', name: 'Spa', date: '', amount: 90 },
+  ]);
+  assert.deepEqual(out, [
+    { id: 1, kind: 'event', name: 'Party', date: '2026-12-22', amount: 487.78 },
+    { id: 2, kind: 'custom', name: '', amount: 0 },
+    { id: 3, kind: 'custom', name: 'Spa', amount: 90 },
+  ]);
+  assert.equal(normalizeExtra(null), null);
+  const again = normalizeExtras(JSON.parse(JSON.stringify(out)));
+  assert.deepEqual(again, out, 'cleaning is idempotent (a saved list loads back unchanged)');
 });
 
 test('mearsTotal prices ages 10+ at $16 and ages 3-9 at $13 per way, under 3 free', () => {

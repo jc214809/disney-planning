@@ -8,7 +8,10 @@
 // budget-costs.js is a classic script in the browser (its functions are globals) and a module under Node.
 const pbCosts = () => (typeof require === 'function'
   ? require('./budget-costs.js')
-  : { payingGuests, steppedGuests, ticketsMath, llspCost, llmpCost, llppCost, splitLlKey, nightsBetween, overlappingHotelIds, hotelEffectiveRate, diningMealPrice, diningSubtotal });
+  : { payingGuests, steppedGuests, ticketsMath, llspCost, llmpCost, llppCost, splitLlKey, nightsBetween, overlappingHotelIds, hotelEffectiveRate, diningMealPrice, diningSubtotal, eventExtraAmount, findEventExtra });
+
+// agenda-model.js (loaded earlier) is a browser global too: `priceText` words an event's prices.
+const pbPriceText = ev => (typeof require === 'function' ? require('../planner/agenda-model.js').priceText : priceText)(ev);
 
 const pbMoney = n => `$${Math.round(n || 0).toLocaleString('en-US')}`;
 const pbPlural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -147,6 +150,7 @@ function pbHeader(key, budget, costs, days) {
     ll: () => ['Lightning Lane', costs.llsp + costs.llmp + (costs.llpp || 0), pbLlMath(costs)],
     dining: () => ['Dining', costs.dining, pbDiningMath(budget.dining)],
     transport: () => ['Getting around', costs.transport, pbTransportMath(budget)],
+    extras: () => ['Events & extras', costs.extras || 0, pbExtrasMath(budget.extras)],
     cruise: () => ['Cruise', costs.cruise, pbCruiseMath(budget.cruise)],
     guests: () => ["Who's going", null, 'Set once for the trip. Every cost below uses it.'],
   };
@@ -292,6 +296,50 @@ const PB_MEARS_AGES = [
 // One row per Mears age group: { field, label, count, price, perWay }; `perWay` is the group's cost for one way.
 const pbMearsRows = mears => PB_MEARS_AGES.map(a => ({ ...a, count: mears[a.field] || 0, perWay: (mears[a.field] || 0) * a.price }));
 
+// ── Events & extras ───────────────────────────────────────────────────────────
+// "2 events · 1 extra"; the header's one-line math.
+function pbExtrasMath(extras) {
+  const events = extras.filter(x => x.kind === 'event').length;
+  const customs = extras.length - events;
+  if (!extras.length) return 'Nothing added yet';
+  return [events ? pbPlural(events, 'event') : '', customs ? pbPlural(customs, 'extra') : ''].filter(Boolean).join(' · ');
+}
+
+// "2 adults" / "2 adults, 1 child": who an event amount is for (under 3 are free).
+function pbEventParty(guests) {
+  const kids = guests.ages3to9 || 0;
+  return [pbPlural(guests.ages10plus || 0, 'adult'), kids ? `${kids} ${kids === 1 ? 'child' : 'children'}` : ''].filter(Boolean).join(', ');
+}
+
+// "TUE DEC 22 · MAGIC KINGDOM"
+function pbEventKicker(date, park) {
+  const u = pbUtc(date);
+  return `${PB_WEEKDAYS[u.getUTCDay()]} ${PB_MONTHS[u.getUTCMonth()]} ${u.getUTCDate()}${park ? ` · ${park}` : ''}`.toUpperCase();
+}
+
+/**
+ * The ticketed events on the trip's dates that are not in the budget yet ("From your plan, not in budget"): [{ date, kicker, name, price, amount }].
+ * `amount` is what adding it would snapshot (adult price x ages 10+ + child price x ages 3-9); null while the event has no adult price (listed,
+ * with its note, but there is nothing to add). `eventsFor(date)` is getEventsForDate.
+ */
+function pbExtraSuggestions(dates, eventsFor, extras, guests) {
+  const { eventExtraAmount, findEventExtra } = pbCosts();
+  const out = [];
+  for (const date of dates) {
+    for (const ev of eventsFor(date)) {
+      if (!ev.requiresTicket || findEventExtra(extras, ev.name, date)) continue;
+      out.push({ date, kicker: pbEventKicker(date, ev.park), name: ev.name, price: pbPriceText(ev), amount: eventExtraAmount({ adult: ev.priceAdult, child: ev.priceChild }, guests) });
+    }
+  }
+  return out;
+}
+
+/** The saved extras split for the editor: { events, custom }, events by date then name, custom in the order added. */
+function pbExtraGroups(extras) {
+  const byDate = (a, b) => (a.date || '').localeCompare(b.date || '') || a.name.localeCompare(b.name);
+  return { events: extras.filter(x => x.kind === 'event').sort(byDate), custom: extras.filter(x => x.kind !== 'event') };
+}
+
 // ── Who's going ───────────────────────────────────────────────────────────────
 const PB_GUEST_AGES = [
   { field: 'ages10plus', label: 'Ages 10+', sub: 'Adult prices everywhere' },
@@ -325,6 +373,7 @@ if (typeof module !== 'undefined') {
   module.exports = {
     pbParkDays, pbTicketsMath, pbGuestsText, pbGuestRows, pbGuestUses,
     pbMoney, pbPlural, pbDatesBetween, pbDayLabel, pbNightLabel, pbRuns, pbRunText, pbPickCount, pbOverviewRows, pbBarSegments, pbBarLabel,
+    pbExtrasMath, pbEventParty, pbExtraSuggestions, pbExtraGroups,
     pbHeader, pbNightCoverage, pbLlGroups, pbTimeText, pbDiningDays, pbDiningSearch, pbMearsRows, PB_MEALS, PB_SEARCH_LIMIT,
   };
 }

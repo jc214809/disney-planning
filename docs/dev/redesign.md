@@ -69,8 +69,7 @@ the existing header, trip name, date controls and Sheets bar, shown by CSS. Trip
 as rows, park-specific free events in that park's sub-line, and non-park free events (holidays) as note rows. A park row expands
 to its picks when it has any, or is the trip's first park with LL data, until the user toggles it.
 
-**Hooks for later steps**: (the price chip is now the price-by-day button, step 6 below); the featured card has no
-"Add to budget" button (step 10); `.ps-slot[data-slot="save-state"]` shows "Loading..." while the schedule loads (step 4c; there is no saved/unsaved text); the summary
+**Hooks for later steps**: (the price chip is now the price-by-day button, step 6 below); the featured card's "Add to budget" / "In budget" control is step 10 (below); `.ps-slot[data-slot="save-state"]` shows "Loading..." while the schedule loads (step 4c; there is no saved/unsaved text); the summary
 trip button goes to the Trips tab (step 4b turns it into the settings sheet); `setPhoneLoading` (4c) is the loading hook.
 
 **Harness**: `scripts/screenshot-phone.js` states, run with `@phone`: `plan`, `plan:scrolled`, `plan:pick` (asserts a phone pick
@@ -133,7 +132,7 @@ Moving between days only re-renders the desktop view. The Single Pass price is `
 
 **Budget column**: lines (`deskBudgetLines`): Hotels, Tickets, Flights, Lightning Lane (single + multi), Dining, Getting around, and Cruise
 only when switched on. A line is a button (`data-act="budget-line"`, `data-line`) that opens the desktop budget editor on that item (step 7b
-below; the Lightning Lane line opens its read-only list; `data-target` is the old panel field it used to open). Not built: "Who's going" and "Events & extras" lines.
+below; the Lightning Lane line opens its read-only list; `data-target` is the old panel field it used to open). The "Events & extras" line is the 7th (step 10); "Who's going" has no line (it is the rail's first button).
 
 **Settings panel**: the top bar's name / dates / guests / Premier / Cruise buttons (and the empty state's "Pick your dates") open it
 (`role="dialog"`, `aria-modal`; focus to its title, Tab trapped, Escape / Done / scrim close and return focus to the opener). Same rules and
@@ -154,7 +153,7 @@ controls), `.controls` (date inputs, Load, Premier/Cruise checkboxes: the settin
 with the theme's header colours. Still old-dark: modals (the budget panel is no longer shown on desktop, step 7b).
 
 **Hooks for later steps**: (price-by-day popover: done, step 6 below; the budget-line editors: done, step 7b below);
-`.dk-slot[data-slot="save-state"]` is the saved/unsaved indicator (step 4c); events "Add to budget" (step 10).
+`.dk-slot[data-slot="save-state"]` is the saved/unsaved indicator (step 4c); events "Add to budget" (done, step 10 below: the ticketed-event chips in the day detail).
 
 **Harness** (`scripts/screenshot-desktop.js`, default desktop size, so they are in the default dump; `desk` also as `desk#main-street` and
 `desk#park-day`): `desk`, `desk:day`, `desk:week`, `desk:pick` (asserts the pick reaches `getAppState()`, `markDirty`, and that the budget
@@ -202,7 +201,7 @@ Budget tab always starts on the overview.
 (amount, math, nights bar, notes, subtotals), so a field being typed in keeps its caret. Number fields write on `input` (`PB_TYPED`); selects, dates, switches and
 radios write on `change` and the screen re-renders with focus put back on the control (`PB_CHANGED`).
 
-**Not built yet (needs new saved state or a later step, so left out, not stubbed)**: Events & extras (`BI-Events`, "From your plan, not in budget"), Premier Pass picks and its note (Lightning Lane), the "On your plan" hints (Flights), the day annotations in Dining ("party night",
+**Not built yet (needs new saved state or a later step, so left out, not stubbed)**: (Events & extras: done, step 10), Premier Pass picks and its note (Lightning Lane), the "On your plan" hints (Flights), the day annotations in Dining ("party night",
 "Christmas Eve"), and the Edit-in-place of a Lightning Lane pick (picks are made on Plan).
 
 **Harness** (`scripts/screenshot-phone-budget.js`, `@phone`): `pb:overview`, `pb:hotels|tickets|flights|ll|dining|transport|cruise` (open and focused, amount = cost bar),
@@ -404,7 +403,7 @@ Fields and the default an older trip gets (each implemented by its own PR; the t
 | `ticketChildPerDay` | `0` (**implemented in step 11**, same way: `0` means children pay the adult price) |
 | `otherTransport` | `0` if `mears.enabled`, else the old `transport`. **Implemented in step 12 as `MIGRATIONS[3]` (v3 -> v4)**: in v3 the one `transport` amount was Mears' computed price while Mears was on, else a hand-entered amount. v4: Mears' cost is never stored, it is computed (`mearsTotal`, `transportCost` in `budget-costs.js`) from the Mears ages and ways while `mears.enabled`; `computeCosts`' transport line = Mears + `otherTransport`. `transport` is still saved, as that sum, so an older app version reads a sensible total (it ignores `otherTransport`, and with Mears on it re-derives Mears alone, dropping the other amount); `applyAppState` ignores the saved `transport` |
 | `llppIncluded []` | `[]` (Premier picks; **implemented in step 8**: the v1 step adds it, `blankAppState` has it) |
-| `extras []` (`{id, kind: 'event' \| 'custom', name, date?, amount}`) | `[]` |
+| `extras []` (`{id, kind: 'event' \| 'custom', name, date?, amount}`) | `[]` (**implemented in step 10**, like `skippedParkDays`: no migration step and no version bump, a tab without the key loads `blankAppState()`'s `[]`) |
 
 ## Park days and the child ticket price (step 11)
 
@@ -482,5 +481,29 @@ Trip-level guests by age are the source of truth: `budget.guests = { ages10plus,
   `PB_CLICKS.open` calls `dbSelect` while the desktop editor is open. Flights' Seats row and Mears' "Change who's going" link open it. Dining: a new reservation defaults to
   ages 10+ adults and ages 3-9 children; the add-a-meal search prices for the adults. New Trip's "Travelers" field makes that many ages 10+ (`applyAppState` turns a state with
   only `travelers` into guests).
-- **Not done**: Events & extras still wait for their saved field. (The child ticket price and park days are done, step 11 below.)
+- **Not done**: nothing here; the child ticket price and park days are step 11 and Events & extras step 10 (below).
 - **Harness**: `sheets:load-v3-transport` loads two v3 tabs (Mears on, transport 64 -> other 0, cost $64; Mears off, transport 40 -> other 40, cost $40); `pb:edit-guests` (phone) and `db:edit-guests` (desktop) share `scripts/screenshot-guests.js`; `sheets:load-v2-guests` loads two v2 tabs (Mears on with ages; travelers only).
+
+## Events & extras (step 10)
+
+A budget item for paid special events (Mickey's Very Merry Christmas Party, Jollywood Nights) and custom extras (souvenirs, a spa day).
+
+- **State**: `budget.extras = [{ id, kind: 'event' | 'custom', name, date?, amount }]`, saved as `extras` (`getAppState` / `blankAppState` `[]` / `applyAppState` through `normalizeExtras`, which drops
+  bad entries, defaults an unknown kind to `custom`, makes `amount` a number >= 0 and gives every extra a unique id). An **event extra's amount is a snapshot** taken when it is added: adult price x
+  guests aged 10+ + child price x ages 3-9 from that day's event data (`eventExtraAmount` in `budget-costs.js`; under 3 are free; an event with no child price charges children the adult price). A later price
+  change in the data never touches it (edit the amount, or remove and add again to re-price). The scraped events do carry `priceAdult` and `priceChild`; an event with only a `priceNote` has no
+  amount, so it offers no Add button (the editor still lists it).
+- **Cost** (pure, `budget-costs.js`): `extrasCost(extras)`, the `extras` line of `computeCosts` and its total (so per person too); `findEventExtra(extras, name, date)` is the duplicate rule (one event
+  extra per event name + date); `nextExtraId`, `normalizeExtra`, `normalizeExtras`. The cost bar has an Extras item (`#cs-extras`, `data-target="b-extras"`, which opens the editor on desktop).
+- **One write path** (`budget-setters.js`): `addExtra({ kind, name, date, amount })` (an event already there comes back as it is, never twice), `addEventExtra(date, name)` (looks the event up in
+  `getEventsForDate` and snapshots the amount), `updateExtra(id, field, value)` (`name` | `date` | `amount`), `removeExtra(id)`. Each marks the trip dirty and recalculates; a change to an **event**
+  extra also re-renders Plan (`renderPlanner(lastPlannerData)`), because the event card shows it.
+- **Plan** (both layouts): `eventRow` in `agenda-model.js` gives each ticketed event `date`, `addAmount` (null: no button) and `added` (`{ id, amount }` from `ctx.extras`, set by `agendaContext()`).
+  The phone's featured card and the desktop day detail's ticketed chip (`dkChipHtml`, `.dk-evt`) show `eventBudgetHtml` (`phone-render.js`, shared; `cls` `ph` / `dk`): "Add to budget" with the amount, or
+  "In budget · $X" with **Open** (the Events & extras editor: the phone Budget tab, or the desktop dialog, through `openExtrasEditor` in `phone-budget.js`) and **Remove**. Amounts here and in the editor show cents
+  (`fmtCentsText`); the cost figures round to dollars as before. After a click focus moves to the control that replaced the used one (`focusEventControl`). The other ticketed rows of a day on the
+  phone agenda have no button (they can be added from the editor's list).
+- **Editor** (`pbExtrasHtml`, `PB_SCREENS.extras`, shared by the phone and the desktop dialog; rail / tile `extras`, between Getting around and Cruise, always listed): "ON YOUR DATES · NOT ADDED"
+  (`pbExtraSuggestions`: the ticketed events on the trip dates that are not in the budget, each with "Add $X" for the party), "EVENTS IN YOUR BUDGET" and "YOUR EXTRAS" cards (name, date (optional for a custom
+  extra), amount, Remove), "+ Add your own extra". Typing writes on `input` (`extra-name`, `extra-amount`), the date on `change`. Not built: the mockup's "INCLUDED WITH ADMISSION" list of free events.
+- **Harness**: `extras` (desktop) / `extras@phone` assert the whole flow (`scripts/screenshot-extras.js`; it installs its own events fixture); `extras:card`, `extras:added`, `extras:editor` are the screenshots.

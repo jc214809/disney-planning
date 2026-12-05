@@ -5,14 +5,18 @@
  */
 
 // escHtml and fmtMoneyText are browser globals from phone-render.js, and a require() under Node.
-const deskFns = () => (typeof require === 'function' ? require('./phone-render.js') : { escHtml, fmtMoneyText });
+const deskFns = () => (typeof require === 'function' ? require('./phone-render.js') : { escHtml, fmtMoneyText, eventBudgetHtml });
 const dkEsc = s => deskFns().escHtml(s);
 const dkMoney = n => deskFns().fmtMoneyText(n);
 
 const DESK_ARROW_LEFT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
 const DESK_ARROW_RIGHT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 
-const dkChipHtml = c => `<span class="dk-chip dk-chip-${c.kind}">${dkEsc(c.name)}${c.price ? ` · ${dkEsc(c.price)}` : ''}</span>`;
+// Chips of ticketed events come with their budget control ("Add to budget", or "In budget · $X" with Open and Remove): phone-render.js' eventBudgetHtml.
+const dkChipHtml = c => {
+  const chip = `<span class="dk-chip dk-chip-${c.kind}">${dkEsc(c.name)}${c.price ? ` · ${dkEsc(c.price)}` : ''}</span>`;
+  return c.event ? `<span class="dk-evt">${chip}${deskFns().eventBudgetHtml(c.event, 'dk')}</span>` : chip;
+};
 
 const dkFlightHtml = text => `<span class="dk-flight">${dkEsc(text)}</span>`;
 

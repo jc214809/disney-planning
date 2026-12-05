@@ -179,6 +179,24 @@
   .dk-chip-tk { background: var(--c-accent-soft); color: var(--c-accent); }
   .dk-chip-inc { background: var(--c-good-soft); color: var(--c-good); }
 
+  /* A ticketed event's chip with its budget control (step 10): "Add to budget", or "In budget" with Open and Remove */
+  .dk-evt, .dk-feature-act, .dk-feature-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .dk-evt { align-self: flex-start; max-width: 100%; }
+  .dk-add, .dk-feature-btns button {
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--c-accent);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .dk-add { display: inline-flex; align-items: center; gap: 6px; background: var(--c-accent); color: var(--c-on-primary); }
+  .dk-feature-btns button { background: var(--c-surface); color: var(--c-accent); }
+  .dk-in-budget { font-size: 12px; font-weight: 800; color: var(--c-good); }
+  .dk-add:focus-visible, .dk-feature-btns button:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+
   .dk-page, .dk-nav {
     flex: none;
     width: 44px;

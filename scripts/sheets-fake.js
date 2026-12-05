@@ -34,6 +34,7 @@ const FULL_STATE = {
   mears: { enabled: true, under3: 2, ages3to9: 1, ages10plus: 2, ways: 1 },
   cruise: { enabled: true, ship: 'Wish', sailDate: '2030-01-05', nights: 4, cabinCost: 2000, portFees: 100, onboard: 50 },
   dining: [{ id: 1, restaurantId: 'x', date: '2030-01-02', meal: 'Dinner', adults: 2, children: 0, costPerPerson: 50, childCostPerPerson: 0 }],
+  extras: [{ id: 1, kind: 'event', name: 'Party', date: '2030-01-02', amount: 487.78 }],
   showPremierPass: true,
   llspRiders: [['Seven Dwarfs Mine Train|2030-01-02', 2]], llmpIncluded: [['Magic Kingdom|2030-01-02', true]], llppIncluded: [['EPCOT|2030-01-02', true]],
 };
@@ -43,7 +44,7 @@ const LOAD_MISSING_KEYS_TABS = [
 ];
 
 // The state the full tab saved, as loaded.
-const isFullTrip = s => s.hotels.length === 1 && s.travelers === 5 && s.guests.under3 === 2 && s.ticketChildPerDay === 100 && s.skippedParkDays.join() === '2030-01-02';
+const isFullTrip = s => s.hotels.length === 1 && s.travelers === 5 && s.guests.under3 === 2 && s.ticketChildPerDay === 100 && s.skippedParkDays.join() === '2030-01-02' && s.extras.length === 1 && s.extras[0].amount === 487.78;
 
 // Opens the full trip, then the old one; every key the old tab lacks must show its blank default, not the full trip's value
 async function loadMissingKeys(page) {

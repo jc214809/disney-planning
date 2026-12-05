@@ -71,6 +71,7 @@ const { budgetPanelStates } = require('./screenshot-budget');
 const { flightStates } = require('./screenshot-flights');
 const { premierStates } = require('./screenshot-premier');
 const { parkDayStates } = require('./screenshot-parkdays');
+const { extrasStates } = require('./screenshot-extras');
 
 const PORT = 8765;
 // Assertion state whose dump records only its console result: stale-load stubs the schedule API with its own delays, and its
@@ -146,6 +147,7 @@ const TRIP_FIXTURES = {
         adults: 2, children: 2, costPerPerson: 40, childCostPerPerson: 25 },
       { id: 4, restaurantId: null, _nameInput: '', date: '2026-09-07T18:00', meal: 'Dinner', adults: 4, children: 0, costPerPerson: 0, childCostPerPerson: 0 },
     ],
+    extras: [{ id: 6, kind: 'event', name: "Mickey's Very Merry Christmas Party", date: '2026-09-06', amount: 487.78 }, { id: 7, kind: 'custom', name: 'Souvenirs', amount: 150 }],
     showPremierPass: true,
     llspRiders: [['Seven Dwarfs Mine Train|2026-09-05', 2], ['TRON Lightcycle / Run|2026-09-06', 0], ['Seven Dwarfs Mine Train|2026-09-07', 4]],
     llmpIncluded: [['Magic Kingdom|2026-09-05', true], ['Magic Kingdom|2026-09-06', false], ['EPCOT|2026-09-06', true]],
@@ -164,6 +166,7 @@ const TRIP_FIXTURES = {
     mears: { enabled: false, under3: 0, ages3to9: 1, ages10plus: 1, ways: 1 }, // the Mears ages mirror guests
     cruise: { enabled: false, ship: '', sailDate: '', nights: 0, cabinCost: 0, portFees: 0, onboard: 0 },
     dining: [{ id: 9, restaurantId: 'x-unknown', date: '2026-09-07T12:00', meal: 'Lunch', partySize: 3, costPerPerson: 30, childCostPerPerson: 0 }],
+    extras: [{ id: 2, kind: 'custom', name: 'Spa', date: '2026-09-07', amount: 90.5 }],
     showPremierPass: false,
     llspRiders: [['TRON Lightcycle / Run|2026-09-07', 1]], llmpIncluded: [['Magic Kingdom|2026-09-07', true]],
     llppIncluded: [['Animal Kingdom|2026-09-07', true]], // picked, then Premier switched off: kept saved
@@ -191,7 +194,7 @@ async function roundTripFixture(page, name) {
 
 // What getAppState() must report after blankAppState() is applied over a populated trip.
 const BLANK_TRIP_EXPECTED = {
-  travelers: 1, guests: '1/0/0', flights: 0, transport: 0, annualPass: false, ticket: 0, childTicket: 0, skipped: 0, hotels: 0, dining: 0, cruise: false, mears: false, premier: false,
+  travelers: 1, guests: '1/0/0', flights: 0, transport: 0, annualPass: false, ticket: 0, childTicket: 0, skipped: 0, hotels: 0, dining: 0, extras: 0, cruise: false, mears: false, premier: false,
   notOldDates: true,
 };
 
@@ -211,6 +214,7 @@ const STATES = {
         hotels: [{ id: 1, resort: 'Yacht Club', checkIn: '2026-12-01', checkOut: '2026-12-05', ratePerNight: 500 }],
         dining: [{ id: 1, restaurantId: 'x', date: '2026-12-02', meal: 'Dinner', adults: 2, children: 0, costPerPerson: 50, childCostPerPerson: 0 }],
         cruise: { enabled: true, ship: 'Wish', nights: 4, cabinCost: 2000 },
+        extras: [{ id: 1, kind: 'custom', name: 'Spa', amount: 90 }],
         mears: { enabled: true, under3: 1, ages3to9: 1, ages10plus: 2, ways: 1 },
         showPremierPass: true,
         startDate: '2030-01-01', endDate: '2030-01-05',
@@ -219,7 +223,7 @@ const STATES = {
       const s = getAppState();
       return {
         travelers: s.travelers, guests: [s.guests.ages10plus, s.guests.ages3to9, s.guests.under3].join('/'), flights: s.flights, transport: s.transport, annualPass: s.annualPass,
-        ticket: s.ticketPerPersonPerDay, childTicket: s.ticketChildPerDay, skipped: s.skippedParkDays.length, hotels: s.hotels.length, dining: s.dining.length,
+        ticket: s.ticketPerPersonPerDay, childTicket: s.ticketChildPerDay, skipped: s.skippedParkDays.length, hotels: s.hotels.length, dining: s.dining.length, extras: s.extras.length,
         cruise: s.cruise.enabled, mears: s.mears.enabled, premier: s.showPremierPass,
         start: s.startDate, notOldDates: s.startDate !== '2030-01-01',
       };
@@ -286,6 +290,7 @@ const STATES = {
   ...phoneStates({ applyTripFixture }), // scripts/screenshot-phone.js: run with @phone
   ...premierStates({ applyTripFixture }), // scripts/screenshot-premier.js: Premier Pass picks (premier, premier@phone)
   ...parkDayStates({ applyTripFixture }), // scripts/screenshot-parkdays.js: park days + child ticket price (parkdays, parkdays@phone)
+  ...extrasStates({ applyTripFixture }), // scripts/screenshot-extras.js: events & extras (extras, extras:card|added|editor; extras@phone)
   ...flightStates({ applyTripFixture }), // scripts/screenshot-flights.js: flight times on Plan (flights, flights@phone)
   ...deskStates({ applyTripFixture }), // scripts/screenshot-desktop.js: desktop Layout 2 (week strip, day detail, budget column, settings panel)
   ...deskBudgetStates({ applyTripFixture }), // scripts/screenshot-desktop-budget.js: the desktop budget editor (step 7b)

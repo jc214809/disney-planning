@@ -227,6 +227,50 @@ function llppCost(llppIncluded, plannerData, travelers) {
   return pickedPassCost(llppIncluded, plannerData, travelers, llppDayCost);
 }
 
+// ── Events & extras ───────────────────────────────────────────────────────────
+// `extras` is [{ id, kind: 'event' | 'custom', name, date?, amount }]. An event extra's amount is a snapshot taken when it was added (prices
+// change), so it is data here, not recomputed; a custom extra's amount is typed.
+const EXTRA_KINDS = ['event', 'custom'];
+
+const priceOrNull = value => (value == null || !Number.isFinite(Number(value)) ? null : Number(value));
+
+// What a paid event costs the party: the adult price x guests aged 10+, plus the child price x guests aged 3-9 (the adult price while the
+// event has no child price); under 3 are free. `ev` is { adult, child } (prices or null). Rounded to cents; null when the event has no adult price.
+function eventExtraAmount(ev, guests) {
+  const adult = priceOrNull(ev?.adult);
+  if (adult === null) return null;
+  const child = priceOrNull(ev.child) ?? adult;
+  return Math.round((adult * (guests?.ages10plus || 0) + child * (guests?.ages3to9 || 0)) * 100) / 100;
+}
+
+const extrasCost = extras => (extras || []).reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+
+// The event extra already added for this event on this date, or null (an event is added once per date).
+const findEventExtra = (extras, name, date) => (extras || []).find(e => e.kind === 'event' && e.name === name && e.date === date) || null;
+
+const nextExtraId = extras => (extras || []).reduce((max, e) => Math.max(max, Number(e.id) || 0), 0) + 1;
+
+// One saved entry, cleaned up: a known kind, text name, a date only when there is one, a number amount of at least 0. null for a non-object.
+function normalizeExtra(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const extra = { id: Number(raw.id) || 0, kind: EXTRA_KINDS.includes(raw.kind) ? raw.kind : 'custom', name: typeof raw.name === 'string' ? raw.name : '' };
+  if (typeof raw.date === 'string' && raw.date) extra.date = raw.date;
+  extra.amount = Math.max(0, Number(raw.amount) || 0);
+  return extra;
+}
+
+// A saved list, cleaned: bad entries dropped, every id a unique positive number (a missing or repeated id gets the next free one).
+function normalizeExtras(list) {
+  const out = [];
+  for (const raw of Array.isArray(list) ? list : []) {
+    const extra = normalizeExtra(raw);
+    if (!extra) continue;
+    if (!extra.id || out.some(e => e.id === extra.id)) extra.id = nextExtraId(out);
+    out.push(extra);
+  }
+  return out;
+}
+
 // ── Getting around ────────────────────────────────────────────────────────────
 // Mears Connect: $16 (ages 10+) / $13 (ages 3-9) per way, under 3 free. `mears` is { ages10plus, ages3to9, ways }.
 function mearsTotal(mears) {
@@ -254,9 +298,10 @@ function computeCosts(budget, days, ll) {
   const llpp      = ll.showPremier && ll.premier ? llppCost(ll.premier, ll.plannerData, payingGuests(budget)) : 0;
   const cruise    = cruiseCost(budget.cruise);
   const dining    = diningCost(budget.dining);
-  const total     = hotels + flights + transport + tickets + llsp + llmp + llpp + cruise + dining;
+  const extras    = extrasCost(budget.extras);
+  const total     = hotels + flights + transport + tickets + llsp + llmp + llpp + cruise + dining + extras;
   const perPerson = budget.travelers > 0 ? total / budget.travelers : 0;
-  return { hotels, flights, transport, tickets, llsp, llmp, llpp, cruise, dining, total, perPerson };
+  return { hotels, flights, transport, tickets, llsp, llmp, llpp, cruise, dining, extras, total, perPerson };
 }
 
 if (typeof module !== 'undefined') {
@@ -264,6 +309,7 @@ if (typeof module !== 'undefined') {
     nightsBetween, overlappingHotelIds, hotelEffectiveRate, hotelsCost, diningMealPrice, diningSubtotal, diningCost,
     GUEST_FIELDS, GUESTS_MAX, guestTotal, normalizeGuests, guestsFromTravelers, payingGuests, steppedGuests,
     isoDatesBetween, parkDayCount, toggledParkDays, ticketHeads, ticketPrices, ticketsMath,
+    EXTRA_KINDS, eventExtraAmount, extrasCost, findEventExtra, nextExtraId, normalizeExtra, normalizeExtras,
     flightsCost, ticketsCost, cruiseCost, mearsTotal, transportCost, splitLlKey, llspCost, llmpCost, llppCost, llppDayCost, computeCosts,
   };
 }

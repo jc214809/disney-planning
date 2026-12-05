@@ -22,7 +22,7 @@ test('overview rows come from the shared budget lines and the amounts are comput
   const b = baseBudget({ hotels: [hotel(1, '2026-12-22', '2026-12-26', 390)], flights: 420, ticketPerPersonPerDay: 150 });
   const costs = computeCosts(b, 5, { riders: new Map(), included: new Map(), plannerData: null });
   const rows = m.pbOverviewRows(deskBudgetLines(costs, b, 5), 3);
-  assert.deepEqual(rows.map(r => r.key), ['hotels', 'tickets', 'flights', 'll', 'dining', 'transport']);
+  assert.deepEqual(rows.map(r => r.key), ['hotels', 'tickets', 'flights', 'll', 'dining', 'transport', 'extras']);
   assert.equal(rows.find(r => r.key === 'hotels').amount, 1560);
   assert.equal(rows.find(r => r.key === 'tickets').amount, 1500);
   assert.equal(rows.find(r => r.key === 'll').sub, 'Set on Plan · 3 picks');
@@ -190,4 +190,36 @@ test("Who's going: the count text, one stepper row per age with limits, and the 
   assert.equal(uses['Mears Connect'], '$45 / way');
   assert.equal(uses['Dining defaults'], '2 adults, 1 child');
   assert.equal(uses['Per-person total'], '÷ 4');
+});
+
+// ── Events & extras ───────────────────────────────────────────────────────────
+const EVENTS_BY_DATE = {
+  '2026-12-22': [{ name: 'Party', park: 'Magic Kingdom', requiresTicket: true, priceAdult: 243.89, priceChild: 233.24 }, { name: 'Festival', park: 'EPCOT', requiresTicket: false }],
+  '2026-12-23': [{ name: 'Jollywood', park: 'Hollywood Studios', requiresTicket: true, priceAdult: 211.94, priceChild: 201.29 }, { name: 'Late', park: '', requiresTicket: true, priceNote: 'TBD' }],
+};
+const eventsFor = date => EVENTS_BY_DATE[date] || [];
+const ADULTS = { ages10plus: 2, ages3to9: 0, under3: 0 };
+
+test('suggestions are the ticketed events on the trip dates that are not in the budget, with the amount for the party', () => {
+  const out = m.pbExtraSuggestions(['2026-12-22', '2026-12-23', '2026-12-24'], eventsFor, [], ADULTS);
+  assert.deepEqual(out.map(x => [x.date, x.name, x.amount]), [['2026-12-22', 'Party', 487.78], ['2026-12-23', 'Jollywood', 423.88], ['2026-12-23', 'Late', null]]);
+  assert.equal(out[0].kicker, 'TUE DEC 22 · MAGIC KINGDOM');
+  assert.equal(out[0].price, '$243.89 adult · $233.24 child');
+  assert.equal(out[2].price, 'TBD');
+  const left = m.pbExtraSuggestions(['2026-12-22', '2026-12-23'], eventsFor, [{ id: 1, kind: 'event', name: 'Party', date: '2026-12-22', amount: 1 }], ADULTS);
+  assert.deepEqual(left.map(x => x.name), ['Jollywood', 'Late'], 'an added event is no longer a suggestion');
+  assert.deepEqual(m.pbExtraSuggestions([], eventsFor, [], ADULTS), []);
+});
+
+test('extras header math, party text and the event / custom split', () => {
+  assert.equal(m.pbExtrasMath([]), 'Nothing added yet');
+  assert.equal(m.pbExtrasMath([{ kind: 'event' }, { kind: 'event' }, { kind: 'custom' }]), '2 events · 1 extra');
+  assert.equal(m.pbExtrasMath([{ kind: 'custom' }]), '1 extra');
+  assert.equal(m.pbEventParty(ADULTS), '2 adults');
+  assert.equal(m.pbEventParty({ ages10plus: 1, ages3to9: 2, under3: 1 }), '1 adult, 2 children');
+  const groups = m.pbExtraGroups([{ id: 1, kind: 'custom', name: 'Spa' }, { id: 2, kind: 'event', name: 'B', date: '2026-12-23' }, { id: 3, kind: 'event', name: 'A', date: '2026-12-22' }]);
+  assert.deepEqual(groups.events.map(x => x.id), [3, 2]);
+  assert.deepEqual(groups.custom.map(x => x.id), [1]);
+  const head = m.pbHeader('extras', { extras: [{ kind: 'custom' }] }, { extras: 20 }, 0);
+  assert.deepEqual(head, { title: 'Events & extras', amount: 20, math: '1 extra' });
 });
