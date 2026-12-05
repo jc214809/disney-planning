@@ -1,8 +1,8 @@
-/* Toggle switch for the settings rows: the phone sheet (.pst-row) and the desktop panel (.dst-row) share these rules. A native
+/* Toggle switch for the settings rows: the phone sheet (.pst-row), the desktop panel (.dst-row) and the phone Budget tickets row (.pb-row) share these rules. A native
    checkbox (role="switch" in the markup), so keyboard and screen readers work. Colours come only from var(--c-*).
    Not inside a media query: each layout's container is hidden in the other layout. See docs/dev/redesign.md. */
 
-.pst-row input[type="checkbox"], .dst-row input[type="checkbox"] {
+.pst-row input[type="checkbox"], .dst-row input[type="checkbox"], .pb-row input[type="checkbox"] {
   appearance: none;
   flex: none;
   position: relative;
@@ -14,7 +14,7 @@
   cursor: pointer;
 }
 
-.pst-row input[type="checkbox"]::after, .dst-row input[type="checkbox"]::after {
+.pst-row input[type="checkbox"]::after, .dst-row input[type="checkbox"]::after, .pb-row input[type="checkbox"]::after {
   content: '';
   position: absolute;
   top: 3px;
@@ -26,11 +26,11 @@
   box-shadow: 0 1px 3px color-mix(in srgb, var(--c-ink) 30%, transparent);
 }
 
-.pst-row input[type="checkbox"]:checked, .dst-row input[type="checkbox"]:checked { background: var(--c-primary); }
-.pst-row input[type="checkbox"]:checked::after, .dst-row input[type="checkbox"]:checked::after { left: 21px; }
+.pst-row input[type="checkbox"]:checked, .dst-row input[type="checkbox"]:checked, .pb-row input[type="checkbox"]:checked { background: var(--c-primary); }
+.pst-row input[type="checkbox"]:checked::after, .dst-row input[type="checkbox"]:checked::after, .pb-row input[type="checkbox"]:checked::after { left: 21px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .pst-row input[type="checkbox"], .pst-row input[type="checkbox"]::after, .dst-row input[type="checkbox"], .dst-row input[type="checkbox"]::after {
+  .pst-row input[type="checkbox"], .pst-row input[type="checkbox"]::after, .dst-row input[type="checkbox"], .pb-row input[type="checkbox"], .dst-row input[type="checkbox"]::after, .pb-row input[type="checkbox"]::after {
     transition: background 0.15s ease, left 0.15s ease;
   }
 }

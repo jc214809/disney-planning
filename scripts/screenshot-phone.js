@@ -3,7 +3,7 @@
 //   plan:scrolled   the same, scrolled so the summary card has collapsed to one line
 //   plan:pick       asserts a pick made on the phone agenda (stepper + Multi Pass box) reaches getAppState(), markDirty, the budget
 //                   total and the desktop grid's controls, and that Multi Pass stays one per day (exits 1 on mismatch)
-//   tab:budget      the same trip, Budget tab (the existing budget panel, full screen)
+//   tab:budget      the same trip, Budget tab (the phone Budget overview, step 7a)
 //   tab:trips       the same trip, Trips tab (the existing header / Sheets controls, and the theme picker)
 //   settings        the trip settings sheet open (a signed-in trip, so the name field shows); asserts focus moved into it
 //   settings:error  an end date before the start: asserts the inline error, aria-invalid and that no load ran / dates unchanged
@@ -12,6 +12,7 @@
 //   settings:controls  asserts travelers, park chip, Premier Pass and Cruise reach getAppState()/the totals/the desktop controls
 //   settings:name   asserts a rename goes through the Rename flow (stubbed here), and a failed rename shows an inline error
 //   theme:pick      Trips tab: picks Park Day, asserts <html data-theme>, localStorage and the checked radio, and that it survives a reload
+//   pb:overview, pb:hotels|tickets|flights|ll|dining|transport|cruise, pb:edit-*, pb:nav   step 7a: phone Budget overview, editors and edit assertions (scripts/screenshot-phone-budget.js)
 //   loading, error, error:retry, error:last-seen, events:error, sheets:save-failed, sheets:save-retry, sheets:unsaved-sheet|-save|-discard|-stay|-save-fails
 //                   step 4c: loading skeleton, error banners, save-failed toast, unsaved-changes sheet (scripts/screenshot-phone-feedback.js)
 //   compare, compare:pick, compare:keys, compare:last-seen
@@ -20,6 +21,7 @@
 
 const { PHONE_TRIP, report, loadPhoneTrip } = require('./phone-common');
 const { phoneFeedbackStates, PHONE_FEEDBACK_STATES } = require('./screenshot-phone-feedback');
+const { phoneBudgetStates, PHONE_BUDGET_STATES } = require('./screenshot-phone-budget');
 const { phoneCompareStates, PHONE_COMPARE_STATES } = require('./screenshot-phone-compare');
 
 async function pickOnPhone(page) {
@@ -268,6 +270,7 @@ function phoneStates({ applyTripFixture }) {
       ]);
     },
     ...phoneFeedbackStates({ applyTripFixture }),
+    ...phoneBudgetStates({ applyTripFixture }),
     ...phoneCompareStates({ applyTripFixture }),
     async 'tab:trips'(page) {
       await loadPhoneTrip(page, applyTripFixture);
@@ -282,6 +285,6 @@ function phoneStates({ applyTripFixture }) {
   };
 }
 
-const PHONE_STATES = ['plan', 'plan:scrolled', 'plan:pick', 'tab:budget', 'tab:trips', 'settings', 'settings:error', 'settings:dates', 'settings:controls', 'settings:name', 'theme:pick', ...PHONE_FEEDBACK_STATES, ...PHONE_COMPARE_STATES];
+const PHONE_STATES = ['plan', 'plan:scrolled', 'plan:pick', 'tab:budget', 'tab:trips', 'settings', 'settings:error', 'settings:dates', 'settings:controls', 'settings:name', 'theme:pick', ...PHONE_FEEDBACK_STATES, ...PHONE_COMPARE_STATES, ...PHONE_BUDGET_STATES];
 
 module.exports = { phoneStates, PHONE_STATES, PHONE_TRIP };

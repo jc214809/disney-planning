@@ -19,6 +19,7 @@ Read before changing `scripts/screenshot*.js`, or when a front-end change needs 
 | `scripts/screenshot-desktop.js` | Desktop Layout 2 states (`desk`, `desk:day\|week\|pick\|line\|empty\|settings\|error\|dates\|controls\|theme`); run at the default desktop size |
 | `scripts/screenshot-phone.js` | Phone states (`plan`, `plan:scrolled`, `plan:pick`, `tab:budget`, `tab:trips`, `settings*`, `theme:pick`); run with `@phone` |
 | `scripts/screenshot-phone-feedback.js`, `scripts/phone-common.js` | Phone 4c states (`loading`, `error*`, `events:*`, `sheets:save-*`, `sheets:unsaved-*`) and the shared trip fixture / `report` |
+| `scripts/screenshot-phone-budget.js` | Phone Budget states (`pb:overview`, `pb:<item>`, `pb:dining-add\|dining-edit\|transport-other`, `pb:nav`, `pb:edit-<item>`); run with `@phone`; the `pb:edit-*` and `pb:nav` states assert |
 | `scripts/screenshot-phone-compare.js` | Phone price-by-day states (`compare`, `compare:pick`, `compare:keys`, `compare:last-seen`); desktop ones (`desk:compare`, `desk:compare-pick`, `desk:compare-go`) are in `screenshot-desktop.js` |
 | `scripts/screenshot-flights.js` | Flight-time assertion state (`flights`, run at either layout; `flights@phone` is in the default dump) |
 | `scripts/screenshot-variants.js` | Harness `@viewport` / `#theme` suffix parsing, `THEME`, `DUMP_VARIANTS` (extra default-dump entries) |
