@@ -28,10 +28,10 @@ const TABS = [
 const TRIP_FULL = 'Full Trip';
 const TRIP_OLD = 'Old Trip';
 const FULL_STATE = {
-  startDate: '2030-01-01', endDate: '2030-01-05', travelers: 5, flights: 900, flightsMode: 'trip', arriveAt: '2030-01-01T10:00', departAt: '2030-01-05T18:00',
+  stateVersion: 3, startDate: '2030-01-01', endDate: '2030-01-05', travelers: 5, guests: { ages10plus: 2, ages3to9: 1, under3: 2 }, flights: 900, flightsMode: 'trip', arriveAt: '2030-01-01T10:00', departAt: '2030-01-05T18:00',
   transport: 120, annualPass: true, ticketPerPersonPerDay: 150, activeParkFilters: ['EPCOT'],
   hotels: hotel('Yacht Club Resort', '2030-01-01', '2030-01-05'),
-  mears: { enabled: true, under3: 1, ages3to9: 1, ages10plus: 2, ways: 1 },
+  mears: { enabled: true, under3: 2, ages3to9: 1, ages10plus: 2, ways: 1 },
   cruise: { enabled: true, ship: 'Wish', sailDate: '2030-01-05', nights: 4, cabinCost: 2000, portFees: 100, onboard: 50 },
   dining: [{ id: 1, restaurantId: 'x', date: '2030-01-02', meal: 'Dinner', adults: 2, children: 0, costPerPerson: 50, childCostPerPerson: 0 }],
   showPremierPass: true,
@@ -49,12 +49,39 @@ async function loadMissingKeys(page) {
   await selectTrip(page, TRIP_OLD);
   const after = await page.evaluate(() => ({ state: getAppState(), blank: blankAppState() }));
   const { state, blank } = after;
-  const leaked = Object.keys(blank).filter((k) => !['startDate', 'endDate', 'travelers'].includes(k) && JSON.stringify(state[k]) !== JSON.stringify(blank[k]));
-  const loadedFull = before.hotels.length === 1 && before.travelers === 5;
-  const loadedOld = state.startDate === '2030-06-01' && state.travelers === 2;
+  // guests and the Mears ages (which mirror them) follow the old trip's travelers; the rest must be the blank defaults
+  const leaked = Object.keys(blank).filter((k) => !['startDate', 'endDate', 'travelers', 'guests', 'mears'].includes(k) && JSON.stringify(state[k]) !== JSON.stringify(blank[k]));
+  if (state.mears.enabled || state.mears.ways !== blank.mears.ways) leaked.push('mears');
+  const loadedFull = before.hotels.length === 1 && before.travelers === 5 && before.guests.under3 === 2;
+  const loadedOld = state.startDate === '2030-06-01' && state.travelers === 2 && JSON.stringify(state.guests) === JSON.stringify({ ages10plus: 2, ages3to9: 0, under3: 0 });
   console.log(JSON.stringify({ loadedFull, loadedOld, leaked }));
   if (!loadedFull || !loadedOld || leaked.length) { console.error('FAIL: a saved tab missing keys kept the previous trip\'s values'); process.exitCode = 1; }
   else console.log('PASS: keys missing from a saved tab load as blank defaults');
+}
+
+// Trips saved as v2 (by the beta since #23, no `guests`): one with Mears on and its ages, one travelers only. Loading must give each the right guests.
+const TRIP_V2_MEARS = 'V2 Mears';
+const TRIP_V2_PLAIN = 'V2 Plain';
+const V2_TABS = [
+  { title: TRIP_V2_MEARS, rows: rowsFor({ stateVersion: 2, startDate: '2030-03-01', endDate: '2030-03-04', travelers: 4, mears: { enabled: true, under3: 1, ages3to9: 1, ages10plus: 2, ways: 2 }, llppIncluded: [] }) },
+  { title: TRIP_V2_PLAIN, rows: rowsFor({ stateVersion: 2, startDate: '2030-04-01', endDate: '2030-04-04', travelers: 3, mears: { enabled: false, under3: 0, ages3to9: 0, ages10plus: 0, ways: 2 }, transport: 40, llppIncluded: [] }) },
+];
+
+async function loadV2Guests(page) {
+  await selectTrip(page, TRIP_V2_MEARS);
+  const withMears = await page.evaluate(() => getAppState());
+  await selectTrip(page, TRIP_V2_PLAIN);
+  const plain = await page.evaluate(() => getAppState());
+  const g = (s) => `${s.guests.ages10plus}/${s.guests.ages3to9}/${s.guests.under3}`;
+  const checks = [
+    ['Mears trip: guests are the Mears ages', g(withMears) === '2/1/1'], ['Mears trip: travelers is their total', withMears.travelers === 4],
+    ['Mears trip: Mears ages and cost kept', withMears.mears.enabled && withMears.transport === (13 + 2 * 16) * 2],
+    ['plain trip: every traveler is ages 10+', g(plain) === '3/0/0'], ['plain trip: travelers 3, hand-entered transport kept', plain.travelers === 3 && plain.transport === 40],
+    ['both trips are saved as v3', withMears.stateVersion === 3 && plain.stateVersion === 3],
+  ];
+  const failed = checks.filter(([, ok]) => !ok).map(([label]) => label);
+  console.log(JSON.stringify({ withMears: g(withMears), plain: g(plain) }));
+  if (failed.length) { console.error(`FAIL: v2 trips load into the right guests: ${failed.join('; ')}`); process.exitCode = 1; } else console.log('PASS: v2 trips load into the right guests');
 }
 
 const USERINFO = { email: 'test@example.com', name: 'Test User', given_name: 'Test', picture: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' };
@@ -129,6 +156,7 @@ const SHEETS_STATES = {
   'sheets:load-switch': signedIn({}, (page) => selectTrip(page, TRIP_MARCH)),
   'sheets:load-empty-tab': signedIn({}, (page) => selectTrip(page, TRIP_EMPTY)),
   'sheets:load-missing-keys': signedIn({ tabs: LOAD_MISSING_KEYS_TABS, localStorage: { sheets_tab_name: TRIP_FULL } }, loadMissingKeys),
+  'sheets:load-v2-guests': signedIn({ tabs: V2_TABS, localStorage: { sheets_tab_name: TRIP_V2_MEARS } }, loadV2Guests),
   'sheets:load-error': signedIn({}, async (page) => { await fail(page, 'sheets.values.get'); await selectTrip(page, TRIP_MARCH); }),
   'sheets:switch-dirty': signedIn({}, async (page) => { await page.evaluate(() => markDirty()); await selectTrip(page, TRIP_MARCH); }),
   'sheets:switch-dirty-save': sheets({}, async (page) => { await dirtyThenSwitch(page); await page.click('.unsaved-btn-save'); await settle(page); }),

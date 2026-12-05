@@ -104,10 +104,13 @@ function deskFlightsSub(b) {
   return b.flightsMode === 'total' ? 'Total fare' : `${deskMoney(b.flights)} × ${deskPlural(b.travelers, 'seat')}`;
 }
 
+// budget-costs.js is a classic script in the browser (its functions are globals) and a module under Node.
+const deskPaying = b => (typeof require === 'function' ? require('../budget/budget-costs.js') : { payingGuests }).payingGuests(b);
+
 function deskTicketsSub(b, days) {
   if (b.annualPass) return 'Annual Pass';
   if (!b.ticketPerPersonPerDay) return 'Not added';
-  return `${deskMoney(b.ticketPerPersonPerDay)} × ${b.travelers} × ${deskPlural(days, 'day')}`;
+  return `${deskMoney(b.ticketPerPersonPerDay)} × ${deskPaying(b)} × ${deskPlural(days, 'day')}`;
 }
 
 const deskTransportSub = b => (b.mears.enabled ? 'Mears Connect' : (b.transport ? 'Entered by hand' : 'Not added'));

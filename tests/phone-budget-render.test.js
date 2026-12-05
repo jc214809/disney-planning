@@ -15,6 +15,9 @@ test('the overview has the bar (with its text alternative) and one tile button p
   assert.match(html, /data-act="open" data-item="hotels"/);
   assert.match(html, /<b>\$1,560<\/b>/);
   assert.ok(html.includes('Yacht &lt;Club&gt;'), 'text is escaped');
+  assert.ok(!/pb-who/.test(html), "no Who's going row unless given");
+  const who = r.pbOverviewHtml({ rows: [], bar: [], barLabel: '', guests: '3 guests' });
+  assert.match(who, /class="pb-who" data-act="open" data-item="guests"><span>Who's going<\/span><b>3 guests<\/b>/);
 });
 
 test('every editor has a Back button, a heading to focus and live amount/math', () => {
@@ -50,11 +53,11 @@ test('tickets: Annual Pass disables the price; the park-day chips are not offere
   assert.ok(!/aria-pressed/.test(on));
 });
 
-test('flights: mode buttons, the fare label follows the mode, seats link to trip settings, time fields', () => {
+test('flights: mode buttons, the fare label follows the mode, seats link to the guests editor, time fields', () => {
   const html = r.pbFlightsHtml({ head: head({ title: 'Flights' }), mode: 'total', fare: 840, travelers: 2, arriveAt: '2026-12-22T10:30', departAt: '' });
   assert.match(html, /data-act="flights-mode" data-value="total"\s+aria-pressed="true"/);
   assert.match(html, /Fare for the whole party/);
-  assert.match(html, /data-act="open-settings"/);
+  assert.match(html, /data-act="open" data-item="guests"><span>Seats<\/span><span class="pb-link-val" data-live="seats">2 · from Who's going/);
   assert.match(html, /data-field="arrive" value="2026-12-22T10:30"/);
 });
 
@@ -112,18 +115,19 @@ test('dining add sheet: search, meal chips (one pressed), Characters chip, Where
   assert.match(r.pbDiningResultsHtml([], false), /could not be loaded/);
 });
 
-test('transport: Mears shows ways, per-age steppers (minus disabled at 0) and the total; Something else shows the amount', () => {
+test("transport: Mears shows ways, the ages from Who's going (read only) and the total; Something else shows the amount", () => {
   const rows = [{ field: 'ages10plus', label: 'Ages 10+', price: 16, count: 2, perWay: 32 }, { field: 'under3', label: 'Under 3', price: 0, count: 0, perWay: 0 }];
   const on = r.pbTransportHtml({ head: head({ title: 'Getting around' }), mears: true, ways: 2, rows, total: 64, transport: 64 });
   assert.match(on, /data-field="transport-mode" data-value="mears" value="mears" checked/);
   assert.match(on, /data-act="mears-ways" data-value="2"\s+aria-pressed="true"/);
-  assert.match(on, /data-act="mears-step" data-field="ages10plus" data-dir="-1" aria-label="Fewer Ages 10\+">/);
-  assert.match(on, /data-field="under3" data-dir="-1" aria-label="Fewer Under 3" disabled/);
+  assert.ok(!/mears-step|pb-step/.test(on), 'the ages are not edited here');
+  assert.match(on, /Ages 10\+<small>\$16 \/ way<\/small><\/span><output class="pb-count">2<\/output><b>\$32</);
+  assert.match(on, /data-act="open" data-item="guests"><span>Change who's going/);
   assert.match(on, /Round trip<\/span><b>\$64/);
   assert.ok(!/transport-amount/.test(on));
   const off = r.pbTransportHtml({ head: head(), mears: false, ways: 2, rows, total: 0, transport: 25 });
   assert.match(off, /value="25"[^>]*data-field="transport-amount"/);
-  assert.ok(!/mears-step/.test(off));
+  assert.ok(!/Change who's going/.test(off));
 });
 
 test('cruise: fields for ship, dates, nights and the three amounts, the live total and Remove', () => {
@@ -143,4 +147,19 @@ test('a head with back === null is the desktop editor: a dialog heading, Close i
   assert.match(html, /data-live="amount">\$1,560</);
   assert.match(html, /data-live="math">4 nights/);
   assert.match(html, /data-field="ticket-price"/);
+});
+
+test("Who's going: a stepper per age (disabled at the limits), no amount in the header, and the used-by list", () => {
+  const rows = [
+    { field: 'ages10plus', label: 'Ages 10+', sub: 'Adult prices everywhere', count: 1, canLess: false, canMore: true },
+    { field: 'under3', label: 'Under 3', sub: 'Free: <x>', count: 2, canLess: true, canMore: true },
+  ];
+  const html = r.pbGuestsHtml({ head: head({ title: "Who's going", amount: null, math: 'Set once' }), rows, uses: [['Flights', '× 3 seats']] });
+  assert.match(html, /data-screen="guests"/);
+  assert.ok(!/class="pb-amount"/.test(html), 'no amount');
+  assert.match(html, /data-act="guest-step" data-field="ages10plus" data-dir="-1" aria-label="Fewer Ages 10\+" disabled>/);
+  assert.match(html, /data-act="guest-step" data-field="ages10plus" data-dir="1" aria-label="More Ages 10\+">/);
+  assert.match(html, /<output>2<\/output>/);
+  assert.ok(html.includes('Free: &lt;x&gt;'), 'text is escaped');
+  assert.match(html, /Used by[\s\S]*Flights<\/span><b>× 3 seats</);
 });

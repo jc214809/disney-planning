@@ -26,11 +26,22 @@ function rowsToState(rows) {
 }
 
 // Saved-trip format version. A tab saved without `stateVersion` is v1.
-const STATE_VERSION = 2;
+const STATE_VERSION = 3;
+
+// Who's going for a trip saved before `guests` existed (v2): the Mears ages when Mears is on and has any (they were the only age data),
+// else every traveler as ages 10+. (budget-costs.js has the browser-side helpers; this file stays standalone for Node.)
+function guestsForV2(state) {
+  const m = state.mears || {};
+  const ages = { ages10plus: Number(m.ages10plus) || 0, ages3to9: Number(m.ages3to9) || 0, under3: Number(m.under3) || 0 };
+  const hasAges = ages.ages10plus + ages.ages3to9 + ages.under3 > 0;
+  if (m.enabled && hasAges) return { ...ages, ages10plus: Math.max(1, ages.ages10plus) }; // at least one guest aged 10+
+  return { ages10plus: Number(state.travelers) || 1, ages3to9: 0, under3: 0 };
+}
 
 // One step per version: MIGRATIONS[n] upgrades a vN state to v(N+1). A later PR adds a field + default here.
 const MIGRATIONS = {
   1: state => ({ ...state, llppIncluded: state.llppIncluded ?? [] }),
+  2: state => ({ ...state, guests: state.guests ?? guestsForV2(state) }),
 };
 
 // Upgrade a loaded state to STATE_VERSION. Pure; never mutates its input; a current-version state comes back equal.

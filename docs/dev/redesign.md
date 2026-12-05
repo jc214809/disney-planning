@@ -91,7 +91,7 @@ state on open and every field writes through the path the old control uses.
   suggestion, `markDirty`) and `load()` runs after a 400 ms debounce (`RELOAD_DELAY_MS`; two edits inside the delay = one load; the
   `loadSeq` stale guard still applies). An invalid range (`validateTripRange`) shows an inline error, sets `aria-invalid` and
   changes nothing, so nothing loads and `getAppState()` keeps the last valid dates. A load error shows under the dates.
-- Travelers: `setTravelers(n)` in `budget-events.js` (also what the budget panel's input calls); the sheet also writes `#b-travelers`.
+- Who's going (step 9): the sheet has no stepper. Its "Who's going" row shows `pbGuestsText(budget.guests)` ("3 guests") and opens the editor: `opts.openGuests` of the shared controller closes the sheet, then the phone switches to the Budget tab and `pbPush('guests')`; the desktop panel calls `openDeskBudget('guests', opener)`. `setTravelers(n)` (the old panel's input) now changes the ages 10+ count through `setGuests`.
 - Park chips: `toggleParkFilter(park)` in `calendar.js` (also the desktop park buttons; mirrors the desktop button class, reloads).
 - Premier Pass / Cruise: `setPremierPass(on)` / `setCruiseEnabled(on)` in `calendar.js` (also the desktop checkboxes); the sheet
   also sets those checkboxes. `setPremierPass` and `setCruiseEnabled` call `markDirty` (the park filter toggle does not).
@@ -186,11 +186,11 @@ tile always equals the cost bar's figure. Item colours are role colours chosen i
 
 **Editors**: header (Back, title, amount, one-line math from `pbHeader`) then the item's fields. Hotels: nights-covered bar (gap / overlap), a card per stay
 (resort, dates, per night / whole stay, rate, overlap note), add / remove. Tickets: Annual Pass switch, price per guest per day. Flights: per person / whole
-party, fare, a Seats row that opens trip settings (travelers live there), arrival / departure (through `setFlightTime`, which re-renders Plan so the times show on its first and last day). Lightning Lane: the picks made on Plan by day (priced with
+party, fare, a Seats row that opens Who's going, arrival / departure (through `setFlightTime`, which re-renders Plan so the times show on its first and last day). Lightning Lane: the picks made on Plan by day (priced with
 `llspCost` / `llmpCost` on one entry each), a link to Plan; read only. Dining: one group per trip day with "+ Add", reservation cards with Edit; "+ Add" opens
 the add-a-meal sheet (search, meal chips, Characters, Where, estimate for the party) and a pick creates the reservation (`addDiningFor`: that day, 6 PM, the
 whole party, priced for the chosen meal); Edit opens a reservation screen (restaurant, meal, date and time, adults / children, prices, remove). Getting
-around: Mears Connect (one way / round trip, a stepper per age group) or "Something else" (one amount). Cruise: ship, sail date, nights, cabin, port fees,
+around: Mears Connect (one way / round trip; the ages are Who's going, shown read only with a "Change who's going" link) or "Something else" (one amount). Cruise: ship, sail date, nights, cabin, port fees,
 onboard, total, "Remove cruise from this trip" (`setCruiseEnabled(false)`, also unchecks the settings switch).
 
 **Navigation and focus**: opening an editor focuses its heading; Back (and Escape) returns to the overview and focuses the tile it came from; the reservation
@@ -202,8 +202,7 @@ Budget tab always starts on the overview.
 (amount, math, nights bar, notes, subtotals), so a field being typed in keeps its caret. Number fields write on `input` (`PB_TYPED`); selects, dates, switches and
 radios write on `change` and the screen re-renders with focus put back on the control (`PB_CHANGED`).
 
-**Not built yet (needs new saved state or a later step, so left out, not stubbed)**: Who's going / guests by age (`BI-Guests`; Seats and Mears ages use the existing
-`travelers` and `mears` fields), park-day selection and the child ticket price (Tickets), Events & extras (`BI-Events`, "From your plan, not in budget"), the other-transport
+**Not built yet (needs new saved state or a later step, so left out, not stubbed)**: park-day selection and the child ticket price (Tickets), Events & extras (`BI-Events`, "From your plan, not in budget"), the other-transport
 amount separate from Mears, Premier Pass picks and its note (Lightning Lane), the "On your plan" hints (Flights), the day annotations in Dining ("party night",
 "Christmas Eve"), and the Edit-in-place of a Lightning Lane pick (picks are made on Plan).
 
@@ -230,8 +229,7 @@ time only). Every name in them starts with `db` / `DB_`.
 same `data-field` / `data-act` names are handled by the same `PB_TYPED` / `PB_CHANGED` / `PB_CLICKS` tables, so every edit goes through `budget-setters.js`
 (the one write path) exactly as on the phone. `pbRender` / `renderPhoneBudget` hand over to `dbRender` / `dbRefresh` while the editor is open (typing
 refreshes only the `[data-live]` pieces and the rail's figures, so a field keeps its caret; a discrete edit re-renders the editor and restores focus).
-Differences that are the desktop's own: Lightning Lane's "Pick more on Plan" closes the editor and focuses the day heading; Flights' Seats row opens the
-desktop settings panel (Escape closes only that, focus returns to Seats); Cruise "Remove" leaves the editor on Cruise showing "+ Add a cruise to this trip"
+Differences that are the desktop's own: Lightning Lane's "Pick more on Plan" closes the editor and focuses the day heading; Flights' Seats row switches the same editor to Who's going (the rail marks it); Cruise "Remove" leaves the editor on Cruise showing "+ Add a cruise to this trip"
 (`setCruiseEnabled(true)` and the settings switch), and a cruise switched on or off in trip settings while it shows redraws it.
 
 **Dining** is laid out for width (`dbDiningHtml`): a heading row per trip day ("Nothing booked", "+ Add"), each reservation a card with its fields inline
@@ -392,17 +390,17 @@ Premier Pass price gets a **pick** (the first `llpp` price x guests, guests = `b
 
 ## Saved-trip versions
 
-Trips are key/value rows in a Google Sheet tab. `getAppState()` / `blankAppState()` write `stateVersion: 2` (`STATE_VERSION` in
+Trips are key/value rows in a Google Sheet tab. `getAppState()` / `blankAppState()` write `stateVersion: 3` (`STATE_VERSION` in
 `js/sheets/sheets-model.js`); a tab without the key is v1. `loadFromSheet` applies
 `{ ...blankAppState(), ...migrateState(rowsToState(rows)) }`. `migrateState` (pure, Node-tested) runs the `MIGRATIONS` table: `MIGRATIONS[n]`
-upgrades vN to v(N+1), is pure, and a v2 state comes back deep-equal. `applyAppState` has no section for `stateVersion`, so it ignores it.
+upgrades vN to v(N+1), is pure, and a current-version state comes back deep-equal. v1 trips go 1 -> 2 -> 3. `applyAppState` has no section for `stateVersion`, so it ignores it.
 To add a field, add its default to the v1 step (and to `blankAppState`), then a test, then the UI. Theme is NOT trip state (it is per device).
 
-Planned v2 fields (each implemented by its own later PR) and the default a v1 trip gets:
+Fields and the default an older trip gets (each implemented by its own PR; the table lists what is still planned plus what is done):
 
-| Field | Default for a v1 trip |
+| Field | Default for an older trip |
 |---|---|
-| `guests {ages10plus, ages3to9, under3}` | The Mears ages if `mears.enabled` and their sum > 0, else `{ages10plus: travelers, ages3to9: 0, under3: 0}` |
+| `guests {ages10plus, ages3to9, under3}` | The Mears ages if `mears.enabled` and their sum > 0, else `{ages10plus: travelers, ages3to9: 0, under3: 0}`. **Implemented in step 9 as `MIGRATIONS[2]` (v2 -> v3)**: trips the beta saved as v2 since #23 have no `guests`, so the step runs for them too. `travelers` is still saved (the guest total) so an older app reads the tab; the saved `mears` ages always mirror `guests` |
 | `skippedParkDays []` | `[]` |
 | `ticketChildPerDay` | `0` |
 | `otherTransport` | `0` if `mears.enabled`, else the old `transport` |
@@ -450,3 +448,25 @@ Three light themes, picked per device (localStorage `theme`): `castle` (default)
 | File | Owns |
 |---|---|
 | `css/*.css` | All styling, linked in `index.html` in cascade order: `theme` (colour-role variables, first), `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar, header top row), `sheets` (Sheets panel, unsaved/rename banners), `trips` (trip selector/name bar, New Trip modal), `dining`, `signin`, `phone` (phone shell, under 1000px), `phone-agenda` (phone Plan agenda), `switch` (settings switches, shared), `switch` (settings switches, shared), `phone-settings` (settings sheet, theme picker), `desk` (desktop Layout 2, 1000px+), `desk-settings` (desktop settings panel), `phone-feedback` (skeleton, error banners, toast, unsaved sheet), `price-compare` (price-by-day sheet / popover, linked last), `phone-budget` (phone Budget overview, editor shell, shared controls), `phone-budget-items` (per-item editor pieces, Dining add sheet; both files' editor rules are shared with the desktop editor), `desk-budget` (desktop budget editor: dialog, rail, Dining rows) |
+
+## Who's going (step 9)
+
+Trip-level guests by age are the source of truth: `budget.guests = { ages10plus, ages3to9, under3 }`, saved as `guests` (state v3, see "Saved-trip versions").
+`budget.travelers` is derived (the total of the three) and still saved.
+
+- **Counting rules** (`js/budget/budget-costs.js`, pure): `guestTotal`, `normalizeGuests` (whole numbers 0..20, at least one guest aged 10+), `guestsFromTravelers`, `steppedGuests`
+  (the limits of one stepper press: the last guest aged 10+ cannot be removed) and `payingGuests(budget)` = ages 10+ plus ages 3-9 (falls back to `travelers` for state without `guests`). **Everyone** counts for seats
+  (Flights), the per-person total and headcounts; **under 3 are free**, so tickets, Lightning Lane / Multi / Premier prices and the riders caps use `payingGuests`.
+  The mockup says "Under 3: Free: tickets, Lightning Lane, Mears" and does not mention flights, so seats include them (a lap child on a domestic flight is the owner's call).
+- **One write path**: `setGuests(partial)` in `budget-setters.js` (normalizes, sets `travelers`, `syncMearsAges()`, re-renders Plan, `budgetChanged`); `stepGuests(field, dir)`
+  is one stepper press. Lowering the party does not clamp riders already picked (as lowering travelers never did).
+- **Mears**: `budget.mears.ages10plus / ages3to9 / under3` are always the guests' ages (`syncMearsAges`, also run by `applyGuests` and `applyMears`); the saved `mears` block
+  keeps its shape, so an older app version reads consistent numbers. The Mears editor shows the ages read only; `stepMears` (old panel) calls `stepGuests`. Turning Mears off no
+  longer zeroes the ages (they are the party); it still resets `ways` to 1 and the cost to 0.
+- **UI**: phone Budget overview has a "Who's going" row above the bar (`pbOverviewHtml`, `o.guests`), opening the `guests` editor (`PB_SCREENS.guests`, `pbGuestsHtml`: a stepper
+  per age with the limits, "Used by" list from `pbGuestUses`); `data-act="guest-step"`. The desktop rail has "Who's going" first (`.db-who`, `data-item="guests"`, outside `DB_ITEMS`);
+  `PB_CLICKS.open` calls `dbSelect` while the desktop editor is open. Flights' Seats row and Mears' "Change who's going" link open it. Dining: a new reservation defaults to
+  ages 10+ adults and ages 3-9 children; the add-a-meal search prices for the adults. New Trip's "Travelers" field makes that many ages 10+ (`applyAppState` turns a state with
+  only `travelers` into guests).
+- **Not done**: the child ticket price (Tickets) and Events & extras still wait for their saved fields; Tickets keeps one price for every paying guest.
+- **Harness**: `pb:edit-guests` (phone) and `db:edit-guests` (desktop) share `scripts/screenshot-guests.js`; `sheets:load-v2-guests` loads two v2 tabs (Mears on with ages; travelers only).

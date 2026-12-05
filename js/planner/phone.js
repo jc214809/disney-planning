@@ -19,7 +19,7 @@ const phoneEl = selector => document.querySelector(selector);
 
 function agendaContext() {
   return {
-    eventsFor: getEventsForDate, riders: llspRiders, included: llmpIncluded, premierIncluded: llppIncluded, travelers: budget.travelers,
+    eventsFor: getEventsForDate, riders: llspRiders, included: llmpIncluded, premierIncluded: llppIncluded, travelers: payingGuests(budget),
     tierOnDate: hotelTierOnDate, showPremier: showPremierPass, parks: activeParkFilters, fmtTime: formatTime,
     arriveAt: budget.arriveAt, departAt: budget.departAt, today: localDate(new Date()), failed: phoneLoad.failed, lastSeen: phoneLoad.lastSeen,
     isOpen: (day, park) => parkOpen.get(`${day.date}|${park.name}`) ?? (park.picks || `${day.date}|${park.name}` === defaultOpenKey),
@@ -126,7 +126,7 @@ function rerenderKeepingFocus(agenda) {
 }
 
 function onRidersClick(btn) {
-  const max = budget.travelers;
+  const max = payingGuests(budget);
   const next = (llspRiders.get(btn.dataset.key) ?? 0) + Number(btn.dataset.delta);
   setLlspRiders(btn.dataset.key, Math.min(max, Math.max(0, next)));
 }

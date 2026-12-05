@@ -2,10 +2,10 @@
 // helper that loads the trip on the Plan tab.
 
 const PHONE_TRIP = {
-  startDate: '2026-12-22', endDate: '2026-12-26', travelers: 2, flights: 0, flightsMode: 'person', arriveAt: '', departAt: '', transport: 0,
+  startDate: '2026-12-22', endDate: '2026-12-26', travelers: 2, guests: { ages10plus: 2, ages3to9: 0, under3: 0 }, flights: 0, flightsMode: 'person', arriveAt: '', departAt: '', transport: 0,
   annualPass: false, ticketPerPersonPerDay: 120, activeParkFilters: ['Magic Kingdom', 'EPCOT', 'Hollywood Studios', 'Animal Kingdom'],
   hotels: [{ id: 1, resort: 'Yacht Club Resort', checkIn: '2026-12-22', checkOut: '2026-12-26', ratePerNight: 600, rateMode: 'night', rateValue: 600 }],
-  mears: { enabled: false, under3: 0, ages3to9: 0, ages10plus: 0, ways: 2 },
+  mears: { enabled: false, under3: 0, ages3to9: 0, ages10plus: 2, ways: 2 },
   cruise: { enabled: false, ship: '', sailDate: '', nights: 0, cabinCost: 0, portFees: 0, onboard: 0 },
   dining: [], showPremierPass: false,
   llspRiders: [['Seven Dwarfs Mine Train|2026-12-22', 2]], llmpIncluded: [['Magic Kingdom|2026-12-22', true]], llppIncluded: [],

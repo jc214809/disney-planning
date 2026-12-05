@@ -8,7 +8,7 @@
 // budget-costs.js is a classic script in the browser (its functions are globals) and a module under Node.
 const pbCosts = () => (typeof require === 'function'
   ? require('./budget-costs.js')
-  : { llspCost, llmpCost, llppCost, splitLlKey, nightsBetween, overlappingHotelIds, hotelEffectiveRate, diningMealPrice, diningSubtotal });
+  : { payingGuests, steppedGuests, llspCost, llmpCost, llppCost, splitLlKey, nightsBetween, overlappingHotelIds, hotelEffectiveRate, diningMealPrice, diningSubtotal });
 
 const pbMoney = n => `$${Math.round(n || 0).toLocaleString('en-US')}`;
 const pbPlural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -97,7 +97,7 @@ function pbHotelsMath(hotels) {
 
 function pbTicketsMath(b, days) {
   if (b.annualPass) return 'Annual Pass · $0 for this trip';
-  return `${pbMoney(b.ticketPerPersonPerDay)} × ${pbPlural(b.travelers, 'guest')} × ${pbPlural(days, 'day')}`;
+  return `${pbMoney(b.ticketPerPersonPerDay)} × ${pbPlural(pbCosts().payingGuests(b), 'guest')} × ${pbPlural(days, 'day')}`;
 }
 
 function pbFlightsMath(b) {
@@ -130,6 +130,7 @@ function pbHeader(key, budget, costs, days) {
     dining: () => ['Dining', costs.dining, pbDiningMath(budget.dining)],
     transport: () => ['Getting around', costs.transport, pbTransportMath(budget)],
     cruise: () => ['Cruise', costs.cruise, pbCruiseMath(budget.cruise)],
+    guests: () => ["Who's going", null, 'Set once for the trip. Every cost below uses it.'],
   };
   const [title, amount, math] = maths[key]();
   return { title, amount, math };
@@ -273,8 +274,38 @@ const PB_MEARS_AGES = [
 // One row per Mears age group: { field, label, count, price, perWay }; `perWay` is the group's cost for one way.
 const pbMearsRows = mears => PB_MEARS_AGES.map(a => ({ ...a, count: mears[a.field] || 0, perWay: (mears[a.field] || 0) * a.price }));
 
+// ── Who's going ───────────────────────────────────────────────────────────────
+const PB_GUEST_AGES = [
+  { field: 'ages10plus', label: 'Ages 10+', sub: 'Adult prices everywhere' },
+  { field: 'ages3to9', label: 'Ages 3–9', sub: 'Child tickets, dining, events' },
+  { field: 'under3', label: 'Under 3', sub: 'Free: tickets, Lightning Lane, Mears' },
+];
+
+const pbGuestsText = guests => pbPlural(guests.ages10plus + guests.ages3to9 + guests.under3, 'guest');
+
+// One stepper row per age group: { field, label, sub, count, canLess, canMore }, using budget-costs.js' limits (`steppedGuests`).
+function pbGuestRows(guests) {
+  const stepped = pbCosts().steppedGuests;
+  return PB_GUEST_AGES.map(a => ({ ...a, count: guests[a.field], canLess: Boolean(stepped(guests, a.field, -1)), canMore: Boolean(stepped(guests, a.field, 1)) }));
+}
+
+// "Used by": what the party changes, as [label, value] pairs.
+function pbGuestUses(b) {
+  const g = b.guests;
+  const total = g.ages10plus + g.ages3to9 + g.under3;
+  const paying = pbCosts().payingGuests(b);
+  const mears = pbMearsRows(g).reduce((sum, row) => sum + row.perWay, 0);
+  const diners = [pbPlural(g.ages10plus, 'adult'), g.ages3to9 ? pbPlural(g.ages3to9, 'child') : ''].filter(Boolean).join(', ');
+  return [
+    ['Flights', `× ${pbPlural(total, 'seat')}`], ['Tickets', `${pbPlural(paying, 'guest')} pay (under 3 free)`],
+    ['Lightning Lane', pbPlural(paying, 'rider')], ['Mears Connect', `${pbMoney(mears)} / way`],
+    ['Dining defaults', diners], ['Per-person total', `÷ ${total}`],
+  ];
+}
+
 if (typeof module !== 'undefined') {
   module.exports = {
+    pbGuestsText, pbGuestRows, pbGuestUses,
     pbMoney, pbPlural, pbDatesBetween, pbDayLabel, pbNightLabel, pbRuns, pbRunText, pbPickCount, pbOverviewRows, pbBarSegments, pbBarLabel,
     pbHeader, pbNightCoverage, pbLlGroups, pbTimeText, pbDiningDays, pbDiningSearch, pbMearsRows, PB_MEALS, PB_SEARCH_LIMIT,
   };

@@ -29,7 +29,7 @@ const pbPremierPicks = () => (showPremierPass ? llppIncluded : new Map());
 // ── Screen views (model + budget state -> markup) ─────────────────────────────
 function pbOverviewScreen() {
   const rows = pbOverviewRows(deskBudgetLines(pbLastCosts, budget, getTripDays()), pbPickCount(llspRiders, llmpIncluded, pbPremierPicks()));
-  return pbOverviewHtml({ rows, bar: pbBarSegments(rows), barLabel: pbBarLabel(rows) });
+  return pbOverviewHtml({ rows, bar: pbBarSegments(rows), barLabel: pbBarLabel(rows), guests: pbGuestsText(budget.guests) });
 }
 
 function pbHotelsScreen() {
@@ -51,7 +51,7 @@ const pbFlightsScreen = () => pbFlightsHtml({
 });
 
 const pbLlScreen = () => pbLlHtml({
-  head: pbHead('ll'), groups: pbLlGroups(lastPlannerData, { riders: llspRiders, included: llmpIncluded, premier: pbPremierPicks(), travelers: budget.travelers }),
+  head: pbHead('ll'), groups: pbLlGroups(lastPlannerData, { riders: llspRiders, included: llmpIncluded, premier: pbPremierPicks(), travelers: payingGuests(budget) }),
 });
 
 const pbDiningScreen = () => pbDiningHtml({ head: pbHead('dining'), groups: pbDiningDays(pbDatesBetween(...pbTripDates()), budget.dining, diningData, budget.travelers) });
@@ -84,9 +84,11 @@ function pbShipOptions(ship) {
 
 const pbCruiseScreen = () => pbCruiseHtml({ head: pbHead('cruise'), c: budget.cruise, shipOptionsHtml: pbShipOptions(budget.cruise.ship) });
 
+const pbGuestsScreen = () => pbGuestsHtml({ head: pbHead('guests'), rows: pbGuestRows(budget.guests), uses: pbGuestUses(budget) });
+
 const PB_SCREENS = {
   hotels: pbHotelsScreen, tickets: pbTicketsScreen, flights: pbFlightsScreen, ll: pbLlScreen, dining: pbDiningScreen,
-  transport: pbTransportScreen, cruise: pbCruiseScreen,
+  transport: pbTransportScreen, cruise: pbCruiseScreen, guests: pbGuestsScreen,
 };
 
 function pbScreenHtml() {
@@ -111,7 +113,7 @@ function pbRefreshLive(el, html = pbScreenHtml()) {
 function pbFocusTarget(root = pbScreenEl()) {
   const a = document.activeElement;
   if (!a || !root?.contains(a)) return null;
-  const pick = ['field', 'act', 'id', 'value', 'item', 'date'].filter(k => a.dataset[k] !== undefined);
+  const pick = ['field', 'act', 'id', 'value', 'item', 'date', 'dir'].filter(k => a.dataset[k] !== undefined);
   return pick.length ? pick.map(k => `[data-${k}="${CSS.escape(a.dataset[k])}"]`).join('') : null;
 }
 
@@ -174,8 +176,8 @@ function pbAddView() {
   const f = pbState.filter;
   const locations = [...new Set(diningData.map(d => d.location).filter(Boolean))].sort();
   return {
-    heading: `${pbDayLabel(pbState.addDay)}`.toUpperCase(), filter: f, meals: PB_MEALS, locations, adults: pbPlural(budget.travelers, 'adult'),
-    results: pbDiningSearch(diningData, f, budget.travelers), loaded: diningData.length > 0, count: diningData.length,
+    heading: `${pbDayLabel(pbState.addDay)}`.toUpperCase(), filter: f, meals: PB_MEALS, locations, adults: pbPlural(budget.guests.ages10plus, 'adult'),
+    results: pbDiningSearch(diningData, f, budget.guests.ages10plus), loaded: diningData.length > 0, count: diningData.length,
   };
 }
 
@@ -243,10 +245,9 @@ function pbSetMode(btn, apply) {
 }
 
 const PB_CLICKS = {
-  open: btn => pbPush(btn.dataset.item),
+  open: btn => (dbIsOpen() ? dbSelect(btn.dataset.item) : pbPush(btn.dataset.item)),
   back: pbBack,
   'go-plan': () => (dbIsOpen() ? dbClose('.dk-h1') : setPhoneTab('plan')),
-  'open-settings': btn => (dbIsOpen() ? openDeskSettings(btn) : openTripSettings(btn)),
   'hotel-add': pbHotelAdd,
   'hotel-remove': btn => { removeHotel(Number(btn.dataset.id)); pbRender('[data-act="hotel-add"]'); },
   'hotel-mode': btn => { const hotel = pbHotel(btn); if (hotel) { setHotelRateMode(hotel, btn.dataset.value); pbRender(); } },
@@ -254,7 +255,7 @@ const PB_CLICKS = {
   'dining-add': btn => (dbIsOpen() ? dbAddOpen(btn.dataset.date) : openDiningSheet(btn.dataset.date)),
   'dining-edit': btn => { pbState.editId = Number(btn.dataset.id); pbPush('dining', 'dining-edit'); },
   'dining-remove': pbDiningRemove,
-  'mears-step': btn => { stepMears(btn.dataset.field, Number(btn.dataset.dir)); pbRender(); },
+  'guest-step': btn => { stepGuests(btn.dataset.field, Number(btn.dataset.dir)); pbRender(); },
   'mears-ways': btn => pbSetMode(btn, value => setMearsWays(Number(value))),
   'cruise-remove': pbCruiseRemove,
 };
@@ -329,7 +330,7 @@ function onSheetInput(e) {
   if (e.target.dataset.field !== 'add-query') return;
   pbState.filter.query = e.target.value;
   const out = pbSheetEl().querySelector('[data-live="results"]');
-  out.innerHTML = pbDiningResultsHtml(pbDiningSearch(diningData, pbState.filter, budget.travelers), diningData.length > 0);
+  out.innerHTML = pbDiningResultsHtml(pbDiningSearch(diningData, pbState.filter, budget.guests.ages10plus), diningData.length > 0);
 }
 
 function onSheetChange(e) {

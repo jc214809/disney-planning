@@ -23,10 +23,13 @@ function prTileHtml(row) {
     + `<b>${prMoney(row.amount)}</b><small>${prEsc(row.sub)}</small></button>`;
 }
 
-/** o: { rows, bar: [{ key, flex }], barLabel }. The trip total and per-person figures are the summary card above it. */
+// The Who's going entry above the tiles: opens the guests editor.
+const prWhoHtml = text => `<button type="button" class="pb-who" data-act="open" data-item="guests"><span>Who's going</span><b>${prEsc(text)}</b>${PR_CHEVRON}</button>`;
+
+/** o: { rows, bar: [{ key, flex }], barLabel, guests (e.g. "2 guests") }. The trip total and per-person figures are the summary card above it. */
 function pbOverviewHtml(o) {
   const bar = o.bar.map(s => `<span class="pb-seg" data-key="${s.key}" style="flex:${s.flex}"></span>`).join('');
-  return `<div class="pb-overview"><div class="pb-bar" role="img" aria-label="${prEsc(o.barLabel)}">${bar}</div>`
+  return `<div class="pb-overview">${o.guests ? prWhoHtml(o.guests) : ''}<div class="pb-bar" role="img" aria-label="${prEsc(o.barLabel)}">${bar}</div>`
     + `<div class="pb-tiles">${o.rows.map(prTileHtml).join('')}</div></div>`;
 }
 
@@ -36,7 +39,7 @@ function pbOverviewHtml(o) {
  * (desk-budget.js): a dialog heading with the math beside it and a Close button instead of Back.
  */
 function prHeadHtml(head, back) {
-  const amount = `<span class="pb-amount" data-live="amount">${prMoney(head.amount)}</span>`;
+  const amount = head.amount == null ? '' : `<span class="pb-amount" data-live="amount">${prMoney(head.amount)}</span>`; // Who's going has no amount
   const math = `<span class="pb-math" data-live="math">${prEsc(head.math)}</span>`;
   if (back === null) {
     return `<header class="pb-head"><div class="pb-title-row"><h2 class="pb-title" tabindex="-1">${prEsc(head.title)}</h2>${math}${amount}`
@@ -103,7 +106,7 @@ function pbTicketsHtml(v) {
 function pbFlightsHtml(v) {
   const fare = prCard(prSeg('Price is', [['person', 'Per person'], ['total', 'Whole party']], v.mode, 'flights-mode')
     + prField(v.mode === 'total' ? 'Fare for the whole party' : 'Fare per person', prMoneyIn('data-field="fare"', v.fare, 'Fare'))
-    + `<button type="button" class="pb-link-row" data-act="open-settings"><span>Seats</span><span class="pb-link-val" data-live="seats">${v.travelers} · from trip settings</span>${PR_CHEVRON}</button>`);
+    + `<button type="button" class="pb-link-row" data-act="open" data-item="guests"><span>Seats</span><span class="pb-link-val" data-live="seats">${v.travelers} · from Who's going</span>${PR_CHEVRON}</button>`);
   const times = prCard(prField('Land in Orlando', `<input class="pb-in" type="datetime-local" data-field="arrive" value="${prEsc(v.arriveAt)}">`)
     + prField('Take off for home', `<input class="pb-in" type="datetime-local" data-field="depart" value="${prEsc(v.departAt)}">`));
   return prEditor('flights', v.head, fare + times);
@@ -194,22 +197,37 @@ function pbDiningAddHtml(v) {
 }
 
 // ── Transport ─────────────────────────────────────────────────────────────────
+// The Mears ages are Who's going: the rows only show them.
 function prMearsRow(row) {
-  const step = (dir, glyph, label) => `<button type="button" data-act="mears-step" data-field="${row.field}" data-dir="${dir}" aria-label="${label} ${prEsc(row.label)}"${dir < 0 && !row.count ? ' disabled' : ''}>${glyph}</button>`;
   const price = row.price ? `${prMoney(row.price)} / way` : 'free';
-  return `<div class="pb-rr"><span>${prEsc(row.label)}<small>${price}</small></span><span class="pb-step">${step(-1, '−', 'Fewer')}<output>${row.count}</output>${step(1, '+', 'More')}</span><b>${prMoney(row.perWay)}</b></div>`;
+  return `<div class="pb-rr"><span>${prEsc(row.label)}<small>${price}</small></span><output class="pb-count">${row.count}</output><b>${prMoney(row.perWay)}</b></div>`;
 }
 
 /** v: { head, mears: bool, ways, rows, total, transport }. Other transport as its own amount needs new saved state; here "Something else" is the one amount. */
 function pbTransportHtml(v) {
   const opt = (value, title, sub, on) => `<label class="pb-opt${on ? ' is-on' : ''}"><input type="radio" name="pb-transport" data-field="transport-mode" data-value="${value}" value="${value}"${on ? ' checked' : ''}><span>${title}<small>${sub}</small></span></label>`;
   const options = `<span class="pb-lab pb-pad">Airport transfer</span>`
-    + opt('mears', 'Mears Connect', 'Priced for you from the ages below', v.mears)
+    + opt('mears', 'Mears Connect', "Priced for you from Who's going", v.mears)
     + opt('other', 'Something else', 'Rental car, rideshare: enter an amount', !v.mears);
   const mears = prCard(prSeg('Trips', [[1, 'One way'], [2, 'Round trip']], v.ways, 'mears-ways')
-    + `<div class="pb-rrs" data-live="mears">${v.rows.map(prMearsRow).join('')}<div class="pb-rr is-total"><span>${v.ways === 1 ? 'One way' : 'Round trip'}</span><b>${prMoney(v.total)}</b></div></div>`);
+    + `<div class="pb-rrs" data-live="mears">${v.rows.map(prMearsRow).join('')}<div class="pb-rr is-total"><span>${v.ways === 1 ? 'One way' : 'Round trip'}</span><b>${prMoney(v.total)}</b></div></div>`
+    + `<button type="button" class="pb-link-row" data-act="open" data-item="guests"><span>Change who's going</span>${PR_CHEVRON}</button>`);
   const other = prCard(prField('Amount', prMoneyIn('data-field="transport-amount"', v.transport, 'Transport amount')));
   return prEditor('transport', v.head, options + (v.mears ? mears : other));
+}
+
+// ── Who's going ───────────────────────────────────────────────────────────────
+function prGuestRow(row) {
+  const step = (dir, glyph, label, on) => `<button type="button" data-act="guest-step" data-field="${row.field}" data-dir="${dir}" aria-label="${label} ${prEsc(row.label)}"${on ? '' : ' disabled'}>${glyph}</button>`;
+  return `<div class="pb-rr"><span><b>${prEsc(row.label)}</b><small>${prEsc(row.sub)}</small></span>`
+    + `<span class="pb-step">${step(-1, '−', 'Fewer', row.canLess)}<output>${row.count}</output>${step(1, '+', 'More', row.canMore)}</span></div>`;
+}
+
+/** v: { head, rows (pbGuestRows), uses (pbGuestUses) }. Set once for the trip; every cost that counts people reads it. */
+function pbGuestsHtml(v) {
+  const party = prCard(`<div class="pb-rrs" data-live="guests">${v.rows.map(prGuestRow).join('')}</div>`);
+  const uses = `<h2 class="pb-dh">Used by</h2>${prCard(`<div class="pb-rrs" data-live="uses">${v.uses.map(([label, value]) => `<div class="pb-rr pb-use"><span>${prEsc(label)}</span><b>${prEsc(value)}</b></div>`).join('')}</div>`)}`;
+  return prEditor('guests', v.head, party + uses);
 }
 
 // ── Cruise ────────────────────────────────────────────────────────────────────
@@ -228,7 +246,7 @@ function pbCruiseHtml(v) {
 if (typeof module !== 'undefined') {
   module.exports = {
     pbOverviewHtml, pbHotelsHtml, pbTicketsHtml, pbFlightsHtml, pbLlHtml, pbDiningHtml, pbDiningEditHtml, pbDiningAddHtml,
-    pbDiningResultsHtml, pbTransportHtml, pbCruiseHtml,
+    pbDiningResultsHtml, pbTransportHtml, pbCruiseHtml, pbGuestsHtml,
     // the pieces the desktop editor's own markup (desk-budget-render.js) is built from
     prEsc, prMoney, prEditor, prCard, prField, prMoneyIn, prChip, prOption, PR_CLOSE,
   };

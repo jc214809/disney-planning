@@ -11,6 +11,31 @@ function budgetChanged() {
   if (typeof markDirty === 'function') markDirty();
 }
 
+// ── Who's going ───────────────────────────────────────────────────────────────
+// The Mears ages are the guests' ages (kept in the saved `mears` block so an older app version reads the same numbers); when Mears is
+// on, the transport cost follows.
+function syncMearsAges() {
+  Object.assign(budget.mears, budget.guests);
+  if (budget.mears.enabled) budget.transport = calcMearsTotal();
+}
+
+// The one write path for the party: `partial` is any of { ages10plus, ages3to9, under3 }. `travelers` stays the guest total. Plan is
+// re-rendered because the riders' caps and the pass prices follow the paying guests (ages 3+).
+function setGuests(partial) {
+  budget.guests = normalizeGuests({ ...budget.guests, ...partial });
+  budget.travelers = guestTotal(budget.guests);
+  syncMearsAges();
+  setInputValue('b-travelers', budget.travelers); // the old panel's input mirrors the total
+  if (lastPlannerData) renderPlanner(lastPlannerData);
+  budgetChanged();
+}
+
+// A step from a Who's going stepper; a step the limits refuse (below zero, past the maximum, an empty party) does nothing.
+function stepGuests(field, dir) {
+  const next = steppedGuests(budget.guests, field, dir);
+  if (next) setGuests(next);
+}
+
 // ── Air, tickets, transport ───────────────────────────────────────────────────
 function setFlights(value) {
   budget.flights = parseFloat(value) || 0;
@@ -60,20 +85,16 @@ function setMearsEnabled(on) {
   if (m.enabled) {
     budget.transport = calcMearsTotal();
   } else {
-    // Reset all Mears counters and the transport cost to zero
-    m.under3 = 0;
-    m.ages3to9 = 0;
-    m.ages10plus = 0;
+    // Back to one-way and no transport cost (the ages stay: they are Who's going)
     m.ways = 1;
     budget.transport = 0;
   }
   budgetChanged();
 }
 
+// The old panel's Mears steppers change the guests: there is one set of ages.
 function stepMears(field, dir) {
-  budget.mears[field] = Math.max(0, (budget.mears[field] || 0) + dir);
-  budget.transport = calcMearsTotal();
-  budgetChanged();
+  stepGuests(field, dir);
 }
 
 function setMearsWays(ways) {

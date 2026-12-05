@@ -15,15 +15,17 @@ const dbMoney = n => dbShared().prMoney(n);
 
 // ── Rail ──────────────────────────────────────────────────────────────────────
 /**
- * v: { total, perPerson, travelers, rows: [{ key, name, amount, off }], current }. Every figure that changes while an editor is open has a
+ * v: { total, perPerson, travelers, rows: [{ key, name, amount, off }], current }. Who's going (`guests`) is the first button, above the budget items. Every figure that changes while an editor is open has a
  * data-rail name, so desk-budget.js can refresh the text without replacing the buttons (focus stays on the one being used).
  */
 function dbRailHtml(v) {
   const guests = `${v.travelers} guest${v.travelers === 1 ? '' : 's'}`;
   const rows = v.rows.map(r => `<li><button type="button" class="db-nav${r.off ? ' is-off' : ''}" data-act="db-item" data-item="${r.key}"${r.key === v.current ? ' aria-current="true"' : ''}>`
     + `${dbEsc(r.name)}<b data-rail="amt-${r.key}">${r.off ? 'off' : dbMoney(r.amount)}</b></button></li>`).join('');
+  const who = `<button type="button" class="db-nav db-who" data-act="db-item" data-item="guests"${v.current === 'guests' ? ' aria-current="true"' : ''}>`
+    + `Who's going<b data-rail="amt-guests">${guests}</b></button>`;
   return `<div class="db-total"><span class="db-kicker">TRIP TOTAL</span><b data-rail="total">${dbMoney(v.total)}</b>`
-    + `<small data-rail="per">${dbMoney(v.perPerson)} per person · ${guests}</small></div><ul class="db-list">${rows}</ul>`;
+    + `<small data-rail="per">${dbMoney(v.perPerson)} per person · ${guests}</small></div>${who}<ul class="db-list">${rows}</ul>`;
 }
 
 // ── Cruise, while it is off ───────────────────────────────────────────────────

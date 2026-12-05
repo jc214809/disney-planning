@@ -2,12 +2,15 @@
  * One trip-settings controller for both layouts: the phone bottom sheet (phone-settings.js) and the desktop panel (desk-settings.js).
  * See docs/dev/redesign.md. Each layout has its own markup (same `data-field` names, `.pk` park chips, `[data-step]` stepper, `[data-act="close"]`)
  * and passes the layout-specific bits in `opts`. The controller holds no state of its own: it is filled from the live state on open and
- * every field writes through the path the old control uses (onTripDatesChange + load(), setTravelers, toggleParkFilter, setPremierPass,
+ * every field writes through the path the old control uses (onTripDatesChange + load(), toggleParkFilter, setPremierPass,
  * setCruiseEnabled, the Rename flow in sheets-data.js), so getAppState(), dirty-marking and the totals behave as before.
  * Pure rules: settings-model.js.
  *
+ * The party is not edited here: the "Who's going" row shows the guest count and opens the Who's going editor (budget tab on the phone,
+ * the budget editor on desktop) through opts.openGuests.
+ *
  * opts: { root: CSS selector of the dialog, show(el), hide(el): layout-specific reveal/hide (backdrop, scroll lock),
- *         afterName(): refresh the layout's summary after a rename }
+ *         afterName(): refresh the layout's summary after a rename, openGuests(opener): show the Who's going editor }
  */
 
 function createSettingsController(opts) {
@@ -32,7 +35,7 @@ function createSettingsController(opts) {
   }
 
   function syncToggles() {
-    field('travelers').textContent = String(budget.travelers);
+    field('guests').textContent = pbGuestsText(budget.guests); // phone-budget-model.js
     field('premier').checked = showPremierPass;
     field('cruise').checked = budget.cruise.enabled;
     for (const chip of panel().querySelectorAll('.pk')) chip.setAttribute('aria-pressed', String(activeParkFilters.has(chip.dataset.park)));
@@ -103,12 +106,11 @@ function createSettingsController(opts) {
     reload();
   }
 
-  function onTravelers(delta) {
-    const next = steppedTravelers(budget.travelers, delta);
-    if (next === budget.travelers) return;
-    document.getElementById('b-travelers').value = String(next);
-    setTravelers(next);
-    syncToggles();
+  // Closes the settings (focus goes back to what opened them), then opens the Who's going editor from that same control.
+  function onGuests() {
+    const from = opener;
+    close();
+    opts.openGuests(from);
   }
 
   // Renaming a saved trip is the Rename flow: it saves the open trip first, then renames the tab (sheets-data.js).
@@ -126,8 +128,7 @@ function createSettingsController(opts) {
   function onClick(e) {
     const chip = e.target.closest('.pk');
     if (chip) { toggleParkFilter(chip.dataset.park); syncToggles(); return; }
-    const step = e.target.closest('[data-step]');
-    if (step) onTravelers(Number(step.dataset.step));
+    if (e.target.closest('[data-act="guests"]')) { onGuests(); return; }
     if (e.target.closest('[data-act="close"]')) close();
   }
 
