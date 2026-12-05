@@ -139,6 +139,8 @@ async function loadV3Transport(page) {
 const TRIP_FOSTER = "Foster's Birthday";
 const TRIP_CURLY = 'Gretchen\u2019s Birthday'; // a curly apostrophe (phone smart punctuation) is not a quote: left alone
 const FOSTER_TABS = [...TABS, { title: TRIP_CURLY, rows: rowsFor({ startDate: '2027-09-01', endDate: '2027-09-03', travelers: 2 }) }, { title: TRIP_FOSTER, rows: rowsFor({ startDate: '2027-08-01', endDate: '2027-08-05', travelers: 2, flights: 111 }) }];
+const TRIP_MARKUP = "Fred's <b>Trip</b> & Co"; // user text with markup characters must show literally
+const MARKUP_TABS = [...TABS, { title: TRIP_MARKUP, rows: rowsFor({ startDate: '2027-10-01', endDate: '2027-10-03', travelers: 2 }) }];
 const fosterRows = (page) => page.evaluate((t) => window.__fake.snapshot().spreadsheet.find((s) => s.title === t)?.rows, TRIP_FOSTER);
 const statusText = (page) => page.evaluate(() => document.getElementById('sheets-status')?.textContent || '');
 
@@ -251,6 +253,19 @@ async function openNewTrip(page) {
   await stepTo(page, 'ages10plus', 4);
   await stepTo(page, 'ages3to9', 1);
 }
+// The unsaved banner names the open trip: its markup characters show as text and make no element.
+async function markupBanner(page) {
+  await selectTrip(page, TRIP_MARKUP);
+  await page.evaluate(() => markDirty());
+  await selectTrip(page, TRIP_MARCH);
+  const banner = await page.evaluate(() => {
+    const msg = document.querySelector('.unsaved-banner-msg');
+    return { text: msg?.textContent || '', bold: msg?.querySelectorAll('b').length ?? -1 };
+  });
+  reportApostrophe('unsaved banner for a trip named with markup', [
+    ['shows the literal name', banner.text === `You have unsaved changes to ${TRIP_MARKUP}.`], ['contains no <b> element', banner.bold === 0],
+  ], banner);
+}
 async function dirtyThenSwitch(page) {
   await signIn(page);
   await page.evaluate(() => markDirty());
@@ -293,6 +308,7 @@ const SHEETS_STATES = {
   'sheets:load-apostrophe': signedIn({ tabs: FOSTER_TABS }, apostropheLoad),
   'sheets:load-error': signedIn({}, async (page) => { await fail(page, 'sheets.values.get'); await selectTrip(page, TRIP_MARCH); }),
   'sheets:switch-dirty': signedIn({}, async (page) => { await page.evaluate(() => markDirty()); await selectTrip(page, TRIP_MARCH); }),
+  'sheets:switch-dirty-markup': signedIn({ tabs: MARKUP_TABS, localStorage: { sheets_tab_name: TRIP_MARKUP } }, markupBanner),
   'sheets:switch-dirty-save': sheets({}, async (page) => { await dirtyThenSwitch(page); await tap(page, '.unsaved-btn-save'); await settle(page); }),
   'sheets:switch-dirty-discard': sheets({}, async (page) => { await dirtyThenSwitch(page); await tap(page, '.unsaved-btn-discard'); await settle(page); }),
 
