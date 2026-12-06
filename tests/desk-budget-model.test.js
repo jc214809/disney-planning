@@ -8,19 +8,23 @@ const lines = [
   { key: 'extras', name: 'Events & extras', amount: 488 },
 ];
 
-test('the rail lists every item in order, with Cruise marked off until it is on the trip', () => {
+test('the rail lists every item in order and leaves Cruise out until it is on the trip', () => {
   const rows = m.dbRailRows(lines);
-  assert.deepEqual(rows.map(r => r.key), ['hotels', 'tickets', 'flights', 'll', 'dining', 'transport', 'extras', 'cruise']);
-  assert.deepEqual(rows[7], { key: 'cruise', name: 'Cruise', amount: 0, off: true });
+  assert.deepEqual(rows.map(r => r.key), ['hotels', 'tickets', 'flights', 'll', 'dining', 'transport', 'extras']);
   assert.equal(rows[0].amount, 1560);
   assert.equal(rows[5].amount, 64);
   assert.equal(rows[6].amount, 488);
-  assert.ok(rows.slice(0, 7).every(r => !r.off));
 });
 
-test('a trip with a cruise shows its amount in the rail', () => {
+test('a trip with a cruise shows it last in the rail with its amount', () => {
   const rows = m.dbRailRows([...lines, { key: 'cruise', name: 'Cruise', amount: 2950 }]);
-  assert.deepEqual(rows[7], { key: 'cruise', name: 'Cruise', amount: 2950, off: false });
+  assert.deepEqual(rows[7], { key: 'cruise', name: 'Cruise', amount: 2950, logo: false });
+});
+
+test('the editor moves off Cruise once the trip has no cruise; other items stay', () => {
+  assert.equal(m.dbShownItem('cruise', false), m.DB_ITEMS[0]);
+  assert.equal(m.dbShownItem('cruise', true), 'cruise');
+  assert.equal(m.dbShownItem('dining', false), 'dining');
 });
 
 test('cost-bar targets open their item; an unknown or empty target (the total, the header button) opens the first', () => {

@@ -3,28 +3,20 @@ const assert = require('node:assert/strict');
 const r = require('../js/budget/desk-budget-render.js');
 
 const rows = [
-  { key: 'hotels', name: 'Hotels', amount: 1560, off: false }, { key: 'dining', name: 'Dining', amount: 138, off: false }, { key: 'cruise', name: 'Cruise', amount: 0, off: true },
+  { key: 'hotels', name: 'Hotels', amount: 1560 }, { key: 'dining', name: 'Dining', amount: 138 },
 ];
 
 test('the rail: trip total, per person, and one button per item with aria-current on the selected one', () => {
   const html = r.dbRailHtml({ total: 4244, perPerson: 2122, travelers: 2, rows, current: 'dining' });
   assert.match(html, /TRIP TOTAL<\/span><b data-rail="total">\$4,244</);
   assert.match(html, /data-rail="per">\$2,122 per person · 2 guests</);
-  assert.equal((html.match(/<button /g) || []).length, 4, "three items and Who's going");
+  assert.equal((html.match(/<button /g) || []).length, 3, "two items and Who's going");
   assert.match(html, /class="db-nav db-who" data-act="db-item" data-item="guests">Who's going<b data-rail="amt-guests">2 guests</);
   assert.match(r.dbRailHtml({ total: 0, perPerson: 0, travelers: 3, rows, current: 'guests' }), /data-item="guests" aria-current="true"/);
   assert.equal((html.match(/aria-current="true"/g) || []).length, 1);
   assert.match(html, /data-item="dining" aria-current="true">Dining<b data-rail="amt-dining">\$138</);
-  assert.match(html, /class="db-nav is-off" data-act="db-item" data-item="cruise">Cruise<b data-rail="amt-cruise">off</);
   assert.match(html, /<ul class="db-list"><li>/);
   assert.match(r.dbRailHtml({ total: 0, perPerson: 0, travelers: 1, rows, current: 'hotels' }), /1 guest</);
-});
-
-test('the Cruise off panel offers to add it and has the dialog header', () => {
-  const html = r.dbCruiseOffHtml();
-  assert.match(html, /data-act="cruise-add"/);
-  assert.match(html, /<h2 class="pb-title"/);
-  assert.match(html, /data-act="close"/);
 });
 
 const res = (over = {}) => ({
@@ -82,6 +74,6 @@ test('dining: a heading row per day with + Add, Nothing booked, the open add pan
 });
 
 test('the rail shows the Annual Pass logo for a Tickets row that asks for it', () => {
-  const html = r.dbRailHtml({ total: 0, perPerson: 0, travelers: 2, rows: [{ key: 'tickets', name: 'Tickets', amount: 0, logo: true, off: false }], current: 'tickets' });
+  const html = r.dbRailHtml({ total: 0, perPerson: 0, travelers: 2, rows: [{ key: 'tickets', name: 'Tickets', amount: 0, logo: true }], current: 'tickets' });
   assert.match(html, /data-rail="amt-tickets"><img src="icons\/annual-pass.png" class="ap-logo" alt="Annual Pass"><\/b>/);
 });

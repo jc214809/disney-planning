@@ -18,7 +18,11 @@ const dbIsOpen = () => Boolean(dbRoot()) && !dbRoot().hidden;
 const dbParkDays = () => (pbTripDates().every(Boolean) ? getParkDays() : 0);
 
 // ── Rail ──────────────────────────────────────────────────────────────────────
+// Moves the editor off Cruise once the trip has none (Remove, or the settings switch); returns the item to show.
+const dbItem = () => (dbState.item = dbShownItem(dbState.item, budget.cruise.enabled));
+
 function dbRailView() {
+  dbItem();
   const lines = deskBudgetLines(pbLastCosts, budget, dbParkDays());
   return { total: pbLastCosts.total, perPerson: pbLastCosts.perPerson, travelers: budget.travelers, rows: dbRailRows(lines), current: dbState.item };
 }
@@ -29,19 +33,18 @@ function dbRefreshRail() {
   if (!rail || !pbLastCosts) return;
   const fresh = document.createElement('div');
   fresh.innerHTML = dbRailHtml(dbRailView());
-  if (!rail.querySelector('.db-list')) { rail.innerHTML = fresh.innerHTML; return; }
+  const items = root => [...root.querySelectorAll('.db-nav')].map(btn => btn.dataset.item).join();
+  if (!rail.querySelector('.db-list') || items(rail) !== items(fresh)) { rail.innerHTML = fresh.innerHTML; return; } // Cruise came or went
   for (const node of rail.querySelectorAll('[data-rail]')) node.innerHTML = fresh.querySelector(`[data-rail="${node.dataset.rail}"]`).innerHTML;
   for (const btn of rail.querySelectorAll('.db-nav')) {
     const next = fresh.querySelector(`[data-item="${btn.dataset.item}"]`);
-    btn.classList.toggle('is-off', next.classList.contains('is-off'));
     if (next.hasAttribute('aria-current')) btn.setAttribute('aria-current', 'true');
     else btn.removeAttribute('aria-current');
   }
 }
 
 // ── Screens ───────────────────────────────────────────────────────────────────
-const dbCruiseIsOff = () => dbState.item === 'cruise' && !budget.cruise.enabled;
-const dbScreenKey = () => (dbCruiseIsOff() ? 'cruise-off' : dbState.item);
+const dbScreenKey = () => dbItem();
 
 function dbAdding() {
   return { open: dbState.adding, date: pbState.addDay, html: dbState.adding ? dbAddHtml(pbAddView()) : '' };
@@ -56,8 +59,7 @@ function dbDiningScreen() {
 }
 
 function dbScreenHtml() {
-  if (dbCruiseIsOff()) return dbCruiseOffHtml();
-  return dbState.item === 'dining' ? dbDiningScreen() : PB_SCREENS[dbState.item]();
+  return dbItem() === 'dining' ? dbDiningScreen() : PB_SCREENS[dbState.item]();
 }
 
 // ── Rendering (called by phone-budget.js while the editor is open) ────────────
@@ -158,18 +160,11 @@ function dbPick(btn) {
   dbRender(`[data-field="restaurant"][data-id="${res.id}"]`);
 }
 
-function dbAddCruise() {
-  setCruiseEnabled(true);
-  setChecked('toggle-cruise', true);
-  dbRender('title');
-}
-
 // ── Events ────────────────────────────────────────────────────────────────────
 // The desktop-only buttons; every other data-act is a phone editor's (PB_CLICKS).
 const DB_CLICKS = {
   'db-item': btn => dbSelect(btn.dataset.item),
   close: () => dbClose(),
-  'cruise-add': dbAddCruise,
   'add-close': dbAddClose,
   'add-meal': btn => { pbState.filter.meal = btn.dataset.value; dbRender(`[data-act="add-meal"][data-value="${btn.dataset.value}"]`); },
   'add-chars': () => { pbState.filter.characters = !pbState.filter.characters; dbRender('[data-act="add-chars"]'); },

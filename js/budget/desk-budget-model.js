@@ -17,17 +17,19 @@ const DB_TARGET_ITEMS = {
 const dbItemForTarget = target => DB_TARGET_ITEMS[target] || DB_ITEMS[0];
 
 /**
- * The rail: one row per budget item, from the budget column's lines ([{ key, name, amount }]). Cruise is always listed; `off` is true
- * while it is not part of the trip (no amount shown). Returns [{ key, name, amount, off }] in DB_ITEMS order.
+ * The rail: one row per budget item, from the budget column's lines ([{ key, name, amount }]). Cruise is listed only while it is part of
+ * the trip (the budget column has its line); trip settings turn it on. Returns [{ key, name, amount, logo }] in DB_ITEMS order.
  */
 function dbRailRows(lines) {
   const byKey = new Map(lines.map(line => [line.key, line]));
-  return DB_ITEMS.map(key => {
+  return DB_ITEMS.filter(key => byKey.has(key)).map(key => {
     const line = byKey.get(key);
-    if (key === 'cruise') return { key, name: 'Cruise', amount: line ? line.amount : 0, off: !line };
-    return { key, name: line.name, amount: line.amount, logo: Boolean(line.logo), off: false };
+    return { key, name: line.name, amount: line.amount, logo: Boolean(line.logo) };
   });
 }
+
+/** The item the editor shows: `item`, unless it is Cruise and the trip has no cruise (removed, or switched off in settings), then the first. */
+const dbShownItem = (item, cruiseOn) => (item === 'cruise' && !cruiseOn ? DB_ITEMS[0] : item);
 
 /**
  * Dining by trip day for the desktop editor: pbDiningDays' groups (phone-budget-model.js) with each reservation's editable fields
@@ -52,5 +54,5 @@ function dbDiningGroups(groups, dining, toDateTime, planFor = () => null) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { DB_ITEMS, dbItemForTarget, dbRailRows, dbDiningGroups };
+  module.exports = { DB_ITEMS, dbItemForTarget, dbRailRows, dbShownItem, dbDiningGroups };
 }

@@ -3,7 +3,7 @@
 //   db:hotels, db:tickets, db:flights, db:ll, db:dining, db:transport
 //                    the editor open on that item: dialog semantics, heading focused, aria-current on the rail button, and the header amount, the rail's
 //                    amount and total, the budget column, the phone summary and the cost bar all agree
-//   db:cruise        the same with a cruise on the trip;   db:cruise-off   Cruise listed as "off", its panel offers "Add a cruise"
+//   db:cruise        the same with a cruise on the trip; Cruise is in the rail only while the trip has one
 //   db:transport-other  Getting around with Mears on and an other-transport amount typed (both count)
 //   db:dining-add    the add-a-meal search open under a day (searched, Characters on)
 //   db:nav           open / close / focus rules: line -> editor -> Escape (focus back on the line), header Budget button and the Close button, the cost bar
@@ -61,6 +61,7 @@ async function dialogState(page) {
       shown: !root.hidden, role: root.getAttribute('role'), modal: root.getAttribute('aria-modal'), label: root.getAttribute('aria-label'),
       headingFocus: active.classList.contains('pb-title') && active.tagName === 'H2', scrim: !document.querySelector('.db-scrim').hidden,
       current: [...document.querySelectorAll('.db-nav[aria-current]')].map(b => b.dataset.item), items: [...document.querySelectorAll('.db-nav')].map(b => b.dataset.item),
+      cruiseOn: document.getElementById('toggle-cruise').checked,
       oldPanelOpen: document.getElementById('budget-panel').classList.contains('open') || !document.getElementById('budget-panel').hidden,
     };
   });
@@ -71,7 +72,7 @@ async function openedCheck(page, key) {
   const s = await snap(page);
   report(`the ${key} editor opens as a dialog, focused, agreeing with the cost bar`, [
     ['dialog, aria-modal, labelled', all(d.shown, d.role === 'dialog', d.modal === 'true', d.label === 'Budget editor')], ['heading has focus, scrim shown', d.headingFocus && d.scrim],
-    ['the rail lists every item with this one current', all(d.items.join() === 'guests,hotels,tickets,flights,ll,dining,transport,extras,cruise', d.current.join() === key)],
+    ['the rail lists every item (Cruise only on a cruise trip) with this one current', all(d.items.join() === `guests,hotels,tickets,flights,ll,dining,transport,extras${d.cruiseOn ? ',cruise' : ''}`, d.current.join() === key)],
     ['amount, rail and budget column are the cost bar figures', agrees(s, key)], ['the old dark panel stayed closed', !d.oldPanelOpen],
   ]);
 }
@@ -346,12 +347,9 @@ async function cruiseEdit(page) {
   await page.click('[data-act="cruise-remove"]');
   s.removed = await snap(page);
   s.removedUi = await page.evaluate(() => ({
-    screen: document.querySelector('.desk-budget .pb-editor').dataset.screen, add: Boolean(document.querySelector('[data-act="cruise-add"]')), off: document.querySelector('.db-nav[data-item="cruise"]').classList.contains('is-off'),
+    screen: document.querySelector('.desk-budget .pb-editor').dataset.screen, inRail: Boolean(document.querySelector('.db-nav[data-item="cruise"]')),
     switchOn: document.getElementById('toggle-cruise').checked, focus: document.activeElement.className,
   }));
-  await page.click('[data-act="cruise-add"]');
-  s.added = await snap(page);
-  s.addedUi = await page.evaluate(() => [document.getElementById('toggle-cruise').checked, Boolean(document.querySelector('[data-field="cruise-cabin"]'))]);
   return s;
 }
 
@@ -359,8 +357,7 @@ function cruiseReport(s) {
   report('desktop cruise edits reach state, the amount, the rail, the column and the cost bar', [
     ['cabin, fees and onboard total $3,500', all(s.money.app.cruise.cabinCost === 3000, s.money.amount === '$3,500', agrees(s.money, 'cruise'))],
     ['nights and ship saved', all(s.fields.app.cruise.nights === 4, s.fields.app.cruise.ship === 'Disney Dream')],
-    ['Remove turns the cruise off everywhere: the rail says off, the panel offers to add it, the switch is unchecked', all(s.removed.app.cruise.enabled === false, s.removedUi.off, s.removedUi.add, !s.removedUi.switchOn, s.removedUi.focus === 'pb-title', totalsAgree(s.removed))],
-    ['"Add a cruise" turns it back on (switch checked, fields shown)', all(s.added.app.cruise.enabled === true, s.addedUi[0], s.addedUi[1], totalsAgree(s.added))],
+    ['Remove turns the cruise off everywhere: Cruise leaves the rail, the editor moves to Hotels, the switch is unchecked', all(s.removed.app.cruise.enabled === false, !s.removedUi.inRail, s.removedUi.screen === 'hotels', !s.removedUi.switchOn, s.removedUi.focus === 'pb-title', totalsAgree(s.removed))],
   ]);
 }
 
@@ -397,12 +394,6 @@ function deskBudgetStates({ applyTripFixture }) {
   return {
     ...Object.fromEntries(ITEMS.map(key => [`db:${key}`, checked(key)])),
     'db:cruise': checked('cruise', CRUISE_TRIP),
-    async 'db:cruise-off'(page) {
-      await loadTrip(page, applyTripFixture);
-      await page.click('.dk-line[data-line="hotels"]');
-      await page.click('.db-nav[data-item="cruise"]');
-      await page.waitForSelector(`${EDITOR} [data-act="cruise-add"]`);
-    },
     async 'db:transport-other'(page) { await open('transport')(page); await page.fill('[data-field="transport-amount"]', '25'); },
     async 'db:dining-add'(page) {
       await open('dining')(page);
@@ -432,7 +423,7 @@ function deskBudgetStates({ applyTripFixture }) {
 }
 
 const DESK_BUDGET_STATES = [
-  ...ITEMS.map(key => `db:${key}`), 'db:cruise', 'db:cruise-off', 'db:transport-other', 'db:dining-add', 'db:nav',
+  ...ITEMS.map(key => `db:${key}`), 'db:cruise', 'db:transport-other', 'db:dining-add', 'db:nav',
   'db:edit-hotels', 'db:edit-dining', 'db:edit-flights', 'db:edit-tickets', 'db:edit-transport', 'db:edit-cruise', 'db:edit-ll', 'db:edit-guests',
 ];
 
