@@ -64,7 +64,8 @@ export default [
   scriptFile('js/planner/api.js', { ...appGlobals, ...sheetsGlobals, ...plannerDataGlobals }),
   // app.js was split by area (docs/CODE-HEALTH-PLAN.md 2c); each file declares the names it takes from the others.
   scriptFile('js/app/app-constants.js', { ...apiGlobals, ...sheetsGlobals }),
-  scriptFile('js/app/app-core.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('RESORT_GROUPS') }),
+  // app-core.js also runs under Node's require (tests/dining-data-load.test.js: where dining data loads from), hence `module`.
+  scriptFile('js/app/app-core.js', { module: 'writable', ...apiGlobals, ...sheetsGlobals, ...fromApp('RESORT_GROUPS') }),
   scriptFile('js/budget/budget.js', { ...readonly('payingGuests', 'parkDayCount'), ...apiGlobals, ...sheetsGlobals, ...fromApp('RESORT_GROUPS', 'budget', 'computeCosts', 'diningMealPrice', 'diningSubtotal', 'overlappingHotelIds', 'diningData', 'filteredDiningData', 'fmtMoney', 'lastPlannerData', 'llmpIncluded', 'llppIncluded', 'llspRiders', 'nextDiningId', 'nextHotelId', 'renderPlanner', 'showPremierPass', 'toDateTimeInputValue', 'updateResortTier'), ...phoneGlobals, ...deskGlobals }),
   // budget-costs.js is pure and also runs under Node's require (tests), hence `module`.
   scriptFile('js/budget/budget-costs.js', { module: 'writable' }),

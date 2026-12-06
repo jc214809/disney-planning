@@ -331,5 +331,35 @@ python3 scraper/dining/check_dining_data.py --url ohana   # print a restaurant's
 Both take an optional path to a dining JSON file and print only what differs plus a tally. Report mode exits 1 when anything differs.
 `--apply` writes what it can (two-space JSON, non-ASCII kept as is, so the diff shows only real changes) and exits 1 only when something is
 left for a person: a line marked "needs a person" (a meal or option on one side only, or a character lineup to re-verify), `unpriced`,
-`missing` or `error`. A scheduled
-workflow can run `--apply` and open a pull request when `git diff` is non-empty. A second run straight after finds nothing.
+`missing` or `error`. A second run straight after finds nothing.
+
+## Publishing
+
+`.github/workflows/scrape-dining.yml` (Mondays 8:30 UTC, after the events scrape, and by hand) publishes the checked data the same way
+events are published: to `dining-data.json` on the `data` branch. The repo's `data/dining-data.json` stays the **curated source** and is
+never written by the workflow; a person edits it (or runs `--apply` locally and commits).
+
+```sh
+python3 scraper/dining/check_dining_data.py data/dining-data.json --out dining-data.json \
+    --previous old-dining-data.json --report dining-report.md --review dining-review.md
+```
+
+- `--out` applies every change it can to a copy and writes that (`--apply` behaviour, never the repo file). The pure parts live in
+  `scraper/dining/publish_dining.py`.
+- **Dates** are set against `--previous` (the last published file, `git show origin/data:dining-data.json`), because the repo copy never
+  takes the checker's changes and would otherwise re-date them every week: `lastUpdated` stays the published one unless something in the
+  restaurant differs from it (then today); `characterDining.disneyTextChanged` stays the published one while Disney's wording is the
+  one already published. A restaurant not in the previous file keeps what the checker gave it.
+- **Guardrails** (`publish_dining.py`): nothing is written, and the run exits 1, when more than 10% of the checked restaurants are
+  `missing`/`error` (Disney's API down or changed), fewer than 100 are open (134 today), or any restaurant lacks `id`, `name`,
+  `location`, `type`, `cuisine`, `priceRange` or `pricing`. The `data` branch then keeps last week's file.
+- **Needs a person** (a "needs a person" line, `unpriced`, `missing`, `error`, character lineups to re-verify) does **not** block
+  publishing. `--review` is written only then, and the workflow keeps **one** open issue labelled `dining-review`, rewriting its body each
+  run and closing it once a run finds nothing. `--report` (every restaurant that changed, plus the tally) goes to the run summary.
+- A failed run sends Pushover (same secrets as the events scrape); a needs-a-person run does not.
+- `scraper/publish-data.sh <file>` commits the file on top of `origin/data`, leaving the other file there alone, and never force-pushes
+  (retries when the other workflow pushed first). Both workflows use it and share the `publish-data` concurrency group.
+
+The app (`js/app/app-core.js`, `diningDataSources`) loads the published copy on the live site and falls back to the repo copy; on
+`localhost` / `file://` it loads the repo copy first, so curation shows at once. The weekly schedule only runs from `main` (GitHub runs
+schedules on the default branch).
