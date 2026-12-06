@@ -52,9 +52,12 @@
 .pb-res-name { flex: 1; min-width: 0; font-size: 16px; font-weight: 800; }
 .pb-nowrap { white-space: nowrap; }
 .pb-res-amt { flex: none; margin-left: auto; font-size: 18px; font-weight: 800; white-space: nowrap; }
-.pb-res-l2 { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
-.pb-res-l2 small { font-size: 12px; color: var(--c-muted); }
-.pb-chev { flex: none; order: 2; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: -4px -6px -4px auto; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--c-muted); cursor: pointer; }
+/* Line 2 never wraps, so the chevron always stays on it at the right edge; when the row is short of room the time text wraps inside its own
+   box instead (Safari's text runs a few px wider than Chromium's). Only open faces (the full lineup) take a row of their own. */
+.pb-res-l2 { display: flex; align-items: center; flex-wrap: nowrap; gap: 4px; }
+.pb-res-l2:has(.cd-compact[open]) { flex-wrap: wrap; }
+.pb-res-l2 small { flex: 0 1 auto; min-width: 0; font-size: 12px; color: var(--c-muted); }
+.pb-chev { flex: none; order: 2; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: -4px -8px -4px auto; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--c-muted); cursor: pointer; }
 .pb-chev[aria-expanded="true"] svg { transform: rotate(90deg); }
 /* A plan-paid card's price slot: the credits, smaller and in the "good" colour, so a long name keeps its room (as in the mockup). */
 .pb-res-l1 .pb-res-amt.is-credits { font-size: 13px; color: var(--c-good); }

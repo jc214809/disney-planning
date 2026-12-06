@@ -32,8 +32,8 @@
 .cd-compact + .pb-chev { margin-left: 0; }
 .cd-compact[open] { order: 3; flex: 1 0 100%; }
 .cd-compact[open] + .pb-chev { margin-left: auto; }
-.cd-compact summary .cd-img { margin-right: -9px; } /* the card minis overlap more, so 4 faces + the chevron fit beside the time line at 390px */
-.cd-compact summary .cd-mini { padding-right: 9px; }
+.cd-compact summary .cd-img { margin-right: -10px; } /* the card minis overlap more, so 4 faces + the chevron fit beside the time line at 390px */
+.cd-compact summary .cd-mini { padding-right: 10px; }
 .cd-compact summary { display: flex; align-items: center; min-height: 32px; cursor: pointer; list-style: none; border-radius: 10px; }
 .cd-compact summary::-webkit-details-marker { display: none; }
 .cd-compact summary:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
