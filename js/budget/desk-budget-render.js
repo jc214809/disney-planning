@@ -1,5 +1,5 @@
 /**
- * HTML for the desktop budget editor's own pieces: the left rail (trip total + one button per budget item), the Cruise "off" panel and the
+ * HTML for the desktop budget editor's own pieces: the left rail (trip total + one button per budget item) and the
  * Dining editor, laid out for width (a heading row per day, reservations with their fields inline, the add-a-meal search spanning the
  * day). Every other editor is the phone's markup (phone-budget-render.js) with a Close button in its header (`head.back === null`).
  * Pure strings (no DOM), so Node-testable. Colours come only from role variables in css/desk-budget.css. Every top-level name starts
@@ -16,25 +16,17 @@ const dbAmount = r => dbShared().prAmount(r.amount, r.logo);
 
 // ── Rail ──────────────────────────────────────────────────────────────────────
 /**
- * v: { total, perPerson, travelers, rows: [{ key, name, amount, off }], current }. Who's going (`guests`) is the first button, above the budget items. Every figure that changes while an editor is open has a
+ * v: { total, perPerson, travelers, rows: [{ key, name, amount, logo }], current }. Who's going (`guests`) is the first button, above the budget items. Every figure that changes while an editor is open has a
  * data-rail name, so desk-budget.js can refresh the text without replacing the buttons (focus stays on the one being used).
  */
 function dbRailHtml(v) {
   const guests = `${v.travelers} guest${v.travelers === 1 ? '' : 's'}`;
-  const rows = v.rows.map(r => `<li><button type="button" class="db-nav${r.off ? ' is-off' : ''}" data-act="db-item" data-item="${r.key}"${r.key === v.current ? ' aria-current="true"' : ''}>`
-    + `${dbEsc(r.name)}<b data-rail="amt-${r.key}">${r.off ? 'off' : dbAmount(r)}</b></button></li>`).join('');
+  const rows = v.rows.map(r => `<li><button type="button" class="db-nav" data-act="db-item" data-item="${r.key}"${r.key === v.current ? ' aria-current="true"' : ''}>`
+    + `${dbEsc(r.name)}<b data-rail="amt-${r.key}">${dbAmount(r)}</b></button></li>`).join('');
   const who = `<button type="button" class="db-nav db-who" data-act="db-item" data-item="guests"${v.current === 'guests' ? ' aria-current="true"' : ''}>`
     + `Who's going<b data-rail="amt-guests">${guests}</b></button>`;
   return `<div class="db-total"><span class="db-kicker">TRIP TOTAL</span><b data-rail="total">${dbMoney(v.total)}</b>`
     + `<small data-rail="per">${dbMoney(v.perPerson)} per person · ${guests}</small></div>${who}<ul class="db-list">${rows}</ul>`;
-}
-
-// ── Cruise, while it is off ───────────────────────────────────────────────────
-function dbCruiseOffHtml() {
-  const head = { title: 'Cruise', amount: 0, math: 'Not part of this trip', back: null };
-  const { prEditor, prCard } = dbShared();
-  return prEditor('cruise', head, prCard('<p class="pb-hint">Add a cruise to budget its cabin, port fees and onboard spending.</p>'
-    + '<button type="button" class="pb-add" data-act="cruise-add">+ Add a cruise to this trip</button>'));
 }
 
 // ── Dining ────────────────────────────────────────────────────────────────────
@@ -94,5 +86,5 @@ function dbDiningHtml(v) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { dbRailHtml, dbCruiseOffHtml, dbReservationHtml, dbAddHtml, dbDiningHtml };
+  module.exports = { dbRailHtml, dbReservationHtml, dbAddHtml, dbDiningHtml };
 }

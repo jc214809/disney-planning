@@ -113,7 +113,7 @@ export default [
   scriptFile('js/budget/desk-budget.js', {
     ...readonly('PB_SCREENS', 'PB_CLICKS', 'PB_MEALS', 'pbState', 'pbLastCosts', 'pbHead', 'pbTripDates', 'pbAddView', 'pbFocusTarget', 'pbFocusAfter', 'pbRefreshLive', 'onBudgetInput', 'onBudgetChange',
       'pbDatesBetween', 'pbDiningDays', 'pbDiningSearch', 'pbPickableRestaurants', 'pbDiningResultsHtml', 'addDiningFor', 'setCruiseEnabled', 'setChecked', 'toDateTimeInputValue', 'diningData', 'budget',
-      'deskBudgetLines', 'getParkDays', 'trapDialogTab', 'PHONE_QUERY', 'phoneMode', 'DB_ITEMS', 'dbRailRows', 'dbDiningGroups', 'dbRailHtml', 'dbCruiseOffHtml', 'dbReservationHtml',
+      'deskBudgetLines', 'getParkDays', 'trapDialogTab', 'PHONE_QUERY', 'phoneMode', 'DB_ITEMS', 'dbRailRows', 'dbShownItem', 'dbDiningGroups', 'dbRailHtml', 'dbReservationHtml',
       'dbAddHtml', 'dbDiningHtml', 'pbResPlanView', 'pbSearchTrip', 'pbDiningChrome', 'dpPlanView', 'onDiningTabKey'),
   }),
   scriptFile('js/app/app-state.js', { ...readonly('normalizeGuests', 'guestTotal', 'guestsFromTravelers', 'syncMearsAges', 'transportCost', 'normalizeExtras', 'normalizeDiningPlan'), ...apiGlobals, ...sheetsGlobals, STATE_VERSION: 'readonly', ...fromApp('activeParkFilters', 'budget', 'llmpIncluded', 'llppIncluded', 'llspRiders', 'load', 'nextDiningId', 'nextHotelId', 'recalcTotals', 'renderDining', 'renderHotels', 'showPremierPass', 'syncMearsWayBtns', 'updateCruiseNote', 'updateResortTier') }),

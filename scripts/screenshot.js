@@ -18,7 +18,7 @@
 //                           (these budget states, trip-state* and budget-interactions are in scripts/screenshot-budget.js; at desktop width they
 //                           open the desktop budget editor on the matching item instead of the old panel, which is no longer shown there)
 //   header-budget-click     clicks the first line (Hotels) of the desktop budget column (the old header Budget button is gone, step 14; opens the budget editor)
-//   db:hotels|tickets|flights|ll|dining|transport|cruise|cruise-off|dining-add|nav, db:edit-*   the desktop budget editor (scripts/screenshot-desktop-budget.js)
+//   db:hotels|tickets|flights|ll|dining|transport|cruise|dining-add|nav, db:edit-*   the desktop budget editor (scripts/screenshot-desktop-budget.js)
 //   blank-trip              asserts blankAppState() fully resets a populated trip (exits 1 on mismatch)
 //   events-dec              loads Dec 22–26 2026 (holiday-crowded notes row)
 //   events-sept             loads Sep 5–9 2026 through the real Load button, prints Notes + Events rows

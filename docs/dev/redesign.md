@@ -220,11 +220,11 @@ radios write on `change` and the screen re-renders with focus put back on the co
 
 At **1000px and wider**. Clicking a line in the desktop budget column (or the header "Budget" button, or a cost-bar button) opens a right-hand dialog (~700px)
 over the day view instead of the old dark `#budget-panel`: a **rail** on the left (trip total, per person, one button per item with its amount, the
-open one `aria-current="true"`; Cruise is always listed, "off" while it is not on the trip) and the **item's editor** on the right. The line opens its item;
+open one `aria-current="true"`; Cruise is listed only while the trip has a cruise; trip settings turn it on) and the **item's editor** on the right. The line opens its item;
 the header Budget button and the cost bar's total open Hotels; the cost bar's category buttons open their item (`dbItemForTarget`).
 
 **Files**: `js/budget/desk-budget-model.js` (pure, `tests/desk-budget-model.test.js`: `DB_ITEMS`, `dbItemForTarget`, `dbRailRows`, `dbDiningGroups`),
-`js/budget/desk-budget-render.js` (pure, `tests/desk-budget-render.test.js`: `dbRailHtml`, `dbCruiseOffHtml`, `dbReservationHtml`, `dbAddHtml`, `dbDiningHtml`),
+`js/budget/desk-budget-render.js` (pure, `tests/desk-budget-render.test.js`: `dbRailHtml`, `dbReservationHtml`, `dbAddHtml`, `dbDiningHtml`),
 `js/budget/desk-budget.js` (DOM: open/close, rail, render, events), `css/desk-budget.css`; static markup in `index.html` (`.db-scrim`, `.desk-budget`, no ids).
 Load order: the three files right after `phone-budget.js` (phone-budget.js calls `dbIsOpen` / `dbRender` / `dbRefresh` / `dbClose` / `dbAddOpen` at run
 time only). Every name in them starts with `db` / `DB_`.
@@ -235,8 +235,8 @@ time only). Every name in them starts with `db` / `DB_`.
 same `data-field` / `data-act` names are handled by the same `PB_TYPED` / `PB_CHANGED` / `PB_CLICKS` tables, so every edit goes through `budget-setters.js`
 (the one write path) exactly as on the phone. `pbRender` / `renderPhoneBudget` hand over to `dbRender` / `dbRefresh` while the editor is open (typing
 refreshes only the `[data-live]` pieces and the rail's figures, so a field keeps its caret; a discrete edit re-renders the editor and restores focus).
-Differences that are the desktop's own: Lightning Lane's "Pick more on Plan" closes the editor and focuses the day heading; Flights' Seats row switches the same editor to Who's going (the rail marks it); Cruise "Remove" leaves the editor on Cruise showing "+ Add a cruise to this trip"
-(`setCruiseEnabled(true)` and the settings switch), and a cruise switched on or off in trip settings while it shows redraws it.
+Differences that are the desktop's own: Lightning Lane's "Pick more on Plan" closes the editor and focuses the day heading; Flights' Seats row switches the same editor to Who's going (the rail marks it); Cruise "Remove" (or the settings switch turning the cruise off while it shows) takes Cruise out of the rail and moves the editor to
+the first item (`dbShownItem`, `desk-budget-model.js`).
 
 **Dining** is laid out for width (`dbDiningHtml`): a heading row per trip day ("Nothing booked", "+ Add"), each reservation a card with its fields inline
 (three rows on a 12-column `.db-grid`: Restaurant alone; Meal + Date and time; Adults + Children (narrow) + Adult price + Child price; DOM order = visual order; the phone's `pbDiningEditHtml` keeps one field per row with the two pairs as `pb-two` 2-column rows, which already fit at 390px: the phone's `data-field` names, so the same handlers write them; there is
@@ -259,7 +259,7 @@ are), so the desktop editor shares them; `css/desk-budget.css` (inside `min-widt
 `sheets-fake.js`). Nothing renders it on screen except a harness state that forces it open below 1000px.
 
 **Harness** (`scripts/screenshot-desktop-budget.js`, default desktop size; `db:hotels` and `db:dining` also in Park Day): `db:<item>` (dialog semantics,
-focus, rail / header / budget column / phone summary / cost bar agree), `db:cruise`, `db:cruise-off`, `db:transport-other`, `db:dining-add`, `db:nav` (open / close / focus rules,
+focus, rail / header / budget column / phone summary / cost bar agree), `db:cruise`, `db:transport-other`, `db:dining-add`, `db:nav` (open / close / focus rules,
 Tab trap, Escape order, scrim, Seats), `db:edit-hotels|dining|flights|tickets|transport|cruise|ll` (each edit reaches `getAppState()` and every total). The
 legacy `budget*`, `trip-state*` and `budget-interactions` states (now `scripts/screenshot-budget.js`) open the editor on the matching item at desktop width.
 
@@ -456,9 +456,9 @@ Three light themes, picked per device (localStorage `theme`): `castle` (default)
 | `js/budget/phone-budget-render.js` | Pure HTML strings for the phone Budget overview, each editor and the Dining add sheet (Node-testable) |
 | `js/budget/dining-plan-model.js`, `dining-plan-render.js` | Dining plan: pure model (tabs, credit chips and `dpChipState`, the plan card's view, the Dining header's "meals + plan" line, a reservation's "Pay with" view / badge) and pure markup (tabs, chips, the Dining plan tab, the "Pay with" control); Node-tested ("Dining plan" below) |
 | `js/budget/phone-budget.js` | Phone Budget tab DOM side: screens, navigation and focus, the add sheet, typing vs discrete edits, `renderPhoneBudget` (also the handlers and screens the desktop editor reuses) |
-| `js/budget/desk-budget-model.js` | Pure model for the desktop budget editor: rail rows (Cruise listed, "off"), cost-bar target -> item, dining groups with editable fields (Node-testable) |
+| `js/budget/desk-budget-model.js` | Pure model for the desktop budget editor: rail rows (Cruise only while on the trip), the item shown (`dbShownItem`), cost-bar target -> item, dining groups with editable fields (Node-testable) |
 | `js/budget/character-dining-model.js`, `character-dining-render.js` | Character faces on the Dining cards: pure model (meal-aware lineup view, search view) and pure markup (the `<details>` face row, the search faces); Node-tested ("Character dining faces" below) |
-| `js/budget/desk-budget-render.js` | Pure HTML strings for the desktop editor's own pieces: rail, Cruise "off" panel, Dining day rows, inline reservation cards, add-a-meal panel (Node-testable) |
+| `js/budget/desk-budget-render.js` | Pure HTML strings for the desktop editor's own pieces: rail, Dining day rows, inline reservation cards, add-a-meal panel (Node-testable) |
 | `js/budget/desk-budget.js` | Desktop budget editor DOM side: open / close / focus, rail, render and live refresh over the phone Budget screens (`docs/dev/redesign.md`, step 7b) |
 | `js/planner/price-model.js` | Pure price-by-day rules: `priceByDay` (a ride's or park's Multi Pass price per trip day, cheapest day(s), no-price/closed days, trip total), `cheapestByRide`, `rideHint`, `cheapestLlDay` (Node-testable) |
 | `js/planner/price-render.js` | Pure HTML strings for the price-by-day dialog (`priceCompareHtml`); escapes all text (Node-testable) |

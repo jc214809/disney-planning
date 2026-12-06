@@ -276,7 +276,7 @@ function pbPlanAdd() {
 function pbCruiseRemove() {
   setCruiseEnabled(false);
   setChecked('toggle-cruise', false);
-  if (dbIsOpen()) { dbRender('title'); return; } // the desktop editor stays on Cruise, now showing "Add a cruise"
+  if (dbIsOpen()) { dbRender('title'); return; } // the desktop editor moves to its first item (dbShownItem); Cruise leaves the rail
   pbState.screen = 'overview';
   window.scrollTo(0, 0);
   pbRender('.pb-tile');

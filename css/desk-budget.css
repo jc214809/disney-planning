@@ -65,8 +65,6 @@
   .db-nav b { margin-left: auto; font-size: 13px; }
   .db-nav:hover { background: color-mix(in srgb, var(--c-primary) 6%, transparent); }
   .db-nav[aria-current="true"] { background: color-mix(in srgb, var(--c-primary) 12%, var(--c-surface)); color: var(--c-head); font-weight: 800; }
-  .db-nav.is-off { color: var(--c-muted); }
-  .db-nav.is-off b { font-weight: 600; }
 
   /* ── Editor ── */
   .db-main { flex: 1; min-width: 0; box-sizing: border-box; padding: 18px 24px; overflow-y: auto; }
