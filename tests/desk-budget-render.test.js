@@ -54,6 +54,8 @@ test('line 2 reads time, meal · park, guests (only when set), then the Annual P
 test('the price slot: dollars, or the credits a plan pays with ("8 table credits" here)', () => {
   assert.match(r.dbReservationHtml(res({ credits: { n: 8, kind: 'table' } }), restaurants, MEALS), /data-live="res-5">8 table credits<\/b>/);
   assert.match(r.dbReservationHtml(res({ credits: { n: 1, kind: 'quick' } }), restaurants, MEALS), /data-live="res-5">1 quick credit<\/b>/);
+  assert.match(r.dbReservationHtml(res({ credits: { n: 8, kind: 'table' } }), restaurants, MEALS), /<b class="pb-res-amt is-credits" data-live="res-5">/, 'credits get the smaller style');
+  assert.match(r.dbReservationHtml(res(), restaurants, MEALS), /<b class="pb-res-amt" data-live="res-5">\$/, 'dollars keep the price style');
 });
 
 test('an open card keeps the two-line header and shows every field inline, Done and Remove, each naming its reservation', () => {

@@ -247,7 +247,7 @@ test('the phone compact card: two lines, the short name, "8 credits", guests onl
   assert.match(html, /^<section class="pb-card pb-res" data-act="dining-edit" data-id="3">/);
   assert.match(html, /<b class="pb-res-name">Story Book <span class="pb-nowrap">Dining<svg class="pb-char"/);
   assert.ok(!html.match(/<div class="pb-res-l1">.*?<\/div>/)[0].includes('Artist Point'), 'the short name only on line 1');
-  assert.match(html, /<b class="pb-res-amt">8 credits<\/b>/);
+  assert.match(html, /<b class="pb-res-amt is-credits">8 credits<\/b>/);
   assert.match(html, /<small>6:00 PM · Dinner · Wilderness Lodge · 3 guests<\/small>/);
   assert.match(html, /<button type="button" class="pb-chev" data-act="dining-edit" data-id="3" aria-label="Edit Story Book Dining at Artist Point with Snow White">/);
   assert.ok(!/pb-badge|pb-edit|pb-res-foot|Cash value|Reservation/.test(html), 'no badges, Edit button, party line');

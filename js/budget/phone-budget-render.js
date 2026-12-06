@@ -193,7 +193,7 @@ const prChevronButton = (label, attrs) => `<button type="button" class="pb-chev"
 /** Line 1 of a card: the name (+ mark) and the price slot. `short`: the phone's compact card (shortName, "8 credits"). `live`: the amount's data-live key. */
 function prResLine1Html(r, short, live = '') {
   const name = short && r.shortName ? r.shortName : r.name;
-  return `<div class="pb-res-l1"><b class="pb-res-name">${prNameHtml(name, r.characters)}</b><b class="pb-res-amt"${live ? ` data-live="${live}"` : ''}>${prEsc(prResAmountText(r, short))}</b></div>`;
+  return `<div class="pb-res-l1"><b class="pb-res-name">${prNameHtml(name, r.characters)}</b><b class="pb-res-amt${r.credits ? ' is-credits' : ''}"${live ? ` data-live="${live}"` : ''}>${prEsc(prResAmountText(r, short))}</b></div>`;
 }
 
 /** Line 2 of a compact card: time · meal · park · guests (only when the party isn't the whole trip), the Annual Pass icon, the minis, then the chevron. */
