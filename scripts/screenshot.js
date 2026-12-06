@@ -33,6 +33,8 @@
 //   budget-interactions    trip-state, then drives the budget listeners (hotel resort/rate/dates, dining restaurant/meal/party/prices,
 //                           Single Pass riders, Multi Pass include with same-day exclusion) and leaves the panel open
 //   state-roundtrip         asserts getAppState() -> applyAppState() -> getAppState() is lossless for both fixtures
+//   homescreen-zoom         asserts a home-screen launch (?homescreen=1) turns zoom off, drops the flag from the address and keeps it on reload,
+//                           while a plain browser tab keeps zoom (exits 1 on mismatch)
 //   stale-load              asserts an older, slower load() cannot overwrite a newer one (delays the Sep schedule responses, loads
 //                           Sep then Oct, expects the Oct planner and a clear status; exits 1 on mismatch)
 //
@@ -79,7 +81,7 @@ const { accountStates } = require('./screenshot-account');
 const PORT = 8765;
 // Assertion state whose dump records only its console result: stale-load stubs the schedule API with its own delays, and its
 // page afterwards is not a state worth diffing. The other assertion states (blank-trip, state-roundtrip) dump the page like any state.
-const DUMP_RESULT_ONLY = new Set(['stale-load']);
+const DUMP_RESULT_ONLY = new Set(['stale-load', 'homescreen-zoom']);
 // Text rasterization is pinned (no hinting, LCD text or fractional glyph positions; Skia CPU-feature variants and partial raster off): without it a few
 // states came out with slightly different glyph anti-aliasing in about 1 run in 20 for no visible reason.
 const CHROMIUM_ARGS = [
@@ -275,6 +277,20 @@ const STATES = {
     const ok = result.dates.length === 3 && result.dates.every((d) => d.startsWith('10/')) && result.status === '';
     if (!ok) { console.error('FAIL: stale load overwrote the newer planner'); process.exitCode = 1; }
     else console.log('PASS: stale load is ignored');
+  },
+  async 'homescreen-zoom'(page) {
+    const viewport = p => p.evaluate(() => ({ content: document.querySelector('meta[name="viewport"]').content, search: location.search }));
+    const plain = await viewport(page); // this page opened on the browser link
+    await page.goto(`${BASE_URL}?homescreen=1`);
+    const home = await viewport(page);
+    await page.reload();
+    const reloaded = await viewport(page);
+    const results = { plain, home, reloaded };
+    console.log(JSON.stringify(results));
+    const noZoom = r => r.content.includes('maximum-scale=1.0');
+    const ok = !noZoom(plain) && noZoom(home) && home.search === '' && noZoom(reloaded);
+    if (!ok) { console.error('FAIL: home-screen launch zoom'); process.exitCode = 1; }
+    else console.log('PASS: home-screen launch turns zoom off, the browser link keeps it');
   },
   async 'events-dec'(page) {
     await loadRange(page, '2026-12-22', '2026-12-26');
