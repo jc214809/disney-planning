@@ -1,6 +1,6 @@
 /**
  * Saving and loading the open trip to its sheet tab: dirty tracking and the unsaved-changes banner,
- * Save, the "rename?" prompt, Load, and Rename (which saves first). Part of the Google Sheets
+ * Save, Load, and Rename (which saves first). Part of the Google Sheets
  * integration (see sheets-auth.js for the flow); the pure parts live in sheets-model.js.
  */
 
@@ -69,14 +69,6 @@ async function writeStateRows(rows) {
   });
 }
 
-// After a save, offers to rename the tab if the suggested name (dates + hotels) has changed
-function offerRenameIfSuggested() {
-  const suggested = defaultTabName();
-  if (suggested && suggested !== currentSheetName) {
-    showRenamePrompt(suggested);
-  }
-}
-
 // False (with an error toast) when the data on screen is not the open tab's: writing it would overwrite another trip.
 function refuseUnlessLoaded() {
   if (canSaveTo(loadedSheetName, currentSheetName)) return true;
@@ -103,7 +95,6 @@ async function saveToSheet() {
     if (state.startDate) tripStartDates.set(currentSheetName, state.startDate);
     resortTripSelects(currentSheetName);
     setSheetsStatus(`Saved to "${currentSheetName}".`);
-    offerRenameIfSuggested();
     return true;
   } catch (e) {
     showSaveFailedToast(); // phone only (css/phone-feedback.css); js/planner/phone-unsaved.js; first, so the status toast defers to it
@@ -113,33 +104,6 @@ async function saveToSheet() {
     saveInFlight = false;
     refreshTripsUi();
   }
-}
-
-function showRenamePrompt(suggested) {
-  // Remove any existing prompt
-  document.getElementById('rename-prompt')?.remove();
-
-  const bar = document.createElement('div');
-  bar.id = 'rename-prompt';
-  bar.className = 'rename-prompt';
-  bar.innerHTML = `
-    <span class="rename-prompt-msg">Rename sheet to <strong></strong>?</span>
-    <button class="rename-prompt-yes">Rename</button>
-    <button class="rename-prompt-no">Keep current</button>
-  `;
-
-  bar.querySelector('strong').textContent = `"${suggested}"`;
-  bar.querySelector('.rename-prompt-yes').addEventListener('click', async () => {
-    bar.remove();
-    const input = document.getElementById('sheets-tab-name');
-    if (input) { input.value = suggested; input.dataset.userEdited = 'false'; }
-    await renameCurrentTab();
-  });
-  bar.querySelector('.rename-prompt-no').addEventListener('click', () => bar.remove());
-
-  // Insert below the trip-name-bar
-  const nameBar = document.getElementById('trip-name-bar');
-  if (nameBar) nameBar.insertAdjacentElement('afterend', bar);
 }
 
 // ── Load ──────────────────────────────────────────────────────────────────────

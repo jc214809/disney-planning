@@ -362,8 +362,6 @@ const SHEETS_STATES = {
   'sheets:save-apostrophe': signedIn({ tabs: FOSTER_TABS, localStorage: { sheets_tab_name: TRIP_FOSTER } }, apostropheSave),
   'sheets:save-update-error': signedIn({}, async (page) => { await fail(page, 'sheets.values.update'); await saveChangedTrip(page); }),
   'sheets:save-clear-error': signedIn({}, async (page) => { await fail(page, 'sheets.values.clear'); await saveChangedTrip(page); }),
-  'sheets:rename-prompt-yes': signedIn({}, async (page) => { await saveChangedTrip(page); await goTripsTab(page); await tap(page, '.rename-prompt-yes'); await settle(page); }),
-  'sheets:rename-prompt-no': signedIn({}, async (page) => { await saveChangedTrip(page); await goTripsTab(page); await tap(page, '.rename-prompt-no'); }),
 
   'sheets:load-switch': signedIn({}, (page) => selectTrip(page, TRIP_MARCH)),
   'sheets:load-empty-tab': signedIn({}, (page) => selectTrip(page, TRIP_EMPTY)),
@@ -456,7 +454,7 @@ async function installFake(page, seed) {
 // The DOM the sheets scripts own, plus input values, storage, app state, console output and the fake's call log.
 async function collectSheets(page) {
   const dom = await page.evaluate(() => {
-    const ids = ['trip-name-bar', 'unsaved-banner', 'rename-prompt', 'delete-trip-modal'];
+    const ids = ['trip-name-bar', 'unsaved-banner', 'delete-trip-modal'];
     const outer = (el) => (el ? el.outerHTML : '(absent)');
     const html = ids.map((id) => `<!-- #${id} -->\n${outer(document.getElementById(id))}`);
     const parts = ['.phone-trips', '.phone-savebar', '.desk-bar .dk-trip', '.desk-bar .dk-slot', '.desk-bar .dk-acct', '.tr-new', '.tr-rename'];

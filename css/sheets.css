@@ -1,4 +1,4 @@
-/* The Sheets status line (setSheetsStatus in js/sheets/sheets-trips.js writes it). The rename offer and the unsaved-changes banner are in
+/* The Sheets status line (setSheetsStatus in js/sheets/sheets-trips.js writes it). The unsaved-changes banner is in
    css/trips.css; the old Sheets panel and Save / New Trip buttons are gone (css/phone-trips.css, css/desk-account.css). */
 .sheets-status { font-size: 0.78rem; min-height: 1.2em; color: var(--c-muted); }
 .sheets-status.sheets-status-error { color: var(--c-accent); font-weight: 700; }
