@@ -72,7 +72,7 @@ function pbDiningEditScreen() {
   const restaurant = diningData.find(d => d.id === res.restaurantId);
   const [start, end] = pbTripDates();
   const subtotal = diningCashCost(res, budget.diningPlan); // 0 while the dining plan pays for it
-  const when = [res.meal, pbTimeText(res.date)].filter(Boolean).join(' · ');
+  const when = pbReservationWhen(res, restaurant);
   return pbDiningEditHtml({
     head: { title: restaurant?.name || 'Reservation', amount: subtotal, math: when }, res: { ...res, date: toDateTimeInputValue(res.date || '', '18:00') },
     restaurants: pbPickableRestaurants(diningData, [res.restaurantId]), meals: PB_MEALS, subtotal, party: pbPartyText(res, budget.travelers), note: restaurant?.notes || '', plan: pbResPlanView(res),

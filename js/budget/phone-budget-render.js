@@ -206,7 +206,7 @@ function pbDiningEditHtml(v) {
   const r = v.res;
   const id = `data-id="${r.id}"`;
   const restaurant = prField('Restaurant', `<select class="pb-in" data-field="restaurant" ${id}>${prOption('', '— Select restaurant —', !r.restaurantId)}`
-    + `${v.restaurants.map(x => prOption(x.id, `${x.name} — ${x.location}`, x.id === r.restaurantId)).join('')}</select>`);
+    + `${v.restaurants.map(x => prOption(x.id, x.name, x.id === r.restaurantId)).join('')}</select>`);
   const meal = prField('Meal', `<select class="pb-in" data-field="meal" ${id}>${v.meals.map(m => prOption(m, m, m === r.meal)).join('')}</select>`);
   const when = prField('Date and time', `<input class="pb-in" type="datetime-local" data-field="date" ${id} value="${prEsc(r.date)}" min="${prEsc(v.min)}" max="${prEsc(v.max)}">`);
   const num = (label, field, value) => prField(label, `<input class="pb-in" type="number" inputmode="numeric" min="0" max="20" step="1" data-field="${field}" ${id} value="${value}">`);

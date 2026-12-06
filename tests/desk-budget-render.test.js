@@ -28,15 +28,28 @@ const restaurants = [{ id: 'r1', name: '1900 Park Fare', location: 'Grand Florid
 test('a reservation has every field inline, each naming its reservation, the same names the phone editor uses', () => {
   const html = r.dbReservationHtml(res(), restaurants, ['Breakfast', 'Lunch', 'Dinner']);
   for (const field of ['restaurant', 'meal', 'date', 'adults', 'children', 'cost', 'child-cost']) assert.match(html, new RegExp(`data-field="${field}" data-id="5"`));
-  assert.match(html, /<option value="r1" selected>1900 Park Fare — Grand Floridian<\/option>/);
+  assert.match(html, /<option value="r1" selected>1900 Park Fare<\/option>/); // no location in the dropdown
+  assert.ok(!html.includes('1900 Park Fare — '));
   assert.match(html, /<option value="Dinner" selected>Dinner<\/option>/);
   assert.match(html, /type="datetime-local" data-field="date" data-id="5" value="2026-12-24T18:00"/);
   assert.match(html, /data-live="res-5">\$138</);
   assert.match(html, /data-act="dining-remove" data-id="5"/);
-  assert.ok(html.includes('1900 &lt;Park&gt; Fare'), 'text is escaped');
+  assert.ok(html.includes('1900 &lt;Park&gt; <span'), 'text is escaped');
   assert.match(html, /class="pb-badge">Reservation</);
-  assert.match(html, /&lt;Park&gt; Fare<svg class="pb-char" role="img" aria-label="Character dining"/); // the icon right after the name, no Characters chip
+  assert.match(html, /1900 &lt;Park&gt; <span class="db-nowrap">Fare<svg class="pb-char" role="img" aria-label="Character dining"/); // last word + mark never split, no Characters chip
   assert.ok(!html.includes('>Characters<'));
+});
+
+test('the card header is two lines: name, mark, price; then time · meal · park and the badges', () => {
+  const html = r.dbReservationHtml(res({ deskSub: '6:00 PM · Dinner · Grand Floridian' }), restaurants, ['Dinner']);
+  const l1 = html.match(/<div class="db-res-l1">(.*?)<\/div>/)[1];
+  const l2 = html.match(/<div class="db-res-l2">(.*?)<\/div>/)[1];
+  assert.match(l1, /^<b class="db-res-name">.*<svg class="pb-char".*<\/b><b class="db-res-amt" data-live="res-5">\$138<\/b>$/);
+  assert.ok(!l1.includes('pb-badge') && !l1.includes('Dinner'), 'no badges or meal line on the name line');
+  assert.match(l2, /^<small>6:00 PM · Dinner · Grand Floridian<\/small><span class="pb-badge">Reservation<\/span>/);
+  assert.equal(r.dbNameHtml('Garden Grill', false), 'Garden Grill', 'no mark, no wrapper');
+  assert.equal(r.dbNameHtml('Chef Mickey&', true).includes('<span class="db-nowrap">Mickey&amp;<svg'), true);
+  assert.match(r.dbNameHtml('Akershus', true), /^<span class="db-nowrap">Akershus<svg/);
 });
 
 const addView = (over = {}) => ({
