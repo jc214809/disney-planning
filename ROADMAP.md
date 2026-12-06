@@ -4,11 +4,6 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 ## Next up
 
-### Bugs
-
-1. **Bug: the add-meal search prices adults only.** "Priced for 2 adults" and each result's estimate (e.g. 'Ohana $138 = 2 × $69) ignore children: `pbAddView` (`js/budget/phone-budget.js`) passes only `budget.guests.ages10plus` and `pbDiningSearch` (`phone-budget-model.js`) does adult price × adults. Estimate adult × ages 10+ plus child price × ages 3–9 (under 3 free; child prices are in `dining-data.json`), label "Priced for 2 adults, 2 children". Phone and desktop share it. Regression test in the model tests.
-2. **Desktop park card: hours sit lower than the park name.** `.dk-park-head` lines its items up by text baseline, but the name's baseline comes from the 22px park icon's bottom edge, not the text, so the hours drop a few px. Line them up on the name text (or center the row); check a two-line park name and the short hours form still look right.
-
 ### Dining
 
 3. **Desktop reservation card header.** The park · meal · time line wraps beside the restaurant name and pushes the price off the top-right corner. Keep the header to two lines (less scrolling): line 1 is the name (with the character icon) on the left and the price pinned top right; line 2 is park · meal · time with the badges (Reservation, etc.) after it. Badges stay off the name line so long names don't wrap. Then drop the location from the Restaurant dropdown ("Garden Grill Restaurant", not "… — EPCOT"; open restaurant names are unique), and show park · meal · time in the phone edit screen's header so the location still appears there. Desktop: line 1 must fit the longest name + character icon + price; "Story Book Dining at Artist Point with Snow White" needs ~430–445px but the card row has 402px, so widen the budget panel 700px → 760px, and add a screenshot-harness assertion that the longest character restaurant's top row doesn't wrap. Phone can't fit it (the name alone is 385px), so long names wrap there.
@@ -19,8 +14,6 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 ### Desktop budget editor
 
 7. **Desktop budget editor header: two lines.** Today title, math line, amount and close share one row (`.pb-title-row`, `css/desk-budget.css`), so a long math line (Lightning Lane: "Picked on Plan · Multi Pass $140 · Single Pass $200") wraps in the middle. Line 1: title left, amount pinned right, close button in the corner; line 2: the math line, full width, muted. Annual Pass on Tickets: the amount shows "$0" (always a number), the AP logo moves beside the title as a badge, and the math line reads "Annual Pass · nothing to buy for this trip". Phone can follow if it reads better there.
-8. **Bigger Annual Pass logo in the desktop budget rail.** On the Tickets button it's ~15px tall (`.ap-logo` is 1.15em of the rail's 13px amount text) and barely readable. Size it up in the rail only (about 22px, `.db-nav .ap-logo`) so the other places that share `.ap-logo` don't change; check the row height doesn't grow.
-9. **Hide Cruise in the desktop budget rail unless the trip has a cruise.** Today it shows greyed out and opens an "Add a cruise to this trip" screen. Settings already has the cruise toggle, so that stays the way to turn it on. If a cruise is turned off while the editor is showing Cruise, move to another item (today it stays on Cruise and shows "Add a cruise"). Check the phone Budget list does the same.
 
 ### Budget: new options
 
@@ -29,7 +22,6 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 ### Trips and saving
 
-12. **Stop offering to rename the trip after Save.** Trips are now named for what they're for (e.g. "Foster's Birthday"), not by dates and hotel, so the "Rename sheet to \"Dec 24 – Dec 29 · All-Star Sports\"? Rename / Keep current" bar is noise. Remove `offerRenameIfSuggested` / `showRenamePrompt` (`js/sheets/sheets-data.js`), the `.rename-prompt*` rules shared with the unsaved banner in `css/trips.css` (keep the banner's), and the `sheets:rename-prompt-yes|no` harness states; update `docs/dev/sheets.md`. Rename from the trip menu stays. Check whether New Trip still pre-fills a date/hotel name and decide if that goes too.
 13. **Trip dropdown: clearer years, dates on the left.** Year headings (`.dk-menu-h`, today 11px muted text) get a divider line above each year and a bolder label, so past years read as separate blocks. Each trip row becomes a fixed-width date column on the left, then the name: "May 22–26  Foster's Birthday" (month once when it doesn't change, "Dec 29 – Jan 2" when it does; no year, the heading has it). Needs the end date as well as the start (`tripStartDates` in `js/sheets/trip-sort.js` only reads `startDate` from each tab's top rows; check `endDate` is in those rows). Same row layout on the phone Trips tab (`trTripRowHtml`). Open question, ask Joel when this is picked up (don't decide it): list the newest/upcoming year first? (Today the oldest year is first.)
 
 ### Logos and icons
@@ -41,7 +33,6 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 16. Premier Pass in the "price by day" dialog.
 17. Rest-day styling on the Plan tab for skipped park days.
-18. An edit made while a save is still in flight can be marked as saved. Fix the race.
 19. Remove the hidden legacy page parts (old planner grid, old budget panel, old date controls) that some code and the screenshot checks still read.
 
 ## Ideas
@@ -51,6 +42,11 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 ## Done recently
 
+- Add-meal search prices children too ("Priced for 2 adults, 1 child"; #69).
+- An edit made while a save is in flight stays unsaved (#68).
+- Cruise shows in the desktop budget rail only when the trip has one (#70).
+- No rename offer after Save; rename from the trip menu (#71).
+- Desktop park hours line up with the park name; bigger Annual Pass logo in the budget rail (#72).
 - The redesign (`develop`) merged into `main` (#60, #64); the live site now publishes from `main`.
 - Dining plan inside Dining (Reservations | Dining plan tabs, credit chips), one plan for the party.
 - Phone park hours beside the park name.
