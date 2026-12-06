@@ -28,8 +28,9 @@ const sheetsModelGlobals = {
   starterState: 'readonly', canSaveTo: 'readonly', savedAllEdits: 'readonly', sheetsErrorMessage: 'readonly', migrateState: 'readonly',
 };
 const tripSortGlobals = {
-  tripStartDate: 'readonly', startDateFromRows: 'readonly', START_DATE_ROWS: 'readonly', tripStartDates: 'readonly', formatTripDates: 'readonly',
-  tripOptionsHtml: 'readonly', tripGroups: 'readonly', tripStartText: 'readonly', sortSheetNames: 'readonly', tripTabName: 'readonly', newTripFormName: 'readonly',
+  tripStartDate: 'readonly', startDateFromRows: 'readonly', endDateFromRows: 'readonly', START_DATE_ROWS: 'readonly', tripStartDates: 'readonly',
+  tripEndDates: 'readonly', setTripDates: 'readonly', renameTripDates: 'readonly', formatTripDates: 'readonly',
+  tripOptionsHtml: 'readonly', tripGroups: 'readonly', tripDatesText: 'readonly', sortSheetNames: 'readonly', tripTabName: 'readonly', newTripFormName: 'readonly',
   chooseDefaultTab: 'readonly',
 };
 // From the gitignored config.js and the Google scripts loaded in index.html.

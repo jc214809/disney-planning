@@ -11,16 +11,37 @@ function formatTripDates(start, end) {
 // Full start date (with year) per tab name, read from each tab's saved startDate.
 // Tab titles carry no year, so this is what makes the sort year-aware.
 const tripStartDates = new Map();
+// Saved endDate per tab name, for the date column in the trip lists.
+const tripEndDates = new Map();
 
-// Number of top rows read from each tab to find its startDate (header + a few keys; stateVersion may come first).
+// Number of top rows read from each tab to find its startDate and endDate (header + a few keys; stateVersion may come first).
 const START_DATE_ROWS = 5;
 
-// The saved startDate (YYYY-MM-DD) from the top rows of a trip tab, found by key, not row position; null if absent or malformed.
-function startDateFromRows(rows) {
+// A saved date (YYYY-MM-DD) from the top rows of a trip tab, found by key, not row position; null if absent or malformed.
+function dateFromRows(rows, key) {
   if (!Array.isArray(rows)) return null;
-  const row = rows.find(r => Array.isArray(r) && r[0] === 'startDate');
+  const row = rows.find(r => Array.isArray(r) && r[0] === key);
   const v = row && row[1];
   return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+}
+
+const startDateFromRows = rows => dateFromRows(rows, 'startDate');
+const endDateFromRows = rows => dateFromRows(rows, 'endDate');
+
+// Records a trip's saved dates (an empty or missing end date clears the old one).
+function setTripDates(name, start, end) {
+  if (start) tripStartDates.set(name, start);
+  if (end) tripEndDates.set(name, end);
+  else tripEndDates.delete(name);
+}
+
+// Moves a trip's saved dates to its new name.
+function renameTripDates(oldName, newName) {
+  for (const map of [tripStartDates, tripEndDates]) {
+    if (!map.has(oldName)) continue;
+    map.set(newName, map.get(oldName));
+    map.delete(oldName);
+  }
 }
 
 function parseSheetDate(name) {
@@ -76,11 +97,21 @@ function tripOptionsHtml(names) {
   return groups.join('') + undated.map(opt).join('');
 }
 
-// "Dec 22, 2026": a trip's saved start date for the trips list; '' when the tab has no saved start date.
-function tripStartText(name) {
-  const iso = tripStartDates.get(name);
+const isoDate = iso => {
   const d = iso ? new Date(iso + 'T12:00:00') : null;
-  return d && !isNaN(d) ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  return d && !isNaN(d) ? d : null;
+};
+
+// A trip's saved dates for the trip lists' date column, no year (the year heading has it): "May 22–26", "Dec 29 – Jan 2",
+// "May 22" with no usable end date (or one not after the start); '' when the tab has no saved start date.
+function tripDatesText(name) {
+  const start = isoDate(tripStartDates.get(name));
+  if (!start) return '';
+  const end = isoDate(tripEndDates.get(name));
+  const md = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  if (!end || end <= start) return md(start);
+  const sameMonth = end.getMonth() === start.getMonth() && end.getFullYear() === start.getFullYear();
+  return sameMonth ? `${md(start)}–${end.getDate()}` : `${md(start)} – ${md(end)}`;
 }
 
 // "Grand Floridian Resort & Spa" -> "Grand Floridian": how a hotel appears in a trip tab name.
@@ -129,7 +160,8 @@ function chooseDefaultTab(sheets, savedTab, now) {
 
 if (typeof module !== 'undefined') {
   module.exports = {
-    tripStartDates, START_DATE_ROWS, startDateFromRows, formatTripDates, parseSheetDate, tripStartDate, sortSheetNames, tripOptionsHtml, tripGroups, tripStartText,
+    tripStartDates, tripEndDates, START_DATE_ROWS, startDateFromRows, endDateFromRows, setTripDates, renameTripDates, formatTripDates, parseSheetDate,
+    tripStartDate, sortSheetNames, tripOptionsHtml, tripGroups, tripDatesText,
     shortResortName, tripTabName, newTripFormName, chooseDefaultTab,
   };
 }

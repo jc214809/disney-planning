@@ -102,7 +102,7 @@ async function addTripTab(form) {
     resource: { requests: [{ addSheet: { properties: { title: form.newName } } }] },
   });
   appendTripOption(form.newName);
-  if (form.startDate) tripStartDates.set(form.newName, form.startDate);
+  setTripDates(form.newName, form.startDate, form.endDate);
   resortTripSelects(form.newName);
 
   currentSheetName = form.newName;

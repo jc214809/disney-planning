@@ -15,7 +15,7 @@ Read before changing Google Sheets sync, trips or saved-trip state.
 
 ## Trip start dates (dropdown year grouping)
 
-`loadTripStartDates` (`sheets-trips.js`) reads `A1:B5` of every tab in the one existing `values.batchGet` (one range per tab, no extra calls) and `startDateFromRows` (`trip-sort.js`, pure) finds the `startDate` row **by key**. Never read a fixed row for it: `getAppState` writes `stateVersion` first (since #23), so `startDate` is not row 2, and the first keys may change again. Tabs without a usable `startDate` fall back to the month/day in the title. Regression: `tests/trip-sort.test.js` and the `sheets:signin-start-dates-versioned` harness state.
+`loadTripStartDates` (`sheets-trips.js`) reads `A1:B5` of every tab in the one existing `values.batchGet` (one range per tab, no extra calls) and `startDateFromRows` / `endDateFromRows` (`trip-sort.js`, pure) find the `startDate` and `endDate` rows **by key** (the end date feeds the trip lists' date column). Never read a fixed row for it: `getAppState` writes `stateVersion` first (since #23), so `startDate` is not row 2, and the first keys may change again. Tabs without a usable `startDate` fall back to the month/day in the title. Regression: `tests/trip-sort.test.js` and the `sheets:signin-start-dates-versioned` harness state.
 
 ## Trips UI and the Sheets flows (step 14)
 
