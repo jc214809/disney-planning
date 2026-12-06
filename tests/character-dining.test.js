@@ -91,7 +91,7 @@ test('the Budget cards carry it: phone and desktop reservations, and search resu
   assert.match(phone, /<\/div><details class="cd-row">/, 'the faces row sits right under the name and sub line');
   const desk = dr.dbReservationHtml({ ...item, edit: { restaurantId: 'pf', meal: 'Dinner', date: '', adults: 2, children: 0, cost: 69, childCost: 0 } }, [], ['Dinner']);
   assert.match(desk, /<\/div><details class="cd-row">/);
-  const [result] = pb.pbDiningSearch([place()], { meal: '' }, 2);
+  const [result] = pb.pbDiningSearch([place()], { meal: '' }, { ages10plus: 2 });
   assert.match(pr.pbDiningResultsHtml([result], true), /<\/small><span class="cd-line">/);
 });
 

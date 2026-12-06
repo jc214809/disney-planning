@@ -244,7 +244,7 @@ function pbDiningAddHtml(v) {
     + `<button type="button" class="pb-close" data-act="add-close" aria-label="Close">${PR_CLOSE}</button></div>`
     + `<label class="pb-search"><input type="search" data-field="add-query" placeholder="Search ${v.count} restaurants" aria-label="Search restaurants" value="${prEsc(f.query)}"></label>`
     + `<div class="pb-chips">${chips}${where}</div>`
-    + `<div class="pb-priced"><span>Priced for ${prEsc(v.adults)}</span><span>Estimate before tax and tip</span></div>`
+    + `<div class="pb-priced"><span>Priced for ${prEsc(v.party)}</span><span>Estimate before tax and tip</span></div>`
     + `<div class="pb-results" data-live="results">${pbDiningResultsHtml(v.results, v.loaded)}</div>`;
 }
 

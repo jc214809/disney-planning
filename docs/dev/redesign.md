@@ -195,7 +195,7 @@ tile always equals the cost bar's figure. Item colours are role colours chosen i
 (resort, dates, per night / whole stay, rate, overlap note), add / remove. Tickets: Annual Pass switch, a Park days card (one toggle per trip day, step 11), price per guest per day ("per adult" plus a child price once Who's going has ages 3-9). Flights: per person / whole
 party, fare, a Seats row that opens Who's going, arrival / departure (through `setFlightTime`, which re-renders Plan so the times show on its first and last day). Lightning Lane: the picks made on Plan by day (priced with
 `llspCost` / `llmpCost` on one entry each), a link to Plan; read only. Dining: one group per trip day with "+ Add", reservation cards with Edit; "+ Add" opens
-the add-a-meal sheet (search, meal chips, Characters, Where, estimate for the party) and a pick creates the reservation (`addDiningFor`: that day, 6 PM, the
+the add-a-meal sheet (search, meal chips, Characters, Where, estimate for the party: adult price × ages 10+ plus child price × ages 3–9, under 3 free) and a pick creates the reservation (`addDiningFor`: that day, 6 PM, the
 whole party, priced for the chosen meal); Edit opens a reservation screen (restaurant, meal, date and time, adults / children, prices, remove). Getting
 around (step 12): a Mears Connect switch (one way / round trip; the ages are Who's going, shown read only with a "Change who's going" link) and an "Other transport (optional)" amount, both always available and both counted (editing one never turns the other off). Cruise: ship, sail date, nights, cabin, port fees,
 onboard, total, "Remove cruise from this trip" (`setCruiseEnabled(false)`, also unchecks the settings switch).
