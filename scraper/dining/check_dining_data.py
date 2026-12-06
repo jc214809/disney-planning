@@ -34,6 +34,13 @@ Every restaurant in the report also shows its raw-response URLs: the menu API (l
 Without --apply it only reports, and exits 1 when anything differs or could not be checked. With --apply it writes every change it
 can make (stamping lastUpdated on each restaurant it changes), and exits 1 only when something is left for a
 person: a "review" line (a meal or option on one side only), unpriced, missing or error.
+
+    python3 scraper/dining/check_dining_data.py --out dining-data.json --previous old-dining-data.json \\
+        --report dining-report.md --review dining-review.md
+
+--out is what the scrape-dining workflow publishes to the `data` branch: it applies every change to a copy and writes that,
+never the repo file (publish_dining.py: dates against the last published file, guardrails). It exits 1, writing nothing, when
+a guardrail trips; needs-a-person items go to --review and do not block it.
 """
 
 import argparse
@@ -57,10 +64,11 @@ def _sibling(name):
 urls = _sibling('check_dining_urls')
 details = _sibling('disney_details')
 menu = _sibling('disney_menu')
+publish = _sibling('publish_dining')
 
 DEFAULT_DATA = urls.DEFAULT_DATA
 DELAY_SECONDS = urls.DELAY_SECONDS
-NEEDS_PERSON = ('review', 'unpriced', 'missing', 'error')
+NEEDS_PERSON = publish.NEEDS_PERSON
 CHARACTER_DINING = 'Character Dining'
 FOLLOWED = {'name': ('name',), 'location': ('location',), 'cuisine': ('cuisine',), 'type': ('experiences', 'serviceStyles')}
 
@@ -411,8 +419,13 @@ def format_result(restaurant, res):
     return '\n'.join(lines)
 
 
-def run(restaurants, get, delay, out=None, apply=False, today=None):
+def summary_line(tally, applied=None):
+    return ', '.join(f'{n} {s}' for s, n in sorted(tally.items())) + ('' if applied is None else f'; {applied} changes applied')
+
+
+def run(restaurants, get, delay, out=None, apply=False, today=None, collect=None):
     """Check every open restaurant, print what differs and a summary; with apply, change the restaurants in place.
+    collect, a list, receives (restaurant, result) for every restaurant checked.
 
     Returns ({status: count}, number of changes applied)."""
     out = out or sys.stdout
@@ -424,10 +437,11 @@ def run(restaurants, get, delay, out=None, apply=False, today=None):
         tally[res['status']] = tally.get(res['status'], 0) + 1
         if res['status'] != 'same':
             print(format_result(restaurant, res), file=out)
+        if collect is not None:
+            collect.append((restaurant, res))
         if apply:
             applied += apply_changes(restaurant, res['changes'], today)
-    summary = ', '.join(f'{n} {s}' for s, n in sorted(tally.items()))
-    print(f'\n{summary}' + (f'; {applied} changes applied' if apply else ''), file=out)
+    print('\n' + summary_line(tally, applied if apply else None), file=out)
     return tally, applied
 
 
@@ -447,7 +461,41 @@ def parse_args(argv):
     parser.add_argument('path', nargs='?', type=Path, default=DEFAULT_DATA, help='dining JSON file (default: data/dining-data.json)')
     parser.add_argument('--apply', action='store_true', help='write the changes it can make')
     parser.add_argument('--url', metavar='NAME', help='print the raw-response URL of restaurants whose name contains NAME, then stop')
+    parser.add_argument('--out', type=Path, help='write the updated data here instead (the repo file is not written); implies --apply')
+    parser.add_argument('--previous', type=Path, help='with --out: the last published file (dates only move when a restaurant differs)')
+    parser.add_argument('--report', type=Path, help='with --out: write a Markdown run report here')
+    parser.add_argument('--review', type=Path, help='with --out: write the needs-a-person report here, only when something needs one')
     return parser.parse_args(argv)
+
+
+def write_publish_reports(args, tally, applied, results, problems):
+    """The run report (always) and the review report (only when a restaurant needs a person)."""
+    summary = summary_line(tally, applied)
+    if problems:
+        summary += '\n\n**Not published:** ' + '; '.join(problems)
+    changed = [format_result(r, res) for r, res in results if res['status'] != 'same']
+    if args.report:
+        args.report.write_text(publish.report_markdown('Dining data check', summary, changed), encoding='utf-8')
+    review = [format_result(r, res) for r, res in results if publish.needs_person(res)]
+    if args.review and review:
+        title = f'Dining data: {len(review)} restaurant(s) need a person'
+        args.review.write_text(publish.report_markdown(title, summary, review), encoding='utf-8')
+
+
+def publish_main(args, restaurants, today):
+    """--out: check and apply to a copy, set dates against the last published file, write it unless a guardrail trips.
+
+    Exits 0 when written (needs-a-person items do not block publishing), 1 when a guardrail refused it."""
+    results = []
+    tally, applied = run(restaurants, urls.fetch, DELAY_SECONDS, apply=True, today=today, collect=results)
+    publish.stamp_dates(restaurants, publish.load_previous(args.previous), today)
+    problems = publish.guardrail_problems(restaurants, tally)
+    write_publish_reports(args, tally, applied, results, problems)
+    if problems:
+        print('Not published: ' + '; '.join(problems), file=sys.stderr)
+        return 1
+    args.out.write_text(json.dumps(restaurants, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    return 0
 
 
 def main(argv=None):
@@ -456,6 +504,8 @@ def main(argv=None):
     restaurants = json.loads(path.read_text(encoding='utf-8'))
     if args.url is not None:
         return 0 if print_urls(restaurants, args.url) else 1
+    if args.out:
+        return publish_main(args, restaurants, datetime.date.today().isoformat())
     tally, applied = run(restaurants, urls.fetch, DELAY_SECONDS, apply=apply, today=datetime.date.today().isoformat())
     if applied:
         path.write_text(json.dumps(restaurants, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')

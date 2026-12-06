@@ -1,13 +1,38 @@
 // ── Dining data ──────────────────────────────────────────────────────────────
-let diningData = [];
-(async () => {
-  try {
-    const res = await fetch('data/dining-data.json');
-    if (res.ok) diningData = await res.json();
-  } catch (e) {
-    console.warn('Could not load data/dining-data.json:', e.message);
+// The scrape-dining workflow publishes the checked copy (prices etc. from Disney, weekly) to the data branch; the repo's
+// data/dining-data.json is the curated source it starts from.
+const DINING_DATA_PUBLISHED = 'https://raw.githubusercontent.com/jc214809/disney-planning/data/dining-data.json';
+const DINING_DATA_REPO = 'data/dining-data.json';
+
+// Where to load from, in order: the published copy on the live site; the repo copy first on a local server or file://,
+// so curation shows at once. Each falls back to the other.
+function diningDataSources(hostname) {
+  const local = !hostname || hostname === 'localhost' || hostname === '127.0.0.1';
+  return local ? [DINING_DATA_REPO, DINING_DATA_PUBLISHED] : [DINING_DATA_PUBLISHED, DINING_DATA_REPO];
+}
+
+// The first source that answers with a non-empty list of restaurants; [] when none does.
+async function fetchDiningData(fetchFn, sources) {
+  for (const url of sources) {
+    try {
+      const res = await fetchFn(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!Array.isArray(data) || !data.length) throw new Error('not a list of restaurants');
+      return data;
+    } catch (e) {
+      console.warn(`Could not load dining data from ${url}:`, e.message);
+    }
   }
-})();
+  return [];
+}
+
+let diningData = [];
+if (typeof window !== 'undefined') {
+  (async () => {
+    diningData = await fetchDiningData(fetch, diningDataSources(window.location.hostname));
+  })();
+}
 
 const diningFilter = { location: '', type: '', cuisine: '', characters: false };
 
@@ -129,4 +154,8 @@ function parsePriceStr(str) {
 
 function escAttr(s) {
   return s.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { DINING_DATA_PUBLISHED, DINING_DATA_REPO, diningDataSources, fetchDiningData };
 }
