@@ -61,3 +61,5 @@
 }
 .pb-ap-note b { font-weight: 800; }
 .pb-ap[open] .pb-ap-note, .pb-ap:hover .pb-ap-note { display: block; }
+/* The desktop card puts the icon just before the amount, near the right edge: open the note leftward so the scrolling panel doesn't clip it. */
+.db-res-top .pb-ap-note { left: auto; right: 0; }
