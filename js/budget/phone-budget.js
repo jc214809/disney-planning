@@ -56,7 +56,7 @@ const pbLlScreen = () => pbLlHtml({
 });
 
 // The Dining editor's tabs and credit chips (dining-plan-model.js), shared with the desktop Dining editor (`withCount`: "Reservations · 3").
-const pbDiningChrome = withCount => ({ tabs: dpTabs(budget.dining.length, withCount), tab: pbState.diningTab, chips: dpCreditChips(budget.diningPlan, budget.dining) });
+const pbDiningChrome = withCount => ({ tabs: dpTabs(budget.dining.length, withCount), tab: pbState.diningTab, chips: dpCreditChips(budget.diningPlan, budget.dining, diningData) });
 
 const pbDiningScreen = () => pbDiningHtml({
   head: pbHead('dining'), chrome: pbDiningChrome(false), plan: dpPlanView(budget.diningPlan),
@@ -64,18 +64,18 @@ const pbDiningScreen = () => pbDiningHtml({
 });
 
 // A reservation's "Pay with" control (null while the trip has no plan); shared with the desktop Dining editor.
-const pbResPlanView = res => dpReservationView(res, budget.diningPlan, budget.dining);
+const pbResPlanView = res => dpReservationView(res, budget.diningPlan, budget.dining, diningData);
 
 function pbDiningEditScreen() {
   const res = budget.dining.find(r => r.id === pbState.editId);
   if (!res) return pbDiningScreen();
   const restaurant = diningData.find(d => d.id === res.restaurantId);
   const [start, end] = pbTripDates();
-  const subtotal = diningCashCost(res, budget.diningPlan); // 0 while the dining plan pays for it
+  const subtotal = diningCashCost(res, budget.diningPlan, restaurant); // 0 while the dining plan pays for it
   const when = pbReservationWhen(res, restaurant);
   return pbDiningEditHtml({
     head: { title: restaurant?.name || 'Reservation', amount: subtotal, math: when }, res: { ...res, date: toDateTimeInputValue(res.date || '', '18:00') },
-    restaurants: pbPickableRestaurants(diningData, [res.restaurantId]), meals: PB_MEALS, subtotal, party: pbPartyText(res, budget.travelers), note: restaurant?.notes || '', plan: pbResPlanView(res),
+    restaurants: pbPickableRestaurants(diningData, [res.restaurantId]), meals: PB_MEALS, subtotal, party: pbReservationParty(res, budget.travelers, budget.diningPlan, restaurant), note: restaurant?.notes || '', plan: pbResPlanView(res),
     min: toDateTimeInputValue(start, '00:00'), max: toDateTimeInputValue(end, '23:59'),
   });
 }

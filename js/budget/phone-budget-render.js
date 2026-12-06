@@ -212,7 +212,8 @@ function pbDiningEditHtml(v) {
   const num = (label, field, value) => prField(label, `<input class="pb-in" type="number" inputmode="numeric" min="0" max="20" step="1" data-field="${field}" ${id} value="${value}">`);
   const party = `<div class="pb-two">${num('Adults', 'adults', r.adults ?? '')}${num('Children', 'children', r.children || 0)}</div>`;
   const cost = (label, field, value) => prField(label, prMoneyIn(`data-field="${field}" ${id}`, value, label));
-  const prices = `<div class="pb-two">${cost('Adult price', 'cost', r.costPerPerson)}${cost('Child price', 'child-cost', r.childCostPerPerson)}</div>`;
+  // The prices stay on the reservation while a credit pays (back on Cash they are as they were); only the inputs go.
+  const prices = v.plan?.paying ? '' : `<div class="pb-two">${cost('Adult price', 'cost', r.costPerPerson)}${cost('Child price', 'child-cost', r.childCostPerPerson)}</div>`;
   const total = `<div class="pb-total-row"><span>Total</span><b data-live="subtotal">${prMoney(v.subtotal)}</b></div><p class="pb-hint" data-live="party">${prEsc(v.party)}</p>`;
   const note = v.note ? `<p class="pb-hint">${prEsc(v.note)}</p>` : '';
   return prEditor('dining-edit', v.head, prCard(restaurant + meal + when + party + prices + prPlanControl(v.plan) + total + note

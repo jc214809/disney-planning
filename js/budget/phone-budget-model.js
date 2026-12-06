@@ -8,10 +8,10 @@
 // budget-costs.js is a classic script in the browser (its functions are globals) and a module under Node.
 const pbCosts = () => (typeof require === 'function'
   ? require('./budget-costs.js')
-  : { payingGuests, steppedGuests, ticketsMath, llspCost, llmpCost, llppCost, splitLlKey, nightsBetween, overlappingHotelIds, hotelEffectiveRate, diningMealPrice, diningSubtotal, diningCashCost, eventExtraAmount, findEventExtra });
+  : { payingGuests, steppedGuests, ticketsMath, llspCost, llmpCost, llppCost, splitLlKey, nightsBetween, overlappingHotelIds, hotelEffectiveRate, diningMealPrice, diningSubtotal, diningCashCost, isPlanPaid, eventExtraAmount, findEventExtra });
 
 // dining-plan-model.js (loaded earlier) is a browser global too: the badge a plan-paid reservation shows and the Dining header's meals + plan line.
-const pbPlanFns = () => (typeof require === 'function' ? require('./dining-plan-model.js') : { dpReservationBadge, dpDiningMath, dpReservationWarnings, dpSearchBadge });
+const pbPlanFns = () => (typeof require === 'function' ? require('./dining-plan-model.js') : { dpReservationBadge, dpDiningMath, dpSearchBadge });
 
 // character-dining-model.js is a browser global too: the character faces a reservation or a search result shows.
 const pbCharFns = () => (typeof require === 'function' ? require('./character-dining-model.js') : { cdReservationView, cdSearchView });
@@ -255,9 +255,15 @@ function pbApDiscount(restaurant, annualPass) {
 /** The phone edit screen's header line: park · meal · time (the Restaurant dropdown no longer shows the park). */
 const pbReservationWhen = (res, restaurant) => [restaurant?.location, res.meal, pbTimeText(res.date)].filter(Boolean).join(' · ');
 
+// The card's party line: "2 adults × $50", or "Cash value $100" while the dining plan pays for it.
+function pbReservationParty(res, travelers, plan, restaurant) {
+  const { isPlanPaid, diningSubtotal } = pbCosts();
+  return isPlanPaid(res, plan, restaurant) ? `Cash value ${pbMoney(diningSubtotal(res))}` : pbPartyText(res, travelers);
+}
+
 /**
  * One reservation card. `plan` is budget.diningPlan (or null): a plan-paid reservation shows its plan badge and costs no cash (the plan's cost
- * covers it), and `warnings` when its credits don't match Disney's. `annualPass`: the trip's Annual Pass switch (`ap`: the discount icon's note).
+ * covers it; its `party` line is then "Cash value $N"). `annualPass`: the trip's Annual Pass switch (`ap`: the discount icon's note).
  * `chars`: the character faces for its meal (cdReservationView, null for a restaurant without a lineup).
  */
 function pbReservation(res, restaurant, travelers, plan, annualPass = false) {
@@ -265,10 +271,10 @@ function pbReservation(res, restaurant, travelers, plan, annualPass = false) {
   const planFns = pbPlanFns();
   const sub = pbReservationWhen(res, restaurant);
   const deskSub = [pbTimeText(res.date), res.meal, restaurant?.location].filter(Boolean).join(' · '); // the desktop card's second line: time first
-  const badges = [restaurant?.reservations ? 'Reservation' : '', planFns.dpReservationBadge(res, plan)].filter(Boolean);
+  const badges = [restaurant?.reservations ? 'Reservation' : '', planFns.dpReservationBadge(res, plan, restaurant)].filter(Boolean);
   return {
-    id: res.id, name: restaurant?.name || res._nameInput || 'Choose a restaurant', sub, deskSub, amount: diningCashCost(res, plan),
-    party: pbPartyText(res, travelers), badges, ap: pbApDiscount(restaurant, annualPass), warnings: planFns.dpReservationWarnings(res, restaurant, plan), characters: Boolean(restaurant?.characters),
+    id: res.id, name: restaurant?.name || res._nameInput || 'Choose a restaurant', sub, deskSub, amount: diningCashCost(res, plan, restaurant),
+    party: pbReservationParty(res, travelers, plan, restaurant), badges, ap: pbApDiscount(restaurant, annualPass), characters: Boolean(restaurant?.characters),
     chars: pbCharFns().cdReservationView(restaurant, res.meal), chosen: Boolean(restaurant),
   };
 }
@@ -409,6 +415,6 @@ if (typeof module !== 'undefined') {
     pbParkDays, pbTicketsMath, pbGuestsText, pbGuestRows, pbGuestUses,
     pbMoney, pbPlural, pbDatesBetween, pbDayLabel, pbNightLabel, pbRuns, pbRunText, pbPickCount, pbOverviewRows, pbBarSegments, pbBarLabel,
     pbExtrasMath, pbEventParty, pbExtraSuggestions, pbExtraGroups,
-    pbHeader, pbNightCoverage, pbLlGroups, pbTimeText, pbReservationWhen, pbPartyText, pbDiningDays, pbPickableRestaurants, pbDiningSearch, pbMearsRows, PB_MEALS, PB_SEARCH_LIMIT,
+    pbHeader, pbNightCoverage, pbLlGroups, pbTimeText, pbReservationWhen, pbPartyText, pbReservationParty, pbDiningDays, pbPickableRestaurants, pbDiningSearch, pbMearsRows, PB_MEALS, PB_SEARCH_LIMIT,
   };
 }

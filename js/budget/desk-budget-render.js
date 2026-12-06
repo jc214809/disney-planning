@@ -61,7 +61,7 @@ function dbReservationHtml(r, restaurants, meals) {
   return `<section class="db-res"><div class="db-res-top"><div class="db-res-l1"><b class="db-res-name">${dbNameHtml(r.name, r.characters)}</b>`
     + `<b class="db-res-amt" data-live="res-${r.id}">${dbMoney(r.amount)}</b></div>`
     + `<div class="db-res-l2"><small>${dbEsc(r.deskSub ?? r.sub)}</small>${prBadges(r.badges, r.warnings)}${prApHtml(r.ap)}</div></div>${prChars().cdReservationHtml(r.chars)}`
-    + `<div class="db-grid">${restaurant}${meal}${when}${num('Adults', 'adults', e.adults)}${num('Children', 'children', e.children)}${adult}${child}</div>`
+    + `<div class="db-grid">${restaurant}${meal}${when}${num('Adults', 'adults', e.adults)}${num('Children', 'children', e.children)}${r.plan?.paying ? '' : adult + child}</div>`
     + dbPlanControl(r.plan)
     + `<div class="db-res-foot"><span data-live="party-${r.id}">${dbEsc(r.party)}</span><button type="button" class="pb-danger" data-act="dining-remove" ${id}>Remove reservation</button></div></section>`;
 }

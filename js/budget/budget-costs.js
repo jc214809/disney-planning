@@ -68,14 +68,19 @@ function diningSubtotal(res) {
   return (res.costPerPerson || 0) * adults + (res.childCostPerPerson || 0) * children;
 }
 
-// A reservation's cash cost: 0 when it is paid with the dining plan (the plan's cost covers it), else its subtotal.
-function diningCashCost(res, plan) {
-  return isPlanPaid(res, plan) ? 0 : diningSubtotal(res);
+// A reservation's cash cost: 0 when it is paid with the dining plan (the plan's cost covers it), else its subtotal. `restaurant` is its
+// dining-data.json entry (or null): see reservationCredit.
+function diningCashCost(res, plan, restaurant = null) {
+  return isPlanPaid(res, plan, restaurant) ? 0 : diningSubtotal(res);
 }
 
+// The restaurant a reservation names, from the dining-data.json list (null when none or unknown).
+const reservationRestaurant = (res, restaurants) => (restaurants || []).find(d => d.id === res.restaurantId) || null;
+
 // The meals' cash: `plan` (budget.diningPlan, or null) excludes the plan-paid reservations; without it every reservation counts.
-function diningCost(dining, plan) {
-  return dining.reduce((sum, r) => sum + diningCashCost(r, plan), 0);
+// `restaurants`: the dining-data.json list.
+function diningCost(dining, plan, restaurants = []) {
+  return dining.reduce((sum, r) => sum + diningCashCost(r, plan, reservationRestaurant(r, restaurants)), 0);
 }
 
 // ── Dining plan ───────────────────────────────────────────────────────────────
@@ -110,27 +115,62 @@ function diningPlanCredits(plan) {
   return Object.fromEntries(CREDIT_KINDS.map(kind => [kind, perNight[kind] * people * (plan?.nights || 0)]));
 }
 
-// A reservation paid by the plan: the trip has a plan and the reservation names a credit kind. (No plan leaves every reservation as cash.)
-const isPlanPaid = (res, plan) => Boolean(plan) && CREDIT_KINDS.includes(res.credit);
+// A restaurant's `diningPlan` ({ credit: 'table' | 'quick' | 'none', meals: { dinner: 2, ... } }) when it has usable data, else null (no entry, no
+// restaurant, or an unknown credit kind).
+function restaurantPlanData(restaurant) {
+  const dp = restaurant?.diningPlan;
+  return dp && ['table', 'quick', 'none'].includes(dp.credit) ? dp : null;
+}
+
+// The credit kind a restaurant takes ('table' | 'quick'), or '' when it takes none or has no plan data.
+function restaurantCredit(restaurant) {
+  const kind = restaurantPlanData(restaurant)?.credit;
+  return kind === 'table' || kind === 'quick' ? kind : '';
+}
+
+/**
+ * The credit a reservation really pays with ('' = cash). A restaurant with plan data decides: one that takes no credits is cash (the saved
+ * value stays as it is), and any other credit saved against it counts as the restaurant's own kind (the form shows it that way too). A
+ * restaurant with no plan data keeps the saved kind. Without a plan every reservation is cash.
+ */
+function reservationCredit(res, plan, restaurant = null) {
+  const saved = CREDIT_KINDS.includes(res.credit) ? res.credit : '';
+  const dp = restaurantPlanData(restaurant);
+  if (!plan || !saved || !dp) return plan ? saved : '';
+  return restaurantCredit(restaurant);
+}
+
+// A reservation paid by the plan: the trip has a plan and the reservation pays with a credit (see reservationCredit).
+const isPlanPaid = (res, plan, restaurant = null) => reservationCredit(res, plan, restaurant) !== '';
 
 const reservationParty = res => (res.adults ?? res.partySize ?? 1) + (res.children || 0);
 
-// What a plan-paid reservation uses: its party x 1 credit of its kind, or 2 table credits each for a signature / dinner-show restaurant (`twoCredits`).
-function reservationCredits(res) {
-  return reservationParty(res) * (res.credit === 'table' && res.twoCredits ? 2 : 1);
+// Credits each person uses at a meal: a table credit is 2 where Disney's data says so for that meal (`diningPlan.meals`), else 1. Only a restaurant
+// with no plan data falls back to the saved `twoCredits` toggle.
+function creditsEach(res, restaurant) {
+  const dp = restaurantPlanData(restaurant);
+  if (!dp) return res.credit === 'table' && res.twoCredits ? 2 : 1;
+  return dp.credit === 'table' && dp.meals?.[(res.meal || '').toLowerCase()] === 2 ? 2 : 1;
 }
 
-// Credits the plan's reservations use: { table, quick, snack }.
-function diningPlanUsed(plan, dining) {
+// What a plan-paid reservation uses: its party x the credits each person uses (creditsEach).
+const reservationCredits = (res, restaurant = null) => reservationParty(res) * creditsEach(res, restaurant);
+
+// Credits the plan's reservations use: { table, quick, snack }. `restaurants`: the dining-data.json list.
+function diningPlanUsed(plan, dining, restaurants = []) {
   const used = { table: 0, quick: 0, snack: 0 };
-  for (const res of dining) if (isPlanPaid(res, plan)) used[res.credit] += reservationCredits(res);
+  for (const res of dining) {
+    const restaurant = reservationRestaurant(res, restaurants);
+    const kind = reservationCredit(res, plan, restaurant);
+    if (kind) used[kind] += reservationCredits(res, restaurant);
+  }
   return used;
 }
 
 // One row per credit kind: [{ kind, total, used, left }]; `left` goes negative when the reservations use more than the plan buys.
-function diningPlanBalance(plan, dining) {
+function diningPlanBalance(plan, dining, restaurants = []) {
   const total = diningPlanCredits(plan);
-  const used = diningPlanUsed(plan, dining);
+  const used = diningPlanUsed(plan, dining, restaurants);
   return CREDIT_KINDS.map(kind => ({ kind, total: total[kind], used: used[kind], left: total[kind] - used[kind] }));
 }
 
@@ -359,7 +399,7 @@ function computeCosts(budget, days, ll) {
   const llmp      = llmpCost(ll.included, ll.plannerData, payingGuests(budget));
   const llpp      = ll.showPremier && ll.premier ? llppCost(ll.premier, ll.plannerData, payingGuests(budget)) : 0;
   const cruise    = cruiseCost(budget.cruise);
-  const diningMeals = diningCost(budget.dining, budget.diningPlan);
+  const diningMeals = diningCost(budget.dining, budget.diningPlan, ll.restaurants);
   const diningPlan = diningPlanCost(budget.diningPlan);
   const dining    = diningMeals + diningPlan; // the Dining line: meals paid in cash + the plan
   const extras    = extrasCost(budget.extras);
@@ -371,6 +411,7 @@ function computeCosts(budget, days, ll) {
 if (typeof module !== 'undefined') {
   module.exports = {
     nightsBetween, overlappingHotelIds, hotelEffectiveRate, hotelsCost, diningMealPrice, diningSubtotal, diningCost, diningCashCost,
+    reservationRestaurant, restaurantPlanData, restaurantCredit, reservationCredit,
     DINING_PLAN_TYPES, CREDIT_KINDS, DINING_PLAN_CREDITS, DINING_PLAN_PEOPLE_MAX, DINING_PLAN_NIGHTS_MAX, normalizeDiningPlan,
     diningPlanCost, diningPlanCredits, isPlanPaid, reservationParty, reservationCredits, diningPlanUsed, diningPlanBalance,
     GUEST_FIELDS, GUESTS_MAX, guestTotal, normalizeGuests, guestsFromTravelers, payingGuests, steppedGuests,
