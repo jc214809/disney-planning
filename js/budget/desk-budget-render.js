@@ -9,7 +9,7 @@
 // Helpers shared with the phone editors: browser globals from phone-budget-render.js, and a require() under Node.
 const dbShared = () => (typeof require === 'function'
   ? require('./phone-budget-render.js')
-  : { prEsc, prMoney, prAmount, prRestaurantName, prBadges, prChars, prEditor, prCard, prField, prMoneyIn, prChip, prOption, pbDiningResultsHtml });
+  : { prEsc, prMoney, prAmount, prRestaurantName, prBadges, prApHtml, prChars, prEditor, prCard, prField, prMoneyIn, prChip, prOption, pbDiningResultsHtml });
 const dbEsc = s => dbShared().prEsc(s);
 const dbMoney = n => dbShared().prMoney(n);
 const dbAmount = r => dbShared().prAmount(r.amount, r.logo);
@@ -54,8 +54,8 @@ function dbReservationHtml(r, restaurants, meals) {
   const when = prField('Date and time', `<input class="pb-in" type="datetime-local" data-field="date" ${id} value="${dbEsc(e.date)}">`);
   const adult = prField('Adult price', prMoneyIn(`data-field="cost" ${id}`, e.cost, 'Adult price'));
   const child = prField('Child price', prMoneyIn(`data-field="child-cost" ${id}`, e.childCost, 'Child price'));
-  const { prRestaurantName, prBadges, prChars } = dbShared();
-  return `<section class="db-res"><div class="db-res-top"><b class="db-res-name">${prRestaurantName(r.name, r.characters)}</b><small>${dbEsc(r.sub)}</small>${prBadges(r.badges, r.warnings)}`
+  const { prRestaurantName, prBadges, prApHtml, prChars } = dbShared();
+  return `<section class="db-res"><div class="db-res-top"><b class="db-res-name">${prRestaurantName(r.name, r.characters)}</b><small>${dbEsc(r.sub)}</small>${prBadges(r.badges, r.warnings)}${prApHtml(r.ap)}`
     + `<b class="db-res-amt" data-live="res-${r.id}">${dbMoney(r.amount)}</b></div>${prChars().cdReservationHtml(r.chars)}`
     + `<div class="db-grid">${restaurant}${meal}${when}${num('Adults', 'adults', e.adults)}${num('Children', 'children', e.children)}${adult}${child}</div>`
     + dbPlanControl(r.plan)

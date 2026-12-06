@@ -245,22 +245,26 @@ function pbPartyText(res, travelers) {
   return kids ? `${adultText} + ${pbPlural(kids, 'child', 'children')} × ${pbMoney(res.childCostPerPerson)}` : adultText;
 }
 
-// "AP 10% off" when the trip has an Annual Pass and the restaurant gives passholders a discount (dining-data.json `annualPassDiscount`); else ''.
-const pbApBadge = (restaurant, annualPass) => (annualPass && restaurant?.annualPassDiscount?.percent ? `AP ${restaurant.annualPassDiscount.percent}% off` : '');
+// The passholder discount when the trip has an Annual Pass and the restaurant gives one (dining-data.json `annualPassDiscount`): { label, terms }
+// for the Annual Pass icon and its note; else null.
+function pbApDiscount(restaurant, annualPass) {
+  const d = restaurant?.annualPassDiscount;
+  return annualPass && d?.percent ? { label: `Annual Pass: ${d.percent}% off`, terms: d.terms || '' } : null;
+}
 
 /**
  * One reservation card. `plan` is budget.diningPlan (or null): a plan-paid reservation shows its plan badge and costs no cash (the plan's cost
- * covers it), and `warnings` when its credits don't match Disney's. `annualPass`: the trip's Annual Pass switch (the AP discount badge).
+ * covers it), and `warnings` when its credits don't match Disney's. `annualPass`: the trip's Annual Pass switch (`ap`: the discount icon's note).
  * `chars`: the character faces for its meal (cdReservationView, null for a restaurant without a lineup).
  */
 function pbReservation(res, restaurant, travelers, plan, annualPass = false) {
   const { diningCashCost } = pbCosts();
   const planFns = pbPlanFns();
   const sub = [restaurant?.location, res.meal, pbTimeText(res.date)].filter(Boolean).join(' · ');
-  const badges = [restaurant?.reservations ? 'Reservation' : '', planFns.dpReservationBadge(res, plan), pbApBadge(restaurant, annualPass)].filter(Boolean);
+  const badges = [restaurant?.reservations ? 'Reservation' : '', planFns.dpReservationBadge(res, plan)].filter(Boolean);
   return {
     id: res.id, name: restaurant?.name || res._nameInput || 'Choose a restaurant', sub, amount: diningCashCost(res, plan),
-    party: pbPartyText(res, travelers), badges, warnings: planFns.dpReservationWarnings(res, restaurant, plan), characters: Boolean(restaurant?.characters),
+    party: pbPartyText(res, travelers), badges, ap: pbApDiscount(restaurant, annualPass), warnings: planFns.dpReservationWarnings(res, restaurant, plan), characters: Boolean(restaurant?.characters),
     chars: pbCharFns().cdReservationView(restaurant, res.meal), chosen: Boolean(restaurant),
   };
 }
@@ -287,19 +291,19 @@ function pbPickableRestaurants(restaurants, keepIds = []) {
   return restaurants.filter(r => !r.closed || keepIds.includes(r.id)).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-// One search result: { id, name, characters, sub, estimate, badges, chars } (badges: the AP discount and the plan's credits, see pbDiningSearch).
+// One search result: { id, name, characters, sub, estimate, badges, ap, chars } (badges: the plan's credits; ap: the passholder discount, see pbDiningSearch).
 function pbSearchResult(r, filter, adults, trip) {
   const price = pbCosts().diningMealPrice(r, filter.meal).adult;
   return {
     id: r.id, name: r.name, characters: Boolean(r.characters), sub: [r.location, r.type, price ? `${pbMoney(price)} adult` : 'No price yet'].filter(Boolean).join(' · '),
-    estimate: price * adults, badges: [pbApBadge(r, trip.annualPass), pbPlanFns().dpSearchBadge(r, filter.meal, trip.plan)].filter(Boolean),
+    estimate: price * adults, badges: [pbPlanFns().dpSearchBadge(r, filter.meal, trip.plan)].filter(Boolean), ap: pbApDiscount(r, trip.annualPass),
     chars: pbCharFns().cdSearchView(r),
   };
 }
 
 /**
  * Restaurants for the add sheet. `filter` is { query, meal, characters, where }; `adults` prices each result; `trip` is { plan, annualPass }
- * (budget.diningPlan and the Annual Pass switch: the "2 credits" and "AP 10% off" badges). Returns pbSearchResult rows (estimate = adult
+ * (budget.diningPlan and the Annual Pass switch: the "2 credits" badge and the Annual Pass discount icon). Returns pbSearchResult rows (estimate = adult
  * price for `meal` × adults), name order, at most PB_SEARCH_LIMIT.
  */
 function pbDiningSearch(restaurants, filter, adults, trip = {}) {

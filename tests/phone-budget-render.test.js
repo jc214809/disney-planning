@@ -224,3 +224,18 @@ test('the overview tile and the editor header show the Annual Pass logo instead 
   const head = r.pbTicketsHtml({ head: { title: 'Tickets', amount: 0, math: 'x', logo: true }, annualPass: true, price: 0, childPrice: 0, hasChildren: false, parkDays: { days: [], text: '' } });
   assert.match(head, /data-live="amount"><img src="icons\/annual-pass.png" class="ap-logo" alt="Annual Pass">/);
 });
+
+test('Annual Pass discount: the icon opens a note with the discount and its terms (a <details> on a card, hover-only spans in a search result)', () => {
+  const ap = { label: 'Annual Pass: 10% off', terms: 'Lunch <only>.' };
+  assert.equal(r.prApHtml(null), '');
+  const card = r.prApHtml(ap);
+  assert.match(card, /^<details class="pb-ap"><summary aria-label="Annual Pass: 10% off"><img class="pb-ap-icon" src="icons\/annual-pass.png" alt=""/);
+  assert.match(card, /<span class="pb-ap-note"><b>Annual Pass: 10% off<\/b> Lunch &lt;only&gt;.<\/span><\/summary><\/details>$/);
+  const inButton = r.prApHtml(ap, true);
+  assert.doesNotMatch(inButton, /<details|<summary|<button/, 'a search result is a <button>: nothing interactive inside it');
+  assert.match(inButton, /^<span class="pb-ap" role="img" aria-label="Annual Pass: 10% off">/);
+  const item = { id: 3, name: 'Hollywood & Vine', sub: 'Hollywood Studios · Dinner', amount: 138, party: '2 adults × $69', badges: ['Reservation'], ap, chosen: true };
+  const view = { head: head({ title: 'Dining' }), chrome: { tabs: [{ id: 'res', label: 'Reservations' }], tab: 'res', chips: [] }, plan: null, groups: { days: [{ date: '2026-12-24', heading: 'Thu, Dec 24', items: [item] }], other: [] } };
+  assert.match(r.pbDiningHtml(view), /<div class="pb-badges"><span class="pb-badge">Reservation<\/span><details class="pb-ap">/);
+  assert.match(r.pbDiningResultsHtml([{ id: 'a', name: 'X', sub: 'Y', estimate: 10, badges: [], ap }], true), /<small>Y<span class="pb-ap" role="img"/);
+});
