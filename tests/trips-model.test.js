@@ -42,7 +42,7 @@ test('steppers stay inside their range and survive a non-number', () => {
 const view = (over = {}) => ({
   phase: 'signed-in', ready: true, email: 'joel@example.com', initials: 'JO',
   groups: { years: [{ year: 2026, names: ['Dec <b>', 'Jan'] }, { year: 2027, names: ['Spring'] }], undated: ['Misc'] },
-  current: 'Jan', datesText: n => (n === 'Spring' ? 'Mar 14–18' : ''), ...over,
+  current: 'Jan', datesText: n => (n === 'Spring' ? '3/14–3/18' : ''), ...over,
 });
 
 test('signed-in account card: email, sync note, Sign out; no sign-in button', () => {
@@ -75,7 +75,7 @@ test('trip list: a heading per year, the open trip highlighted with the only men
   assert.equal((html.match(/data-tr="trip-menu"/g) || []).length, 1);
   assert.match(html, /aria-current="true"><small class="tr-when"><\/small><b>Jan<\/b>/);
   assert.ok(html.includes('Dec &lt;b&gt;'));
-  assert.ok(html.includes('<small class="tr-when">Mar 14–18</small><b>Spring</b>'));
+  assert.ok(html.includes('<small class="tr-when">3/14–3/18</small><b>Spring</b>'));
   assert.match(html, /data-name="Misc"><b>Misc<\/b>/); // no date column under Other
   assert.match(html, /data-tr="rename"[^>]*>Rename<.*data-tr="delete"[^>]*>Delete trip</);
 });
@@ -87,7 +87,7 @@ test('an empty trip list says so', () => {
 test('desktop switcher: grouped by year, the open trip checked, New trip, Rename and Delete only with an open trip', () => {
   const html = r.deskTripMenuHtml(view());
   assert.match(html, /<p class="dk-menu-h dk-year">2026<\/p>/);
-  assert.ok(html.includes('<small class="dk-when">Mar 14–18</small><span class="dk-name">Spring</span>'));
+  assert.ok(html.includes('<small class="dk-when">3/14–3/18</small><span class="dk-name">Spring</span>'));
   assert.match(html, /data-name="Misc"><span class="dk-name">Misc<\/span>/); // no date column under Other
   assert.equal((html.match(/aria-checked="true"/g) || []).length, 1);
   assert.match(html, /data-tr="new-trip"/);

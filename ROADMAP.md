@@ -38,7 +38,7 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 ## Done recently
 
-- Trip dropdown and phone Trips list: a divider and bolder label per year, a date column ("May 22–26") before each name; years stay oldest first (Joel's call).
+- Trip dropdown and phone Trips list: a divider and a primary-colour label per year, a numbered date column ("5/22–5/26") before each name; years stay oldest first (Joel's call).
 - Add-meal search prices children too ("Priced for 2 adults, 1 child"; #69).
 - An edit made while a save is in flight stays unsaved (#68).
 - Cruise shows in the desktop budget rail only when the trip has one (#70).
