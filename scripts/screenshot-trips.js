@@ -146,7 +146,25 @@ async function menuCheck(page) {
   if (phone) await goTripsTab(page);
   const checks = [];
   for (const sel of phone ? ['.tr-more'] : ['.dk-bar-name', '.dk-av']) checks.push(...await menuChecks(page, sel));
+  checks.push(await roadmapCheck(page, phone));
   report('menus: aria-expanded, Escape returns focus, outside click closes', checks);
+}
+
+// The Roadmap link: on the phone Trips tab, and in the desktop avatar menu where the arrow keys reach it (it is an <a>, not a button).
+async function roadmapCheck(page, phone) {
+  const isRoadmap = () => /\/ROADMAP\.md$/.test(document.activeElement?.getAttribute('href') || '');
+  if (phone) {
+    const shown = await evalIn(page, () => { const a = document.querySelector('.phone-trips .tr-roadmap'); return Boolean(a && a.offsetParent && /\/ROADMAP\.md$/.test(a.href)); });
+    return ['Trips tab: the Roadmap link shows', shown];
+  }
+  await tap(page, '.dk-av');
+  let reached = false;
+  for (let i = 0; i < 8 && !reached; i++) {
+    await page.keyboard.press('ArrowDown');
+    reached = await evalIn(page, isRoadmap);
+  }
+  await page.keyboard.press('Escape');
+  return ['avatar menu: ArrowDown reaches the Roadmap link', reached];
 }
 
 // ── Switching ─────────────────────────────────────────────────────────────────

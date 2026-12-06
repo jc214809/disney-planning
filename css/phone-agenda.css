@@ -99,8 +99,16 @@
   [data-park="hs"] .ph-dot { background: var(--c-accent); }
   [data-park="ak"] .ph-dot { background: var(--c-head); }
 
-  .ph-ptext { display: flex; flex-direction: column; min-width: 0; }
+  /* The text fills the row up to the chip / chevron and is a container, so the hours can switch to the short form when the row is narrow */
+  .ph-ptext { flex: 1 1 auto; container: phpark / inline-size; display: flex; flex-direction: column; min-width: 0; }
+  .ph-ptop { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
   .ph-pn { font-size: 15px; font-weight: 700; }
+  .ph-hours { font-size: 13px; font-weight: 600; color: var(--c-muted); white-space: nowrap; }
+  .ph-hours-short { display: none; }
+  @container phpark (max-width: 250px) {
+    .ph-hours-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* visually hidden, still read aloud */
+    .ph-hours-short { display: inline; }
+  }
   .ph-ph { font-size: 13px; color: var(--c-muted); }
   .ph-chip { margin-left: auto; flex: none; padding: 4px 8px; border-radius: 8px; background: var(--c-sel); color: var(--c-primary); font-size: 12px; font-weight: 700; }
   .ph-chev { flex: none; color: var(--c-muted); }

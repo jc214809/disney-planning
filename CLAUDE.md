@@ -62,6 +62,7 @@ Read before changing that area.
 | `manifest.webmanifest`, `scripts/build-app-icons.js`, `tests/app-icon.test.js` | Home-screen name and icon: the head tags in `index.html`; the PNGs in `icons/` are rendered from `icons/icon-512.svg` by the script (rerun it after changing the SVG) |
 | `scripts/screenshot*.js`, `scripts/phone-common.js` | Playwright UI-state screenshots and `--dump` (`docs/dev/screenshot-harness.md`) |
 | `.github/workflows/checks.yml` | CI: `npm ci`, `npm test`, `npm run lint` on PRs and pushes to `main` |
+| `ROADMAP.md` | What's planned (next / later / ideas / done); linked from the desktop avatar menu and the phone Trips tab (GitHub `develop` copy). Update it when a roadmap item ships or is decided |
 | `docs/CODE-HEALTH-PLAN.md` | The lint/structure plan, baseline and phase 2 work list |
 
 ## Gotchas

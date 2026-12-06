@@ -373,7 +373,7 @@
     "characters": true,
     "reservations": true,
     "priceRange": "$$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/wilderness-lodge-resort/storybook-dining-at-artist-point/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/wilderness-lodge-resort/artist-point/menus/",
     "notes": "Snow White, Evil Queen, Dopey & Grumpy; prix fixe dinner only",
     "pricing": {
       "mode": "flatRate",
@@ -382,7 +382,7 @@
       "taxIncluded": false,
       "gratuityIncluded": false,
       "verifiedDate": "2026-07-21",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/wilderness-lodge-resort/storybook-dining-at-artist-point/menus/",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/wilderness-lodge-resort/artist-point/menus/",
       "meals": {
         "dinner": {
           "adult": 67,
