@@ -36,6 +36,10 @@ let signedIn             = false;
 let stateDirty           = false;
 let accountInfo          = null;   // Google userinfo of the signed-in account ({ email, name, picture }), when it could be read
 let reconnectPending     = false;  // a saved workbook is remembered but the Google session has expired: offer one-tap Reconnect
+let tokenExpiresAt       = null;   // when the access token in gapi runs out (ms), when Google said; ensureToken asks for a new one after it
+
+// The access token is kept on the device for its lifetime (sheets-model.js tokenCacheEntry / tokenFromCache) so a reopen needs no token request.
+const TOKEN_STORAGE_KEY = 'sheets_access_token';
 
 // ── gapi / GIS bootstrap ──────────────────────────────────────────────────────
 function gapiLoaded() {
@@ -58,17 +62,46 @@ function gisLoaded() {
   checkReady();
 }
 
+// ── Access token on the device ────────────────────────────────────────────────
+// Puts a token Google just issued into gapi and keeps it (with its expiry) for the next reopen. Storage may be blocked: then it is just not kept.
+function useNewToken(resp) {
+  gapi.client.setToken({ access_token: resp.access_token });
+  const entry = tokenCacheEntry(resp.access_token, resp.expires_in, Date.now());
+  tokenExpiresAt = entry ? entry.expiresAt : null;
+  try {
+    if (entry) localStorage.setItem(TOKEN_STORAGE_KEY, JSON.stringify(entry));
+    else localStorage.removeItem(TOKEN_STORAGE_KEY);
+  } catch (e) {
+    console.warn('Could not keep the Google token on this device', e);
+  }
+}
+
+// The kept token if it still has a while to run, else null.
+function cachedToken() {
+  try {
+    return tokenFromCache(localStorage.getItem(TOKEN_STORAGE_KEY), Date.now());
+  } catch (_) {
+    return null; // storage blocked
+  }
+}
+
+function forgetToken() {
+  tokenExpiresAt = null;
+  try { localStorage.removeItem(TOKEN_STORAGE_KEY); } catch (_) { /* storage blocked: nothing kept */ }
+}
+
 function silentReconnect(savedId, savedEmail) {
   // Try to get a fresh access token silently (no popup).
   // Works as long as the user has an active Google session cookie in the browser.
   // Falls back to the reconnect button if the session has expired.
+  // On iPhone Safari this request opens a pop-up without a tap (Safari blocks or asks about it), so a reopen first tries the kept token (checkReady).
   tokenClient.callback = async (resp) => {
     if (resp.error || resp.error_description) {
       showReconnectPrompt();
       return;
     }
     try {
-      gapi.client.setToken({ access_token: resp.access_token });
+      useNewToken(resp);
       await autoReconnect(savedId); // reads the Google profile (loadUserProfile) exactly as an interactive sign-in does
     } catch (_) {
       showReconnectPrompt();
@@ -87,7 +120,15 @@ function checkReady() {
 
   const savedId    = localStorage.getItem('sheets_spreadsheet_id');
   const savedEmail = localStorage.getItem('sheets_user_email');
-  if (savedId) {
+  if (!savedId) return;
+  const kept = cachedToken();
+  if (kept) {
+    // Reuse the token from the last visit: no token request, so no pop-up. If Google rejects it (revoked, or the clock was off), forget it and
+    // fall back to the silent request, as before.
+    gapi.client.setToken({ access_token: kept.token });
+    tokenExpiresAt = kept.expiresAt;
+    autoReconnect(savedId, () => silentReconnect(savedId, savedEmail));
+  } else {
     silentReconnect(savedId, savedEmail);
   }
 }
@@ -104,14 +145,19 @@ function endStartupLoading() {
 }
 
 // ── Auth ──────────────────────────────────────────────────────────────────────
+// A token for the next Google call. Signed out: the account chooser. Signed in with a token past its known expiry (a reused token has less
+// than the full hour): ask again for the same account, so a Save after the hour gets a new token instead of failing.
 function ensureToken() {
   return new Promise((resolve, reject) => {
-    if (gapi.client.getToken()) { resolve(); return; }
+    const hasToken = Boolean(gapi.client.getToken());
+    if (hasToken && !tokenExpired(tokenExpiresAt, Date.now())) { resolve(); return; }
     tokenClient.callback = (resp) => {
       if (resp.error) { reject(new Error(resp.error)); return; }
+      useNewToken(resp);
       resolve();
     };
-    tokenClient.requestAccessToken({ prompt: 'select_account' });
+    if (hasToken) tokenClient.requestAccessToken({ prompt: '', login_hint: localStorage.getItem('sheets_user_email') || '' });
+    else tokenClient.requestAccessToken({ prompt: 'select_account' });
   });
 }
 
@@ -132,6 +178,7 @@ function signOut() {
   const token = gapi.client.getToken();
   if (token) google.accounts.oauth2.revoke(token.access_token, () => {});
   gapi.client.setToken(null);
+  forgetToken();
   signedIn = false;
   reconnectPending = false;
   accountInfo = null;
@@ -230,7 +277,9 @@ async function findOrCreateWorkbook() {
   }
 }
 
-async function autoReconnect(id) {
+// Opens the remembered workbook with the token in gapi. On failure the token is dropped and `onFail` runs (the kept-token path passes the
+// silent token request); without one, the Reconnect prompt shows.
+async function autoReconnect(id, onFail = null) {
   try {
     signedIn = true;
     reconnectPending = false;
@@ -240,8 +289,11 @@ async function autoReconnect(id) {
     endStartupLoading();
   } catch (_) {
     signedIn = false;
+    gapi.client.setToken(null);
+    forgetToken();
     hideSheetsControls();
     setSheetsStatus('');
-    showReconnectPrompt(); // also ends the startup screen
+    if (onFail) onFail();
+    else showReconnectPrompt(); // also ends the startup screen
   }
 }

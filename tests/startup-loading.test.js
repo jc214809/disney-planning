@@ -10,6 +10,7 @@ const repoRoot = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
 const headScript = html.match(/<head>[\s\S]*?<script>([\s\S]*?)<\/script>/)[1];
 const authSource = fs.readFileSync(path.join(repoRoot, 'js/sheets/sheets-auth.js'), 'utf8');
+const modelSource = fs.readFileSync(path.join(repoRoot, 'js/sheets/sheets-model.js'), 'utf8'); // sheets-auth.js's token helpers
 
 function fakeStorage(items, { blocked = false } = {}) {
   return {
@@ -66,6 +67,7 @@ function authSandbox({ tokenResp, loadSheetTabs }) {
     loadSheetTabs,
   };
   vm.createContext(ctx);
+  vm.runInContext(modelSource, ctx);
   vm.runInContext(authSource, ctx);
   ctx.tokenResp = tokenResp;
   vm.runInContext('tokenClient = { requestAccessToken() { this.callback(tokenResp); } };', ctx); // a top-level let, not on ctx

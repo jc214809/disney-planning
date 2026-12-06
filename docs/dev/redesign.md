@@ -521,8 +521,8 @@ New Trip sheet), `css/phone-trips.css`, `css/desk-account.css`, the sheet and no
 "Sign in with Google" and the Theme card; the desktop top bar shows a "Sign in" button plus a small person-icon menu button (no "?" circle) so Theme and Trip settings stay reachable;
 "+ New trip", Save, Rename, Delete, the Save bar and the save pill are not rendered. `markDirty` already ignores edits when signed out. The planner itself (dates,
 prices, picks) stays usable for browsing but nothing says it is saved. Reconnect (a saved workbook id but an expired Google session) is a signed-out view whose button says
-"Reconnect . email". The app writes no trip state to localStorage: only `theme` and the reconnect keys `sheets_spreadsheet_id`, `sheets_user_email`, `sheets_tab_name`
-(`trips:signed-out` asserts only `theme` is stored when signed out).
+"Reconnect . email". The app writes no trip state to localStorage: only `theme`, the reconnect keys `sheets_spreadsheet_id`, `sheets_user_email`, `sheets_tab_name`
+and, signed in, the Google token `sheets_access_token` (`docs/dev/sheets.md` "Google token on the device") (`trips:signed-out` asserts only `theme` is stored when signed out).
 
 **Phone Trips tab (1A)**: header "Trips" + "+ New trip"; account card (initials avatar, email, "Google · trips sync to Sheets", Sign out); one flat list grouped by start year
 (`tripGroups` in `trip-sort.js`, the same grouping the hidden select used; oldest year first, by Joel's choice), the open trip highlighted (`.is-open`, `aria-current`); the open trip has a ⋯ button (menu
