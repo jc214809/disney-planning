@@ -94,7 +94,7 @@ export default [
       'setCruiseEnabled', 'setChecked', 'setHotelRateMode', 'setHotelRate', 'setHotelResort', 'setHotelDate', 'setTicketPrice', 'setChildTicketPrice', 'setParkDay', 'pbParkDays', 'setFlights', 'setFlightsMode', 'setFlightTime',
       'setOtherTransport', 'setAnnualPass', 'setDiningField', 'addDiningPlan', 'updateDiningPlan', 'stepDiningPlan', 'removeDiningPlan', 'setReservationPlan', 'dpReservationView', 'dpPlanView', 'dpTabs', 'dpCreditChips', 'diningCashCost', 'setCruiseField', 'setMearsEnabled', 'setMearsWays', 'stepMears', 'selectDiningRestaurant', 'changeDiningMeal',
       'refreshDining', 'addDiningFor', 'budgetChanged', 'syncBudgetPanelFromState', 'pbHeader', 'pbOverviewRows', 'pbPickCount', 'pbBarSegments', 'pbBarLabel', 'pbNightCoverage',
-      'pbLlGroups', 'pbDiningDays', 'pbDatesBetween', 'pbDiningSearch', 'pbMearsRows', 'pbDayLabel', 'pbTimeText', 'pbPartyText', 'pbPlural', 'PB_MEALS', 'pbOverviewHtml', 'pbHotelsHtml',
+      'pbLlGroups', 'pbDiningDays', 'pbDatesBetween', 'pbDiningSearch', 'pbPickableRestaurants', 'pbMearsRows', 'pbDayLabel', 'pbTimeText', 'pbPartyText', 'pbPlural', 'PB_MEALS', 'pbOverviewHtml', 'pbHotelsHtml',
       'pbTicketsHtml', 'pbFlightsHtml', 'pbLlHtml', 'pbDiningHtml', 'pbDiningEditHtml', 'pbDiningAddHtml', 'pbDiningResultsHtml', 'pbTransportHtml', 'pbCruiseHtml',
       'dbIsOpen', 'dbRender', 'dbRefresh', 'dbClose', 'dbAddOpen', 'openDeskSettings'),
   }),
@@ -107,7 +107,7 @@ export default [
   // desk-budget.js: the desktop budget editor's DOM side. It reuses the phone Budget screens and handlers (phone-budget.js) and the pure files above.
   scriptFile('js/budget/desk-budget.js', {
     ...readonly('PB_SCREENS', 'PB_CLICKS', 'PB_MEALS', 'pbState', 'pbLastCosts', 'pbHead', 'pbTripDates', 'pbAddView', 'pbFocusTarget', 'pbFocusAfter', 'pbRefreshLive', 'onBudgetInput', 'onBudgetChange',
-      'pbDatesBetween', 'pbDiningDays', 'pbDiningSearch', 'pbDiningResultsHtml', 'addDiningFor', 'setCruiseEnabled', 'setChecked', 'toDateTimeInputValue', 'diningData', 'budget',
+      'pbDatesBetween', 'pbDiningDays', 'pbDiningSearch', 'pbPickableRestaurants', 'pbDiningResultsHtml', 'addDiningFor', 'setCruiseEnabled', 'setChecked', 'toDateTimeInputValue', 'diningData', 'budget',
       'deskBudgetLines', 'getParkDays', 'trapDialogTab', 'PHONE_QUERY', 'phoneMode', 'DB_ITEMS', 'dbRailRows', 'dbDiningGroups', 'dbRailHtml', 'dbCruiseOffHtml', 'dbReservationHtml',
       'dbAddHtml', 'dbDiningHtml', 'pbResPlanView', 'pbDiningChrome', 'dpPlanView', 'onDiningTabKey'),
   }),

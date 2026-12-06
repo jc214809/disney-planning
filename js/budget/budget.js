@@ -90,7 +90,7 @@ function diningNameField(res, restaurant) {
   const menuLink   = restaurant?.menuUrl
     ? `<a class="dining-menu-link" href="${restaurant.menuUrl}" target="_blank" rel="noopener" title="View menu">↗</a>`
     : '';
-  const options = filteredDiningData().map(d =>
+  const options = filteredDiningData(res.restaurantId).map(d =>
     `<option value="${d.id}" ${d.id === res.restaurantId ? 'selected' : ''}>${d.name} — ${d.location}</option>`
   ).join('');
   return `<div class="dining-field dining-field-name">

@@ -276,15 +276,20 @@ const PB_SEARCH_LIMIT = 40;
  * Restaurants for the add sheet. `filter` is { query, meal, characters, where }; `adults` prices each result.
  * Returns [{ id, name, sub, estimate }] (estimate = adult price for `meal` × adults), name order, at most PB_SEARCH_LIMIT.
  */
+// The restaurants a picker offers, by name: the open ones, plus any closed one (`closed: true` in dining-data.json) named in keepIds,
+// so a reservation already booked there still shows it.
+function pbPickableRestaurants(restaurants, keepIds = []) {
+  return restaurants.filter(r => !r.closed || keepIds.includes(r.id)).sort((a, b) => a.name.localeCompare(b.name));
+}
+
 function pbDiningSearch(restaurants, filter, adults) {
   const { diningMealPrice } = pbCosts();
   const q = (filter.query || '').trim().toLowerCase();
-  const matches = restaurants.filter(r => {
+  const matches = pbPickableRestaurants(restaurants).filter(r => {
     if (filter.characters && !r.characters) return false;
     if (filter.where && r.location !== filter.where) return false;
     return !q || [r.name, r.location, r.cuisine, r.type].some(t => (t || '').toLowerCase().includes(q));
   });
-  matches.sort((a, b) => a.name.localeCompare(b.name));
   return matches.slice(0, PB_SEARCH_LIMIT).map(r => {
     const price = diningMealPrice(r, filter.meal).adult;
     return { id: r.id, name: r.name, characters: Boolean(r.characters), sub: [r.location, r.type, price ? `${pbMoney(price)} adult` : 'No price yet'].filter(Boolean).join(' · '), estimate: price * adults };
@@ -379,6 +384,6 @@ if (typeof module !== 'undefined') {
     pbParkDays, pbTicketsMath, pbGuestsText, pbGuestRows, pbGuestUses,
     pbMoney, pbPlural, pbDatesBetween, pbDayLabel, pbNightLabel, pbRuns, pbRunText, pbPickCount, pbOverviewRows, pbBarSegments, pbBarLabel,
     pbExtrasMath, pbEventParty, pbExtraSuggestions, pbExtraGroups,
-    pbHeader, pbNightCoverage, pbLlGroups, pbTimeText, pbPartyText, pbDiningDays, pbDiningSearch, pbMearsRows, PB_MEALS, PB_SEARCH_LIMIT,
+    pbHeader, pbNightCoverage, pbLlGroups, pbTimeText, pbPartyText, pbDiningDays, pbPickableRestaurants, pbDiningSearch, pbMearsRows, PB_MEALS, PB_SEARCH_LIMIT,
   };
 }
