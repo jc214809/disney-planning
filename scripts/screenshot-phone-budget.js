@@ -70,7 +70,7 @@ async function overviewCheck(page) {
   }));
   const t = Object.fromEntries(r.tiles);
   report('budget overview tiles show the cost bar figures', [
-    ['eight tiles (Dining plan after Dining, Events & extras last), no cruise', r.tiles.map(x => x[0]).join() === 'hotels,tickets,flights,ll,dining,diningPlan,transport,extras'],
+    ['seven tiles (the Dining plan is part of Dining, Events & extras last), no cruise', r.tiles.map(x => x[0]).join() === 'hotels,tickets,flights,ll,dining,transport,extras'],
     ['hotels, tickets, flights, dining, transport match the cost bar', [t.hotels, t.tickets, t.flights, t.dining, t.transport].join() === r.cells.join()],
     ['Lightning Lane tile = single + multi + premier', num(t.ll) === num(r.llCells[0]) + num(r.llCells[1]) + num(r.llCells[2])],
     ['summary card shown with the cost bar total', all(r.summaryShown === 'block', r.summary === r.costBar, r.per.includes('/ person'))],
@@ -326,7 +326,7 @@ function cruiseReport(s) {
   report('cruise edits reach state, the amount, the summary and the cost bar', [
     ['cabin, fees and onboard total $3,500 (header, live total, cost bar)', all(s.money.app.cruise.cabinCost === 3000, s.money.amount === '$3,500', s.total === '$3,500', agrees(s.money, 'cruise'))],
     ['nights, ship and sail date saved', all(s.fields.app.cruise.nights === 4, s.fields.app.cruise.ship === 'Disney Dream', s.fields.app.cruise.sailDate === '2026-12-28')],
-    ['Remove turns the cruise off everywhere: back to eight tiles, switch unchecked', all(s.removed.app.cruise.enabled === false, s.removedUi[0] === 8, s.removedUi[1] === false, s.removed.summary === s.removed.costBar)],
+    ['Remove turns the cruise off everywhere: back to seven tiles, switch unchecked', all(s.removed.app.cruise.enabled === false, s.removedUi[0] === 7, s.removedUi[1] === false, s.removed.summary === s.removed.costBar)],
   ]);
 }
 

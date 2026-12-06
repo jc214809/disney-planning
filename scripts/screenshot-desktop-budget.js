@@ -71,7 +71,7 @@ async function openedCheck(page, key) {
   const s = await snap(page);
   report(`the ${key} editor opens as a dialog, focused, agreeing with the cost bar`, [
     ['dialog, aria-modal, labelled', all(d.shown, d.role === 'dialog', d.modal === 'true', d.label === 'Budget editor')], ['heading has focus, scrim shown', d.headingFocus && d.scrim],
-    ['the rail lists every item with this one current', all(d.items.join() === 'guests,hotels,tickets,flights,ll,dining,diningPlan,transport,extras,cruise', d.current.join() === key)],
+    ['the rail lists every item with this one current', all(d.items.join() === 'guests,hotels,tickets,flights,ll,dining,transport,extras,cruise', d.current.join() === key)],
     ['amount, rail and budget column are the cost bar figures', agrees(s, key)], ['the old dark panel stayed closed', !d.oldPanelOpen],
   ]);
 }

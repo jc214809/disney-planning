@@ -22,7 +22,7 @@ function getAppState() {
     mears:                 budget.mears,
     cruise:                budget.cruise,
     dining:                budget.dining,
-    diningPlans:           budget.diningPlans.map(p => ({ ...p })),
+    diningPlan:            budget.diningPlan && { ...budget.diningPlan },
     extras:                budget.extras.map(e => ({ ...e })),
     showPremierPass:       showPremierPass,
     llspRiders:            [...llspRiders.entries()],
@@ -48,7 +48,7 @@ function blankAppState() {
     hotels: [],
     mears:  { enabled: false, under3: 0, ages3to9: 0, ages10plus: 1, ways: 2 }, // the Mears ages mirror `guests`
     cruise: { enabled: false, ship: '', sailDate: '', nights: 0, cabinCost: 0, portFees: 0, onboard: 0 },
-    dining: [], diningPlans: [], extras: [],
+    dining: [], diningPlan: null, extras: [],
     showPremierPass: false,
     llspRiders: [], llmpIncluded: [], llppIncluded: [],
   };
@@ -170,8 +170,9 @@ function applyDining(dining) {
   renderDining();
 }
 
-function applyDiningPlans(plans) {
-  budget.diningPlans = normalizeDiningPlans(plans);
+// Always applied (a tab with no plan, or a saved one without the key, clears the previous trip's plan).
+function applyDiningPlan(plan) {
+  budget.diningPlan = normalizeDiningPlan(plan);
 }
 
 function applyExtras(extras) {
@@ -206,7 +207,7 @@ const APP_STATE_SECTIONS = [
   ['cruise',                isSet,    applyCruise],
   ['showPremierPass',       isSet,    applyPremierPass],
   ['dining',                isArray,  applyDining],
-  ['diningPlans',           isArray,  applyDiningPlans],
+  ['diningPlan',            () => true, applyDiningPlan],
   ['extras',                isArray,  applyExtras],
   ['llspRiders',            isArray,  entries => replaceMapEntries(llspRiders, entries)],
   ['llmpIncluded',          isArray,  entries => replaceMapEntries(llmpIncluded, entries)],

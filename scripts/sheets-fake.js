@@ -28,14 +28,14 @@ const TABS = [
 const TRIP_FULL = 'Full Trip';
 const TRIP_OLD = 'Old Trip';
 const FULL_STATE = {
-  stateVersion: 4, startDate: '2030-01-01', endDate: '2030-01-05', travelers: 5, guests: { ages10plus: 2, ages3to9: 1, under3: 2 }, flights: 900, flightsMode: 'trip', arriveAt: '2030-01-01T10:00', departAt: '2030-01-05T18:00',
+  stateVersion: 5, startDate: '2030-01-01', endDate: '2030-01-05', travelers: 5, guests: { ages10plus: 2, ages3to9: 1, under3: 2 }, flights: 900, flightsMode: 'trip', arriveAt: '2030-01-01T10:00', departAt: '2030-01-05T18:00',
   transport: 120, otherTransport: 75, annualPass: true, ticketPerPersonPerDay: 150, ticketChildPerDay: 100, skippedParkDays: ['2030-01-02'], activeParkFilters: ['EPCOT'],
   hotels: hotel('Yacht Club Resort', '2030-01-01', '2030-01-05'),
   mears: { enabled: true, under3: 2, ages3to9: 1, ages10plus: 2, ways: 1 },
   cruise: { enabled: true, ship: 'Wish', sailDate: '2030-01-05', nights: 4, cabinCost: 2000, portFees: 100, onboard: 50 },
   dining: [{ id: 1, restaurantId: 'x', date: '2030-01-02', meal: 'Dinner', adults: 2, children: 0, costPerPerson: 50, childCostPerPerson: 0 }],
   extras: [{ id: 1, kind: 'event', name: 'Party', date: '2030-01-02', amount: 487.78 }],
-  diningPlans: [{ id: 1, label: 'Yacht Club', hotelId: 1, type: 'standard', adults: 2, children: 1, nights: 4, adultPerNight: 62.5, childPerNight: 21.25 }],
+  diningPlan: { type: 'standard', adults: 2, children: 1, nights: 4, adultPerNight: 62.5, childPerNight: 21.25 },
   showPremierPass: true,
   llspRiders: [['Seven Dwarfs Mine Train|2030-01-02', 2]], llmpIncluded: [['Magic Kingdom|2030-01-02', true]], llppIncluded: [['EPCOT|2030-01-02', true]],
 };
@@ -45,8 +45,9 @@ const LOAD_MISSING_KEYS_TABS = [
 ];
 
 // The state the full tab saved, as loaded.
+const hasFullPlan = s => s.diningPlan?.adultPerNight === 62.5 && s.diningPlan.children === 1 && !('diningPlans' in s);
 const isFullTrip = s => s.hotels.length === 1 && s.travelers === 5 && s.guests.under3 === 2 && s.ticketChildPerDay === 100 && s.skippedParkDays.join() === '2030-01-02' && s.extras.length === 1 && s.extras[0].amount === 487.78
-  && s.diningPlans.length === 1 && s.diningPlans[0].adultPerNight === 62.5 && s.diningPlans[0].hotelId === 1;
+  && hasFullPlan(s);
 
 // Opens the full trip, then the old one; every key the old tab lacks must show its blank default, not the full trip's value
 async function loadMissingKeys(page) {
@@ -87,10 +88,29 @@ async function startDatesVersioned(page) {
 // Trips saved as v2 (by the beta since #23, no `guests`): one with Mears on and its ages, one travelers only. Loading must give each the right guests.
 const TRIP_V2_MEARS = 'V2 Mears';
 const TRIP_V2_PLAIN = 'V2 Plain';
+const TRIP_V4_PLANS = 'V4 Plans';
 const V2_TABS = [
   { title: TRIP_V2_MEARS, rows: rowsFor({ stateVersion: 2, startDate: '2030-03-01', endDate: '2030-03-04', travelers: 4, mears: { enabled: true, under3: 1, ages3to9: 1, ages10plus: 2, ways: 2 }, llppIncluded: [] }) },
   { title: TRIP_V2_PLAIN, rows: rowsFor({ stateVersion: 2, startDate: '2030-04-01', endDate: '2030-04-04', travelers: 3, mears: { enabled: false, under3: 0, ages3to9: 0, ages10plus: 0, ways: 2 }, transport: 40, llppIncluded: [] }) },
+  // A v4 trip with two per-room plans (the Dining plan before it became one plan for the party): loading folds them into one `diningPlan`.
+  { title: TRIP_V4_PLANS, rows: rowsFor({ stateVersion: 4, startDate: '2030-05-01', endDate: '2030-05-05', travelers: 3, guests: { ages10plus: 3, ages3to9: 0, under3: 0 }, otherTransport: 0, llppIncluded: [],
+    dining: [{ id: 1, restaurantId: 'x', date: '2030-05-02', meal: 'Dinner', adults: 2, children: 0, costPerPerson: 50, childCostPerPerson: 0, planId: 2, credit: 'quick' },
+      { id: 2, restaurantId: 'x', date: '2030-05-03', meal: 'Dinner', adults: 2, children: 0, costPerPerson: 50, childCostPerPerson: 0, planId: 9, credit: 'table' }],
+    diningPlans: [{ id: 1, label: 'Room 1', hotelId: 1, type: 'standard', adults: 2, children: 0, nights: 4, adultPerNight: 62.5, childPerNight: 0 },
+      { id: 2, label: 'Room 2', type: 'quick', adults: 1, children: 1, nights: 3, adultPerNight: 30, childPerNight: 20 }] }) },
 ];
+
+async function loadV4Plans(page) {
+  await selectTrip(page, TRIP_V4_PLANS);
+  const s = await page.evaluate(() => getAppState());
+  const checks = [
+    ['the two plans fold into one: 3 adults, 1 child, the most nights (4), the first plan\'s type and prices', JSON.stringify(s.diningPlan) === JSON.stringify({ type: 'standard', adults: 3, children: 1, nights: 4, adultPerNight: 62.5, childPerNight: 0 })],
+    ['the list is gone and the trip is saved as v5', !('diningPlans' in s) && s.stateVersion === 5],
+    ['a reservation a folded plan paid keeps its credit; one pointing at a missing plan is cash again; planId is gone', s.dining[0].credit === 'quick' && s.dining[1].credit === undefined && s.dining.every(r => !('planId' in r))],
+  ];
+  const failed = checks.filter(([, ok]) => !ok).map(([label]) => label);
+  if (failed.length) { console.error(`FAIL: a v4 trip's per-room plans load folded into one: ${failed.join('; ')}`); process.exitCode = 1; } else console.log('PASS: a v4 trip\'s per-room plans load folded into one');
+}
 
 async function loadV2Guests(page) {
   await selectTrip(page, TRIP_V2_MEARS);
@@ -102,11 +122,12 @@ async function loadV2Guests(page) {
     ['Mears trip: guests are the Mears ages', g(withMears) === '2/1/1'], ['Mears trip: travelers is their total', withMears.travelers === 4],
     ['Mears trip: Mears ages and cost kept', withMears.mears.enabled && withMears.transport === (13 + 2 * 16) * 2],
     ['plain trip: every traveler is ages 10+', g(plain) === '3/0/0'], ['plain trip: travelers 3, hand-entered transport kept', plain.travelers === 3 && plain.transport === 40],
-    ['both trips are saved as v4', withMears.stateVersion === 4 && plain.stateVersion === 4],
+    ['both trips are saved as v5', withMears.stateVersion === 5 && plain.stateVersion === 5],
   ];
   const failed = checks.filter(([, ok]) => !ok).map(([label]) => label);
   console.log(JSON.stringify({ withMears: g(withMears), plain: g(plain) }));
   if (failed.length) { console.error(`FAIL: v2 trips load into the right guests: ${failed.join('; ')}`); process.exitCode = 1; } else console.log('PASS: v2 trips load into the right guests');
+  await loadV4Plans(page);
 }
 
 // Trips saved as v3, when one `transport` amount meant Mears' computed price (Mears on) or a hand-entered amount (Mears off): v4 splits it into
@@ -130,7 +151,7 @@ async function loadV3Transport(page) {
     ['Mears on: Mears stays on', withMears.app.mears.enabled === true],
     ['Mears off with transport 40: other transport 40, the cost is $40', other.app.otherTransport === 40 && other.cost === '$40' && other.app.transport === 40 && other.input === '40'],
     ['Mears off: Mears stays off', other.app.mears.enabled === false],
-    ['both trips are saved as v4', withMears.app.stateVersion === 4 && other.app.stateVersion === 4],
+    ['both trips are saved as v5', withMears.app.stateVersion === 5 && other.app.stateVersion === 5],
   ];
   const failed = checks.filter(([, ok]) => !ok).map(([label]) => label);
   console.log(JSON.stringify({ withMears: [withMears.app.otherTransport, withMears.cost], other: [other.app.otherTransport, other.cost] }));

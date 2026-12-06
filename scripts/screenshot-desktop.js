@@ -280,7 +280,7 @@ function deskStates({ applyTripFixture }) {
         ['events rows line up: on every day the first ride and the Multi Pass start at the same height in all parks', r.align.every(d => d.rides && d.multi)],
         ['the Multi Pass row ends at least 8px inside each card\'s right edge', r.align.every(d => d.inset)],
         ['at least one day has events in some parks only (so the check means something)', r.align.some(d => d.uneven)],
-        ['budget lines', r.lines.join() === 'hotels,tickets,flights,ll,dining,diningPlan,transport,extras'], ['top bar texts', r.bar.includes('Dec 22 – 26') && r.bar.includes('2 guests') && r.bar.includes('Christmas Week')],
+        ['budget lines', r.lines.join() === 'hotels,tickets,flights,ll,dining,transport,extras'], ['top bar texts', r.bar.includes('Dec 22 – 26') && r.bar.includes('2 guests') && r.bar.includes('Christmas Week')],
       ]);
     },
     async 'desk:day'(page) {

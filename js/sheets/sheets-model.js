@@ -24,7 +24,7 @@ function rowsToState(rows) {
 }
 
 // Saved-trip format version. A tab saved without `stateVersion` is v1.
-const STATE_VERSION = 4;
+const STATE_VERSION = 5;
 
 // Who's going for a trip saved before `guests` existed (v2): the Mears ages when Mears is on and has any (they were the only age data),
 // else every traveler as ages 10+. (budget-costs.js has the browser-side helpers; this file stays standalone for Node.)
@@ -36,6 +36,39 @@ function guestsForV2(state) {
   return { ages10plus: Number(state.travelers) || 1, ages3to9: 0, under3: 0 };
 }
 
+// v5 folded the per-room `diningPlans` list into one `diningPlan` for the party: adults and children add up (clamped like a saved plan: the limits
+// are budget-costs.js's DINING_PLAN_PEOPLE_MAX / NIGHTS_MAX, repeated here because this file stays standalone), nights = the largest, type and
+// prices = the first plan's. Only the reservations a folded plan was paying keep their credit; `planId` goes away everywhere.
+const V5_PEOPLE_MAX = 20;
+const V5_NIGHTS_MAX = 60;
+const V5_CREDITS = ['table', 'quick', 'snack'];
+
+function foldDiningPlans(plans) {
+  const list = plans.filter(p => p && typeof p === 'object');
+  if (!list.length) return null;
+  const sum = key => Math.min(V5_PEOPLE_MAX, list.reduce((n, p) => n + (Number(p[key]) || 0), 0));
+  const [first] = list;
+  return {
+    type: first.type, adults: sum('adults'), children: sum('children'),
+    nights: Math.min(V5_NIGHTS_MAX, Math.max(...list.map(p => Number(p.nights) || 0))),
+    adultPerNight: Number(first.adultPerNight) || 0, childPerNight: Number(first.childPerNight) || 0,
+  };
+}
+
+function migrateDiningPlans(state) {
+  const { diningPlans, ...rest } = state;
+  const plans = Array.isArray(diningPlans) ? diningPlans : [];
+  const diningPlan = plans.length ? foldDiningPlans(plans) : (rest.diningPlan ?? null);
+  const ids = new Set(plans.filter(p => p && typeof p === 'object').map(p => p.id));
+  const dining = Array.isArray(rest.dining) ? rest.dining.map(res => {
+    if (!res || typeof res !== 'object') return res;
+    const { planId, ...r } = res;
+    if (!(diningPlan && planId != null && ids.has(planId) && V5_CREDITS.includes(r.credit))) { delete r.credit; delete r.twoCredits; }
+    return r;
+  }) : rest.dining;
+  return { ...rest, diningPlan, ...(dining === undefined ? {} : { dining }) };
+}
+
 // One step per version: MIGRATIONS[n] upgrades a vN state to v(N+1). A later PR adds a field + default here.
 const MIGRATIONS = {
   1: state => ({ ...state, llppIncluded: state.llppIncluded ?? [] }),
@@ -43,6 +76,7 @@ const MIGRATIONS = {
   // v3 saved one `transport` amount: Mears' computed price while Mears was on, else a hand-entered amount. v4 keeps Mears computed and the
   // hand-entered amount as `otherTransport`.
   3: state => ({ ...state, otherTransport: state.otherTransport ?? (state.mears?.enabled ? 0 : Number(state.transport) || 0) }),
+  4: migrateDiningPlans,
 };
 
 // Upgrade a loaded state to STATE_VERSION. Pure; never mutates its input; a current-version state comes back equal.

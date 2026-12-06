@@ -22,7 +22,7 @@ test('overview rows come from the shared budget lines and the amounts are comput
   const b = baseBudget({ hotels: [hotel(1, '2026-12-22', '2026-12-26', 390)], flights: 420, ticketPerPersonPerDay: 150 });
   const costs = computeCosts(b, 5, { riders: new Map(), included: new Map(), plannerData: null });
   const rows = m.pbOverviewRows(deskBudgetLines(costs, b, 5), 3);
-  assert.deepEqual(rows.map(r => r.key), ['hotels', 'tickets', 'flights', 'll', 'dining', 'diningPlan', 'transport', 'extras']);
+  assert.deepEqual(rows.map(r => r.key), ['hotels', 'tickets', 'flights', 'll', 'dining', 'transport', 'extras']);
   assert.equal(rows.find(r => r.key === 'hotels').amount, 1560);
   assert.equal(rows.find(r => r.key === 'tickets').amount, 1500);
   assert.equal(rows.find(r => r.key === 'll').sub, 'Set on Plan · 3 picks');
