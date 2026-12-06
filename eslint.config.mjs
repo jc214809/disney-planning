@@ -121,7 +121,7 @@ export default [
   scriptFile('js/app/app-init.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('recalcTotals') }),
   // sheets.js was split by area (docs/CODE-HEALTH-PLAN.md 2e); each file declares the names it takes from the others.
   scriptFile('js/sheets/sheets-model.js', { module: 'writable' }),
-  scriptFile('js/sheets/sheets-auth.js', { ...appGlobals, ...externalGlobals, ...apiGlobals, ...readonly('clearDirty', 'hideSheetsControls', 'loadSheetTabs', 'setSheetsStatus', 'refreshTripsUi') }),
+  scriptFile('js/sheets/sheets-auth.js', { ...appGlobals, ...externalGlobals, ...apiGlobals, ...readonly('clearDirty', 'hideSheetsControls', 'loadSheetTabs', 'setSheetsStatus', 'refreshTripsUi', 'tokenCacheEntry', 'tokenFromCache', 'tokenExpired') }),
   scriptFile('js/sheets/sheets-data.js', {
     ...appGlobals, ...tripSortGlobals, ...sheetsModelGlobals, ...externalGlobals,
     ...readonly('currentSpreadsheetId', 'ensureToken', 'hideSaveFailedToast', 'resortTripSelects', 'setSheetsStatus', 'setTripNameDisplay', 'showSaveFailedToast', 'signedIn', 'tripSelects', 'refreshTripsUi'),

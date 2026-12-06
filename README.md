@@ -275,7 +275,7 @@ Handles everything Google: sign-in, finding/creating the spreadsheet, loading/sa
 | File | Owns |
 |---|---|
 | `js/sheets/sheets-model.js` | Pure, Node-tested (`tests/sheets-model.test.js`): `stateToRows` / `rowsToState` (the key/value sheet format), `staleRowsRange`, `starterState` (New Trip), `sheetsErrorMessage` |
-| `js/sheets/sheets-auth.js` | `SCOPES`, `WORKBOOK_NAME`, the shared state `let`s, gapi/GIS bootstrap, `signIn` / `signOut`, silent reconnect, `findOrCreateWorkbook`; the account UI is redrawn through `refreshTripsUi` |
+| `js/sheets/sheets-auth.js` | `SCOPES`, `WORKBOOK_NAME`, the shared state `let`s, gapi/GIS bootstrap, `signIn` / `signOut`, silent reconnect and the kept access token, `findOrCreateWorkbook`; the account UI is redrawn through `refreshTripsUi` |
 | `js/sheets/sheets-data.js` | `markDirty` / `clearDirty` and the unsaved banner, `saveToSheet`, `loadFromSheet`, `renameCurrentTab` |
 | `js/sheets/sheets-trips.js` | Status line, the hidden trip list, `loadSheetTabs`, `populateSheetDropdown`, `deleteCurrentTab` (`createNewTab` and the New Trip sheet are in `new-trip.js`) |
 | `js/sheets/sheets-ui.js` | Trip switching (`onTripSelectChange`, the unsaved-changes prompt) and the Delete modal wiring |
@@ -415,8 +415,9 @@ The app uses **Google Identity Services (GIS)** — Google's modern OAuth 2.0 li
 
 **Returning user (automatic):**
 1. On page load, the app checks `localStorage` for a saved spreadsheet ID and email
-2. If found, it initializes **Google One Tap** — a hidden iframe that silently exchanges your existing Google session for an access token
-3. No popup, no clicking. Within a second or two, you're reconnected and your last trip loads automatically
+2. If the access token from the last visit is still good (kept in `localStorage` for its ~1 hour lifetime), it is reused: no request to Google, so no pop-up prompt on iPhone Safari
+3. Otherwise GIS silently exchanges your existing Google session for a new access token (on iPhone Safari this can show a pop-up prompt)
+4. Within a second or two, you're reconnected and your last trip loads automatically
 
 This auto-reconnect is why you don't have to sign in every time you refresh the page.
 

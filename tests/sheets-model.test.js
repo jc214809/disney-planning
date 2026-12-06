@@ -211,3 +211,35 @@ test('savedAllEdits: an edit made while the save was writing keeps the trip unsa
   assert.equal(m.savedAllEdits(3, 3), true);
   assert.equal(m.savedAllEdits(3, 4), false);
 });
+
+test('tokenCacheEntry: stores the token with its expiry; nothing for a missing token or expiry', () => {
+  assert.deepEqual(m.tokenCacheEntry('tok', 3599, 1000), { token: 'tok', expiresAt: 1000 + 3599 * 1000 });
+  assert.deepEqual(m.tokenCacheEntry('tok', '3599', 0), { token: 'tok', expiresAt: 3599 * 1000 }); // Google may send it as a string
+  for (const [token, expiresIn] of [['', 3599], [undefined, 3599], [null, 3599], ['tok', undefined], ['tok', 0], ['tok', -5], ['tok', 'soon']]) {
+    assert.equal(m.tokenCacheEntry(token, expiresIn, 0), null, `${token} / ${expiresIn}`);
+  }
+});
+
+test('tokenFromCache: reuses a stored token only while it has more than the margin left', () => {
+  const now = 1_000_000;
+  const raw = (expiresAt) => JSON.stringify({ token: 'tok', expiresAt });
+  assert.deepEqual(m.tokenFromCache(raw(now + 30 * 60 * 1000), now), { token: 'tok', expiresAt: now + 30 * 60 * 1000 });
+  assert.deepEqual(m.tokenFromCache(raw(now + m.TOKEN_REUSE_MARGIN_MS), now), { token: 'tok', expiresAt: now + m.TOKEN_REUSE_MARGIN_MS });
+  assert.equal(m.tokenFromCache(raw(now + m.TOKEN_REUSE_MARGIN_MS - 1), now), null); // about to run out
+  assert.equal(m.tokenFromCache(raw(now - 1), now), null); // expired
+});
+
+test('tokenFromCache: nothing usable from missing, bad JSON or incomplete entries', () => {
+  const later = Date.now() + 60 * 60 * 1000;
+  for (const raw of [null, '', 'not json', 'null', '42', '{}', JSON.stringify({ token: 'tok' }), JSON.stringify({ expiresAt: later }),
+    JSON.stringify({ token: '', expiresAt: later }), JSON.stringify({ token: 7, expiresAt: later }), JSON.stringify({ token: 'tok', expiresAt: 'later' })]) {
+    assert.equal(m.tokenFromCache(raw, Date.now()), null, String(raw));
+  }
+});
+
+test('tokenExpired: true at or after a known expiry; an unknown expiry never counts as expired', () => {
+  assert.equal(m.tokenExpired(1000, 999), false);
+  assert.equal(m.tokenExpired(1000, 1000), true);
+  assert.equal(m.tokenExpired(null, 5000), false);
+  assert.equal(m.tokenExpired(undefined, 5000), false);
+});

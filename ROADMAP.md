@@ -35,6 +35,7 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 ## Done recently
 
+- Reopening the app on iPhone no longer asks to allow a pop-up while the Google sign-in from the last visit is still good (about an hour): the app keeps that sign-in on the device and reuses it.
 - Compact reservation cards: two lines on the phone list and the collapsed desktop card (name, mark, price; then time, meal · park, guests, Annual Pass, character minis, chevron), plan credits in the price slot, the form opens in place on desktop (one at a time, Done to close), and a `shortName` for long restaurant names on the phone.
 - Simpler reservation form with a dining plan: Pay with is Cash or the restaurant's own credit (set when you pick it, hidden for restaurants that take none), 2 credits come from Disney's data, prices hide while a credit pays ("Cash value $N"), and only an over-the-plan warning remains.
 - "Opening your trip…" screen on page load: while a remembered trip signs back in to Google and loads, the page shows a loading screen instead of an empty planner and budget (phone and desktop).

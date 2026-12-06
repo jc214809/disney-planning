@@ -128,6 +128,37 @@ function sheetsErrorMessage(e) {
   return e.result?.error?.message || e.message;
 }
 
+// Google access token kept on the device (localStorage, key sheets_access_token) so reopening the app within its ~1 hour lifetime needs no
+// token request: on iPhone Safari the page-load request opens a pop-up without a tap, which Safari blocks or asks about. The token can be read
+// from storage until it expires; it is removed on sign-out and when Google rejects it.
+// A token with less than TOKEN_REUSE_MARGIN_MS left is not reused: it would run out moments after the trip opens.
+const TOKEN_REUSE_MARGIN_MS = 5 * 60 * 1000;
+
+// What to store for a token Google just issued (`expiresInSec` = its expires_in), or null when there is nothing usable to store.
+function tokenCacheEntry(accessToken, expiresInSec, nowMs) {
+  const seconds = Number(expiresInSec);
+  if (typeof accessToken !== 'string' || !accessToken || !(seconds > 0)) return null;
+  return { token: accessToken, expiresAt: nowMs + seconds * 1000 };
+}
+
+// The stored entry (the raw localStorage string) -> { token, expiresAt } if it can still be used at nowMs, else null (missing, bad JSON,
+// missing fields, expired or about to).
+function tokenFromCache(raw, nowMs) {
+  if (!raw) return null;
+  let entry;
+  try { entry = JSON.parse(raw); } catch { return null; }
+  if (!entry || typeof entry.token !== 'string' || !entry.token || !Number.isFinite(entry.expiresAt)) return null;
+  return entry.expiresAt - nowMs >= TOKEN_REUSE_MARGIN_MS ? { token: entry.token, expiresAt: entry.expiresAt } : null;
+}
+
+// True once a token issued with a known expiry has run out (a token with no known expiry is left to Google to reject).
+function tokenExpired(expiresAt, nowMs) {
+  return Number.isFinite(expiresAt) && nowMs >= expiresAt;
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = { stateToRows, rowsToState, staleRowsRange, sheetRange, canSaveTo, savedAllEdits, starterState, sheetsErrorMessage, STATE_VERSION, migrateState };
+  module.exports = {
+    stateToRows, rowsToState, staleRowsRange, sheetRange, canSaveTo, savedAllEdits, starterState, sheetsErrorMessage, STATE_VERSION, migrateState,
+    tokenCacheEntry, tokenFromCache, tokenExpired, TOKEN_REUSE_MARGIN_MS,
+  };
 }
