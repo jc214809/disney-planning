@@ -315,6 +315,7 @@
   .dk-line-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
   .dk-line small { font-size: 12px; font-weight: 500; color: var(--c-muted); }
   .dk-line b { margin-left: auto; }
+  .dk-line .ap-logo { height: 33px; } /* the budget column's Tickets row; fits the 52px line, like the editor rail's */
 
   /* ── Empty state ── */
   .dk-empty { padding: 48px 24px; text-align: center; border: 1px dashed var(--c-border); border-radius: 18px; background: var(--c-surface); }
