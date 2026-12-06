@@ -136,7 +136,7 @@ The skeleton of the entire page. Every button, input, and panel lives here. Key 
 - **`header`** — No visible chrome since step 14 (the old logo bar is gone). It holds hidden legacy state the scripts still read (`#header-trip-select` is the trip list, `#trip-name-text`, `#sheets-tab-name`, the date controls) and the old budget drawer. Trips and sign-in live in the phone Trips tab (`.phone-trips`) and the desktop top bar (`.desk-bar`: trip switcher, save pill, avatar menu).
 - **`.controls`** — The date pickers (Start / End), the Load button, park filter toggles (Magic Kingdom, EPCOT, etc.), the Lightning Lane Premier Pass checkbox, and the Budget button. All on one row.
 - **`#budget-panel`** — Hidden by default, slides open when you click Budget. Contains the Travel, Hotels, and Tickets sections.
-- **`#trip-name-bar`** — The Sheets status line (hidden while empty); the rename offer and the desktop unsaved-changes banner appear right below it. Save is the phone Save bar (`.phone-savebar`) and the desktop save pill.
+- **`#trip-name-bar`** — The Sheets status line (hidden while empty); the desktop unsaved-changes banner appears right below it. Save is the phone Save bar (`.phone-savebar`) and the desktop save pill.
 - **`#planner`** — Empty `<div>` that `js/planner/calendar.js` fills in with the calendar grid when you load dates.
 - **`.cost-summary-bar`** — Sticky bar at the bottom of the page showing live cost totals.
 - **`.tr-new`** / **`.tr-rename`** — The New Trip sheet (name, dates, who's going; bottom sheet on the phone, dialog on desktop) and the Rename dialog (`js/sheets/new-trip.js`, `js/sheets/trips-ui.js`).

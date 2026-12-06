@@ -1,4 +1,4 @@
-/* Trips: the notices bar (Sheets status line, rename offer, unsaved banner go below it), the New Trip and Rename sheets (phone bottom
+/* Trips: the notices bar (Sheets status line, the unsaved banner goes below it), the New Trip and Rename sheets (phone bottom
    sheet / desktop dialog) and the Delete Trip modal. The phone Trips tab is css/phone-trips.css, the desktop switcher and avatar menu
    css/desk-account.css. Redesign CSS (everything above the delete modal): colours come only from var(--c-*). See docs/dev/redesign.md. */
 
@@ -16,22 +16,21 @@
 #trip-name-bar { display: none; } /* the status text is shown as a toast (css/sheets.css); the bar stays as the anchor the banners are inserted after */
 #trip-name-bar .sheets-status { margin-left: 0; }
 
-/* ── Rename offer (after a save) and the desktop unsaved-changes banner: they can now show on any tab, so they use the theme ── */
-.rename-prompt, .unsaved-banner {
+/* ── The desktop unsaved-changes banner: it can show on any tab, so it uses the theme ── */
+.unsaved-banner {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
   padding: 10px 16px;
-  background: var(--c-sel);
+  background: var(--c-accent-soft);
   border-bottom: 1px solid var(--c-border);
   color: var(--c-ink);
   font-size: 0.85rem;
 }
 
-.unsaved-banner { background: var(--c-accent-soft); }
-.rename-prompt-msg strong, .unsaved-banner-msg strong { color: var(--c-ink); }
-.rename-prompt-yes, .rename-prompt-no, .unsaved-btn-save, .unsaved-btn-discard {
+.unsaved-banner-msg strong { color: var(--c-ink); }
+.unsaved-btn-save, .unsaved-btn-discard {
   min-height: 36px;
   padding: 0 14px;
   border: 1px solid var(--c-border);
@@ -44,10 +43,10 @@
   cursor: pointer;
 }
 
-.rename-prompt-yes, .unsaved-btn-save { border-color: var(--c-primary); background: var(--c-primary); color: var(--c-on-primary); }
+.unsaved-btn-save { border-color: var(--c-primary); background: var(--c-primary); color: var(--c-on-primary); }
 .unsaved-btn-discard { color: var(--c-accent); border-color: var(--c-accent); }
-.rename-prompt-yes:focus-visible, .rename-prompt-no:focus-visible, .unsaved-btn-save:focus-visible, .unsaved-btn-discard:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
-@media (min-width: 1000px) { .rename-prompt, .unsaved-banner { padding-inline: 32px; } }
+.unsaved-btn-save:focus-visible, .unsaved-btn-discard:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+@media (min-width: 1000px) { .unsaved-banner { padding-inline: 32px; } }
 
 /* ── Buttons shared by the Trips tab and the sheets ── */
 .tr-btn {
