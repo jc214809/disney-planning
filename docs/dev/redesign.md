@@ -251,6 +251,8 @@ recalculation) or the header button; the scrim and the Close button close; the r
 
 **CSS**: the `.pb-*` rules of `css/phone-budget.css` / `phone-budget-items.css` are no longer wrapped in `max-width: 999px` (only the page-level phone rules
 are), so the desktop editor shares them; `css/desk-budget.css` (inside `min-width: 1000px`) adds the dialog, rail, wider sizes and the Dining rows.
+iOS Safari gives `.pb-in` date / datetime-local inputs an intrinsic minimum width (the reservation "Date and time" box ran past the card): an iOS-only
+`@supports (-webkit-touch-callout: none)` block in `css/phone-budget.css` resets it and left-aligns the value (`tests/ios-date-inputs.test.js`).
 
 **The old `#budget-panel`** is no longer opened on desktop: the header button, the cost bar and the budget column all go to the editor (`openBudgetFor` in
 `budget-events.js`). Its DOM stays, and these still read it: `syncBudgetPanelFromState()` (re-mirrors it when the viewport grows to desktop), the setters'

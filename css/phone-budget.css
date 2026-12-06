@@ -126,6 +126,15 @@
 
 .pb-in:disabled { opacity: 0.5; }
 
+/* iOS Safari gives date / datetime inputs an intrinsic minimum width (wider than a phone card) and centres the value, ignoring width: 100%.
+   iOS only (-webkit-touch-callout), so desktop browsers keep their picker icon. */
+@supports (-webkit-touch-callout: none) {
+  .pb-in[type="date"],
+  .pb-in[type="datetime-local"] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; }
+  .pb-in[type="date"]::-webkit-date-and-time-value,
+  .pb-in[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; }
+}
+
 .pb-money { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 15px; font-weight: 700; color: var(--c-muted); }
 
 .pb-seg-ctl { display: flex; padding: 3px; border-radius: 12px; background: var(--c-border); }
