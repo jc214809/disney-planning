@@ -6,9 +6,9 @@
 //                        dinner. Characters are at breakfast only." instead; Hollywood & Vine's names are its lineup's, every ring a costume match;
 //                      - the row opens and closes from the keyboard (Enter / Space on the <summary>): the lineup panel with one face per character,
 //                        a caption per known costume, and the not-guaranteed note; its images load;
-//                      - "AP 10% off" on the Hollywood & Vine card (the trip has an Annual Pass); Story Book's card warns "Disney takes 2 credits each
+//                      - the Annual Pass icon on the Hollywood & Vine card (the trip has an Annual Pass), its note naming the 10%; Story Book's card warns "Disney takes 2 credits each
 //                        at dinner", and ticking its 2-credit box clears the warning;
-//                      - the add-a-meal search: 'Ohana's result has the faces (named for assistive tech) and "breakfast only" plus the AP badge;
+//                      - the add-a-meal search: 'Ohana's result has the faces (named for assistive tech) and "breakfast only" plus the AP icon;
 //                        Ravello says "Not on plan"; Story Book "2 credits".
 //                      Ends with Hollywood & Vine's lineup open (the screenshot).
 //   characters:search  the add-a-meal search with the Character dining chip on: every character restaurant with its faces
@@ -40,6 +40,7 @@ const readCards = page => page.evaluate((sel) => [...document.querySelectorAll(`
   return {
     name: card.querySelector('.pb-res-name b, .db-res-name').firstChild.textContent, names: names?.textContent ?? null, oneLine: names ? names.clientHeight < 24 : null,
     rowHeight: summary ? Math.round(summary.getBoundingClientRect().height) : null, rings: [...card.querySelectorAll('.cd-mini .cd-img')].map(i => i.classList.contains('is-match')),
+    ap: [...card.querySelectorAll('.pb-ap summary')].map(x => ({ label: x.getAttribute('aria-label'), note: x.querySelector('.pb-ap-note').textContent })),
     none: card.querySelector('.cd-none')?.textContent ?? null, badges: [...card.querySelectorAll('.pb-badge')].map(b => `${b.classList.contains('is-warn') ? '!' : ''}${b.textContent}`),
   };
 }), EDITOR);
@@ -86,7 +87,7 @@ async function search(page, query) {
   await page.fill('[data-field="add-query"]', query);
   return page.evaluate(() => [...document.querySelectorAll('[data-live="results"] .pb-pick')].map(b => ({
     name: b.querySelector('b').firstChild.textContent, faces: b.querySelector('.cd-mini')?.getAttribute('aria-label') ?? null,
-    meals: b.querySelector('.cd-meals')?.textContent ?? null, badges: [...b.querySelectorAll('.pb-badge')].map(x => x.textContent),
+    meals: b.querySelector('.cd-meals')?.textContent ?? null, ap: b.querySelector('.pb-ap')?.getAttribute('aria-label') ?? null, badges: [...b.querySelectorAll('.pb-badge')].map(x => x.textContent),
   })));
 }
 
@@ -122,10 +123,10 @@ function characterChecks(s) {
     ['Hollywood & Vine: its lineup\'s names on one line, every ring a costume match, the row about 40px', all(hv.names === s.hv.names, hv.oneLine, hv.rings.length === 4, hv.rings.every(Boolean), hv.rowHeight >= 26 && hv.rowHeight <= 44)],
     ['Enter opens the lineup from the keyboard: one face per character, a caption per known costume, lead, the not-guaranteed note, images loaded', all(s.keys.open, s.keys.faces === 4, s.keys.captions === s.hv.captions, s.keys.lead.startsWith('Characters at dinner · '), s.keys.note.includes('Costumes change with the season'), s.keys.loaded, s.keys.focus === 'SUMMARY')],
     ['Space closes it again', s.keys.closed],
-    ['AP 10% off on the Hollywood & Vine card (the trip has an Annual Pass)', hv.badges.includes('AP 10% off')],
+    ['the Annual Pass icon on the Hollywood & Vine card (the trip has an Annual Pass), its note naming the 10%', all(hv.ap.length === 1, hv.ap[0]?.label === 'Annual Pass: 10% off', hv.ap[0]?.note.startsWith('Annual Pass: 10% off '))],
     ['Story Book on one table credit warns that Disney takes 2 at dinner', story.badges?.includes('!Disney takes 2 credits each at dinner')],
     ['ticking its 2-credit box clears the warning', !card(s.ticked, 'Story Book').badges.some(b => b.startsWith('!'))],
-    ["search: 'Ohana's faces are named, at breakfast only, with the AP badge", all(ohana?.faces === 'Characters: Lilo, Stitch, Mickey, Pluto', ohana?.meals === 'breakfast only', ohana?.badges.includes('AP 10% off'))],
+    ["search: 'Ohana's faces are named, at breakfast only, with the AP icon", all(ohana?.faces === 'Characters: Lilo, Stitch, Mickey, Pluto', ohana?.meals === 'breakfast only', ohana?.ap === 'Annual Pass: 10% off')],
     ['search: Ravello is not on the plan; Story Book takes 2 credits at dinner', all(ravello?.badges.includes('Not on plan'), storyBook?.badges.includes('2 credits'))],
   ];
 }

@@ -45,3 +45,19 @@
 /* Badges: folded into the search result's sub line; a credits warning is filled so it reads apart from the plain badges. */
 .pb-pick small .pb-badge { display: inline-block; margin-left: 6px; padding: 1px 5px; vertical-align: 1px; }
 .pb-badge.is-warn { background: var(--c-accent); color: var(--c-on-primary); }
+
+/* The Annual Pass icon on a restaurant with a passholder discount: hover shows the note; on a card it is a <details>, so a click keeps it
+   open. The note is inside the summary (a closed <details> renders nothing else) and floats below the icon. */
+.pb-ap { position: relative; display: inline-flex; align-items: center; vertical-align: middle; }
+.pb-ap summary { display: inline-flex; cursor: pointer; list-style: none; border-radius: 6px; }
+.pb-ap summary::-webkit-details-marker { display: none; }
+.pb-ap summary:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+.pb-ap-icon { display: block; width: 20px; height: 20px; border-radius: 4px; }
+.pb-pick small .pb-ap { margin-left: 6px; vertical-align: -5px; }
+.pb-ap-note {
+  display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; box-sizing: border-box; width: max-content; max-width: min(280px, 75vw);
+  padding: 8px 10px; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-raised); box-shadow: 0 6px 18px color-mix(in srgb, var(--c-ink) 18%, transparent);
+  color: var(--c-ink); font-size: 12px; font-weight: 500; line-height: 1.4; white-space: normal; text-align: left; cursor: default;
+}
+.pb-ap-note b { font-weight: 800; }
+.pb-ap[open] .pb-ap-note, .pb-ap:hover .pb-ap-note { display: block; }

@@ -24,6 +24,17 @@ const prChars = () => (typeof require === 'function' ? require('./character-dini
 const prBadges = (badges, warnings = []) => badges.map(b => `<span class="pb-badge">${prEsc(b)}</span>`).join('')
   + warnings.map(w => `<span class="pb-badge is-warn">${prEsc(w)}</span>`).join('');
 
+// The Annual Pass icon on a restaurant that gives passholders a discount (ap: pbApDiscount's { label, terms }; '' for null). Hovering shows the
+// note; on a card the icon is a <details> summary, so a click (or Enter) keeps it open. `inButton`: a search result is itself a <button>,
+// so there it is spans only (hover). The note sits inside the summary: a closed <details> renders nothing else.
+function prApHtml(ap, inButton = false) {
+  if (!ap) return '';
+  const icon = '<img class="pb-ap-icon" src="icons/annual-pass.png" alt="" width="20" height="20">';
+  const note = `<span class="pb-ap-note"><b>${prEsc(ap.label)}</b>${ap.terms ? ` ${prEsc(ap.terms)}` : ''}</span>`;
+  if (inButton) return `<span class="pb-ap" role="img" aria-label="${prEsc(ap.label)}">${icon}${note}</span>`;
+  return `<details class="pb-ap"><summary aria-label="${prEsc(ap.label)}">${icon}${note}</summary></details>`;
+}
+
 const PR_BACK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
 const PR_CHEVRON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const PR_CLOSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -163,7 +174,7 @@ function pbLlHtml(v) {
 
 // ── Dining ────────────────────────────────────────────────────────────────────
 function prReservationHtml(r) {
-  const badges = prBadges(r.badges, r.warnings);
+  const badges = prBadges(r.badges, r.warnings) + prApHtml(r.ap);
   return `<section class="pb-card pb-res"><div class="pb-res-top"><span class="pb-res-name"><b>${prRestaurantName(r.name, r.characters)}</b><small>${prEsc(r.sub)}</small></span><b class="pb-res-amt">${prMoney(r.amount)}</b></div>`
     + prChars().cdReservationHtml(r.chars)
     + (badges ? `<div class="pb-badges">${badges}</div>` : '')
@@ -214,7 +225,7 @@ const prChip = (act, value, text, on, icon = false) => `<button type="button" cl
 // A search result: name, then the sub line with its badges folded in (no extra row), then the character faces when it has a lineup.
 function prResultHtml(r) {
   return `<button type="button" class="pb-pick" data-act="dining-pick" data-id="${prEsc(r.id)}"><span><b>${prRestaurantName(r.name, r.characters)}</b>`
-    + `<small>${prEsc(r.sub)}${prBadges(r.badges || [])}</small>${prChars().cdSearchHtml(r.chars)}</span><b class="pb-pick-amt">${prMoney(r.estimate)}</b></button>`;
+    + `<small>${prEsc(r.sub)}${prBadges(r.badges || [])}${prApHtml(r.ap, true)}</small>${prChars().cdSearchHtml(r.chars)}</span><b class="pb-pick-amt">${prMoney(r.estimate)}</b></button>`;
 }
 
 /** The add sheet's result list (replaced in place as the search changes). */
@@ -321,6 +332,6 @@ if (typeof module !== 'undefined') {
     pbOverviewHtml, pbHotelsHtml, pbTicketsHtml, pbFlightsHtml, pbLlHtml, pbDiningHtml, pbDiningEditHtml, pbDiningAddHtml,
     pbDiningResultsHtml, pbTransportHtml, pbCruiseHtml, pbGuestsHtml, pbExtrasHtml,
     // the pieces the desktop editor's own markup (desk-budget-render.js) is built from
-    prEsc, prMoney, prAmount, prRestaurantName, prBadges, prChars, prEditor, prCard, prField, prMoneyIn, prChip, prOption, prSeg, PR_CLOSE,
+    prEsc, prMoney, prAmount, prRestaurantName, prBadges, prApHtml, prChars, prEditor, prCard, prField, prMoneyIn, prChip, prOption, prSeg, PR_CLOSE,
   };
 }
