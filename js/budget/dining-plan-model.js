@@ -63,12 +63,9 @@ function dpDiningMath(costs, plan, fallback, short = false) {
   return `${dpMoney(costs.diningMeals)} meals + ${dpMoney(costs.diningPlan)} ${short ? 'plan' : 'dining plan'}`;
 }
 
-// "4 table-service credits" (the credits a plan-paid reservation uses). `restaurant`: its dining-data.json entry (or null).
+// "4 table-service credits" (the over-the-plan line).
 const DP_KIND_WORDS = { table: 'table-service', quick: 'quick-service', snack: 'snack' };
 const dpCreditWords = (n, kind) => `${n} ${DP_KIND_WORDS[kind]} ${n === 1 ? 'credit' : 'credits'}`;
-function dpCreditsText(res, plan, restaurant) {
-  return dpCreditWords(dpCosts().reservationCredits(res, restaurant), dpCosts().reservationCredit(res, plan, restaurant));
-}
 
 // The "Pay with" choices: a restaurant that takes a kind of credit offers cash and that credit; one with no plan data keeps all of them.
 const DP_PAY_LABELS = { '': 'Cash', table: 'Table-service credit', quick: 'Quick-service credit', snack: 'Snack credit' };
@@ -103,11 +100,6 @@ function dpReservationView(res, plan, dining, restaurants = []) {
   return view;
 }
 
-// The badge a plan-paid reservation card shows: "Dining plan · 4 table-service credits"; '' for a cash reservation.
-function dpReservationBadge(res, plan, restaurant = null) {
-  return dpCosts().isPlanPaid(res, plan, restaurant) ? `Dining plan · ${dpCreditsText(res, plan, restaurant)}` : '';
-}
-
 // ── Disney's credits for a restaurant (dining-data.json `diningPlan`: { credit: 'table' | 'quick' | 'none', meals: { dinner: 2, ... } }) ──
 // "lunch and dinner".
 const dpAnd = words => (words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}` : words[0] || '');
@@ -133,7 +125,7 @@ function dpTwoCreditBadge(meals, meal) {
 
 if (typeof module !== 'undefined') {
   module.exports = {
-    DP_KINDS, DP_TYPES, dpTabs, dpLeftText, dpChipState, dpCreditChips, dpPlanView, dpDiningMath, dpReservationView, dpReservationBadge, dpMoney,
+    DP_KINDS, DP_TYPES, dpTabs, dpLeftText, dpChipState, dpCreditChips, dpPlanView, dpDiningMath, dpReservationView, dpMoney,
     dpSearchBadge,
   };
 }

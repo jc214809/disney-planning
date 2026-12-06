@@ -10,8 +10,8 @@ const pbCosts = () => (typeof require === 'function'
   ? require('./budget-costs.js')
   : { payingGuests, steppedGuests, ticketsMath, llspCost, llmpCost, llppCost, splitLlKey, nightsBetween, overlappingHotelIds, hotelEffectiveRate, diningMealPrice, diningSubtotal, diningCashCost, isPlanPaid, reservationCredit, reservationCredits, eventExtraAmount, findEventExtra });
 
-// dining-plan-model.js (loaded earlier) is a browser global too: the badge a plan-paid reservation shows and the Dining header's meals + plan line.
-const pbPlanFns = () => (typeof require === 'function' ? require('./dining-plan-model.js') : { dpReservationBadge, dpDiningMath, dpSearchBadge });
+// dining-plan-model.js (loaded earlier) is a browser global too: the Dining header's meals + plan line and a search result's plan badge.
+const pbPlanFns = () => (typeof require === 'function' ? require('./dining-plan-model.js') : { dpDiningMath, dpSearchBadge });
 
 // character-dining-model.js is a browser global too: the character faces a reservation or a search result shows.
 const pbCharFns = () => (typeof require === 'function' ? require('./character-dining-model.js') : { cdReservationView, cdSearchView });

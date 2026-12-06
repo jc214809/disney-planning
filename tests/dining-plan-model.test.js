@@ -6,6 +6,12 @@ const r = require('../js/budget/dining-plan-render.js');
 const pb = require('../js/budget/phone-budget-model.js');
 const pr = require('../js/budget/phone-budget-render.js');
 const db = require('../js/budget/desk-budget-model.js');
+// The credits a plan-paid reservation uses ({ n, kind }, null for cash): what its card shows in the price slot.
+const { reservationCredit, reservationCredits } = require('../js/budget/budget-costs.js');
+const cardCredits = (res, p, restaurant) => {
+  const kind = reservationCredit(res, p, restaurant);
+  return kind ? { n: reservationCredits(res, restaurant), kind } : null;
+};
 const dr = require('../js/budget/desk-budget-render.js');
 const { computeCosts } = require('../js/budget/budget-costs.js');
 const { deskBudgetLines } = require('../js/planner/desk-model.js');
@@ -85,7 +91,7 @@ test('wrong kind saved: the view and the credits show the restaurant\'s own cred
   assert.equal(viewOf(at('b', { credit: 'snack' })).credit, 'table');
   assert.equal(viewOf(at('b', { credit: 'quick' })).credit, 'table');
   assert.equal(viewOf(at('c', { credit: 'table' })).credit, 'quick');
-  assert.equal(m.dpReservationBadge(at('b', { credit: 'snack' }), plan(), plain), 'Dining plan · 2 table-service credits');
+  assert.deepEqual(cardCredits(at('b', { credit: 'snack' }), plan(), plain), { n: 2, kind: 'table' });
   const dining = [at('b', { credit: 'snack' })];
   const chips = m.dpCreditChips(plan(), dining, places);
   assert.deepEqual(chips.map(c => [c.kind, c.used]), [['table', 2], ['quick', 0], ['snack', 0]]);
@@ -97,7 +103,7 @@ test('credit: "none" restaurant: no control, the saved credit stays but counts a
   assert.deepEqual([view.mode, view.credit, view.paying], ['none', '', false]);
   assert.equal(r.dpResPlanHtml(view), '');
   assert.equal(res.credit, 'table', 'the saved value is not rewritten');
-  assert.equal(m.dpReservationBadge(res, plan(), lounge), '');
+  assert.deepEqual(cardCredits(res, plan(), lounge), null);
   assert.deepEqual(m.dpCreditChips(plan(), [res], places).map(c => c.used), [0, 0, 0]);
   const free = viewOf(at('e', { credit: 'table' }));
   assert.equal(free.mode, 'free');
@@ -107,17 +113,17 @@ test('credit: "none" restaurant: no control, the saved credit stays but counts a
 });
 
 test('the 2-credit count comes from the meal\'s data; the saved twoCredits only matters with no plan data', () => {
-  assert.equal(m.dpReservationBadge(at('a', { credit: 'table' }), plan(), sig), 'Dining plan · 4 table-service credits', 'dinner is 2 each');
-  assert.equal(m.dpReservationBadge(at('a', { credit: 'table', meal: 'Breakfast', twoCredits: true }), plan(), sig), 'Dining plan · 2 table-service credits', 'data says 1; twoCredits ignored');
-  assert.equal(m.dpReservationBadge(at('a', { credit: 'table', meal: 'Lunch' }), plan(), sig), 'Dining plan · 2 table-service credits', 'a meal with no count: 1 each');
-  assert.equal(m.dpReservationBadge(at('b', { credit: 'table', twoCredits: true }), plan(), plain), 'Dining plan · 2 table-service credits');
-  assert.equal(m.dpReservationBadge(at('e', { credit: 'table', twoCredits: true }), plan(), nodata), 'Dining plan · 4 table-service credits');
-  assert.equal(m.dpReservationBadge(at('e', { credit: 'table' }), plan(), nodata), 'Dining plan · 2 table-service credits');
-  assert.equal(m.dpReservationBadge(at('e', { credit: 'quick', twoCredits: true }), plan(), nodata), 'Dining plan · 2 quick-service credits');
+  assert.deepEqual(cardCredits(at('a', { credit: 'table' }), plan(), sig), { n: 4, kind: 'table' }, 'dinner is 2 each');
+  assert.deepEqual(cardCredits(at('a', { credit: 'table', meal: 'Breakfast', twoCredits: true }), plan(), sig), { n: 2, kind: 'table' }, 'data says 1; twoCredits ignored');
+  assert.deepEqual(cardCredits(at('a', { credit: 'table', meal: 'Lunch' }), plan(), sig), { n: 2, kind: 'table' }, 'a meal with no count: 1 each');
+  assert.deepEqual(cardCredits(at('b', { credit: 'table', twoCredits: true }), plan(), plain), { n: 2, kind: 'table' });
+  assert.deepEqual(cardCredits(at('e', { credit: 'table', twoCredits: true }), plan(), nodata), { n: 4, kind: 'table' });
+  assert.deepEqual(cardCredits(at('e', { credit: 'table' }), plan(), nodata), { n: 2, kind: 'table' });
+  assert.deepEqual(cardCredits(at('e', { credit: 'quick', twoCredits: true }), plan(), nodata), { n: 2, kind: 'quick' });
   assert.equal(viewOf(at('a', { credit: 'table', twoCredits: true })).twoCredits, false, 'no checkbox state for a restaurant with data');
   assert.equal(viewOf(at('e', { credit: 'table', twoCredits: true })).showTwo, true);
-  assert.equal(m.dpReservationBadge(meal(), plan(), sig), '');
-  assert.equal(m.dpReservationBadge(at('b', { credit: 'quick' }), null, plain), '', 'no plan is cash');
+  assert.deepEqual(cardCredits(meal(), plan(), sig), null);
+  assert.deepEqual(cardCredits(at('b', { credit: 'quick' }), null, plain), null, 'no plan is cash');
 });
 
 test('the Dining header: combined amount, "$36 meals + $580 dining plan" while a plan exists, the usual math line without', () => {
