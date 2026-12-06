@@ -518,10 +518,15 @@ prices, picks) stays usable for browsing but nothing says it is saved. Reconnect
 (`trips:signed-out` asserts only `theme` is stored when signed out).
 
 **Phone Trips tab (1A)**: header "Trips" + "+ New trip"; account card (initials avatar, email, "Google · trips sync to Sheets", Sign out); one flat list grouped by start year
-(`tripGroups` in `trip-sort.js`, the same grouping the hidden select used), the open trip highlighted (`.is-open`, `aria-current`); the open trip has a ⋯ button (menu
+(`tripGroups` in `trip-sort.js`, the same grouping the hidden select used; oldest year first, by Joel's choice), the open trip highlighted (`.is-open`, `aria-current`); the open trip has a ⋯ button (menu
 Rename / Delete trip; other trips have none: Rename and Delete act on the open trip, so open it first); tapping a trip goes through `onTripSelectChange`, so unsaved changes get the 4c
 sheet first. The Theme card (the step 4b picker) is the last block. The trips list is read from the options of the hidden `#header-trip-select`, so every place that already
 adds, renames or removes a trip there (`resortTripSelects`, `appendTripOption`, delete) updates the UI through `refreshTripsUi`.
+
+**Trip rows and year headings (phone list and desktop switcher)**: each year heading (`.tr-year`, `.dk-menu-h.dk-year`) is a bolder ink label with a divider above every year but the
+first. In a year group each row is a fixed-width date column (`.tr-when` / `.dk-when`, `tripDatesText`: "May 22–26", "Dec 29 – Jan 2", no year; empty when the tab has no saved
+dates, so names still line up), then the name. The "Other" group (no usable date) has no column. Dates come from `tripStartDates` / `tripEndDates` (`trip-sort.js`), filled by
+`setTripDates` on sign-in, save and New Trip, and moved by `renameTripDates` on rename.
 
 **Phone Save bar** (owner change to 1A): a floating bar pinned just above the tab bar on **every phone tab** (`.phone-savebar`, dark `--c-head`): trip name, "Unsaved changes" and
 a Save button. Shown only when signed in AND dirty (`tripSaveBarShown`); while a save runs (`saveInFlight`, set by `saveToSheet`) it says "Saving…" with the button disabled; a failed

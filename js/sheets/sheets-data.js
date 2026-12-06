@@ -95,7 +95,7 @@ async function saveToSheet() {
     await ensureToken();
     await writeStateRows(rows);
     if (savedAllEdits(editsAtStart, editCount)) clearDirty(); // an edit made during the write stays unsaved
-    if (state.startDate) tripStartDates.set(currentSheetName, state.startDate);
+    setTripDates(currentSheetName, state.startDate, state.endDate);
     resortTripSelects(currentSheetName);
     setSheetsStatus(`Saved to "${currentSheetName}".`);
     return true;
@@ -183,10 +183,7 @@ async function renameSheetTab(newName) {
     const opt = [...sel.options].find(o => o.value === currentSheetName);
     if (opt) { opt.value = newName; opt.textContent = newName; }
   }
-  if (tripStartDates.has(currentSheetName)) {
-    tripStartDates.set(newName, tripStartDates.get(currentSheetName));
-    tripStartDates.delete(currentSheetName);
-  }
+  renameTripDates(currentSheetName, newName);
   resortTripSelects(newName);
   return true;
 }

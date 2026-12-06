@@ -31,7 +31,7 @@ function tripsViewState() {
   const names = tripNames();
   return {
     phase: tripsPhase({ signedIn, reconnect: reconnectPending }), ready: gapiReady && gisReady, ...account,
-    groups: tripGroups(names), current: names.includes(currentSheetName) ? currentSheetName : '', startText: tripStartText,
+    groups: tripGroups(names), current: names.includes(currentSheetName) ? currentSheetName : '', datesText: tripDatesText,
     loading: signedIn && !currentSpreadsheetId,
   };
 }

@@ -20,10 +20,6 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 10. **Type in your own hotel.** The Resort picker only offers the built-in Disney list (`RESORT_GROUPS`, `js/app/app-constants.js`) plus "Off-site / Day Guest", so a Disney Springs hotel, Four Seasons, Shades of Green, a Universal hotel or an Airbnb can't be named. Add "Other hotel…" at the bottom: a name field plus a "Gets Early Entry" checkbox (some non-Disney hotels do; today Early Entry is inferred from the Disney tier), with rate per night / whole stay as now. Saved-trip change: new hotel fields need `STATE_VERSION` + `migrateState` defaults (`docs/dev/sheets.md`) and the `sheets:load-missing-keys` check; escape the typed name everywhere it shows. Phone and desktop share the Hotels editor.
 11. **More ways to get around (Transport).** Today: Mears Connect plus one "other" amount. Split it into (1) airport transfer, pick one: Mears Connect (as now), Uber/Lyft (cost per ride × one way / round trip), rental car (daily rate × trip days + gas), own car (no transfer); and (2) getting around: Disney buses / Skyliner / monorail (free note), hotel parking when there's a car (per night by the hotel's Disney tier × nights), theme park parking for off-site guests only (daily fee × park days; Disney resort guests park free). Keep the "other" amount for one-offs. Rates are editable defaults; look up Disney's current parking prices when building, don't guess. Saved-trip change: `STATE_VERSION` + `migrateState` defaults, existing Mears/other values carry over.
 
-### Trips and saving
-
-13. **Trip dropdown: clearer years, dates on the left.** Year headings (`.dk-menu-h`, today 11px muted text) get a divider line above each year and a bolder label, so past years read as separate blocks. Each trip row becomes a fixed-width date column on the left, then the name: "May 22–26  Foster's Birthday" (month once when it doesn't change, "Dec 29 – Jan 2" when it does; no year, the heading has it). Needs the end date as well as the start (`tripStartDates` in `js/sheets/trip-sort.js` only reads `startDate` from each tab's top rows; check `endDate` is in those rows). Same row layout on the phone Trips tab (`trTripRowHtml`). Open question, ask Joel when this is picked up (don't decide it): list the newest/upcoming year first? (Today the oldest year is first.)
-
 ### Logos and icons
 
 14. **Bring back the logo.** It was dropped with the old header bar in the redesign. Desktop: a small mark (`icons/logo.svg`, not the wide banner) in the top bar's upper left, before the trip name, with no new row. Phone: not decided. Before building, mock up the phone top with the logo on the left and with it centered, side by side on one page, and pick from that (keep it to no extra row if possible; the fallback is a small header on the Trips tab).
@@ -42,6 +38,7 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 ## Done recently
 
+- Trip dropdown and phone Trips list: a divider and bolder label per year, a date column ("May 22–26") before each name; years stay oldest first (Joel's call).
 - Add-meal search prices children too ("Priced for 2 adults, 1 child"; #69).
 - An edit made while a save is in flight stays unsaved (#68).
 - Cruise shows in the desktop budget rail only when the trip has one (#70).

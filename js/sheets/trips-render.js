@@ -5,7 +5,10 @@
  * in css/phone-trips.css and css/desk-account.css. See docs/dev/redesign.md ("Trips and account").
  *
  * view = { phase: 'signed-in' | 'reconnect' | 'signed-out', ready: both Google scripts loaded, email, name, firstName, picture, initials (tripAccountView),
- *          groups: { years: [{ year, names }], undated: [name] } (tripGroups), current: open trip name, startText(name): its start date }
+ *          groups: { years: [{ year, names }], undated: [name] } (tripGroups), current: open trip name, datesText(name): its dates, no year (tripDatesText) }
+ *
+ * Trip rows in a year group lead with a fixed-width date column (empty when the trip has no saved dates, so names line up);
+ * the undated "Other" group has no column.
  */
 
 // escHtml is a browser global from phone-render.js, and a require() under Node.
@@ -34,9 +37,11 @@ function phoneAccountHtml(view) {
     + `<button type="button" class="tr-google" data-tr="sign-in"${view.ready ? '' : ' hidden'}>${TR_GOOGLE_G}<span>${trEsc(trSignInLabel(view))}</span></button>`;
 }
 
-function trTripRowHtml(name, view) {
+// The date column: present (maybe empty) in year groups, absent in "Other".
+const trWhen = (cls, name, view, dated) => (dated ? `<small class="${cls}">${trEsc(view.datesText(name))}</small>` : '');
+
+function trTripRowHtml(name, view, dated) {
   const open = name === view.current;
-  const when = view.startText(name);
   const label = trEsc(name);
   const more = open
     ? `<button type="button" class="tr-more" data-tr="trip-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for ${label}">${TR_DOTS}</button>`
@@ -44,7 +49,7 @@ function trTripRowHtml(name, view) {
       + '<button type="button" role="menuitem" class="tr-danger" data-tr="delete">Delete trip</button></div>'
     : '';
   return `<div class="tr-trip${open ? ' is-open' : ''}"><button type="button" class="tr-trip-main" data-tr="open-trip" data-name="${label}"${open ? ' aria-current="true"' : ''}>`
-    + `<b>${label}</b>${when ? `<small>${trEsc(when)}</small>` : ''}</button>${more}</div>`;
+    + `${trWhen('tr-when', name, view, dated)}<b>${label}</b></button>${more}</div>`;
 }
 
 // One flat list grouped by start year (a heading per year, the open trip highlighted); empty when signed out.
@@ -52,22 +57,21 @@ function phoneTripListHtml(view) {
   if (view.phase !== 'signed-in') return '';
   const { years, undated } = view.groups;
   if (!years.length && !undated.length) return '<p class="tr-empty">No trips yet. Use + New trip to start one.</p>';
-  const year = g => `<h3 class="tr-year">${trEsc(g.year)}</h3>${g.names.map(n => trTripRowHtml(n, view)).join('')}`;
-  return years.map(year).join('') + (undated.length ? `<h3 class="tr-year">Other</h3>${undated.map(n => trTripRowHtml(n, view)).join('')}` : '');
+  const group = (label, names, dated) => `<h3 class="tr-year">${trEsc(label)}</h3>${names.map(n => trTripRowHtml(n, view, dated)).join('')}`;
+  return years.map(g => group(g.year, g.names, true)).join('') + (undated.length ? group('Other', undated, false) : '');
 }
 
 // ── Desktop trip switcher (the top bar's trip name opens it) ──────────────────
-function deskItemHtml(name, view) {
+function deskItemHtml(name, view, dated) {
   const open = name === view.current;
-  const when = view.startText(name);
   return `<button type="button" role="menuitemradio" aria-checked="${open}" class="dk-item${open ? ' is-open' : ''}" data-tr="open-trip" data-name="${trEsc(name)}">`
-    + `<span>${trEsc(name)}</span>${when ? `<small>${trEsc(when)}</small>` : ''}</button>`;
+    + `${trWhen('dk-when', name, view, dated)}<span class="dk-name">${trEsc(name)}</span></button>`;
 }
 
 function deskTripMenuHtml(view) {
   const { years, undated } = view.groups;
-  const group = (label, names) => `<p class="dk-menu-h">${trEsc(label)}</p>${names.map(n => deskItemHtml(n, view)).join('')}`;
-  const list = years.map(g => group(g.year, g.names)).join('') + (undated.length ? group('Other', undated) : '');
+  const group = (label, names, dated) => `<p class="dk-menu-h dk-year">${trEsc(label)}</p>${names.map(n => deskItemHtml(n, view, dated)).join('')}`;
+  const list = years.map(g => group(g.year, g.names, true)).join('') + (undated.length ? group('Other', undated, false) : '');
   const manage = view.current
     ? '<button type="button" role="menuitem" class="dk-item" data-tr="rename">Rename…</button>'
       + '<button type="button" role="menuitem" class="dk-item dk-danger" data-tr="delete">Delete…</button>'

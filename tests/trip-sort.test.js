@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const t = require('../js/sheets/trip-sort.js');
 
-test.beforeEach(() => t.tripStartDates.clear());
+test.beforeEach(() => { t.tripStartDates.clear(); t.tripEndDates.clear(); });
 
 test('sorts by saved full start date across years, not month/day', () => {
   t.tripStartDates.set('Jan 5 – Jan 9 · A', '2027-01-05');
@@ -45,12 +45,32 @@ test('tripGroups: years oldest first, each in date order, undated tabs apart', (
   });
 });
 
-test('tripStartText shows the saved start date with its year, and nothing without one', () => {
-  t.tripStartDates.set('A', '2026-12-22');
-  assert.equal(t.tripStartText('A'), 'Dec 22, 2026');
-  assert.equal(t.tripStartText('Unknown'), '');
+test('tripDatesText: one month once, two months both, no year; start only without a usable end; nothing without a start', () => {
+  t.setTripDates('Same', '2027-05-22', '2027-05-26');
+  assert.equal(t.tripDatesText('Same'), 'May 22–26');
+  t.setTripDates('Cross', '2026-12-29', '2027-01-02');
+  assert.equal(t.tripDatesText('Cross'), 'Dec 29 – Jan 2');
+  t.setTripDates('Months', '2027-05-30', '2027-06-03');
+  assert.equal(t.tripDatesText('Months'), 'May 30 – Jun 3');
+  t.setTripDates('NoEnd', '2026-12-22', null);
+  assert.equal(t.tripDatesText('NoEnd'), 'Dec 22');
+  t.setTripDates('OneDay', '2026-12-22', '2026-12-22');
+  assert.equal(t.tripDatesText('OneDay'), 'Dec 22');
+  t.setTripDates('Backwards', '2026-12-22', '2026-12-20');
+  assert.equal(t.tripDatesText('Backwards'), 'Dec 22');
   t.tripStartDates.set('Bad', 'nonsense');
-  assert.equal(t.tripStartText('Bad'), '');
+  assert.equal(t.tripDatesText('Bad'), '');
+  assert.equal(t.tripDatesText('Unknown'), '');
+});
+
+test('setTripDates clears a stale end date; renameTripDates moves both dates', () => {
+  t.setTripDates('A', '2027-05-22', '2027-05-26');
+  t.setTripDates('A', '2027-05-22', '');
+  assert.equal(t.tripEndDates.has('A'), false);
+  t.setTripDates('A', '2027-05-22', '2027-05-26');
+  t.renameTripDates('A', 'B');
+  assert.equal(t.tripDatesText('B'), 'May 22–26');
+  assert.equal(t.tripStartDates.has('A') || t.tripEndDates.has('A'), false);
 });
 
 test('formatTripDates has no year', () => {
@@ -106,6 +126,13 @@ test('startDateFromRows finds startDate by key wherever it sits in the top rows'
   const head = ['key', 'value'];
   assert.equal(t.startDateFromRows([head, ['stateVersion', '2'], ['startDate', '2027-06-28']]), '2027-06-28');
   assert.equal(t.startDateFromRows([head, ['startDate', '2027-06-28'], ['endDate', '2027-07-04']]), '2027-06-28');
+});
+
+test('endDateFromRows finds endDate by key in the same top rows', () => {
+  const head = ['key', 'value'];
+  assert.equal(t.endDateFromRows([head, ['stateVersion', '2'], ['startDate', '2027-06-28'], ['endDate', '2027-07-04']]), '2027-07-04');
+  assert.equal(t.endDateFromRows([head, ['startDate', '2027-06-28']]), null);
+  assert.equal(t.endDateFromRows([head, ['endDate', 'July 4']]), null);
 });
 
 test('startDateFromRows returns null for missing, malformed or empty input', () => {

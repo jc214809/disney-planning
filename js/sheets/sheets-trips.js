@@ -139,6 +139,7 @@ function defaultTabName() {
 
 async function loadTripStartDates(names) {
   tripStartDates.clear();
+  tripEndDates.clear();
   if (!names.length) return;
   try {
     const res = await gapi.client.sheets.spreadsheets.values.batchGet({
@@ -146,8 +147,7 @@ async function loadTripStartDates(names) {
       ranges: names.map(n => sheetRange(n, `A1:B${START_DATE_ROWS}`)),
     });
     (res.result.valueRanges || []).forEach((vr, idx) => {
-      const iso = startDateFromRows(vr.values);
-      if (iso) tripStartDates.set(names[idx], iso);
+      setTripDates(names[idx], startDateFromRows(vr.values), endDateFromRows(vr.values));
     });
   } catch (e) {
     console.warn('Could not read trip start dates; sorting by title:', e.result?.error?.message || e.message);
