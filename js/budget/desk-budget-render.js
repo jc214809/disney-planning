@@ -39,7 +39,7 @@ function dbCruiseOffHtml() {
 
 // ── Dining ────────────────────────────────────────────────────────────────────
 // The "Pay with" control, the tabs and the plan tab (dining-plan-render.js). Looked up at call time.
-const dbDiningPlan = () => (typeof require === 'function' ? require('./dining-plan-render.js') : { dpResPlanHtml, dpChromeHtml, dpPlanTabHtml });
+const dbDiningPlan = () => (typeof require === 'function' ? require('./dining-plan-render.js') : { dpResPlanHtml, dpDiningViewHtml });
 const dbPlanControl = view => dbDiningPlan().dpResPlanHtml(view);
 
 function dbBadges(badges) {
@@ -87,14 +87,13 @@ function dbDayHtml(day, adding) {
 }
 
 /**
- * v: { head, tab ('res' | 'plan'), chrome (tabs, chips), plan (dpPlanView), days: [{ date, heading, items: [html] }], other: [html], adding: { open, date, html } }.
+ * v: { head, chrome ({ tabs, tab: 'res' | 'plan', chips }), plan (dpPlanView), days: [{ date, heading, items: [html] }], other: [html], adding: { open, date, html } }.
  * The reservations and the open add panel come in as markup (dbReservationHtml, dbAddHtml), so this only lays out the days.
  */
 function dbDiningHtml(v) {
-  const { dpChromeHtml, dpPlanTabHtml } = dbDiningPlan();
   const other = v.other.length ? `<div class="db-day"><div class="db-day-head"><b>Other dates</b></div>${v.other.join('')}</div>` : '';
-  const body = v.tab === 'plan' ? dpPlanTabHtml({ plan: v.plan }) : `<div class="db-days">${v.days.map(d => dbDayHtml(d, v.adding)).join('')}${other}</div>`;
-  return dbShared().prEditor('dining', v.head, `${dpChromeHtml(v.chrome)}<div role="tabpanel" class="dp-panel">${body}</div>`);
+  const days = `<div class="db-days">${v.days.map(d => dbDayHtml(d, v.adding)).join('')}${other}</div>`;
+  return dbShared().prEditor('dining', v.head, dbDiningPlan().dpDiningViewHtml(v.chrome, v.plan, days, 'db'));
 }
 
 if (typeof module !== 'undefined') {

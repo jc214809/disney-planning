@@ -93,7 +93,7 @@ test('Lightning Lane lists picks by day with a link to Plan, and says so when no
 
 test('dining: a heading with + Add per day, Nothing booked, reservation cards with Edit, other dates', () => {
   const item = { id: 3, name: 'Chef <Mickey>', sub: 'Contemporary · Dinner', amount: 138, party: '2 adults × $69', badges: [], characters: true, chosen: true };
-  const html = r.pbDiningHtml({ head: head({ title: 'Dining' }), tab: 'res', chrome: { tabs: [{ id: 'res', label: 'Reservations' }, { id: 'plan', label: 'Dining plan' }], tab: 'res', chips: [] }, plan: null, groups: { days: [{ date: '2026-12-23', heading: 'Wed, Dec 23', items: [] }, { date: '2026-12-24', heading: 'Thu, Dec 24', items: [item] }], other: [item] } });
+  const html = r.pbDiningHtml({ head: head({ title: 'Dining' }), chrome: { tabs: [{ id: 'res', label: 'Reservations' }, { id: 'plan', label: 'Dining plan' }], tab: 'res', chips: [] }, plan: null, groups: { days: [{ date: '2026-12-23', heading: 'Wed, Dec 23', items: [] }, { date: '2026-12-24', heading: 'Thu, Dec 24', items: [item] }], other: [item] } });
   assert.match(html, /data-act="dining-add" data-date="2026-12-23" aria-label="Add a meal on Wed, Dec 23"/);
   assert.match(html, /Nothing booked/);
   assert.match(html, /data-act="dining-edit" data-id="3"/);

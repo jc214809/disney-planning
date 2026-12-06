@@ -64,7 +64,7 @@ test('the add panel searches inline: labelled, chips with one meal pressed, Char
   assert.match(r.dbAddHtml(addView({ results: [] })), /No restaurants match/);
 });
 
-const CHROME = { tab: 'res', chrome: { tabs: [{ id: 'res', label: 'Reservations · 2' }, { id: 'plan', label: 'Dining plan' }], tab: 'res', chips: [] }, plan: null };
+const CHROME = { chrome: { tabs: [{ id: 'res', label: 'Reservations · 2' }, { id: 'plan', label: 'Dining plan' }], tab: 'res', chips: [] }, plan: null };
 
 test('dining: a heading row per day with + Add, Nothing booked, the open add panel under its day, other dates', () => {
   const head = { title: 'Dining', amount: 138, math: '1 reservation', back: null };
