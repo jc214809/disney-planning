@@ -11,3 +11,4 @@ lcov.info
 coverage.xml
 .coverage
 __pycache__/
+.DS_Store
