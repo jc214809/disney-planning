@@ -57,6 +57,9 @@ header { padding: 0; margin: 0; border: 0; background: none; }
   .tr-google:focus-visible, .tr-trip-main:focus-visible, .tr-more:focus-visible, .tr-menu button:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
 
   .tr-list { display: flex; flex-direction: column; gap: 10px; }
+  .tr-roadmap { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 16px; background: var(--c-surface); color: var(--c-primary); font-weight: 800; font-size: 14px; text-decoration: none; }
+  .tr-roadmap small { color: var(--c-muted); font-weight: 500; font-size: 12px; }
+  .tr-roadmap:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
   .tr-year { margin: 4px 2px -4px; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: var(--c-muted); }
   .tr-empty { margin: 4px 2px; font-size: 14px; color: var(--c-muted); }
 

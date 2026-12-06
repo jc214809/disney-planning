@@ -36,6 +36,7 @@
 
   .dk-item { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; width: 100%; padding: 9px 10px; border: 0; border-radius: 9px; background: none; color: var(--c-ink); font: inherit; text-align: left; cursor: pointer; list-style: none; }
   .dk-item::-webkit-details-marker { display: none; }
+  a.dk-item { text-decoration: none; }
   .dk-item small { flex: none; color: var(--c-muted); font-size: 12px; }
   .dk-item:hover { background: var(--c-raised); }
   .dk-item.is-open { background: var(--c-sel); font-weight: 700; }

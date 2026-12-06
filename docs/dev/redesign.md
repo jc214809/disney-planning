@@ -69,6 +69,10 @@ the Trips tab (account, trips by year, Theme; step 14, "Trips and account" below
 as rows, park-specific free events in that park's sub-line, and non-park free events (holidays) as note rows. A park row expands
 to its picks when it has any, or is the trip's first park with LL data, until the user toggles it.
 
+**Park row (owner feedback)**: the hours sit beside the park name on one line (`.ph-ptop`, `phHoursHtml` in `phone-render.js`), and the notes (park events, extended hours) are the line below,
+left out when there are none. Like the desktop `.dk-park-head`, `.ph-ptext` is a container (`phpark`) and swaps the full hours for `shortHours` ("9a–9p", now in `phone-render.js`; `desk-render.js` uses it from there) at 250px and under,
+which at 390px is a row with a picks chip; the hours wrap below the name only if even the short form does not fit. Nothing is truncated.
+
 **Hooks for later steps**: (the price chip is now the price-by-day button, step 6 below); the featured card's "Add to budget" / "In budget" control is step 10 (below); `.ps-slot[data-slot="save-state"]` shows "Loading..." while the schedule loads (step 4c; there is no saved/unsaved text); the summary
 trip button goes to the Trips tab (step 4b turns it into the settings sheet); `setPhoneLoading` (4c) is the loading hook.
 
@@ -496,6 +500,8 @@ Trip-level guests by age are the source of truth: `budget.guests = { ages10plus,
 Trips, sign-in and save state in the approved designs 1A (phone Trips tab), 2A (New Trip) and 3A (desktop). **The old logo header bar and the old Sheets
 panel are gone.** All Google flows stay in the existing modules (`sheets-auth.js` sign-in / out / reconnect, `sheets-data.js` Save / Load / Rename,
 `sheets-trips.js` list / Delete, `sheets-ui.js` switching with the 4c unsaved prompt); the new UI only calls them (`docs/dev/sheets.md`).
+
+**Roadmap link**: the avatar menu has a Roadmap item after Trip settings and the phone Trips tab a `.tr-roadmap` card under Theme, both an `<a target="_blank">` to `ROADMAP.md` on GitHub (`develop`). Menu arrow keys cover `a[href]` too (`trMenuItems`); `trips:menu` asserts both.
 
 **Files**: `js/sheets/trips-model.js` (pure: `tripInitials`, `tripsPhase`, `tripSaveState`, `tripSaveBarShown`, `tripStep`), `trips-render.js` (pure strings:
 `phoneAccountHtml`, `phoneTripListHtml`, `deskTripMenuHtml`, `deskSaveHtml`, `saveBarHtml`), `trips-ui.js` (DOM side: `refreshTripsUi()` redraws every

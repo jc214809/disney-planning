@@ -123,7 +123,7 @@ function refreshTripsUi() {
 // ── Menus (⋯ per trip, trip switcher, avatar): buttons with aria-expanded; Escape closes and returns focus; a click outside closes ──
 const trOpenMenu = () => document.querySelector('.tr-menu:not([hidden]), .dk-menu:not([hidden])');
 const trMenuTrigger = menu => menu.previousElementSibling; // every menu follows its button
-const trMenuItems = menu => [...menu.querySelectorAll('button:not([hidden]), summary')];
+const trMenuItems = menu => [...menu.querySelectorAll('button:not([hidden]), summary, a[href]')];
 
 function closeTripMenus(restoreFocus = false) {
   for (const menu of document.querySelectorAll('.tr-menu:not([hidden]), .dk-menu:not([hidden])')) {
