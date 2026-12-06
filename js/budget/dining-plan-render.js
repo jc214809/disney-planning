@@ -69,17 +69,18 @@ function dpPlanTabHtml(v) {
 }
 
 // ── "Pay with" on a reservation ───────────────────────────────────────────────
-const dpCreditLine = view => (view.over ? `<span class="pb-over">${dpEsc(view.summary)}</span>` : dpEsc(view.summary));
-const DP_PAY = [['', 'Cash'], ['table', 'Table-service credit'], ['quick', 'Quick-service credit'], ['snack', 'Snack credit']];
-
-/** view: dpReservationView's result (null while the trip has no plan: nothing is shown). */
+/**
+ * view: dpReservationView's result (null while the trip has no plan: nothing is shown). A restaurant that takes no credits shows no control; one
+ * with its own credit offers Cash or that credit; one with no plan data keeps the full dropdown and the 2-credit box. The one line under it
+ * is the over-the-plan warning (empty otherwise), a live piece so typing the party refreshes it.
+ */
 function dpResPlanHtml(view) {
-  if (!view) return '';
+  if (!view || view.mode === 'none') return '';
   const { prField, prOption } = dpShared();
   const id = `data-id="${view.id}"`;
-  const pay = prField('Pay with', `<select class="pb-in" data-field="res-pay" ${id}>${DP_PAY.map(([k, text]) => prOption(k, text, k === view.credit)).join('')}</select>`);
+  const pay = prField('Pay with', `<select class="pb-in" data-field="res-pay" ${id}>${view.options.map(([k, text]) => prOption(k, text, k === view.credit)).join('')}</select>`);
   const two = view.showTwo ? `<label class="pb-check"><input type="checkbox" data-field="res-two" ${id}${view.twoCredits ? ' checked' : ''}> Signature or dinner show: 2 credits each</label>` : '';
-  const line = `<p class="pb-hint" data-live="rescr-${view.id}">${view.credit ? dpCreditLine(view) : ''}</p>`;
+  const line = `<p class="pb-hint" data-live="rescr-${view.id}">${view.over ? `<span class="pb-over">${dpEsc(view.over)}</span>` : ''}</p>`;
   return `<div class="pb-plan-pay">${pay}${two}${line}</div>`;
 }
 

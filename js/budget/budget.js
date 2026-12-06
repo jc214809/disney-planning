@@ -268,7 +268,7 @@ function renderCostBar(costs) {
 
 function recalcTotals() {
   const days  = getParkDays();
-  const costs = computeCosts(budget, days, { riders: llspRiders, included: llmpIncluded, plannerData: lastPlannerData, premier: llppIncluded, showPremier: showPremierPass });
+  const costs = computeCosts(budget, days, { riders: llspRiders, included: llmpIncluded, plannerData: lastPlannerData, premier: llppIncluded, showPremier: showPremierPass, restaurants: diningData });
   renderCostBar(costs);
   renderTicketNote(payingGuests(budget), days);
   renderPhoneSummary(costs);

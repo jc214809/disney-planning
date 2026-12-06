@@ -74,3 +74,83 @@ test('normalizeDiningPlan cleans a saved plan: null for junk, known type, whole 
   assert.deepEqual(dp.normalizeDiningPlan(plan({ nights: 2.7 })).nights, 2);
   assert.deepEqual(dp.normalizeDiningPlan(dp.normalizeDiningPlan(plan())), plan(), 'normalising twice changes nothing');
 });
+
+// ── Restaurant data decides the credit (dining-data.json `diningPlan`) ──
+const sig = { id: 'a', diningPlan: { credit: 'table', meals: { breakfast: 1, dinner: 2 } } };
+const counter = { id: 'c', diningPlan: { credit: 'quick', meals: { lunch: 1 } } };
+const lounge = { id: 'd', diningPlan: { credit: 'none' } };
+const nodata = { id: 'e' };
+const list = [sig, counter, lounge, nodata];
+
+test('restaurantCredit: table / quick for a restaurant that takes one, "" for none or no usable data', () => {
+  assert.equal(dp.restaurantCredit(sig), 'table');
+  assert.equal(dp.restaurantCredit(counter), 'quick');
+  for (const r of [lounge, nodata, null, undefined, { diningPlan: { credit: 'bogus' } }]) assert.equal(dp.restaurantCredit(r), '');
+});
+
+test("a wrong kind saved counts as the restaurant's own kind (costs and credits agree with what the form shows)", () => {
+  const p = plan();
+  assert.equal(dp.reservationCredit({ credit: 'snack' }, p, sig), 'table');
+  assert.equal(dp.reservationCredit({ credit: 'quick' }, p, sig), 'table');
+  assert.equal(dp.reservationCredit({ credit: 'table' }, p, counter), 'quick');
+  assert.equal(dp.reservationCredit({}, p, sig), '', 'cash stays cash');
+  assert.equal(dp.reservationCredit({ credit: 'snack' }, p, nodata), 'snack', 'no plan data: as saved');
+  assert.equal(dp.reservationCredit({ credit: 'snack' }, p, { diningPlan: { credit: 'bogus' } }), 'snack', 'unusable data: as saved');
+  assert.equal(dp.reservationCredit({ credit: 'snack' }, null, sig), '', 'no plan');
+  const dining = [meal({ id: 1, restaurantId: 'a', meal: 'Dinner', credit: 'snack' }), meal({ id: 2, restaurantId: 'c', credit: 'table' })];
+  assert.deepEqual(dp.diningPlanUsed(p, dining, list), { table: 4, quick: 2, snack: 0 }, 'dinner at a signature restaurant is 2 each');
+});
+
+test('a none restaurant is cash: no credits used, its cost stays in the meals; the saved credit is not touched', () => {
+  const p = plan();
+  const res = meal({ restaurantId: 'd', credit: 'table' });
+  assert.equal(dp.isPlanPaid(res, p, lounge), false);
+  assert.equal(dp.diningCashCost(res, p, lounge), 100);
+  assert.equal(dp.diningCost([res], p, list), 100);
+  assert.deepEqual(dp.diningPlanUsed(p, [res], list), { table: 0, quick: 0, snack: 0 });
+  assert.equal(res.credit, 'table');
+  assert.equal(dp.isPlanPaid(res, p), true, 'with no restaurant data it is as saved');
+});
+
+test('2 credits come from the meal in diningPlan.meals; twoCredits only counts for a restaurant with no plan data', () => {
+  const dinner = meal({ restaurantId: 'a', meal: 'Dinner', credit: 'table' });
+  assert.equal(dp.reservationCredits(dinner, sig), 4, 'dinner = 2 each');
+  assert.equal(dp.reservationCredits({ ...dinner, meal: 'Breakfast', twoCredits: true }, sig), 2, 'data says 1: the saved twoCredits is ignored');
+  assert.equal(dp.reservationCredits({ ...dinner, meal: 'Lunch' }, sig), 2, 'no count for the meal: 1 each');
+  assert.equal(dp.reservationCredits({ ...dinner, restaurantId: 'c', credit: 'quick', twoCredits: true }, counter), 2, 'quick credits are 1 each');
+  assert.equal(dp.reservationCredits({ ...dinner, restaurantId: 'e', twoCredits: true }, nodata), 4, 'no data: the toggle');
+  assert.equal(dp.reservationCredits({ ...dinner, restaurantId: 'e' }, nodata), 2);
+  const p = plan();
+  assert.deepEqual(dp.diningPlanUsed(p, [dinner, meal({ id: 2, restaurantId: 'c', credit: 'quick' })], list), { table: 4, quick: 2, snack: 0 });
+  assert.deepEqual(dp.diningPlanBalance(p, [dinner], list)[0], { kind: 'table', total: 12, used: 4, left: 8 });
+});
+
+test("computeCosts with the restaurant list: a none restaurant's meal stays in the cash, a plan-paid one leaves it", () => {
+  const dining = [meal({ id: 1, restaurantId: 'a', meal: 'Dinner', credit: 'table' }), meal({ id: 2, restaurantId: 'd', credit: 'table' })];
+  const budget = { travelers: 3, hotels: [], flights: 0, flightsMode: 'person', otherTransport: 0, ticketPerPersonPerDay: 0, annualPass: false, cruise: { enabled: false }, dining, diningPlan: plan() };
+  assert.equal(dp.computeCosts(budget, 0, { ...noLl, restaurants: list }).diningMeals, 100);
+  assert.equal(dp.computeCosts(budget, 0, noLl).diningMeals, 0, 'without the list both are as saved');
+});
+
+// ── Picking a restaurant sets "Pay with" (budget-setters.js, a classic script: loaded here with the few globals it needs) ──
+test('picking a restaurant on a trip with a plan sets Pay with to its credit; nothing for a none or no-data restaurant or without a plan', () => {
+  const vm = require('node:vm');
+  const fs = require('node:fs');
+  const budget = { diningPlan: plan(), dining: [] };
+  const ctx = vm.createContext({
+    budget, diningData: list, recalcTotals() {}, diningMealPrice: () => ({ adult: 10, child: 5 }), CREDIT_KINDS: dp.CREDIT_KINDS, restaurantCredit: dp.restaurantCredit,
+  });
+  vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, '../js/budget/budget-setters.js'), 'utf8'), ctx);
+  const pick = id => {
+    const res = { meal: 'Dinner' };
+    ctx.selectDiningRestaurant(res, id);
+    return res;
+  };
+  assert.equal(pick('a').credit, 'table');
+  assert.equal(pick('c').credit, 'quick');
+  assert.equal(pick('d').credit, undefined, 'a restaurant that takes no credits');
+  assert.equal(pick('e').credit, undefined, 'no plan data: cash until chosen');
+  assert.equal(pick('a').twoCredits, undefined);
+  budget.diningPlan = null;
+  assert.equal(pick('a').credit, undefined, 'no plan');
+});

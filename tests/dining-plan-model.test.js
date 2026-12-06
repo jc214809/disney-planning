@@ -56,22 +56,68 @@ test('tabs: Reservations | Dining plan; the desktop first tab counts the reserva
   assert.deepEqual(m.dpTabs(1, true).map(t => t.id), ['res', 'plan']);
 });
 
-test('the reservation view says what it uses and what is left or over; cash has no summary; none without a plan', () => {
-  const dining = [meal({ credit: 'table', twoCredits: true }), meal({ id: 2, credit: 'table' })];
-  const view = m.dpReservationView(dining[1], plan(), dining);
-  assert.equal(view.summary, 'Uses 2 table-service credits · 2 over');
-  assert.deepEqual([view.over, view.showTwo, view.credit], [true, true, 'table']);
-  const ok = m.dpReservationView(dining[1], plan(), [dining[1]]);
-  assert.equal(ok.summary, 'Uses 2 table-service credits · 2 left');
-  assert.equal(ok.over, false);
-  assert.equal(m.dpReservationView(meal(), null, []), null);
-  const cash = m.dpReservationView(meal(), plan(), [meal()]);
-  assert.deepEqual([cash.credit, cash.summary, cash.showTwo], ['', '', false]);
-  assert.equal(m.dpReservationBadge(meal({ credit: 'quick' }), plan()), 'Dining plan · 2 quick-service credits');
-  assert.equal(m.dpReservationBadge(meal({ credit: 'table', twoCredits: true }), plan()), 'Dining plan · 4 table-service credits');
-  assert.equal(m.dpReservationBadge(meal({ adults: 1, credit: 'snack' }), plan()), 'Dining plan · 1 snack credit');
-  assert.equal(m.dpReservationBadge(meal(), plan()), '');
-  assert.equal(m.dpReservationBadge(meal({ credit: 'quick' }), null), '', 'no plan is cash');
+// Restaurants as dining-data.json has them: a table one with a 2-credit dinner, a quick one, one that takes none, and one with no plan data.
+const sig = { id: 'a', name: 'Sig', diningPlan: { credit: 'table', meals: { breakfast: 1, dinner: 2 } } };
+const plain = { id: 'b', name: 'Plain', diningPlan: { credit: 'table', meals: { dinner: 1 } } };
+const counter = { id: 'c', name: 'Counter', diningPlan: { credit: 'quick', meals: { lunch: 1 } } };
+const lounge = { id: 'd', name: 'Lounge', diningPlan: { credit: 'none' } };
+const nodata = { id: 'e', name: 'Show' };
+const places = [sig, plain, counter, lounge, nodata];
+const at = (id, over = {}) => meal({ restaurantId: id, ...over });
+const viewOf = (res, p = plan(), dining = [res]) => m.dpReservationView(res, p, dining, places);
+
+test('the reservation view: a restaurant with its own credit offers Cash or that credit; over-the-plan is the only line; none without a plan', () => {
+  const res = at('b', { credit: 'table' });
+  const view = viewOf(res);
+  assert.equal(view.mode, 'credit');
+  assert.deepEqual(view.options, [['', 'Cash'], ['table', 'Table-service credit']]);
+  assert.deepEqual([view.credit, view.paying, view.showTwo, view.over, view.cashValue], ['table', true, false, '', 138]);
+  assert.deepEqual(viewOf(at('c')).options, [['', 'Cash'], ['quick', 'Quick-service credit']]);
+  assert.equal(viewOf(at('c')).paying, false);
+  assert.equal(m.dpReservationView(meal(), null, [], places), null);
+  const dining = [at('b', { credit: 'table' }), at('b', { id: 2, credit: 'table', adults: 12 })];
+  assert.equal(viewOf(dining[1], plan(), dining).over, '10 table-service credits over the plan', '2 + 12 used of 4 bought');
+  assert.equal(viewOf(dining[0], plan({ adults: 3, nights: 1 }), [dining[0]]).over, '', 'within the plan');
+  assert.equal(viewOf(at('b', { credit: 'table', adults: 1 }), plan({ adults: 0, nights: 1 })).over, '1 table-service credit over the plan');
+});
+
+test('wrong kind saved: the view and the credits show the restaurant\'s own credit (snack, or quick at a table restaurant)', () => {
+  assert.equal(viewOf(at('b', { credit: 'snack' })).credit, 'table');
+  assert.equal(viewOf(at('b', { credit: 'quick' })).credit, 'table');
+  assert.equal(viewOf(at('c', { credit: 'table' })).credit, 'quick');
+  assert.equal(m.dpReservationBadge(at('b', { credit: 'snack' }), plan(), plain), 'Dining plan · 2 table-service credits');
+  const dining = [at('b', { credit: 'snack' })];
+  const chips = m.dpCreditChips(plan(), dining, places);
+  assert.deepEqual(chips.map(c => [c.kind, c.used]), [['table', 2], ['quick', 0], ['snack', 0]]);
+});
+
+test('credit: "none" restaurant: no control, the saved credit stays but counts as cash; no plan data keeps the whole dropdown', () => {
+  const res = at('d', { credit: 'table' });
+  const view = viewOf(res);
+  assert.deepEqual([view.mode, view.credit, view.paying], ['none', '', false]);
+  assert.equal(r.dpResPlanHtml(view), '');
+  assert.equal(res.credit, 'table', 'the saved value is not rewritten');
+  assert.equal(m.dpReservationBadge(res, plan(), lounge), '');
+  assert.deepEqual(m.dpCreditChips(plan(), [res], places).map(c => c.used), [0, 0, 0]);
+  const free = viewOf(at('e', { credit: 'table' }));
+  assert.equal(free.mode, 'free');
+  assert.deepEqual(free.options.map(o => o[0]), ['', 'table', 'quick', 'snack']);
+  assert.equal(viewOf(at('e', { credit: 'snack' })).credit, 'snack', 'no data: as saved');
+  assert.equal(m.dpReservationView(meal({ restaurantId: 'zzz', credit: 'quick' }), plan(), [], places).mode, 'free', 'unknown restaurant');
+});
+
+test('the 2-credit count comes from the meal\'s data; the saved twoCredits only matters with no plan data', () => {
+  assert.equal(m.dpReservationBadge(at('a', { credit: 'table' }), plan(), sig), 'Dining plan · 4 table-service credits', 'dinner is 2 each');
+  assert.equal(m.dpReservationBadge(at('a', { credit: 'table', meal: 'Breakfast', twoCredits: true }), plan(), sig), 'Dining plan · 2 table-service credits', 'data says 1; twoCredits ignored');
+  assert.equal(m.dpReservationBadge(at('a', { credit: 'table', meal: 'Lunch' }), plan(), sig), 'Dining plan · 2 table-service credits', 'a meal with no count: 1 each');
+  assert.equal(m.dpReservationBadge(at('b', { credit: 'table', twoCredits: true }), plan(), plain), 'Dining plan · 2 table-service credits');
+  assert.equal(m.dpReservationBadge(at('e', { credit: 'table', twoCredits: true }), plan(), nodata), 'Dining plan · 4 table-service credits');
+  assert.equal(m.dpReservationBadge(at('e', { credit: 'table' }), plan(), nodata), 'Dining plan · 2 table-service credits');
+  assert.equal(m.dpReservationBadge(at('e', { credit: 'quick', twoCredits: true }), plan(), nodata), 'Dining plan · 2 quick-service credits');
+  assert.equal(viewOf(at('a', { credit: 'table', twoCredits: true })).twoCredits, false, 'no checkbox state for a restaurant with data');
+  assert.equal(viewOf(at('e', { credit: 'table', twoCredits: true })).showTwo, true);
+  assert.equal(m.dpReservationBadge(meal(), plan(), sig), '');
+  assert.equal(m.dpReservationBadge(at('b', { credit: 'quick' }), null, plain), '', 'no plan is cash');
 });
 
 test('the Dining header: combined amount, "$36 meals + $580 dining plan" while a plan exists, the usual math line without', () => {
@@ -179,25 +225,40 @@ test('chip text keeps the role pair at full colour (an opacity would drop the 11
   for (const rule of chipRules) assert.doesNotMatch(rule.split('{')[1] || '', /opacity/, rule.trim());
 });
 
-test('the "Pay with" control: hidden without a plan, one select (Cash default), the 2-credit toggle only for a table credit, the live line', () => {
+test('the "Pay with" control: hidden without a plan or for a none restaurant; Cash or the restaurant\'s credit; the full dropdown + 2-credit box only with no data', () => {
   assert.equal(r.dpResPlanHtml(null), '');
-  const cash = r.dpResPlanHtml(m.dpReservationView(meal(), plan(), [meal()]));
+  const cash = r.dpResPlanHtml(viewOf(at('b')));
   assert.match(cash, /data-field="res-pay"/);
   assert.match(cash, /<option value="" selected>Cash<\/option>/);
-  for (const label of ['Table-service credit', 'Quick-service credit', 'Snack credit']) assert.match(cash, new RegExp(label));
+  assert.match(cash, /<option value="table">Table-service credit<\/option>/);
+  for (const label of ['Quick-service credit', 'Snack credit']) assert.doesNotMatch(cash, new RegExp(label));
   assert.doesNotMatch(cash, /res-two/);
-  const paid = meal({ credit: 'table' });
-  const html = r.dpResPlanHtml(m.dpReservationView(paid, plan(), [paid]));
-  assert.match(html, /<option value="table" selected>/);
-  assert.match(html, /data-field="res-two"/);
-  assert.doesNotMatch(html, /res-two"[^>]*checked/);
-  assert.match(html, /Uses 2 table-service credits · 2 left/);
-  const two = meal({ credit: 'table', twoCredits: true });
-  assert.match(r.dpResPlanHtml(m.dpReservationView(two, plan(), [two])), /res-two" data-id="1" checked/);
-  const quick = meal({ credit: 'quick' });
-  assert.doesNotMatch(r.dpResPlanHtml(m.dpReservationView(quick, plan(), [quick])), /res-two/);
-  const over = meal({ credit: 'table', twoCredits: true });
-  assert.match(r.dpResPlanHtml(m.dpReservationView(over, plan({ nights: 0 }), [over])), /<span class="pb-over">Uses 4 table-service credits · 4 over<\/span>/);
+  const paid = r.dpResPlanHtml(viewOf(at('a', { credit: 'table' })));
+  assert.match(paid, /<option value="table" selected>/);
+  assert.doesNotMatch(paid, /res-two|Uses \d/, 'no checkbox and no "Uses N credits" line for a restaurant with data');
+  assert.match(paid, /data-live="rescr-1"><\/p>/);
+  const free = r.dpResPlanHtml(viewOf(at('e', { credit: 'table' })));
+  for (const label of ['Cash', 'Table-service credit', 'Quick-service credit', 'Snack credit']) assert.match(free, new RegExp(label));
+  assert.match(free, /data-field="res-two" data-id="1"> Signature/);
+  const two = r.dpResPlanHtml(viewOf(at('e', { credit: 'table', twoCredits: true })));
+  assert.match(two, /res-two" data-id="1" checked/);
+  assert.doesNotMatch(r.dpResPlanHtml(viewOf(at('e', { credit: 'quick' }))), /res-two/);
+  const over = at('a', { credit: 'table' });
+  assert.match(r.dpResPlanHtml(viewOf(over, plan({ nights: 0 }))), /<span class="pb-over">4 table-service credits over the plan<\/span>/);
+});
+
+test('paying with a credit: the edit screen and the desktop card drop the price inputs and say "Cash value"; Cash brings them back', () => {
+  const head = { title: 'Reservation', amount: 0, math: '' };
+  const edit = res => pr.pbDiningEditHtml({ head, res, restaurants: [], meals: ['Dinner'], subtotal: 0, party: pb.pbReservationParty(res, 2, plan(), sig), note: '', min: '', max: '', plan: viewOf(res) });
+  const paid = edit(at('a', { credit: 'table' }));
+  assert.doesNotMatch(paid, /data-field="cost"|data-field="child-cost"/);
+  assert.match(paid, /Cash value \$138/);
+  assert.match(edit(at('a')), /data-field="cost"[\s\S]*data-field="child-cost"/);
+  const item = res => ({ id: 1, name: 'X', sub: '', badges: [], amount: 0, party: '', plan: viewOf(res), edit: { restaurantId: 'a', meal: 'Dinner', date: '', adults: 2, children: 0, cost: 69, childCost: 0 } });
+  assert.doesNotMatch(dr.dbReservationHtml(item(at('a', { credit: 'table' })), [], ['Dinner']), /data-field="cost"|data-field="child-cost"/);
+  assert.match(dr.dbReservationHtml(item(at('a')), [], ['Dinner']), /data-field="cost"/);
+  assert.equal(pb.pbReservationParty(at('a'), 2, plan(), sig), '2 adults × $69');
+  assert.equal(pb.pbReservationParty(at('d', { credit: 'table' }), 2, plan(), lounge), '2 adults × $69', 'a none restaurant is cash');
 });
 
 test('the phone edit screen and the desktop reservation card both carry the control', () => {
@@ -214,21 +275,6 @@ test('the phone edit screen and the desktop reservation card both carry the cont
   assert.doesNotMatch(dr.dbReservationHtml(db.dbDiningGroups(groups, [meal()], v => v).days[0].items[0], [], ['Dinner']), /res-pay/);
 });
 
-test("credit warnings on a plan-paid reservation: not on the plan, the other kind, or the 2-credit choice against Disney's for that meal", () => {
-  const sig = { diningPlan: { credit: 'table', meals: { breakfast: 1, dinner: 2 } } };
-  assert.deepEqual(m.dpReservationWarnings(meal({ credit: 'table' }), sig, plan()), ['Disney takes 2 credits each at dinner']);
-  assert.deepEqual(m.dpReservationWarnings(meal({ credit: 'table', twoCredits: true }), sig, plan()), []);
-  assert.deepEqual(m.dpReservationWarnings(meal({ credit: 'table', twoCredits: true, meal: 'Breakfast' }), sig, plan()), ['Disney takes 1 credit each at breakfast']);
-  assert.deepEqual(m.dpReservationWarnings(meal({ credit: 'table', meal: 'Lunch' }), sig, plan()), [], 'a meal Disney lists no credits for: no guess');
-  assert.deepEqual(m.dpReservationWarnings(meal({ credit: 'table' }), { diningPlan: { credit: 'none' } }, plan()), ['Not on the dining plan']);
-  assert.deepEqual(m.dpReservationWarnings(meal({ credit: 'table' }), { diningPlan: { credit: 'quick' } }, plan()), ['Disney takes quick-service credits']);
-  assert.deepEqual(m.dpReservationWarnings(meal({ credit: 'snack' }), sig, plan()), ['Disney takes table-service credits']);
-  assert.deepEqual(m.dpReservationWarnings(meal(), sig, plan()), [], 'cash');
-  assert.deepEqual(m.dpReservationWarnings(meal({ credit: 'table' }), sig, null), [], 'no plan');
-  assert.deepEqual(m.dpReservationWarnings(meal({ credit: 'table' }), {}, plan()), [], 'no plan data for the restaurant');
-  assert.deepEqual(m.dpReservationWarnings(meal({ credit: 'table' }), undefined, plan()), [], 'no restaurant chosen');
-});
-
 test('search badge while the trip has a plan: 2 credits for the meal searched, or which meals, Not on plan; nothing without a plan', () => {
   const sig = { diningPlan: { credit: 'table', meals: { breakfast: 1, lunch: 2, dinner: 2 } } };
   assert.equal(m.dpSearchBadge(sig, 'Dinner', plan()), '2 credits');
@@ -241,14 +287,12 @@ test('search badge while the trip has a plan: 2 credits for the meal searched, o
   assert.equal(m.dpSearchBadge({}, 'Dinner', plan()), '');
 });
 
-test('the cards show the warnings: filled badges after the plain ones, phone and desktop', () => {
+test('the search badge folds into the sub line; cards carry the plan badge and no credit warnings', () => {
   const place = { id: 'a', name: 'Sig', location: 'EPCOT', reservations: true, diningPlan: { credit: 'table', meals: { dinner: 2 } } };
   const item = pb.pbDiningDays(['2026-12-24'], [meal({ credit: 'table' })], [place], 2, plan()).days[0].items[0];
-  assert.deepEqual(item.warnings, ['Disney takes 2 credits each at dinner']);
-  const phone = pr.pbDiningHtml({ head: { title: 'Dining', amount: 0, math: '' }, chrome: { tabs: [], tab: 'res', chips: [] }, plan: null, groups: { days: [{ date: '2026-12-24', heading: 'Thu', items: [item] }], other: [] } });
-  assert.match(phone, /<span class="pb-badge">Dining plan · 2 table-service credits<\/span><span class="pb-badge is-warn">Disney takes 2 credits each at dinner<\/span>/);
-  const desk = dr.dbReservationHtml({ ...item, edit: { restaurantId: 'a', meal: 'Dinner', date: '', adults: 2, children: 0, cost: 69, childCost: 0 } }, [], ['Dinner']);
-  assert.match(desk, /class="pb-badge is-warn">Disney takes 2 credits each at dinner</);
+  assert.equal(item.warnings, undefined);
+  assert.deepEqual(item.badges, ['Reservation', 'Dining plan · 4 table-service credits']);
+  assert.equal(item.party, 'Cash value $138');
   const [result] = pb.pbDiningSearch([place], { meal: 'Dinner' }, { ages10plus: 2 }, { plan: plan() });
   assert.deepEqual(result.badges, ['2 credits']);
   assert.match(pr.pbDiningResultsHtml([result], true), /No price yet<span class="pb-badge">2 credits<\/span><\/small>/, 'folded into the sub line');

@@ -7,7 +7,6 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 ### Dining
 
 4. **Desktop reservations collapsed until you edit them.** Every reservation in the desktop Dining editor is a full form all the time (~8 rows each). Show the compact card instead (the two-line header above plus the party line), like the phone; clicking it or its Edit button expands the form in place, one open at a time. A newly added reservation opens expanded. "Remove reservation" lives only in the open form.
-5. **Simpler reservation form with a dining plan (phone and desktop).** Drop "Uses N credits · N left" (the header badge and the credit chips already say it); show only an over-the-limit warning. While paying with a credit: hide Adult/Child price (keep the values for switching back to Cash) and replace the cash math line with "Cash value $N". Set the 2-credit (signature/dinner show) choice from `dining-data.json` `diningPlan.meals` for the meal, showing the checkbox only for restaurants with no plan data. Default "Pay with" to the restaurant's credit type and hide it for `credit: "none"` restaurants (check what it does today).
 6. **Find new restaurants.** The weekly dining check only covers restaurants already in `data/dining-data.json`; nothing finds ones Disney adds. Add `scraper/dining/find_new_restaurants.py` (approach in `docs/dev/dining-menu-api.md` "Finding restaurants we don't have"): one themeparks.wiki `children` call, match each `RESTAURANT` entity's facility id against our `disneyId`s, and describe the unmatched ones via the menu API (`searchTerm` = facility id). About 150 are missing today, mostly lounges, kiosks, pool bars and to-go windows, so keep a curated ignore list (like the events scraper's `IGNORED_HEADINGS`) and only report ids not on it or in the data. Run it in `scrape-dining.yml` and put new finds in the review report for a person to add; never write the curated file. API calls per run: 1 list call + 1 menu call per new id.
 
 ### Desktop budget editor
@@ -37,6 +36,7 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 ## Done recently
 
+- Simpler reservation form with a dining plan: Pay with is Cash or the restaurant's own credit (set when you pick it, hidden for restaurants that take none), 2 credits come from Disney's data, prices hide while a credit pays ("Cash value $N"), and only an over-the-plan warning remains.
 - "Opening your trip…" screen on page load: while a remembered trip signs back in to Google and loads, the page shows a loading screen instead of an empty planner and budget (phone and desktop).
 - Trip dropdown and phone Trips list: a divider and a primary-colour label per year, a numbered date column ("5/22–5/26") before each name; years stay oldest first (Joel's call).
 - Add-meal search prices children too ("Priced for 2 adults, 1 child"; #69).

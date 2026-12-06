@@ -602,6 +602,39 @@ party is NOT Who's going: a new plan starts from Who's going, the adults and the
   (Disney changes them every year): nothing is hard-coded, blank means $0 and the card says "Enter this year's price per night".
 - **Credits per person per night** (`DINING_PLAN_CREDITS` in `budget-costs.js`): Quick-Service = 2 quick-service + 1 snack (no table-service); standard = 1 table-service + 1 quick-service + 1 snack.
   The plan buys that x (adults + children) x nights (`diningPlanCredits`).
+- **Reservations** (`budget.dining` entries) get optional `credit: 'table' | 'quick' | 'snack'` and `twoCredits` ("Pay with"; no `planId`; the saved shape is unchanged). **The restaurant's `diningPlan` in
+  `data/dining-data.json` decides what counts** (`reservationCredit(res, plan, restaurant)`, `reservationCredits(res, restaurant)`; the aggregates take the `restaurants` list, `computeCosts`'s `ll.restaurants`):
+  a restaurant that takes one kind (`credit: 'table' | 'quick'`) always counts as that kind, so a saved `snack`, or `quick` at a table restaurant, counts and shows as the restaurant's own credit (the saved value
+  is left as it is); a `credit: 'none'` restaurant counts as cash (no credits used, its cost stays in the meals' cash), the saved value untouched; a restaurant with no `diningPlan` data (or an unknown `credit`)
+  keeps the saved kind. `isPlanPaid` = the trip has a plan + a credit by those rules. A plan-paid reservation uses `reservationCredits` = its party (adults + children) x credits each: **2 for a table credit
+  where `diningPlan.meals[<meal>]` is 2**, else 1 (a meal with no count is 1); only a restaurant with **no plan data** falls back to the saved `twoCredits` toggle. Its cash cost leaves the meals' cash
+  (`diningCashCost`, `diningCost(dining, plan, restaurants)`): the plan's cost covers it. `diningPlanBalance(plan, dining, restaurants)` gives `{kind, total, used, left}`; **`left` goes negative when
+  over-used and shows as "−n left" (a real minus)**.
+- **Cost** (pure, `budget-costs.js`): `extrasCost(extras)`, the `extras` line of `computeCosts` and its total (so per person too); `findEventExtra(extras, name, date)` is the duplicate rule (one event
+  extra per event name + date); `nextExtraId`, `normalizeExtra`, `normalizeExtras`. The cost bar has an Extras item (`#cs-extras`, `data-target="b-extras"`, which opens the editor on desktop).
+- **One write path** (`budget-setters.js`): `addExtra({ kind, name, date, amount })` (an event already there comes back as it is, never twice), `addEventExtra(date, name)` (looks the event up in
+  `getEventsForDate` and snapshots the amount), `updateExtra(id, field, value)` (`name` | `date` | `amount`), `removeExtra(id)`. Each marks the trip dirty and recalculates; a change to an **event**
+  extra also re-renders Plan (`renderPlanner(lastPlannerData)`), because the event card shows it.
+- **Plan** (both layouts): `eventRow` in `agenda-model.js` gives each ticketed event `date`, `addAmount` (null: no button) and `added` (`{ id, amount }` from `ctx.extras`, set by `agendaContext()`).
+  The phone's featured card and the desktop day detail's ticketed chip (`dkChipHtml`, `.dk-evt`) show `eventBudgetHtml` (`phone-render.js`, shared; `cls` `ph` / `dk`): "Add to budget" with the amount, or
+  "In budget · $X" with **Open** (the Events & extras editor: the phone Budget tab, or the desktop dialog, through `openExtrasEditor` in `phone-budget.js`) and **Remove**. Amounts here and in the editor show cents
+  (`fmtCentsText`); the cost figures round to dollars as before. After a click focus moves to the control that replaced the used one (`focusEventControl`). The other ticketed rows of a day on the
+  phone agenda have no button (they can be added from the editor's list).
+- **Editor** (`pbExtrasHtml`, `PB_SCREENS.extras`, shared by the phone and the desktop dialog; rail / tile `extras`, between Getting around and Cruise, always listed): "ON YOUR DATES · NOT ADDED"
+  (`pbExtraSuggestions`: the ticketed events on the trip dates that are not in the budget, each with "Add $X" for the party), "EVENTS IN YOUR BUDGET" and "YOUR EXTRAS" cards (name, date (optional for a custom
+  extra), amount, Remove), "+ Add your own extra". Typing writes on `input` (`extra-name`, `extra-amount`), the date on `change`. Not built: the mockup's "INCLUDED WITH ADMISSION" list of free events.
+- **Harness**: `extras` (desktop) / `extras@phone` assert the whole flow (`scripts/screenshot-extras.js`; it installs its own events fixture); `extras:card`, `extras:added`, `extras:editor` are the screenshots.
+
+## Dining plan
+
+The Disney Dining Plan lives **inside Dining** (there is no separate budget item): it tracks the **cost** and the **credits** for **one plan for the party** (people move between rooms, so it is not per room, and its
+party is NOT Who's going: a new plan starts from Who's going, the adults and the children aged 3-9; under 3 are not on a plan). A trip has no plan or one.
+
+- **State**: `budget.diningPlan = null | { type: 'quick' | 'standard', adults, children (ages 3-9), nights, adultPerNight, childPerNight }` (no id, label or hotel link), saved as `diningPlan` (`getAppState` /
+  `blankAppState` `null` / `applyAppState` through `normalizeDiningPlan`, always applied; `STATE_VERSION` 5 migrates the old per-room `diningPlans`, see "Saved-trip versions"). **Prices are typed per night**
+  (Disney changes them every year): nothing is hard-coded, blank means $0 and the card says "Enter this year's price per night".
+- **Credits per person per night** (`DINING_PLAN_CREDITS` in `budget-costs.js`): Quick-Service = 2 quick-service + 1 snack (no table-service); standard = 1 table-service + 1 quick-service + 1 snack.
+  The plan buys that x (adults + children) x nights (`diningPlanCredits`).
 - **Reservations** (`budget.dining` entries) get optional `credit: 'table' | 'quick' | 'snack'` and `twoCredits` ("Pay with"; no `planId`). `isPlanPaid` = the trip has a plan + a known credit kind. A plan-paid
   reservation uses `reservationCredits` = its party (adults + children) x 1 credit of its kind, or x 2 with `twoCredits` (a signature / dinner-show meal; **`data/dining-data.json` has no signature flag, so it is a
   toggle**, offered for a table credit only), and its cash cost is excluded from the meals' cash (`diningCashCost`, `diningCost(dining, plan)`): the plan's cost covers it. `diningPlanBalance` gives
@@ -619,14 +652,16 @@ party is NOT Who's going: a new plan starts from Who's going, the adults and the
 - **Credit chips** (both tabs, only while a plan exists, `role="group"` "Dining plan credits left"): one per credit kind the plan buys or the reservations use (a Quick-Service plan has no table chip unless one is
   used), a 3-column grid: label, "10 left" (or "−2 left"), "2 of 12 used". `dpChipState(left, total)` (model, Node-tested): **ok** (above 25% of the total left) `--c-good` on `--c-good-soft`; **low** (left > 0 and at most
   25%) `--c-ink` on `--c-sel` with a `--c-countdown` border; **out** (left <= 0, overdrawn included) `--c-accent` on `--c-accent-soft`. The state is a class (`is-ok` / `is-low` / `is-out`) and the number is in the text.
-- **"Pay with"** (phone edit screen, desktop inline card; only while a plan exists): one select (`res-pay`: Cash / Table-service / Quick-service / Snack credit), the 2-credit checkbox (`res-two`, table only) and the live
-  line "Uses 4 table-service credits · 2 left" (or "· 2 over" in the warning colour); the reservation card shows a "Dining plan · 2 table-service credits" badge and $0.
+- **"Pay with"** (phone edit screen, desktop inline card; only while a plan exists; `dpReservationView(res, plan, dining, restaurants)`, `mode`): a restaurant that takes a credit gets one select (`res-pay`) with
+  two choices, Cash or its own credit ("Table-service credit" / "Quick-service credit"); a `credit: 'none'` restaurant gets no control; only a restaurant with **no plan data** keeps the full select (Cash /
+  Table / Quick / Snack) and the 2-credit checkbox (`res-two`, table only). **Picking a restaurant on a trip with a plan sets Pay with to its credit** (`selectDiningRestaurant` through `setReservationPlan`;
+  nothing for a none or no-data restaurant). There is no "Uses N credits" line (the header badge and the credit chips say it): the one live line (`rescr-<id>`) is only the over-the-plan warning ("2 table-service
+  credits over the plan", warning colour). **While a credit pays** the Adult / Child price inputs are not rendered (the values stay on the reservation, so Cash brings them back) and the card's party line reads
+  "Cash value $138" (`pbReservationParty`); the reservation card shows a "Dining plan · 2 table-service credits" badge and $0.
 - **Harness**: `dining-plan` / `dining-plan@phone` assert the whole flow (`scripts/screenshot-dining-plan.js`); `dining-plan:reservations`, `dining-plan:editor` and `dining-plan:reservation` (also `@phone`) are the
   screenshots; `sheets:load-v2-guests` also loads a v4 tab with two per-room plans and asserts the fold. Pure tests: `tests/dining-plan-costs.test.js`, `tests/dining-plan-model.test.js`, `tests/sheets-model.test.js`.
-- **Credit warnings** (`dpReservationWarnings`, `dpSearchBadge`; data: `diningPlan` in `data/dining-data.json`): a plan-paid reservation whose credits don't match Disney's gets a filled `pb-badge is-warn`
-  after its plain badges: "Not on the dining plan" (`credit: "none"`), "Disney takes quick-service credits" (the other kind), "Disney takes 2 credits each at dinner" / "... 1 credit ..." (the 2-credit box the wrong
-  way round for that meal; a meal Disney lists no credits for gets no warning). Cash reservations and trips without a plan get none. While the trip has a plan, add-a-meal results show "2 credits" (the meal searched
-  for, or "2 credits at lunch and dinner") or "Not on plan". The edit form itself is unchanged (ROADMAP "Simpler reservation form").
+- **Search badge** (`dpSearchBadge`; data: `diningPlan` in `data/dining-data.json`): while the trip has a plan, add-a-meal results show "2 credits" (the meal searched for, or "2 credits at lunch and dinner") or
+  "Not on plan". Reservation cards have no credit warnings any more: the data decides the credit and the count, so nothing can disagree with it.
 
 ## Character dining faces
 

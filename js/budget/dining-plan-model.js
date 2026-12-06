@@ -8,7 +8,7 @@
 // budget-costs.js is a classic script in the browser (its functions are globals) and a module under Node.
 const dpCosts = () => (typeof require === 'function'
   ? require('./budget-costs.js')
-  : { diningPlanBalance, diningPlanCost, isPlanPaid, reservationCredits, DINING_PLAN_PEOPLE_MAX, DINING_PLAN_NIGHTS_MAX });
+  : { diningPlanBalance, diningPlanCost, diningSubtotal, isPlanPaid, reservationCredit, reservationCredits, reservationRestaurant, restaurantPlanData, DINING_PLAN_PEOPLE_MAX, DINING_PLAN_NIGHTS_MAX });
 
 const dpMoney = n => `$${Math.round(n || 0).toLocaleString('en-US')}`;
 
@@ -34,9 +34,9 @@ function dpChipState(left, total) {
 
 // One chip per credit kind the plan buys or the reservations use (a Quick-Service plan has no table credits unless one is used); [] while there is
 // no plan: [{ kind, label, total, used, left, leftText, state }].
-function dpCreditChips(plan, dining) {
+function dpCreditChips(plan, dining, restaurants = []) {
   if (!plan) return [];
-  return dpCosts().diningPlanBalance(plan, dining)
+  return dpCosts().diningPlanBalance(plan, dining, restaurants)
     .filter(row => row.total > 0 || row.used > 0)
     .map(row => ({ ...row, label: DP_KINDS[row.kind], leftText: dpLeftText(row.left), state: dpChipState(row.left, row.total) }));
 }
@@ -63,60 +63,54 @@ function dpDiningMath(costs, plan, fallback, short = false) {
   return `${dpMoney(costs.diningMeals)} meals + ${dpMoney(costs.diningPlan)} ${short ? 'plan' : 'dining plan'}`;
 }
 
-// "4 table-service credits" (the credits a plan-paid reservation uses).
+// "4 table-service credits" (the credits a plan-paid reservation uses). `restaurant`: its dining-data.json entry (or null).
 const DP_KIND_WORDS = { table: 'table-service', quick: 'quick-service', snack: 'snack' };
-function dpCreditsText(res) {
-  const n = dpCosts().reservationCredits(res);
-  return `${n} ${DP_KIND_WORDS[res.credit]} ${n === 1 ? 'credit' : 'credits'}`;
+const dpCreditWords = (n, kind) => `${n} ${DP_KIND_WORDS[kind]} ${n === 1 ? 'credit' : 'credits'}`;
+function dpCreditsText(res, plan, restaurant) {
+  return dpCreditWords(dpCosts().reservationCredits(res, restaurant), dpCosts().reservationCredit(res, plan, restaurant));
+}
+
+// The "Pay with" choices: a restaurant that takes a kind of credit offers cash and that credit; one with no plan data keeps all of them.
+const DP_PAY_LABELS = { '': 'Cash', table: 'Table-service credit', quick: 'Quick-service credit', snack: 'Snack credit' };
+const dpPayOptions = kinds => kinds.map(k => [k, DP_PAY_LABELS[k]]);
+
+// How a restaurant's plan data shapes the control: mode 'free' (no data), 'none' (takes no credits) or 'credit' (cash or its own kind), and the kinds offered.
+function dpPayMode(data) {
+  if (!data) return { mode: 'free', kinds: ['', 'table', 'quick', 'snack'] };
+  return data.credit === 'none' ? { mode: 'none', kinds: [''] } : { mode: 'credit', kinds: ['', data.credit] };
 }
 
 /**
- * What a reservation's "Pay with" control shows; null while the trip has no plan (the control is hidden then).
- * { id, credit ('' = cash), twoCredits, showTwo (the 2-credit toggle applies: a table credit), summary ('' while cash, else
- *   "Uses 4 table-service credits · 2 left" or "... · 2 over"), over }.
+ * What a reservation's "Pay with" control shows; null while the trip has no plan (the control is hidden then). `restaurants` is the
+ * dining-data.json list.
+ * { id, mode ('none': the restaurant takes no credits, nothing to choose; 'credit': cash or its own credit; 'free': no plan data, the full
+ *   dropdown + the 2-credit box), options ([[value, label]]), credit ('' = cash; the restaurant's own kind when a wrong one was saved),
+ *   paying, twoCredits, showTwo ('free' mode with a table credit), over ('' or "2 table-service credits over the plan"), cashValue }.
  */
-function dpReservationView(res, plan, dining) {
+function dpReservationView(res, plan, dining, restaurants = []) {
   if (!plan) return null;
-  const view = { id: res.id, credit: '', twoCredits: false, showTwo: false, summary: '', over: false };
-  if (!dpCosts().isPlanPaid(res, plan)) return view;
-  const row = dpCosts().diningPlanBalance(plan, dining).find(r => r.kind === res.credit);
-  const where = row.left < 0 ? `${Math.abs(row.left)} over` : `${row.left} left`;
-  return {
-    ...view, credit: res.credit, twoCredits: Boolean(res.twoCredits), showTwo: res.credit === 'table', over: row.left < 0,
-    summary: `Uses ${dpCreditsText(res)} · ${where}`,
+  const costs = dpCosts();
+  const restaurant = costs.reservationRestaurant(res, restaurants);
+  const data = costs.restaurantPlanData(restaurant);
+  const credit = costs.reservationCredit(res, plan, restaurant);
+  const { mode, kinds } = dpPayMode(data);
+  const view = {
+    id: res.id, mode, options: dpPayOptions(kinds), credit, paying: Boolean(credit), twoCredits: mode === 'free' && Boolean(res.twoCredits),
+    showTwo: mode === 'free' && credit === 'table', over: '', cashValue: costs.diningSubtotal(res),
   };
+  const row = credit && costs.diningPlanBalance(plan, dining, restaurants).find(r => r.kind === credit);
+  if (row && row.left < 0) view.over = `${dpCreditWords(Math.abs(row.left), credit)} over the plan`;
+  return view;
 }
 
 // The badge a plan-paid reservation card shows: "Dining plan · 4 table-service credits"; '' for a cash reservation.
-function dpReservationBadge(res, plan) {
-  return dpCosts().isPlanPaid(res, plan) ? `Dining plan · ${dpCreditsText(res)}` : '';
+function dpReservationBadge(res, plan, restaurant = null) {
+  return dpCosts().isPlanPaid(res, plan, restaurant) ? `Dining plan · ${dpCreditsText(res, plan, restaurant)}` : '';
 }
 
 // ── Disney's credits for a restaurant (dining-data.json `diningPlan`: { credit: 'table' | 'quick' | 'none', meals: { dinner: 2, ... } }) ──
 // "lunch and dinner".
 const dpAnd = words => (words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}` : words[0] || '');
-
-// A plan-paid table reservation's credits against Disney's for that meal: the 2-credit choice the other way round from the data.
-function dpTwoCreditWarning(res, dp) {
-  const meal = (res.meal || '').toLowerCase();
-  const n = res.credit === 'table' && dp.meals ? dp.meals[meal] : undefined;
-  if (n === 2 && !res.twoCredits) return `Disney takes 2 credits each at ${meal}`;
-  if (n === 1 && res.twoCredits) return `Disney takes 1 credit each at ${meal}`;
-  return '';
-}
-
-/**
- * Warnings for a plan-paid reservation whose credits don't match Disney's for the restaurant (`restaurant` is its dining-data.json entry):
- * not on the plan at all, the other kind of credit, or the 2-credit choice the wrong way round for that meal. [] for cash, no plan or no data.
- */
-function dpReservationWarnings(res, restaurant, plan) {
-  const dp = restaurant?.diningPlan;
-  if (!dp || !dpCosts().isPlanPaid(res, plan)) return [];
-  if (dp.credit === 'none') return ['Not on the dining plan'];
-  if (DP_KIND_WORDS[dp.credit] && dp.credit !== res.credit) return [`Disney takes ${DP_KIND_WORDS[dp.credit]} credits`];
-  const two = dpTwoCreditWarning(res, dp);
-  return two ? [two] : [];
-}
 
 /**
  * A search result's plan badge while the trip has a plan: "Not on plan", "2 credits" (every meal Disney lists, or the meal searched for) or
@@ -140,6 +134,6 @@ function dpTwoCreditBadge(meals, meal) {
 if (typeof module !== 'undefined') {
   module.exports = {
     DP_KINDS, DP_TYPES, dpTabs, dpLeftText, dpChipState, dpCreditChips, dpPlanView, dpDiningMath, dpReservationView, dpReservationBadge, dpMoney,
-    dpReservationWarnings, dpSearchBadge,
+    dpSearchBadge,
   };
 }

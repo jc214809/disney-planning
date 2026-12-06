@@ -177,6 +177,9 @@ function selectDiningRestaurant(res, restaurantId) {
     const price = diningMealPrice(match, res.meal);
     if (!res.costPerPerson) res.costPerPerson = price.adult;
     if (!res.childCostPerPerson) res.childCostPerPerson = price.child;
+    // On a trip with a plan, "Pay with" starts as the restaurant's own credit (nothing for one that takes none or has no plan data).
+    const credit = restaurantCredit(match);
+    if (budget.diningPlan && credit) setReservationPlan(res, { credit });
   }
 }
 
@@ -255,7 +258,8 @@ function removeDiningPlan() {
   budgetChanged();
 }
 
-// "Pay with" on one reservation: `choice` is { credit: 'table' | 'quick' | 'snack' | '' ('' = cash), twoCredits }; only a table credit can be a 2-credit meal.
+// "Pay with" on one reservation: `choice` is { credit: 'table' | 'quick' | 'snack' | '' ('' = cash), twoCredits }; `twoCredits` only matters for a restaurant with no plan data (the others
+// use Disney's count for the meal, budget-costs.js `reservationCredits`) and only a table credit keeps it.
 function setReservationPlan(res, choice) {
   if (!budget.diningPlan || !CREDIT_KINDS.includes(choice.credit)) clearReservationPlan(res);
   else {
