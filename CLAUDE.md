@@ -59,6 +59,7 @@ Read before changing that area.
 | `js/planner/feedback-model.js`, `phone-load.js`, `phone-unsaved.js` | Phone loading/error/unsaved states |
 | `js/sheets/trip-sort.js` | Pure trip-tab naming/dating, default-tab choice and year-grouped dropdown ordering (Node-testable) |
 | `data/dining-data.json` | Dining dropdown data, fetched by `app-core.js`; `"closed": true` keeps a restaurant for saved reservations but hides it from the pickers and search (`pbPickableRestaurants`, `filteredDiningData`) and the link checker |
+| `icons/characters/`, `tests/character-icons.test.js` | Character faces (128px Emoji Blitz heads) for `characterDining.characters[].emoji`; the test fails on a missing or unused file. The full 622-image set in `assets/emoji-blitz/` stays out of git (`.git/info/exclude`) |
 | `docs/MOUSETOOLS.md` | Reference for the MouseTools Python library (future use) |
 | `css/theme.css`, `js/app/theme.js`, `tests/theme.test.js` | Themes: `--c-*` colour roles, `THEMES`, `resolveTheme`, `setTheme` |
 | `css/*.css` | All styling, linked in `index.html` in cascade order (`theme` first); per-file list in `docs/dev/redesign.md` |

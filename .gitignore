@@ -2,6 +2,7 @@ events-data.json
 config.js
 node_modules/
 *.png
+!icons/characters/*.png
 .claude/worktrees/
 scrape-report.md
 scrape-notable.flag
