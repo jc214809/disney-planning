@@ -13,7 +13,7 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 - Scraper: `EVENT_URL=<url> python3 scraper/events/scrape-events.py` → writes `events-data.json`. Runs weekly via `.github/workflows/scrape-events.yml`, output published on the `data` branch.
 - Dining: `.github/workflows/scrape-dining.yml` runs `check_dining_data.py --out` weekly and publishes `dining-data.json` on the `data` branch (`docs/dev/dining-menu-api.md` "Publishing"). Both workflows publish with `scraper/publish-data.sh` (one file, on top of `origin/data`, never force-push).
 - Folders: `scraper/` holds the scripts that pull data for the app (what workflows run), one folder per job: `scraper/events/`, `scraper/dining/`; a new job gets its own folder. `scripts/` is dev tooling only (screenshot harness, icon build). Keep the two apart.
-- Deploy: `.github/workflows/deploy.yml` publishes the `develop` branch (the UI-redesign beta) to GitHub Pages; redesign PRs target `develop`, and `main` does not deploy until `develop` merges back.
+- Deploy: `.github/workflows/deploy.yml` publishes `main` to GitHub Pages on every push; PRs target `main` (the old `develop` beta branch merged in and is retired).
 
 ## Topic notes
 
@@ -70,7 +70,7 @@ Read before changing that area.
 | `manifest.webmanifest`, `scripts/build-app-icons.js`, `tests/app-icon.test.js` | Home-screen name and icon: the head tags in `index.html`; the PNGs in `icons/` are rendered from `icons/icon-512.svg` by the script (rerun it after changing the SVG) |
 | `scripts/screenshot*.js`, `scripts/phone-common.js` | Playwright UI-state screenshots and `--dump` (`docs/dev/screenshot-harness.md`) |
 | `.github/workflows/checks.yml` | CI: `npm ci`, `npm test`, `npm run lint` on PRs and pushes to `main` |
-| `ROADMAP.md` | What's planned (next / later / ideas / done); linked from the desktop avatar menu and the phone Trips tab (GitHub `develop` copy). Update it when a roadmap item ships or is decided |
+| `ROADMAP.md` | What's planned (next / later / ideas / done); linked from the desktop avatar menu and the phone Trips tab (GitHub `main` copy). Update it when a roadmap item ships or is decided |
 | `docs/CODE-HEALTH-PLAN.md` | The lint/structure plan, baseline and phase 2 work list |
 
 ## Gotchas

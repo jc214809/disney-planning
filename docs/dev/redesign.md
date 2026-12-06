@@ -1,6 +1,6 @@
 # Redesign notes
 
-Read before changing the redesign UI. The redesign is built on the `develop` branch (see the Deploy line in `CLAUDE.md`).
+Read before changing the redesign UI. The redesign shipped to `main`, which is what deploys (see the Deploy line in `CLAUDE.md`).
 
 ## Themes
 
@@ -502,7 +502,7 @@ Trips, sign-in and save state in the approved designs 1A (phone Trips tab), 2A (
 panel are gone.** All Google flows stay in the existing modules (`sheets-auth.js` sign-in / out / reconnect, `sheets-data.js` Save / Load / Rename,
 `sheets-trips.js` list / Delete, `sheets-ui.js` switching with the 4c unsaved prompt); the new UI only calls them (`docs/dev/sheets.md`).
 
-**Roadmap link**: the avatar menu has a Roadmap item after Trip settings and the phone Trips tab a `.tr-roadmap` card under Theme, both an `<a target="_blank">` to `ROADMAP.md` on GitHub (`develop`). Menu arrow keys cover `a[href]` too (`trMenuItems`); `trips:menu` asserts both.
+**Roadmap link**: the avatar menu has a Roadmap item after Trip settings and the phone Trips tab a `.tr-roadmap` card under Theme, both an `<a target="_blank">` to `ROADMAP.md` on GitHub (`main`). Menu arrow keys cover `a[href]` too (`trMenuItems`); `trips:menu` asserts both.
 
 **Files**: `js/sheets/trips-model.js` (pure: `tripInitials`, `tripsPhase`, `tripSaveState`, `tripSaveBarShown`, `tripStep`), `trips-render.js` (pure strings:
 `phoneAccountHtml`, `phoneTripListHtml`, `deskTripMenuHtml`, `deskSaveHtml`, `saveBarHtml`), `trips-ui.js` (DOM side: `refreshTripsUi()` redraws every
