@@ -25,7 +25,7 @@ const deskGlobals = { renderDesktop: 'readonly', renderDeskBudget: 'readonly' };
 const sheetsGlobals = { markDirty: 'readonly', refreshSheetsTabName: 'readonly' };
 const sheetsModelGlobals = {
   stateToRows: 'readonly', rowsToState: 'readonly', staleRowsRange: 'readonly', sheetRange: 'readonly',
-  starterState: 'readonly', canSaveTo: 'readonly', sheetsErrorMessage: 'readonly', migrateState: 'readonly',
+  starterState: 'readonly', canSaveTo: 'readonly', savedAllEdits: 'readonly', sheetsErrorMessage: 'readonly', migrateState: 'readonly',
 };
 const tripSortGlobals = {
   tripStartDate: 'readonly', startDateFromRows: 'readonly', START_DATE_ROWS: 'readonly', tripStartDates: 'readonly', formatTripDates: 'readonly',

@@ -7,9 +7,11 @@
 // ── Dirty tracking ────────────────────────────────────────────────────────────
 // stateDirty and saveInFlight drive the save indicators (the phone Save bar, the desktop pill): refreshTripsUi redraws them.
 let saveInFlight = false;
+let editCount = 0; // bumped by every edit; saveToSheet compares it before and after the write (savedAllEdits)
 
 function markDirty() {
   if (!signedIn || !currentSheetName) return;
+  editCount++;
   stateDirty = true;
   refreshTripsUi(); // js/sheets/trips-ui.js
 }
@@ -95,11 +97,12 @@ async function saveToSheet() {
 
   const state = getAppState();
   const rows  = stateToRows(state);
+  const editsAtStart = editCount;
 
   try {
     await ensureToken();
     await writeStateRows(rows);
-    clearDirty();
+    if (savedAllEdits(editsAtStart, editCount)) clearDirty(); // an edit made during the write stays unsaved
     if (state.startDate) tripStartDates.set(currentSheetName, state.startDate);
     resortTripSelects(currentSheetName);
     setSheetsStatus(`Saved to "${currentSheetName}".`);

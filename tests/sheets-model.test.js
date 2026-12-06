@@ -206,3 +206,8 @@ test('v5 is left alone: migrating twice equals migrating once, and a v5 plan sur
   const once = m.migrateState(v4({ diningPlans: [plan()], dining: [{ id: 1, planId: 1, credit: 'table' }] }));
   assert.deepEqual(m.migrateState(once), once);
 });
+
+test('savedAllEdits: an edit made while the save was writing keeps the trip unsaved (regression: it was marked saved)', () => {
+  assert.equal(m.savedAllEdits(3, 3), true);
+  assert.equal(m.savedAllEdits(3, 4), false);
+});
