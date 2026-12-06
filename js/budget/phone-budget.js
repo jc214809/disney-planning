@@ -345,6 +345,7 @@ const PB_SHEET_CLICKS = {
 };
 
 function onBudgetClick(e) {
+  if (e.target.closest('.pb-res details')) return; // the character faces and the Annual Pass note open in place; they don't open the card
   const btn = e.target.closest('[data-act]');
   if (btn && !btn.disabled) PB_CLICKS[btn.dataset.act]?.(btn);
 }

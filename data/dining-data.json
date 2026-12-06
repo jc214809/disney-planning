@@ -1041,6 +1041,7 @@
   {
     "id": "story-book-dining",
     "name": "Story Book Dining at Artist Point with Snow White",
+    "shortName": "Story Book Dining",
     "location": "Wilderness Lodge",
     "type": "Table Service",
     "cuisine": "American",
@@ -1126,6 +1127,7 @@
   {
     "id": "topolinos-terrace",
     "name": "Topolino's Terrace – Flavors of the Riviera",
+    "shortName": "Topolino's Terrace",
     "location": "Riviera",
     "type": "Table Service",
     "cuisine": "Italian",
@@ -1536,6 +1538,7 @@
   {
     "id": "jungle-skipper-canteen",
     "name": "Jungle Navigation Co. LTD Skipper Canteen",
+    "shortName": "Skipper Canteen",
     "location": "Magic Kingdom",
     "type": "Table Service",
     "cuisine": "Global",
@@ -2181,6 +2184,7 @@
   {
     "id": "tangierine-cafe",
     "name": "Tangierine Café: Flavors of the Medina",
+    "shortName": "Tangierine Café",
     "location": "EPCOT",
     "type": "Quick Service",
     "cuisine": "Mediterranean",
@@ -2299,6 +2303,7 @@
   {
     "id": "via-napoli",
     "name": "Via Napoli Ristorante e Pizzeria",
+    "shortName": "Via Napoli",
     "location": "EPCOT",
     "type": "Table Service",
     "cuisine": "Italian",
@@ -2418,6 +2423,7 @@
   {
     "id": "regal-eagle",
     "name": "Regal Eagle Smokehouse: Craft Drafts & Barbecue",
+    "shortName": "Regal Eagle Smokehouse",
     "location": "EPCOT",
     "type": "Quick Service",
     "cuisine": "BBQ",
@@ -2536,6 +2542,7 @@
   {
     "id": "sci-fi-dine-in",
     "name": "Sci-Fi Dine-In Theater Restaurant",
+    "shortName": "Sci-Fi Dine-In Theater",
     "location": "Hollywood Studios",
     "type": "Table Service",
     "cuisine": "American",
@@ -2853,6 +2860,7 @@
   {
     "id": "rainforest-cafe-ak",
     "name": "Rainforest Cafe® at Disney's Animal Kingdom",
+    "shortName": "Rainforest Cafe",
     "location": "Animal Kingdom",
     "type": "Table Service",
     "cuisine": "American",
@@ -3063,6 +3071,7 @@
   {
     "id": "victoria-alberts",
     "name": "The Dining Room at Victoria & Albert's",
+    "shortName": "Victoria & Albert's",
     "location": "Grand Floridian",
     "type": "Table Service",
     "cuisine": "American",
@@ -3716,6 +3725,7 @@
   {
     "id": "toledo",
     "name": "Toledo - Tapas, Steak & Seafood",
+    "shortName": "Toledo",
     "location": "Coronado Springs",
     "type": "Table Service",
     "cuisine": "Spanish",
@@ -4095,6 +4105,7 @@
   {
     "id": "wine-bar-george",
     "name": "Wine Bar George – A Restaurant & Bar",
+    "shortName": "Wine Bar George",
     "location": "Disney Springs",
     "type": "Table Service",
     "cuisine": "American",
@@ -4215,6 +4226,7 @@
   {
     "id": "raglan-road",
     "name": "Raglan Road™ Irish Pub and Restaurant",
+    "shortName": "Raglan Road",
     "location": "Disney Springs",
     "type": "Table Service",
     "cuisine": "Irish",
@@ -4376,6 +4388,7 @@
   {
     "id": "rainforest-cafe-springs",
     "name": "Rainforest Cafe® at Disney Springs Marketplace",
+    "shortName": "Rainforest Cafe",
     "location": "Disney Springs",
     "type": "Table Service",
     "cuisine": "American",
@@ -4586,6 +4599,7 @@
   {
     "id": "house-of-blues",
     "name": "House of Blues® Restaurant & Bar",
+    "shortName": "House of Blues",
     "location": "Disney Springs",
     "type": "Table Service",
     "cuisine": "American",
@@ -4743,6 +4757,7 @@
   {
     "id": "pecos-bill",
     "name": "Pecos Bill Tall Tale Inn and Cafe",
+    "shortName": "Pecos Bill",
     "location": "Magic Kingdom",
     "type": "Quick Service",
     "cuisine": "Mexican",
@@ -5227,6 +5242,7 @@
   {
     "id": "everything-pop",
     "name": "Everything POP Shopping & Dining",
+    "shortName": "Everything POP",
     "location": "Pop Century",
     "type": "Quick Service",
     "cuisine": "American",
@@ -5261,6 +5277,7 @@
   {
     "id": "sassagoula",
     "name": "Sassagoula Floatworks and Food Factory",
+    "shortName": "Sassagoula Floatworks",
     "location": "Port Orleans",
     "type": "Quick Service",
     "cuisine": "American",

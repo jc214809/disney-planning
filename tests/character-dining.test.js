@@ -88,9 +88,13 @@ test('the Budget cards carry it: phone and desktop reservations, and search resu
   const item = pb.pbDiningDays(['2026-12-24'], dining, [place()], 2).days[0].items[0];
   assert.equal(item.chars.names, 'Aladdin, Minnie');
   const phone = pr.pbDiningHtml({ head: { title: 'Dining', amount: 0, math: '' }, chrome: { tabs: [], tab: 'res', chips: [] }, plan: null, groups: { days: [{ date: '2026-12-24', heading: 'Thu', items: [item] }], other: [] } });
-  assert.match(phone, /<\/div><details class="cd-row">/, 'the faces row sits right under the name and sub line');
-  const desk = dr.dbReservationHtml({ ...item, edit: { restaurantId: 'pf', meal: 'Dinner', date: '', adults: 2, children: 0, cost: 69, childCost: 0 } }, [], ['Dinner']);
-  assert.match(desk, /<\/div><details class="cd-row">/);
+  assert.match(phone, /<details class="cd-compact"><summary aria-label="Characters: Aladdin, Minnie"><span class="cd-mini"/, 'the compact card: the minis alone, in line 2');
+  assert.doesNotMatch(phone, /cd-row|cd-names/, 'no separate faces row, no names on the compact card');
+  const edit = { restaurantId: 'pf', meal: 'Dinner', date: '', adults: 2, children: 0, cost: 69, childCost: 0 };
+  const collapsed = dr.dbReservationHtml({ ...item, edit }, [], ['Dinner']);
+  assert.match(collapsed, /<details class="cd-compact">/);
+  assert.doesNotMatch(collapsed, /cd-row/);
+  assert.match(dr.dbReservationHtml({ ...item, edit }, [], ['Dinner'], true), /<\/div><details class="cd-row">/, 'the open form keeps the full faces row under the header');
   const [result] = pb.pbDiningSearch([place()], { meal: '' }, { ages10plus: 2 });
   assert.match(pr.pbDiningResultsHtml([result], true), /<\/small><span class="cd-line">/);
 });

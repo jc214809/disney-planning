@@ -298,6 +298,13 @@ class FollowDisney(unittest.TestCase):
         (c,) = self.changes(r, profile_body(name='Café Paris'))
         self.assertEqual(c['sets'], [(('name',), 'Café Paris'), (('disney', 'name'), 'Café Paris')])
 
+    def test_short_name_is_curated_never_flagged_or_overwritten(self):
+        r = self.recorded(profile_body()) | {'shortName': 'Cafe'}
+        result = cdp.compare_restaurant(r, profile_body(name='Café Paris'), None)
+        self.assertNotIn('shortName', json.dumps(result['changes'], default=str))
+        cdp.apply_changes(r, result['changes'], '2026-12-06')
+        self.assertEqual((r['name'], r['shortName']), ('Café Paris', 'Cafe'), 'a Disney rename renames ours, the short name stays')
+
     def test_disney_cuisine_change_replaces_ours(self):
         r = self.recorded(profile_body())
         (c,) = self.changes(r, profile_body(cuisine='Italian'))

@@ -9,7 +9,7 @@
  * Static markup in index.html with no ids (the per-id dumps are unchanged); css/desk-budget.css shows it at 1000px and wider only.
  */
 
-const dbState = { item: DB_ITEMS[0], opener: null, adding: false };
+const dbState = { item: DB_ITEMS[0], opener: null, adding: false, open: null }; // open: the id of the open reservation card (dbNextOpen)
 
 const dbEl = selector => document.querySelector(selector);
 const dbRoot = () => dbEl('.desk-budget');
@@ -54,7 +54,7 @@ function dbDiningScreen() {
   const groups = pbDiningDays(pbDatesBetween(...pbTripDates()), budget.dining, diningData, budget.travelers, budget.diningPlan, budget.annualPass);
   const { days, other } = dbDiningGroups(groups, budget.dining, value => toDateTimeInputValue(value, '18:00'), pbResPlanView);
   const restaurants = pbPickableRestaurants(diningData, budget.dining.map(r => r.restaurantId));
-  const card = r => dbReservationHtml(r, restaurants, PB_MEALS);
+  const card = r => dbReservationHtml(r, restaurants, PB_MEALS, r.id === dbState.open);
   return dbDiningHtml({ head: pbHead('dining'), chrome: pbDiningChrome(true), plan: dpPlanView(budget.diningPlan), days: days.map(d => ({ ...d, items: d.items.map(card) })), other: other.map(card), adding: dbAdding() });
 }
 
@@ -112,6 +112,7 @@ function openDeskBudget(item = DB_ITEMS[0], opener = document.activeElement) {
   }
   dbState.item = item;
   dbState.adding = false;
+  dbState.open = null;
   pbState.diningTab = 'res';
   dbRender('title');
 }
@@ -134,6 +135,7 @@ function dbClose(focus) {
 function dbSelect(item) {
   dbState.item = item;
   dbState.adding = false;
+  dbState.open = null;
   if (item === 'dining') pbState.diningTab = 'res';
   dbRender();
   dbBodyEl().scrollTop = 0;
@@ -157,7 +159,14 @@ function dbAddClose() {
 function dbPick(btn) {
   const res = addDiningFor(pbState.addDay, btn.dataset.id, pbState.filter.meal);
   dbState.adding = false;
+  dbState.open = dbNextOpen(dbState.open, res.id, true); // a new reservation opens expanded
   dbRender(`[data-field="restaurant"][data-id="${res.id}"]`);
+}
+
+// Opens or closes a reservation card (one open at a time); focus stays on its toggle.
+function dbToggleCard(id) {
+  dbState.open = dbNextOpen(dbState.open, id);
+  dbRender(`[data-act="db-res-toggle"][data-id="${id}"]`);
 }
 
 // ── Events ────────────────────────────────────────────────────────────────────
@@ -169,9 +178,12 @@ const DB_CLICKS = {
   'add-meal': btn => { pbState.filter.meal = btn.dataset.value; dbRender(`[data-act="add-meal"][data-value="${btn.dataset.value}"]`); },
   'add-chars': () => { pbState.filter.characters = !pbState.filter.characters; dbRender('[data-act="add-chars"]'); },
   'dining-pick': dbPick,
+  'db-res-toggle': btn => dbToggleCard(Number(btn.dataset.id)),
 };
 
 function onDbClick(e) {
+  const top = e.target.closest('.db-res-top'); // a click on the card's header (not on its faces, Annual Pass note or toggle) toggles it too
+  if (top && !e.target.closest('details, [data-act]')) { dbToggleCard(Number(top.querySelector('[data-act="db-res-toggle"]').dataset.id)); return; }
   const btn = e.target.closest('[data-act]');
   if (!btn || btn.disabled) return;
   (DB_CLICKS[btn.dataset.act] || PB_CLICKS[btn.dataset.act])?.(btn);

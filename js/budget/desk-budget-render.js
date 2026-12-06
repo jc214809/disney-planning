@@ -9,7 +9,7 @@
 // Helpers shared with the phone editors: browser globals from phone-budget-render.js, and a require() under Node.
 const dbShared = () => (typeof require === 'function'
   ? require('./phone-budget-render.js')
-  : { prEsc, prMoney, prAmount, prRestaurantName, prBadges, prApHtml, prChars, prEditor, prCard, prField, prMoneyIn, prChip, prOption, pbDiningResultsHtml });
+  : { prEsc, prMoney, prAmount, prRestaurantName, prBadges, prApHtml, prChars, prChevronButton, prResLine1Html, prResLine2Html, prEditor, prCard, prField, prMoneyIn, prChip, prOption, pbDiningResultsHtml });
 const dbEsc = s => dbShared().prEsc(s);
 const dbMoney = n => dbShared().prMoney(n);
 const dbAmount = r => dbShared().prAmount(r.amount, r.logo);
@@ -34,19 +34,23 @@ function dbRailHtml(v) {
 const dbDiningPlan = () => (typeof require === 'function' ? require('./dining-plan-render.js') : { dpResPlanHtml, dpDiningViewHtml });
 const dbPlanControl = view => dbDiningPlan().dpResPlanHtml(view);
 
+// The card's toggle: a button at the end of line 2 (the card's header, when open, closes it too). Opens one card; desk-budget.js keeps which.
+const dbToggleButton = (r, open) => dbShared().prChevronButton(`${r.name} details`, `data-act="db-res-toggle" data-id="${r.id}" aria-expanded="${open}"`);
+
 /**
- * The name for line 1 of a card: with the character mark, its last word and the mark sit in one nowrap span, so a long name that wraps
- * never leaves the mark alone on a line. The name is never cut short.
+ * The header, in both states: line 1 the name (+ mark) and the price slot ("$138", or "8 table credits" while a plan pays), line 2 the toggle at
+ * its end. Collapsed, line 2 is the compact one (time · meal · park, guests, Annual Pass, minis); open, the time-first line and the Annual Pass icon.
  */
-function dbNameHtml(name, characters) {
-  if (!characters) return dbEsc(name);
-  const cut = name.lastIndexOf(' ') + 1;
-  return `${dbEsc(name.slice(0, cut))}<span class="db-nowrap">${dbEsc(name.slice(cut))}${dbShared().prRestaurantName('', true)}</span>`;
+function dbHeaderHtml(r, open) {
+  const { prEsc, prApHtml, prResLine1Html, prResLine2Html } = dbShared();
+  const toggle = dbToggleButton(r, open);
+  const line2 = open ? `<div class="pb-res-l2"><small>${prEsc(r.deskSub ?? r.sub)}</small>${prApHtml(r.ap)}${toggle}</div>` : prResLine2Html(r, toggle);
+  return `<div class="db-res-top">${prResLine1Html(r, false, `res-${r.id}`)}${line2}</div>`;
 }
 
-/** r: a reservation from dbDiningGroups (display fields + `edit`); restaurants: [{ id, name, location }]; meals: ['Breakfast', ...]. */
-function dbReservationHtml(r, restaurants, meals) {
-  const { prField, prMoneyIn, prOption } = dbShared();
+/** The open form: the character lineup, every field, the "Pay with" control, then the party line with Done and Remove. */
+function dbFormHtml(r, restaurants, meals) {
+  const { prField, prMoneyIn, prOption, prChars } = dbShared();
   const id = `data-id="${r.id}"`;
   const e = r.edit;
   const num = (label, field, value) => prField(label, `<input class="pb-in" type="number" inputmode="numeric" min="0" max="20" step="1" data-field="${field}" ${id} value="${value}">`);
@@ -56,14 +60,19 @@ function dbReservationHtml(r, restaurants, meals) {
   const when = prField('Date and time', `<input class="pb-in" type="datetime-local" data-field="date" ${id} value="${dbEsc(e.date)}">`);
   const adult = prField('Adult price', prMoneyIn(`data-field="cost" ${id}`, e.cost, 'Adult price'));
   const child = prField('Child price', prMoneyIn(`data-field="child-cost" ${id}`, e.childCost, 'Child price'));
-  const { prBadges, prApHtml, prChars } = dbShared();
-  // Line 1: name, mark, price pinned right. Line 2: time · meal · park, then the badges.
-  return `<section class="db-res"><div class="db-res-top"><div class="db-res-l1"><b class="db-res-name">${dbNameHtml(r.name, r.characters)}</b>`
-    + `<b class="db-res-amt" data-live="res-${r.id}">${dbMoney(r.amount)}</b></div>`
-    + `<div class="db-res-l2"><small>${dbEsc(r.deskSub ?? r.sub)}</small>${prBadges(r.badges, r.warnings)}${prApHtml(r.ap)}</div></div>${prChars().cdReservationHtml(r.chars)}`
+  return prChars().cdReservationHtml(r.chars)
     + `<div class="db-grid">${restaurant}${meal}${when}${num('Adults', 'adults', e.adults)}${num('Children', 'children', e.children)}${r.plan?.paying ? '' : adult + child}</div>`
     + dbPlanControl(r.plan)
-    + `<div class="db-res-foot"><span data-live="party-${r.id}">${dbEsc(r.party)}</span><button type="button" class="pb-danger" data-act="dining-remove" ${id}>Remove reservation</button></div></section>`;
+    + `<div class="db-res-foot"><span data-live="party-${r.id}">${dbEsc(r.party)}</span><button type="button" class="db-done" data-act="db-res-toggle" ${id}>Done</button>`
+    + `<button type="button" class="pb-danger" data-act="dining-remove" ${id}>Remove reservation</button></div>`;
+}
+
+/**
+ * r: a reservation from dbDiningGroups (display fields + `edit`); restaurants: [{ id, name, location }]; meals: ['Breakfast', ...]; `open`: this
+ * card is the open one (dbNextOpen). Collapsed it is the compact two-line card; open it is that header with the form under it.
+ */
+function dbReservationHtml(r, restaurants, meals, open = false) {
+  return `<section class="db-res${open ? ' is-open' : ''}">${dbHeaderHtml(r, open)}${open ? dbFormHtml(r, restaurants, meals) : ''}</section>`;
 }
 
 /** v: { heading, filter: { query, meal, characters, where }, meals, locations, adults, results, loaded, count } (the phone add sheet's view). */
@@ -98,5 +107,5 @@ function dbDiningHtml(v) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { dbRailHtml, dbNameHtml, dbReservationHtml, dbAddHtml, dbDiningHtml };
+  module.exports = { dbRailHtml, dbReservationHtml, dbAddHtml, dbDiningHtml };
 }

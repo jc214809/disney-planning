@@ -18,7 +18,7 @@ const PR_CHARACTER_CHIP = '<svg class="pb-char pb-char-chip" aria-hidden="true" 
 const prRestaurantName = (name, characters) => prEsc(name) + (characters ? PR_CHARACTER : '');
 
 // The character faces on a reservation or a search result (character-dining-render.js). Looked up at call time.
-const prChars = () => (typeof require === 'function' ? require('./character-dining-render.js') : { cdReservationHtml, cdSearchHtml });
+const prChars = () => (typeof require === 'function' ? require('./character-dining-render.js') : { cdReservationHtml, cdCompactHtml, cdSearchHtml });
 
 // A card's badges, then its warnings (a plan-paid reservation whose credits don't match Disney's): one line.
 const prBadges = (badges, warnings = []) => badges.map(b => `<span class="pb-badge">${prEsc(b)}</span>`).join('')
@@ -173,12 +173,39 @@ function pbLlHtml(v) {
 }
 
 // ── Dining ────────────────────────────────────────────────────────────────────
+/** A restaurant name for line 1 of a card. With the character mark, the last word and the mark sit in one nowrap span: a long name that wraps never leaves the mark alone on a line, and the name is never cut short. */
+function prNameHtml(name, characters) {
+  if (!characters) return prEsc(name);
+  const cut = name.lastIndexOf(' ') + 1;
+  return `${prEsc(name.slice(0, cut))}<span class="pb-nowrap">${prEsc(name.slice(cut))}${PR_CHARACTER}</span>`;
+}
+
+// The price slot: the dollars, or the credits a plan-paid reservation uses ("8 table credits"; `short` (the phone): "8 credits").
+function prResAmountText(r, short) {
+  if (!r.credits) return prMoney(r.amount);
+  const { n, kind } = r.credits;
+  return `${n} ${short ? '' : `${kind} `}credit${n === 1 ? '' : 's'}`;
+}
+
+// The button at the end of line 2 that opens the form (`attrs`: its data-act, data-id and aria-expanded). A tap on the card does the same.
+const prChevronButton = (label, attrs) => `<button type="button" class="pb-chev" ${attrs} aria-label="${prEsc(label)}">${PR_CHEVRON}</button>`;
+
+/** Line 1 of a card: the name (+ mark) and the price slot. `short`: the phone's compact card (shortName, "8 credits"). `live`: the amount's data-live key. */
+function prResLine1Html(r, short, live = '') {
+  const name = short && r.shortName ? r.shortName : r.name;
+  return `<div class="pb-res-l1"><b class="pb-res-name">${prNameHtml(name, r.characters)}</b><b class="pb-res-amt"${live ? ` data-live="${live}"` : ''}>${prEsc(prResAmountText(r, short))}</b></div>`;
+}
+
+/** Line 2 of a compact card: time · meal · park · guests (only when the party isn't the whole trip), the Annual Pass icon, the minis, then the chevron. */
+function prResLine2Html(r, chevron) {
+  const when = [r.time, r.mealPark, r.guests].filter(Boolean).join(' · ');
+  return `<div class="pb-res-l2"><small>${prEsc(when)}</small>${prApHtml(r.ap)}${prChars().cdCompactHtml(r.chars)}${chevron}</div>`;
+}
+
+// The phone's compact card: always two rows; a tap anywhere on it (or its chevron) opens the edit screen.
 function prReservationHtml(r) {
-  const badges = prBadges(r.badges, r.warnings) + prApHtml(r.ap);
-  return `<section class="pb-card pb-res"><div class="pb-res-top"><span class="pb-res-name"><b>${prRestaurantName(r.name, r.characters)}</b><small>${prEsc(r.sub)}</small></span><b class="pb-res-amt">${prMoney(r.amount)}</b></div>`
-    + prChars().cdReservationHtml(r.chars)
-    + (badges ? `<div class="pb-badges">${badges}</div>` : '')
-    + `<div class="pb-res-foot"><span>${prEsc(r.party)}</span><button type="button" class="pb-edit" data-act="dining-edit" data-id="${r.id}" aria-label="Edit ${prEsc(r.name)}">Edit</button></div></section>`;
+  const open = `data-act="dining-edit" data-id="${r.id}"`;
+  return `<section class="pb-card pb-res" ${open}>${prResLine1Html(r, true)}${prResLine2Html(r, prChevronButton(`Edit ${r.name}`, open))}</section>`;
 }
 
 function prDiningDay(day) {
@@ -333,6 +360,6 @@ if (typeof module !== 'undefined') {
     pbOverviewHtml, pbHotelsHtml, pbTicketsHtml, pbFlightsHtml, pbLlHtml, pbDiningHtml, pbDiningEditHtml, pbDiningAddHtml,
     pbDiningResultsHtml, pbTransportHtml, pbCruiseHtml, pbGuestsHtml, pbExtrasHtml,
     // the pieces the desktop editor's own markup (desk-budget-render.js) is built from
-    prEsc, prMoney, prAmount, prRestaurantName, prBadges, prApHtml, prChars, prEditor, prCard, prField, prMoneyIn, prChip, prOption, prSeg, PR_CLOSE,
+    prEsc, prMoney, prAmount, prRestaurantName, prBadges, prApHtml, prChars, prNameHtml, prResAmountText, prReservationHtml, prChevronButton, prResLine1Html, prResLine2Html, prEditor, prCard, prField, prMoneyIn, prChip, prOption, prSeg, PR_CLOSE,
   };
 }

@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const r = require('../js/budget/desk-budget-render.js');
+const dm = require('../js/budget/desk-budget-model.js');
 
 const rows = [
   { key: 'hotels', name: 'Hotels', amount: 1560 }, { key: 'dining', name: 'Dining', amount: 138 },
@@ -20,36 +21,68 @@ test('the rail: trip total, per person, and one button per item with aria-curren
 });
 
 const res = (over = {}) => ({
-  id: 5, name: '1900 <Park> Fare', sub: 'Grand Floridian · Dinner · 6:00 PM', amount: 138, party: '2 adults × $69', badges: ['Reservation'], characters: true,
+  id: 5, name: '1900 <Park> Fare', sub: 'Grand Floridian · Dinner · 6:00 PM', deskSub: '6:00 PM · Dinner · Grand Floridian', time: '6:00 PM', mealPark: 'Dinner · Grand Floridian', guests: '',
+  amount: 138, credits: null, party: '2 adults × $69', characters: true, ap: null, chars: null,
   edit: { restaurantId: 'r1', meal: 'Dinner', date: '2026-12-24T18:00', adults: 2, children: 0, cost: 69, childCost: 44 }, ...over,
 });
 const restaurants = [{ id: 'r1', name: '1900 Park Fare', location: 'Grand Floridian' }, { id: 'r2', name: "'Ohana", location: 'Polynesian' }];
+const MEALS = ['Breakfast', 'Lunch', 'Dinner'];
 
-test('a reservation has every field inline, each naming its reservation, the same names the phone editor uses', () => {
-  const html = r.dbReservationHtml(res(), restaurants, ['Breakfast', 'Lunch', 'Dinner']);
+test('a collapsed card is the compact two lines only: no form, no Remove, a toggle button that says it is closed', () => {
+  const html = r.dbReservationHtml(res(), restaurants, MEALS);
+  assert.doesNotMatch(html, /data-field=|dining-remove|Done|db-grid/);
+  assert.doesNotMatch(html, /is-open/);
+  assert.match(html, /<button type="button" class="pb-chev" data-act="db-res-toggle" data-id="5" aria-expanded="false" aria-label="1900 &lt;Park&gt; Fare details">/);
+  const l1 = html.match(/<div class="pb-res-l1">(.*?)<\/div>/)[1];
+  const l2 = html.match(/<div class="pb-res-l2">(.*?)<\/div><\/div>/)[1];
+  assert.match(l1, /^<b class="pb-res-name">1900 &lt;Park&gt; <span class="pb-nowrap">Fare<svg class="pb-char" role="img" aria-label="Character dining"/);
+  assert.match(l1, /<b class="pb-res-amt" data-live="res-5">\$138<\/b>$/);
+  assert.ok(!l1.includes('<button') && !l1.includes('Dinner'), 'line 1 is only the name, the mark and the price');
+  assert.match(l2, /^<small>6:00 PM · Dinner · Grand Floridian<\/small>/);
+  assert.ok(l2.endsWith('</button>'), 'the toggle ends line 2');
+  assert.ok(!html.includes('pb-badge') && !html.includes('Reservation'), 'no badges');
+});
+
+test('line 2 reads time, meal · park, guests (only when set), then the Annual Pass icon and the minis, then the chevron', () => {
+  const chars = { names: 'Mickey', faces: [{ name: 'Mickey', src: 'icons/characters/mickey.png' }], lead: 'Meet', note: 'n' };
+  const html = r.dbReservationHtml(res({ guests: '3 guests', ap: { label: 'Annual Pass: 10% off', terms: '' }, chars }), restaurants, MEALS);
+  const l2 = html.match(/<div class="pb-res-l2">(.*?)<\/div><\/div>/)[1];
+  assert.match(l2, /^<small>6:00 PM · Dinner · Grand Floridian · 3 guests<\/small><details class="pb-ap">.*<details class="cd-compact">.*<button type="button" class="pb-chev"/);
+  assert.ok(!html.includes('cd-row') && !html.includes('cd-names'), 'no separate faces row');
+});
+
+test('the price slot: dollars, or the credits a plan pays with ("8 table credits" here)', () => {
+  assert.match(r.dbReservationHtml(res({ credits: { n: 8, kind: 'table' } }), restaurants, MEALS), /data-live="res-5">8 table credits<\/b>/);
+  assert.match(r.dbReservationHtml(res({ credits: { n: 1, kind: 'quick' } }), restaurants, MEALS), /data-live="res-5">1 quick credit<\/b>/);
+});
+
+test('an open card keeps the two-line header and shows every field inline, Done and Remove, each naming its reservation', () => {
+  const html = r.dbReservationHtml(res(), restaurants, MEALS, true);
   for (const field of ['restaurant', 'meal', 'date', 'adults', 'children', 'cost', 'child-cost']) assert.match(html, new RegExp(`data-field="${field}" data-id="5"`));
+  assert.match(html, /<section class="db-res is-open">/);
   assert.match(html, /<option value="r1" selected>1900 Park Fare<\/option>/); // no location in the dropdown
-  assert.ok(!html.includes('1900 Park Fare — '));
   assert.match(html, /<option value="Dinner" selected>Dinner<\/option>/);
   assert.match(html, /type="datetime-local" data-field="date" data-id="5" value="2026-12-24T18:00"/);
   assert.match(html, /data-live="res-5">\$138</);
+  assert.match(html, /aria-expanded="true"/);
+  assert.match(html, /<button type="button" class="db-done" data-act="db-res-toggle" data-id="5">Done<\/button>/);
   assert.match(html, /data-act="dining-remove" data-id="5"/);
+  assert.match(html, /<small>6:00 PM · Dinner · Grand Floridian<\/small>/, 'the header line 2 is the time-first line');
   assert.ok(html.includes('1900 &lt;Park&gt; <span'), 'text is escaped');
-  assert.match(html, /class="pb-badge">Reservation</);
-  assert.match(html, /1900 &lt;Park&gt; <span class="db-nowrap">Fare<svg class="pb-char" role="img" aria-label="Character dining"/); // last word + mark never split, no Characters chip
-  assert.ok(!html.includes('>Characters<'));
 });
 
-test('the card header is two lines: name, mark, price; then time · meal · park and the badges', () => {
-  const html = r.dbReservationHtml(res({ deskSub: '6:00 PM · Dinner · Grand Floridian' }), restaurants, ['Dinner']);
-  const l1 = html.match(/<div class="db-res-l1">(.*?)<\/div>/)[1];
-  const l2 = html.match(/<div class="db-res-l2">(.*?)<\/div>/)[1];
-  assert.match(l1, /^<b class="db-res-name">.*<svg class="pb-char".*<\/b><b class="db-res-amt" data-live="res-5">\$138<\/b>$/);
-  assert.ok(!l1.includes('pb-badge') && !l1.includes('Dinner'), 'no badges or meal line on the name line');
-  assert.match(l2, /^<small>6:00 PM · Dinner · Grand Floridian<\/small><span class="pb-badge">Reservation<\/span>/);
-  assert.equal(r.dbNameHtml('Garden Grill', false), 'Garden Grill', 'no mark, no wrapper');
-  assert.equal(r.dbNameHtml('Chef Mickey&', true).includes('<span class="db-nowrap">Mickey&amp;<svg'), true);
-  assert.match(r.dbNameHtml('Akershus', true), /^<span class="db-nowrap">Akershus<svg/);
+test('the name keeps the last word and the mark together, escaped; no mark, no wrapper', () => {
+  assert.equal(r.dbReservationHtml(res({ name: 'Garden Grill', characters: false }), restaurants, MEALS).includes('pb-nowrap'), false);
+  assert.match(r.dbReservationHtml(res({ name: 'Chef Mickey&' }), restaurants, MEALS), /<span class="pb-nowrap">Mickey&amp;<svg/);
+  assert.match(r.dbReservationHtml(res({ name: 'Akershus' }), restaurants, MEALS), /<b class="pb-res-name"><span class="pb-nowrap">Akershus<svg/);
+});
+
+test('dbNextOpen: one card open at a time; a click on the open card closes it; a new reservation opens expanded', () => {
+  assert.equal(dm.dbNextOpen(null, 5), 5);
+  assert.equal(dm.dbNextOpen(5, 7), 7, 'opening another closes the first');
+  assert.equal(dm.dbNextOpen(5, 5), null, 'the same card again closes it');
+  assert.equal(dm.dbNextOpen(5, 9, true), 9, 'added: open whatever was open');
+  assert.equal(dm.dbNextOpen(9, 9, true), 9, 'added: never toggles shut');
 });
 
 const addView = (over = {}) => ({
