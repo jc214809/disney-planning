@@ -17,6 +17,13 @@ const PR_CHARACTER = '<svg class="pb-char" role="img" aria-label="Character dini
 const PR_CHARACTER_CHIP = '<svg class="pb-char pb-char-chip" aria-hidden="true" viewBox="50 10 560 460" fill="currentColor">' + PR_CHARACTER_PATHS + '</svg>'; // the button carries the label
 const prRestaurantName = (name, characters) => prEsc(name) + (characters ? PR_CHARACTER : '');
 
+// The character faces on a reservation or a search result (character-dining-render.js). Looked up at call time.
+const prChars = () => (typeof require === 'function' ? require('./character-dining-render.js') : { cdReservationHtml, cdSearchHtml });
+
+// A card's badges, then its warnings (a plan-paid reservation whose credits don't match Disney's): one line.
+const prBadges = (badges, warnings = []) => badges.map(b => `<span class="pb-badge">${prEsc(b)}</span>`).join('')
+  + warnings.map(w => `<span class="pb-badge is-warn">${prEsc(w)}</span>`).join('');
+
 const PR_BACK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
 const PR_CHEVRON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const PR_CLOSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -156,8 +163,9 @@ function pbLlHtml(v) {
 
 // ── Dining ────────────────────────────────────────────────────────────────────
 function prReservationHtml(r) {
-  const badges = r.badges.map(b => `<span class="pb-badge">${prEsc(b)}</span>`).join('');
+  const badges = prBadges(r.badges, r.warnings);
   return `<section class="pb-card pb-res"><div class="pb-res-top"><span class="pb-res-name"><b>${prRestaurantName(r.name, r.characters)}</b><small>${prEsc(r.sub)}</small></span><b class="pb-res-amt">${prMoney(r.amount)}</b></div>`
+    + prChars().cdReservationHtml(r.chars)
     + (badges ? `<div class="pb-badges">${badges}</div>` : '')
     + `<div class="pb-res-foot"><span>${prEsc(r.party)}</span><button type="button" class="pb-edit" data-act="dining-edit" data-id="${r.id}" aria-label="Edit ${prEsc(r.name)}">Edit</button></div></section>`;
 }
@@ -203,8 +211,10 @@ function pbDiningEditHtml(v) {
 // `icon`: the Mickey mark instead of the text, which then becomes the aria-label and title.
 const prChip = (act, value, text, on, icon = false) => `<button type="button" class="pb-chip" data-act="${act}" data-value="${prEsc(value)}" aria-pressed="${on}"${icon ? ` aria-label="${prEsc(text)}" title="${prEsc(text)}"` : ''}>${icon ? PR_CHARACTER_CHIP : prEsc(text)}</button>`;
 
+// A search result: name, then the sub line with its badges folded in (no extra row), then the character faces when it has a lineup.
 function prResultHtml(r) {
-  return `<button type="button" class="pb-pick" data-act="dining-pick" data-id="${prEsc(r.id)}"><span><b>${prRestaurantName(r.name, r.characters)}</b><small>${prEsc(r.sub)}</small></span><b class="pb-pick-amt">${prMoney(r.estimate)}</b></button>`;
+  return `<button type="button" class="pb-pick" data-act="dining-pick" data-id="${prEsc(r.id)}"><span><b>${prRestaurantName(r.name, r.characters)}</b>`
+    + `<small>${prEsc(r.sub)}${prBadges(r.badges || [])}</small>${prChars().cdSearchHtml(r.chars)}</span><b class="pb-pick-amt">${prMoney(r.estimate)}</b></button>`;
 }
 
 /** The add sheet's result list (replaced in place as the search changes). */
@@ -311,6 +321,6 @@ if (typeof module !== 'undefined') {
     pbOverviewHtml, pbHotelsHtml, pbTicketsHtml, pbFlightsHtml, pbLlHtml, pbDiningHtml, pbDiningEditHtml, pbDiningAddHtml,
     pbDiningResultsHtml, pbTransportHtml, pbCruiseHtml, pbGuestsHtml, pbExtrasHtml,
     // the pieces the desktop editor's own markup (desk-budget-render.js) is built from
-    prEsc, prMoney, prAmount, prRestaurantName, prEditor, prCard, prField, prMoneyIn, prChip, prOption, prSeg, PR_CLOSE,
+    prEsc, prMoney, prAmount, prRestaurantName, prBadges, prChars, prEditor, prCard, prField, prMoneyIn, prChip, prOption, prSeg, PR_CLOSE,
   };
 }

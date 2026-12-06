@@ -37,6 +37,7 @@ const PAIRS = [
   ['on-primary', 'primary', 4.5], ['head-ink', 'head', 4.5], ['countdown', 'head', 4.5],
   ['good', 'good-soft', 4.5], ['accent', 'accent-soft', 4.5],
   ['accent', 'surface', 4.5], ['good', 'surface', 4.5], ['primary', 'surface', 3],
+  ['on-primary', 'accent', 4.5], // the filled credits-warning badge on the Dining cards (css/character-dining.css)
 ];
 
 // Known failures, reported to the owner rather than changing palette values: "<theme> <fg>/<bg>" -> reason.
@@ -51,7 +52,7 @@ test('css/theme.css defines castle, main-street and park-day', () => {
 test('every theme defines the same roles', () => {
   const roles = (t) => Object.keys(themes[t]).sort();
   const castle = roles('castle');
-  assert.equal(castle.length, 17);
+  assert.equal(castle.length, 18);
   for (const t of Object.keys(themes)) assert.deepEqual(roles(t), castle, `${t} roles differ from castle`);
 });
 

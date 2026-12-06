@@ -92,6 +92,54 @@ function dpReservationBadge(res, plan) {
   return dpCosts().isPlanPaid(res, plan) ? `Dining plan · ${dpCreditsText(res)}` : '';
 }
 
+// ── Disney's credits for a restaurant (dining-data.json `diningPlan`: { credit: 'table' | 'quick' | 'none', meals: { dinner: 2, ... } }) ──
+// "lunch and dinner".
+const dpAnd = words => (words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}` : words[0] || '');
+
+// A plan-paid table reservation's credits against Disney's for that meal: the 2-credit choice the other way round from the data.
+function dpTwoCreditWarning(res, dp) {
+  const meal = (res.meal || '').toLowerCase();
+  const n = res.credit === 'table' && dp.meals ? dp.meals[meal] : undefined;
+  if (n === 2 && !res.twoCredits) return `Disney takes 2 credits each at ${meal}`;
+  if (n === 1 && res.twoCredits) return `Disney takes 1 credit each at ${meal}`;
+  return '';
+}
+
+/**
+ * Warnings for a plan-paid reservation whose credits don't match Disney's for the restaurant (`restaurant` is its dining-data.json entry):
+ * not on the plan at all, the other kind of credit, or the 2-credit choice the wrong way round for that meal. [] for cash, no plan or no data.
+ */
+function dpReservationWarnings(res, restaurant, plan) {
+  const dp = restaurant?.diningPlan;
+  if (!dp || !dpCosts().isPlanPaid(res, plan)) return [];
+  if (dp.credit === 'none') return ['Not on the dining plan'];
+  if (DP_KIND_WORDS[dp.credit] && dp.credit !== res.credit) return [`Disney takes ${DP_KIND_WORDS[dp.credit]} credits`];
+  const two = dpTwoCreditWarning(res, dp);
+  return two ? [two] : [];
+}
+
+/**
+ * A search result's plan badge while the trip has a plan: "Not on plan", "2 credits" (every meal Disney lists, or the meal searched for) or
+ * "2 credits at dinner"; '' otherwise. `meal`: the add sheet's meal filter ('Dinner', '' for any).
+ */
+function dpSearchBadge(restaurant, meal, plan) {
+  const dp = restaurant?.diningPlan;
+  if (!plan || !dp) return '';
+  if (dp.credit === 'none') return 'Not on plan';
+  return dp.credit === 'table' && dp.meals ? dpTwoCreditBadge(dp.meals, meal) : '';
+}
+
+// "2 credits" / "2 credits at lunch and dinner" from a table restaurant's credits per meal; '' when every meal is 1.
+function dpTwoCreditBadge(meals, meal) {
+  if (meal) return meals[meal.toLowerCase()] === 2 ? '2 credits' : '';
+  const twos = Object.keys(meals).filter(m => meals[m] === 2);
+  if (!twos.length) return '';
+  return twos.length === Object.keys(meals).length ? '2 credits' : `2 credits at ${dpAnd(twos)}`;
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = { DP_KINDS, DP_TYPES, dpTabs, dpLeftText, dpChipState, dpCreditChips, dpPlanView, dpDiningMath, dpReservationView, dpReservationBadge, dpMoney };
+  module.exports = {
+    DP_KINDS, DP_TYPES, dpTabs, dpLeftText, dpChipState, dpCreditChips, dpPlanView, dpDiningMath, dpReservationView, dpReservationBadge, dpMoney,
+    dpReservationWarnings, dpSearchBadge,
+  };
 }

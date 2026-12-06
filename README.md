@@ -63,7 +63,7 @@ css/*.css       — All the visual styling (colors, layout, fonts), one styleshe
 js/app/, js/budget/ — The main app logic, split by area (see "The app scripts" below)
 js/planner/     — calendar.js, api.js (talks to the themeparks.wiki API and events data), planner-data.js (turns the schedule responses into the date/park map; pure, tested) and the phone layout: agenda-model.js, phone-render.js, settings-model.js and feedback-model.js (pure, tested), phone.js, phone-load.js, phone-settings.js and phone-unsaved.js, and the desktop layout: desk-model.js, desk-render.js (pure, tested), desk.js, desk-settings.js and the shared settings-controller.js; price by day: price-model.js, price-render.js (pure, tested), price-compare.js (the dialog) and dialog-focus.js (the Tab trap shared with the settings dialogs)
 js/sheets/      — Google Sheets sync (sign-in, save, load, trips), split by area (see "The Sheets scripts" below), plus trip-sort.js
-data/           — dining-data.json (the dining reservation dropdown data)
+data/           — dining-data.json (the dining reservation dropdown data; the curated source, a checked copy is published weekly to the `data` branch)
 config.js       — YOUR secret credentials (never committed to git)
 ```
 
@@ -71,13 +71,15 @@ Plus supporting files:
 
 ```
 config.example.js   — A safe template showing what config.js should look like
-scraper/scrape-events.py — Python script that fetches event pricing from mousesavers.com
-scraper/scrape_events_data.py   — the scraper's event tables (add or change an event here)
-scraper/scrape_events_report.py — the scraper's date pruning and change report
+scraper/events/scrape-events.py — Python script that fetches event pricing from mousesavers.com
+scraper/events/scrape_events_data.py   — the scraper's event tables (add or change an event here)
+scraper/events/scrape_events_report.py — the scraper's date pruning and change report
+scraper/dining/     — check_dining_data.py (checks data/dining-data.json against Disney; the weekly copy it publishes), check_dining_urls.py (menu links)
+scraper/publish-data.sh — commits one file to the `data` branch (both workflows), never force-pushing
 icons/              — Park logo SVGs (Magic Kingdom, EPCOT, etc.), the favicon, and the app icon (icon-512.svg is the source)
 manifest.webmanifest — Home-screen name ("Trip Planner") and icon PNGs; regenerate the PNGs with `node scripts/build-app-icons.js`
 docs/MOUSETOOLS.md  — Reference doc for the MouseTools Python library (future use)
-.github/workflows/  — GitHub Actions automation (runs the scraper weekly)
+.github/workflows/  — GitHub Actions automation (events scrape and dining check weekly, tests, deploy)
 ```
 
 ---
@@ -480,7 +482,7 @@ These events come from `events-data.json`, a file that is automatically updated 
 
 The event tables named above (`PER_DATE_EVENTS`, `DATE_RANGE_EVENTS`, `LINEUP_EVENTS`, `SINGLE_DATE_EVENTS`, `FIXED_EVENTS`, `IGNORED_HEADINGS`) live in `scrape_events_data.py`; `prune_past` and the change report (`diff_events`, `build_report`) live in `scrape_events_report.py`. In `scrape-events.py`, `scrape()` fetches the page, then runs one step per kind of event (`scrape_per_date`, `scrape_date_range`, `scrape_single_date`, `scrape_fixed`, `scrape_lineup`), each adding to an `EventIndex` (the `byDate` lookup plus the per-event list). The workflow still runs `python3 scrape-events.py` from the repo root, which is what lets it import its sibling modules.
 
-`scraper/scrape-events.py` is a Python script that reads pricing and date information from [mousesavers.com](https://mousesavers.com) — a well-known Disney fan site that maintains up-to-date event calendars and pricing.
+`scraper/events/scrape-events.py` is a Python script that reads pricing and date information from [mousesavers.com](https://mousesavers.com) — a well-known Disney fan site that maintains up-to-date event calendars and pricing.
 
 The scraper handles two types of events:
 
@@ -525,10 +527,11 @@ The output is a single JSON file:
 A GitHub Actions workflow runs the scraper automatically every Monday. The workflow:
 
 0. Runs the tests (`python3 -m unittest`); a failure stops the run before anything is published
-1. Runs `scraper/scrape-events.py` with the mousesavers.com URL
+1. Runs `scraper/events/scrape-events.py` with the mousesavers.com URL
 2. Writes `events-data.json` (dates more than 60 days in the past are dropped; the scraper fails instead of writing if it finds fewer than 8 events)
-3. Switches to a special orphan branch called `data` (separate from your code on `main`)
-4. Commits and force-pushes just that one JSON file to the `data` branch
+3. Commits just that one JSON file on top of the `data` branch (separate from your code on `main`) with `scraper/publish-data.sh`, which leaves the branch's other file alone and never force-pushes
+
+A second workflow, `scrape-dining.yml` (Mondays 8:30 UTC), checks `data/dining-data.json` against Disney's dining APIs and publishes the checked copy as `dining-data.json` on the same branch; the app loads it on the live site and falls back to the repo copy. Restaurants that need a person go to one open GitHub issue labelled `dining-review`. Details: [docs/dev/dining-menu-api.md](docs/dev/dining-menu-api.md#publishing). The two workflows share a concurrency group so they never push at the same time.
 
 The app fetches this file directly from GitHub's raw content CDN:
 ```

@@ -60,7 +60,7 @@ const pbDiningChrome = withCount => ({ tabs: dpTabs(budget.dining.length, withCo
 
 const pbDiningScreen = () => pbDiningHtml({
   head: pbHead('dining'), chrome: pbDiningChrome(false), plan: dpPlanView(budget.diningPlan),
-  groups: pbDiningDays(pbDatesBetween(...pbTripDates()), budget.dining, diningData, budget.travelers, budget.diningPlan),
+  groups: pbDiningDays(pbDatesBetween(...pbTripDates()), budget.dining, diningData, budget.travelers, budget.diningPlan, budget.annualPass),
 });
 
 // A reservation's "Pay with" control (null while the trip has no plan); shared with the desktop Dining editor.
@@ -75,7 +75,7 @@ function pbDiningEditScreen() {
   const when = [res.meal, pbTimeText(res.date)].filter(Boolean).join(' · ');
   return pbDiningEditHtml({
     head: { title: restaurant?.name || 'Reservation', amount: subtotal, math: when }, res: { ...res, date: toDateTimeInputValue(res.date || '', '18:00') },
-    restaurants: [...diningData].sort((a, b) => a.name.localeCompare(b.name)), meals: PB_MEALS, subtotal, party: pbPartyText(res, budget.travelers), note: restaurant?.notes || '', plan: pbResPlanView(res),
+    restaurants: pbPickableRestaurants(diningData, [res.restaurantId]), meals: PB_MEALS, subtotal, party: pbPartyText(res, budget.travelers), note: restaurant?.notes || '', plan: pbResPlanView(res),
     min: toDateTimeInputValue(start, '00:00'), max: toDateTimeInputValue(end, '23:59'),
   });
 }
@@ -192,12 +192,16 @@ function pbBack() {
 }
 
 // ── Dining add sheet ──────────────────────────────────────────────────────────
+// What a search result's badges read from the trip (pbDiningSearch): the plan's credits and the Annual Pass discount. Shared with the desktop editor.
+const pbSearchTrip = () => ({ plan: budget.diningPlan, annualPass: budget.annualPass });
+
 function pbAddView() {
   const f = pbState.filter;
-  const locations = [...new Set(diningData.map(d => d.location).filter(Boolean))].sort();
+  const open = pbPickableRestaurants(diningData);
+  const locations = [...new Set(open.map(d => d.location).filter(Boolean))].sort();
   return {
     heading: `${pbDayLabel(pbState.addDay)}`.toUpperCase(), filter: f, meals: PB_MEALS, locations, adults: pbPlural(budget.guests.ages10plus, 'adult'),
-    results: pbDiningSearch(diningData, f, budget.guests.ages10plus), loaded: diningData.length > 0, count: diningData.length,
+    results: pbDiningSearch(diningData, f, budget.guests.ages10plus, pbSearchTrip()), loaded: diningData.length > 0, count: open.length,
   };
 }
 
@@ -410,7 +414,7 @@ function onSheetInput(e) {
   if (e.target.dataset.field !== 'add-query') return;
   pbState.filter.query = e.target.value;
   const out = pbSheetEl().querySelector('[data-live="results"]');
-  out.innerHTML = pbDiningResultsHtml(pbDiningSearch(diningData, pbState.filter, budget.guests.ages10plus), diningData.length > 0);
+  out.innerHTML = pbDiningResultsHtml(pbDiningSearch(diningData, pbState.filter, budget.guests.ages10plus, pbSearchTrip()), diningData.length > 0);
 }
 
 function onSheetChange(e) {

@@ -10,7 +10,7 @@ from unittest import mock
 
 sys.dont_write_bytecode = True  # set before scrape-events.py is loaded below
 os.environ.setdefault('EVENT_URL', 'https://example.invalid')
-_root = pathlib.Path(__file__).resolve().parent.parent / 'scraper'
+_root = pathlib.Path(__file__).resolve().parent.parent / 'scraper' / 'events'
 sys.path.insert(0, str(_root))  # scrape-events.py imports its sibling scrape_events_data.py
 _spec = importlib.util.spec_from_file_location('scrape_events', _root / 'scrape-events.py')
 se = importlib.util.module_from_spec(_spec)

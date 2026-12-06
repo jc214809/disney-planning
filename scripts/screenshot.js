@@ -76,6 +76,7 @@ const { premierStates } = require('./screenshot-premier');
 const { parkDayStates } = require('./screenshot-parkdays');
 const { extrasStates } = require('./screenshot-extras');
 const { diningPlanStates } = require('./screenshot-dining-plan');
+const { characterStates } = require('./screenshot-characters');
 const { accountStates } = require('./screenshot-account');
 
 const PORT = 8765;
@@ -316,6 +317,7 @@ const STATES = {
   ...parkDayStates({ applyTripFixture }), // scripts/screenshot-parkdays.js: park days + child ticket price (parkdays, parkdays@phone)
   ...extrasStates({ applyTripFixture }), // scripts/screenshot-extras.js: events & extras (extras, extras:card|added|editor; extras@phone)
   ...diningPlanStates({ applyTripFixture }), // scripts/screenshot-dining-plan.js: dining plans (dining-plan, dining-plan:editor|reservation; @phone)
+  ...characterStates({ applyTripFixture }), // scripts/screenshot-characters.js: character faces on the Dining cards (characters, characters:search; @phone)
   ...flightStates({ applyTripFixture }), // scripts/screenshot-flights.js: flight times on Plan (flights, flights@phone)
   ...deskStates({ applyTripFixture }), // scripts/screenshot-desktop.js: desktop Layout 2 (week strip, day detail, budget column, settings panel)
   ...accountStates({ applyTripFixture }), // scripts/screenshot-account.js: account avatar, menus over the editor, settings parks, Annual Pass logo, top bar

@@ -48,9 +48,9 @@ function dbAdding() {
 }
 
 function dbDiningScreen() {
-  const groups = pbDiningDays(pbDatesBetween(...pbTripDates()), budget.dining, diningData, budget.travelers, budget.diningPlan);
+  const groups = pbDiningDays(pbDatesBetween(...pbTripDates()), budget.dining, diningData, budget.travelers, budget.diningPlan, budget.annualPass);
   const { days, other } = dbDiningGroups(groups, budget.dining, value => toDateTimeInputValue(value, '18:00'), pbResPlanView);
-  const restaurants = [...diningData].sort((a, b) => a.name.localeCompare(b.name));
+  const restaurants = pbPickableRestaurants(diningData, budget.dining.map(r => r.restaurantId));
   const card = r => dbReservationHtml(r, restaurants, PB_MEALS);
   return dbDiningHtml({ head: pbHead('dining'), chrome: pbDiningChrome(true), plan: dpPlanView(budget.diningPlan), days: days.map(d => ({ ...d, items: d.items.map(card) })), other: other.map(card), adding: dbAdding() });
 }
@@ -185,7 +185,7 @@ function onDbClick(e) {
 function onDbInput(e) {
   if (e.target.dataset.field !== 'add-query') { onBudgetInput(e); return; }
   pbState.filter.query = e.target.value;
-  dbBodyEl().querySelector('[data-live="results"]').innerHTML = pbDiningResultsHtml(pbDiningSearch(diningData, pbState.filter, budget.guests.ages10plus), diningData.length > 0);
+  dbBodyEl().querySelector('[data-live="results"]').innerHTML = pbDiningResultsHtml(pbDiningSearch(diningData, pbState.filter, budget.guests.ages10plus, pbSearchTrip()), diningData.length > 0);
 }
 
 function onDbChange(e) {

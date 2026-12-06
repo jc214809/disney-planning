@@ -1,0 +1,47 @@
+/* Character dining on the Dining cards: the compact face row under a booked reservation (a <details> that opens the lineup), the meal-aware
+   "No characters at dinner" line, and the faces on an add-a-meal search result. Shared by the phone Budget tab and the desktop budget editor
+   (same markup, js/budget/character-dining-render.js). Also the badge tones the Dining cards share. Colours are --c-* roles only.
+   Ring colours: --c-accent = the emoji's hat or accessory matches this restaurant's costume; --c-char-ring = the plain emoji. */
+
+.cd-img {
+  box-sizing: border-box; flex: none; display: inline-grid; place-items: center; border-radius: 50%;
+  background: var(--c-surface); border: 2px solid var(--c-char-ring); object-fit: cover;
+}
+.cd-img.is-match { border-color: var(--c-accent); }
+.cd-blank { color: var(--c-muted); font-weight: 800; }
+
+/* Overlapping 26px faces. */
+.cd-mini { display: inline-flex; align-items: center; flex: none; padding-right: 6px; }
+.cd-mini .cd-img { width: 26px; height: 26px; margin-right: -6px; font-size: 12px; }
+
+/* The reservation row: faces, names (one line, ellipsis), chevron; opens to the lineup. */
+.cd-row summary {
+  display: flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer; list-style: none; border-radius: 10px;
+}
+.cd-row summary::-webkit-details-marker { display: none; }
+.cd-row summary::after {
+  content: ''; flex: none; width: 7px; height: 7px; margin: 0 4px 0 auto; border: solid var(--c-muted); border-width: 0 2px 2px 0;
+  transform: rotate(-45deg); transition: transform 0.15s;
+}
+.cd-row[open] summary::after { transform: rotate(45deg); }
+.cd-row summary:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+.cd-names { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; color: var(--c-muted); }
+
+.cd-panel { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--c-border); border-radius: 12px; background: var(--c-raised); }
+.cd-lead { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--c-muted); }
+.cd-faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 10px 4px; margin: 0; padding: 0; list-style: none; }
+.cd-face { display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.2; }
+.cd-face .cd-img { width: 44px; height: 44px; margin-bottom: 4px; padding: 2px; border-width: 2.5px; font-size: 16px; }
+.cd-face b { font-size: 12.5px; color: var(--c-ink); }
+.cd-face small { font-size: 11.5px; color: var(--c-muted); }
+.cd-note { margin: 10px 0 0; font-size: 12px; color: var(--c-muted); }
+.cd-none { margin: 0; font-size: 13px; color: var(--c-muted); }
+
+/* A search result: faces then the character meals, under the sub line (the row gets some air: it is taller than a plain one). */
+.pb-pick:has(.cd-line) { padding: 8px 0; }
+.cd-line { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+.cd-meals { font-size: 12px; font-weight: 500; color: var(--c-muted); }
+
+/* Badges: folded into the search result's sub line; a credits warning is filled so it reads apart from the plain badges. */
+.pb-pick small .pb-badge { display: inline-block; margin-left: 6px; padding: 1px 5px; vertical-align: 1px; }
+.pb-badge.is-warn { background: var(--c-accent); color: var(--c-on-primary); }

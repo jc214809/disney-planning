@@ -266,4 +266,4 @@ function diningPlanStates({ applyTripFixture }) {
   };
 }
 
-module.exports = { diningPlanStates };
+module.exports = { diningPlanStates, loadTrip, goTo, isPhone };
