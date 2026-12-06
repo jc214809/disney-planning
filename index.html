@@ -17,6 +17,18 @@
   try { var v = localStorage.getItem('theme'); if (themes.indexOf(v) !== -1) t = v; } catch (e) { /* storage blocked: keep default */ }
   document.documentElement.dataset.theme = t;
 })();
+// Opened from the home-screen icon (the manifest's start_url adds ?homescreen=1): turn off zoom, so tapping a box does not zoom the page in.
+// The browser link keeps zoom. Remembered for the tab, so a reload keeps it; the flag is taken out of the address bar.
+(function () {
+  var params = new URLSearchParams(location.search), home = params.has('homescreen');
+  try { if (home) sessionStorage.setItem('homescreen', '1'); else home = sessionStorage.getItem('homescreen') === '1'; } catch (e) { /* storage blocked: this launch only */ }
+  if (!home) return;
+  document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0');
+  if (!params.has('homescreen')) return;
+  params.delete('homescreen');
+  var query = params.toString();
+  history.replaceState(null, '', location.pathname + (query ? '?' + query : '') + location.hash);
+})();
 </script>
 <link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/base.css">
