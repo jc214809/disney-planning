@@ -198,7 +198,7 @@
     "characters": true,
     "reservations": true,
     "priceRange": "$$$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/cinderellas-royal-table/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/cinderella-royal-table/menus/",
     "notes": "Inside Cinderella Castle; Disney princess characters; prix fixe; hardest ADR to get at WDW",
     "pricing": {
       "mode": "flatRate",
@@ -207,7 +207,7 @@
       "taxIncluded": false,
       "gratuityIncluded": false,
       "verifiedDate": "2026-07-21",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/cinderellas-royal-table/menus/",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/cinderella-royal-table/menus/",
       "meals": {
         "breakfast": {
           "adult": 74,
@@ -400,7 +400,7 @@
     "characters": true,
     "reservations": true,
     "priceRange": "$$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/riviera-resort/topolinos-terrace-flavors-of-the-riviera/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/riviera-resort/topolinos-terrace/menus/",
     "notes": "Mickey, Minnie, Donald & Daisy in artist attire at breakfast; dinner is character-free rooftop",
     "pricing": {
       "mode": "flatRate",
@@ -409,7 +409,7 @@
       "taxIncluded": false,
       "gratuityIncluded": false,
       "verifiedDate": "2026-07-21",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/riviera-resort/topolinos-terrace-flavors-of-the-riviera/menus/",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/riviera-resort/topolinos-terrace/menus/",
       "meals": {
         "breakfast": {
           "adult": 52,
@@ -458,7 +458,7 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/fort-wilderness-resort/hoop-dee-doo-musical-revue/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/campsites-at-fort-wilderness-resort/pioneer-hall/menus/dinner/",
     "notes": "Dinner show with live entertainment; all-you-care-to-eat BBQ; WDW's longest-running show",
     "pricing": {
       "mode": "flatRate",
@@ -467,7 +467,7 @@
       "taxIncluded": true,
       "gratuityIncluded": true,
       "verifiedDate": "2026-07-21",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/fort-wilderness-resort/hoop-dee-doo-musical-revue/menus/",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/campsites-at-fort-wilderness-resort/pioneer-hall/menus/dinner/",
       "meals": {
         "dinner": {
           "options": [
@@ -567,13 +567,13 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/jungle-navigation-co-ltd-skipper-canteen/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/jungle-navigation-skipper-canteen/menus/",
     "notes": "Jungle Cruise themed; global cuisines; lunch and dinner",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/jungle-navigation-co-ltd-skipper-canteen/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/jungle-navigation-skipper-canteen/menus/"
     }
   },
   {
@@ -869,7 +869,7 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/takumi-tei/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/takumi-tei-restaurant/menus/",
     "notes": "Signature Japanese dining; Japan pavilion; dinner only; prix fixe or à la carte options",
     "pricing": {
       "mode": "flatRate",
@@ -878,7 +878,7 @@
       "taxIncluded": false,
       "gratuityIncluded": false,
       "verifiedDate": "2026-07-21",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/takumi-tei/menus/",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/takumi-tei-restaurant/menus/",
       "meals": {
         "dinner": {
           "child": null,
@@ -959,13 +959,13 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/via-napoli-ristorante-e-pizzeria/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/via-napoli/menus/",
     "notes": "Neapolitan pizza cooked in wood-fired ovens; Italy pavilion; lunch and dinner",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/via-napoli-ristorante-e-pizzeria/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/via-napoli/menus/"
     }
   },
   {
@@ -977,13 +977,13 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/la-creperie-de-paris/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/creperie-de-paris/menus/",
     "notes": "Sweet and savory crepes; France pavilion; table service and walk-up window",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/la-creperie-de-paris/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/creperie-de-paris/menus/"
     }
   },
   {
@@ -1084,6 +1084,7 @@
     "cuisine": "Italian",
     "characters": false,
     "reservations": true,
+    "closed": true,
     "priceRange": "$$",
     "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/mama-melroses-ristorante-italiano/menus/",
     "notes": "Italian-American; wood-fired flatbreads and pasta; lunch and dinner",
@@ -1157,13 +1158,13 @@
     "characters": false,
     "reservations": false,
     "priceRange": "$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/woodys-lunch-box/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/woodys-lunchbox/menus/",
     "notes": "Toy Story Land; totchos, grilled cheese, lunch box tarts; often long lines",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/woodys-lunch-box/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/woodys-lunchbox/menus/"
     }
   },
   {
@@ -1229,13 +1230,13 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/rainforest-cafe/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/rainforest-cafe-animal-kingdom/menus/",
     "notes": "Animatronic jungle animals and thunderstorms; American menu; no park ticket required",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/rainforest-cafe/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/rainforest-cafe-animal-kingdom/menus/"
     }
   },
   {
@@ -1447,13 +1448,13 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/boardwalk-resort/flying-fish/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/boardwalk/flying-fish/menus/",
     "notes": "Signature seafood and steaks; BoardWalk; dinner only",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/boardwalk-resort/flying-fish/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/boardwalk/flying-fish/menus/"
     }
   },
   {
@@ -1465,13 +1466,13 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/boardwalk-resort/trattoria-al-forno/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/boardwalk/trattoria-al-forno/menus/",
     "notes": "Bon Voyage character breakfast has been suspended since 2020 (no confirmed return); currently à la carte Italian breakfast and dinner",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/boardwalk-resort/trattoria-al-forno/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/boardwalk/trattoria-al-forno/menus/"
     }
   },
   {
@@ -1604,13 +1605,13 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom-lodge/sanaa/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom-villas-kidani/sanaa/menus/",
     "notes": "Views of the savanna; Indian-inspired with African touches; Kidani Village; lunch and dinner",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom-lodge/sanaa/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom-villas-kidani/sanaa/menus/"
     }
   },
   {
@@ -1649,13 +1650,13 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/coronado-springs-resort/toledo-tapas-steak-seafood/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/coronado-springs-resort/toledo/menus/",
     "notes": "Rooftop dining at Gran Destino Tower; tapas, steaks, seafood; dinner only",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/coronado-springs-resort/toledo-tapas-steak-seafood/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/coronado-springs-resort/toledo/menus/"
     }
   },
   {
@@ -1667,13 +1668,13 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/old-key-west-resort/olivias-cafe/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/old-key-west-resort/olivia-cafe/menus/",
     "notes": "Key West-inspired casual dining; breakfast, lunch, dinner; Old Key West Resort",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/old-key-west-resort/olivias-cafe/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/old-key-west-resort/olivia-cafe/menus/"
     }
   },
   {
@@ -1703,13 +1704,13 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/port-orleans-resort-riverside/boatwrights-dining-hall/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/port-orleans-resort-riverside/boatwright-dining-hall/menus/",
     "notes": "Cajun and Southern; Port Orleans Riverside; dinner only",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/port-orleans-resort-riverside/boatwrights-dining-hall/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/port-orleans-resort-riverside/boatwright-dining-hall/menus/"
     }
   },
   {
@@ -1757,13 +1758,13 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/the-boathouse/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/boathouse-restaurant/menus/",
     "notes": "Waterfront seafood and steaks; The Landing; amphicar rides available",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/the-boathouse/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/boathouse-restaurant/menus/"
     }
   },
   {
@@ -1793,13 +1794,13 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/homecomin/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/chef-art-smiths-homecomin/menus/",
     "notes": "Southern comfort food by Top Chef's Art Smith; fried chicken and donuts; The Landing",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/homecomin/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/chef-art-smiths-homecomin/menus/"
     }
   },
   {
@@ -1829,13 +1830,13 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/stk/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/stk-steakhouse/menus/",
     "notes": "Upscale steakhouse with a modern vibe; rooftop dining; The Landing",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/stk/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/stk-steakhouse/menus/"
     }
   },
   {
@@ -1919,13 +1920,13 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/planet-hollywood/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/planet-hollywood-observatory/menus/",
     "notes": "Movie memorabilia themed; American comfort food; The Landing",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/planet-hollywood/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/planet-hollywood-observatory/menus/"
     }
   },
   {
@@ -1937,13 +1938,13 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/rainforest-cafe/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/rainforest-cafe-disney-springs/menus/",
     "notes": "Jungle-themed with animatronics and thunderstorms; Marketplace; no park ticket required",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/rainforest-cafe/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/rainforest-cafe-disney-springs/menus/"
     }
   },
   {
@@ -1955,13 +1956,13 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/trex/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/t-rex/menus/",
     "notes": "Dinosaur-themed with animatronics; American menu; Marketplace; kid-friendly",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/trex/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/t-rex/menus/"
     }
   },
   {
@@ -1973,13 +1974,13 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/splitsville-luxury-lanes/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/splitsville/menus/",
     "notes": "Bowling alley restaurant; sushi, flatbreads, burgers; West Side",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/splitsville-luxury-lanes/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/splitsville/menus/"
     }
   },
   {
@@ -2009,13 +2010,13 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/maria-and-enzos/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/maria-enzo/menus/",
     "notes": "Italian in a 1930s airline terminal setting; The Landing; lunch and dinner",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/maria-and-enzos/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/maria-enzo/menus/"
     }
   },
   {
@@ -2027,13 +2028,13 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/house-of-blues/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/house-of-blues-restaurant/menus/",
     "notes": "Southern-inspired; live music venue; Gospel Brunch on Sundays; West Side",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/house-of-blues/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/house-of-blues-restaurant/menus/"
     }
   },
   {
@@ -2063,13 +2064,13 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/the-edison/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/edison/menus/",
     "notes": "Industrial-era themed bar and restaurant; West Side; dinner and late night",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/the-edison/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/edison/menus/"
     }
   },
   {
@@ -2081,13 +2082,13 @@
     "characters": false,
     "reservations": false,
     "priceRange": "$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/cosmic-rays-starlight-cafe/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/cosmic-ray-starlight-cafe/menus/",
     "notes": "Largest quick service in MK; burgers, chicken, hot dogs; Tomorrowland",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/cosmic-rays-starlight-cafe/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/cosmic-ray-starlight-cafe/menus/"
     }
   },
   {
@@ -2225,13 +2226,13 @@
     "characters": false,
     "reservations": true,
     "priceRange": "$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/fort-wilderness-resort/trails-end-restaurant/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/cabins-at-fort-wilderness-resort/trails-end-restaurant/menus/",
     "notes": "Rustic comfort food buffet; Fort Wilderness; breakfast, lunch, dinner; good value",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/fort-wilderness-resort/trails-end-restaurant/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/cabins-at-fort-wilderness-resort/trails-end-restaurant/menus/"
     }
   },
   {
@@ -2351,13 +2352,13 @@
     "characters": false,
     "reservations": false,
     "priceRange": "$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/pop-century-resort/everything-pop-shopping-and-dining/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/pop-century-resort/everything-pop-dining/menus/",
     "notes": "Food court at Pop Century; multiple stations; open all day",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/pop-century-resort/everything-pop-shopping-and-dining/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/pop-century-resort/everything-pop-dining/menus/"
     }
   },
   {
@@ -2458,6 +2459,7 @@
     "cuisine": "German",
     "characters": false,
     "reservations": false,
+    "closed": true,
     "priceRange": "$",
     "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/karamell-kuche/menus/",
     "notes": "Werther's caramel treats; Germany pavilion; candy shop and snack counter",
@@ -2495,13 +2497,13 @@
     "characters": false,
     "reservations": false,
     "priceRange": "$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/la-cava-del-tequila/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/cava-del-tequila/menus/",
     "notes": "Cave bar inside Mexico pyramid; 200+ tequilas and margaritas; walk-up",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/la-cava-del-tequila/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/cava-del-tequila/menus/"
     }
   },
   {
@@ -2711,13 +2713,13 @@
     "characters": false,
     "reservations": false,
     "priceRange": "$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/enchanted-rose/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/enchanted-rose-lounge/menus/",
     "notes": "Beauty and the Beast themed lounge; Grand Floridian; cocktails and light bites",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/enchanted-rose/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/enchanted-rose-lounge/menus/"
     }
   },
   {
@@ -2729,13 +2731,13 @@
     "characters": false,
     "reservations": false,
     "priceRange": "$$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/boardwalk-resort/abracadabar/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/boardwalk/abracadabar/menus/",
     "notes": "Magic-themed cocktail bar; BoardWalk; walk-up",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/boardwalk-resort/abracadabar/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/boardwalk/abracadabar/menus/"
     }
   },
   {
@@ -2753,7 +2755,7 @@
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/yacht-club-resort/crews-cup-lounge/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/yacht-club-resort/crew-cup-lounge/menus/bar-%E2%80%93-lounge/"
     }
   },
   {
@@ -2765,13 +2767,13 @@
     "characters": false,
     "reservations": false,
     "priceRange": "$",
-    "menuUrl": "https://disneyworld.disney.go.com/dining/old-key-west-resort/gurgling-suitcase/menus/",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/old-key-west-resort/gurgling-suitcase-libations-and-spirits/menus/",
     "notes": "Tiny walk-up bar at Old Key West; margaritas and light snacks",
     "pricing": {
       "mode": "sharedAverage",
       "currency": "USD",
       "averageKey": "$",
-      "sourceUrl": "https://disneyworld.disney.go.com/dining/old-key-west-resort/gurgling-suitcase/menus/"
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/old-key-west-resort/gurgling-suitcase-libations-and-spirits/menus/"
     }
   },
   {

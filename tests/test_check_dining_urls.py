@@ -121,6 +121,7 @@ class Run(unittest.TestCase):
         },
         {'name': 'Gone', 'menuUrl': BASE + 'epcot/gone/menus/'},
         {'name': 'No link'},
+        {'name': 'Closed', 'closed': True, 'menuUrl': BASE + 'epcot/closed/menus/'},
     ]
 
     def test_collect_urls_dedupes_menu_and_source(self):

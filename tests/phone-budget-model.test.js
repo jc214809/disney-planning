@@ -162,7 +162,16 @@ test('dining search filters by text, characters and place, and prices the chosen
   assert.deepEqual(m.pbDiningSearch(restaurants, { meal: 'Dinner', query: 'seaf' }, 1).map(r => r.id), ['b']);
   assert.deepEqual(m.pbDiningSearch(restaurants, { meal: 'Dinner', query: 'nothing' }, 1), []);
   assert.equal(m.pbDiningSearch(restaurants, { meal: 'Dinner' }, 2).find(r => r.id === 'b').estimate, 50, 'price-range midpoint for a restaurant without flat rates');
+  assert.deepEqual(m.pbDiningSearch([...restaurants, { id: 'gone', name: 'Aaa Closed', closed: true }], { meal: 'Dinner' }, 1).map(r => r.id).includes('gone'), false, 'closed restaurants are not offered');
   assert.equal(m.pbDiningSearch(Array.from({ length: 60 }, (_, i) => ({ id: String(i), name: `R${i}` })), { meal: 'Dinner' }, 1).length, m.PB_SEARCH_LIMIT);
+});
+
+test('pickable restaurants: open ones by name, plus a closed one a reservation already uses', () => {
+  const list = [{ id: 'z', name: 'Zed' }, { id: 'c', name: 'Closed Cafe', closed: true }, { id: 'a', name: 'Alpha' }];
+  assert.deepEqual(m.pbPickableRestaurants(list).map(r => r.id), ['a', 'z']);
+  assert.deepEqual(m.pbPickableRestaurants(list, ['c']).map(r => r.id), ['a', 'c', 'z']);
+  assert.deepEqual(m.pbPickableRestaurants(list, [undefined]).map(r => r.id), ['a', 'z'], 'a reservation with no restaurant keeps nothing extra');
+  assert.equal(list[0].id, 'z', 'the input list is not reordered');
 });
 
 test('Mears rows give each age group its count, price and per-way cost', () => {

@@ -113,9 +113,11 @@ def try_shorter(parsed, get):
 
 
 def collect_urls(restaurants):
-    """{url: [restaurant names]} for every menuUrl and pricing.sourceUrl, in file order."""
+    """{url: [restaurant names]} for every menuUrl and pricing.sourceUrl, in file order; closed restaurants are skipped."""
     urls = {}
     for r in restaurants:
+        if r.get('closed'):
+            continue
         for url in (r.get('menuUrl'), (r.get('pricing') or {}).get('sourceUrl')):
             if url and r.get('name') not in urls.setdefault(url, []):
                 urls[url].append(r.get('name'))

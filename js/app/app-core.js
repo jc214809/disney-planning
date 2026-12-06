@@ -11,8 +11,9 @@ let diningData = [];
 
 const diningFilter = { location: '', type: '', cuisine: '', characters: false };
 
-function filteredDiningData() {
-  return diningData.filter(d => {
+// keepId: a closed restaurant (`closed: true`) is left out unless it is this one, the reservation's current pick.
+function filteredDiningData(keepId) {
+  return diningData.filter(d => !d.closed || d.id === keepId).filter(d => {
     if (diningFilter.location   && d.location !== diningFilter.location)   return false;
     if (diningFilter.type       && d.type     !== diningFilter.type)       return false;
     if (diningFilter.cuisine    && d.cuisine  !== diningFilter.cuisine)    return false;
