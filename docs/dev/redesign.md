@@ -523,8 +523,8 @@ Rename / Delete trip; other trips have none: Rename and Delete act on the open t
 sheet first. The Theme card (the step 4b picker) is the last block. The trips list is read from the options of the hidden `#header-trip-select`, so every place that already
 adds, renames or removes a trip there (`resortTripSelects`, `appendTripOption`, delete) updates the UI through `refreshTripsUi`.
 
-**Trip rows and year headings (phone list and desktop switcher)**: each year heading (`.tr-year`, `.dk-menu-h.dk-year`) is a bolder ink label with a divider above every year but the
-first. In a year group each row is a fixed-width date column (`.tr-when` / `.dk-when`, `tripDatesText`: "May 22–26", "Dec 29 – Jan 2", no year; empty when the tab has no saved
+**Trip rows and year headings (phone list and desktop switcher)**: each year heading (`.tr-year`, `.dk-menu-h.dk-year`) is a larger `--c-primary` label (names are ink, dates muted) with a divider above every year but the
+first. In a year group each row is a fixed-width date column (`.tr-when` / `.dk-when`, `tripDatesText`: numbered months, "5/22–5/26", "12/29–1/2", no year; empty when the tab has no saved
 dates, so names still line up), then the name. The "Other" group (no usable date) has no column. Dates come from `tripStartDates` / `tripEndDates` (`trip-sort.js`), filled by
 `setTripDates` on sign-in, save and New Trip, and moved by `renameTripDates` on rename.
 

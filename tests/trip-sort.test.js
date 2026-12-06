@@ -45,19 +45,19 @@ test('tripGroups: years oldest first, each in date order, undated tabs apart', (
   });
 });
 
-test('tripDatesText: one month once, two months both, no year; start only without a usable end; nothing without a start', () => {
+test('tripDatesText: numbered months, both dates, no year; start only without a usable end; nothing without a start', () => {
   t.setTripDates('Same', '2027-05-22', '2027-05-26');
-  assert.equal(t.tripDatesText('Same'), 'May 22–26');
+  assert.equal(t.tripDatesText('Same'), '5/22–5/26');
   t.setTripDates('Cross', '2026-12-29', '2027-01-02');
-  assert.equal(t.tripDatesText('Cross'), 'Dec 29 – Jan 2');
+  assert.equal(t.tripDatesText('Cross'), '12/29–1/2');
   t.setTripDates('Months', '2027-05-30', '2027-06-03');
-  assert.equal(t.tripDatesText('Months'), 'May 30 – Jun 3');
+  assert.equal(t.tripDatesText('Months'), '5/30–6/3');
   t.setTripDates('NoEnd', '2026-12-22', null);
-  assert.equal(t.tripDatesText('NoEnd'), 'Dec 22');
+  assert.equal(t.tripDatesText('NoEnd'), '12/22');
   t.setTripDates('OneDay', '2026-12-22', '2026-12-22');
-  assert.equal(t.tripDatesText('OneDay'), 'Dec 22');
+  assert.equal(t.tripDatesText('OneDay'), '12/22');
   t.setTripDates('Backwards', '2026-12-22', '2026-12-20');
-  assert.equal(t.tripDatesText('Backwards'), 'Dec 22');
+  assert.equal(t.tripDatesText('Backwards'), '12/22');
   t.tripStartDates.set('Bad', 'nonsense');
   assert.equal(t.tripDatesText('Bad'), '');
   assert.equal(t.tripDatesText('Unknown'), '');
@@ -69,7 +69,7 @@ test('setTripDates clears a stale end date; renameTripDates moves both dates', (
   assert.equal(t.tripEndDates.has('A'), false);
   t.setTripDates('A', '2027-05-22', '2027-05-26');
   t.renameTripDates('A', 'B');
-  assert.equal(t.tripDatesText('B'), 'May 22–26');
+  assert.equal(t.tripDatesText('B'), '5/22–5/26');
   assert.equal(t.tripStartDates.has('A') || t.tripEndDates.has('A'), false);
 });
 

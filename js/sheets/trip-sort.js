@@ -102,16 +102,14 @@ const tripIsoDate = iso => {
   return d && !isNaN(d) ? d : null;
 };
 
-// A trip's saved dates for the trip lists' date column, no year (the year heading has it): "May 22–26", "Dec 29 – Jan 2",
-// "May 22" with no usable end date (or one not after the start); '' when the tab has no saved start date.
+// A trip's saved dates for the trip lists' date column, numbered months, no year (the year heading has it): "5/22–5/26",
+// "12/29–1/2"; "12/22" with no usable end date (or one not after the start); '' when the tab has no saved start date.
 function tripDatesText(name) {
   const start = tripIsoDate(tripStartDates.get(name));
   if (!start) return '';
   const end = tripIsoDate(tripEndDates.get(name));
-  const md = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  if (!end || end <= start) return md(start);
-  const sameMonth = end.getMonth() === start.getMonth() && end.getFullYear() === start.getFullYear();
-  return sameMonth ? `${md(start)}–${end.getDate()}` : `${md(start)} – ${md(end)}`;
+  const md = d => `${d.getMonth() + 1}/${d.getDate()}`;
+  return !end || end <= start ? md(start) : `${md(start)}–${md(end)}`;
 }
 
 // "Grand Floridian Resort & Spa" -> "Grand Floridian": how a hotel appears in a trip tab name.
