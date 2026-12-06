@@ -154,16 +154,19 @@ test('dining days group by trip day, keep empty days, and gather other dates; am
 });
 
 test('dining search filters by text, characters and place, and prices the chosen meal for the party', () => {
-  assert.deepEqual(m.pbDiningSearch(restaurants, { meal: 'Dinner' }, 2).map(r => r.name), ['Cape May Cafe', 'Chef Mickey\'s']);
-  const chef = m.pbDiningSearch(restaurants, { meal: 'Dinner' }, 2).find(r => r.id === 'a');
+  assert.deepEqual(m.pbDiningSearch(restaurants, { meal: 'Dinner' }, { ages10plus: 2 }).map(r => r.name), ['Cape May Cafe', 'Chef Mickey\'s']);
+  const chef = m.pbDiningSearch(restaurants, { meal: 'Dinner' }, { ages10plus: 2 }).find(r => r.id === 'a');
   assert.deepEqual([chef.estimate, chef.sub], [138, 'Contemporary · Buffet · $69 adult']);
-  assert.deepEqual(m.pbDiningSearch(restaurants, { meal: 'Dinner', characters: true }, 1).map(r => r.id), ['a']);
-  assert.deepEqual(m.pbDiningSearch(restaurants, { meal: 'Dinner', where: 'Beach Club' }, 1).map(r => r.id), ['b']);
-  assert.deepEqual(m.pbDiningSearch(restaurants, { meal: 'Dinner', query: 'seaf' }, 1).map(r => r.id), ['b']);
-  assert.deepEqual(m.pbDiningSearch(restaurants, { meal: 'Dinner', query: 'nothing' }, 1), []);
-  assert.equal(m.pbDiningSearch(restaurants, { meal: 'Dinner' }, 2).find(r => r.id === 'b').estimate, 50, 'price-range midpoint for a restaurant without flat rates');
-  assert.deepEqual(m.pbDiningSearch([...restaurants, { id: 'gone', name: 'Aaa Closed', closed: true }], { meal: 'Dinner' }, 1).map(r => r.id).includes('gone'), false, 'closed restaurants are not offered');
-  assert.equal(m.pbDiningSearch(Array.from({ length: 60 }, (_, i) => ({ id: String(i), name: `R${i}` })), { meal: 'Dinner' }, 1).length, m.PB_SEARCH_LIMIT);
+  assert.deepEqual(m.pbDiningSearch(restaurants, { meal: 'Dinner', characters: true }, { ages10plus: 1 }).map(r => r.id), ['a']);
+  assert.deepEqual(m.pbDiningSearch(restaurants, { meal: 'Dinner', where: 'Beach Club' }, { ages10plus: 1 }).map(r => r.id), ['b']);
+  assert.deepEqual(m.pbDiningSearch(restaurants, { meal: 'Dinner', query: 'seaf' }, { ages10plus: 1 }).map(r => r.id), ['b']);
+  assert.deepEqual(m.pbDiningSearch(restaurants, { meal: 'Dinner', query: 'nothing' }, { ages10plus: 1 }), []);
+  assert.equal(m.pbDiningSearch(restaurants, { meal: 'Dinner' }, { ages10plus: 2 }).find(r => r.id === 'b').estimate, 50, 'price-range midpoint for a restaurant without flat rates');
+  assert.deepEqual(m.pbDiningSearch([...restaurants, { id: 'gone', name: 'Aaa Closed', closed: true }], { meal: 'Dinner' }, { ages10plus: 1 }).map(r => r.id).includes('gone'), false, 'closed restaurants are not offered');
+  const family = m.pbDiningSearch(restaurants, { meal: 'Dinner' }, { ages10plus: 2, ages3to9: 2, under3: 1 });
+  assert.equal(family.find(r => r.id === 'a').estimate, 2 * 69 + 2 * 40, 'children at the child price, under 3 free (regression: adults only)');
+  assert.equal(family.find(r => r.id === 'b').estimate, 4 * 25, 'no flat rate: children at the price-range midpoint too');
+  assert.equal(m.pbDiningSearch(Array.from({ length: 60 }, (_, i) => ({ id: String(i), name: `R${i}` })), { meal: 'Dinner' }, { ages10plus: 1 }).length, m.PB_SEARCH_LIMIT);
 });
 
 test('Annual Pass discount: on reservations and search results only while the trip has an Annual Pass', () => {
@@ -173,7 +176,7 @@ test('Annual Pass discount: on reservations and search results only while the tr
   assert.deepEqual(card(true).badges, ['Reservation'], 'no text badge: the discount is the Annual Pass icon');
   assert.deepEqual(card(true).ap, { label: 'Annual Pass: 10% off', terms: 'Lunch only.' });
   assert.equal(card(false).ap, null);
-  const search = trip => m.pbDiningSearch(ap, { meal: 'Dinner' }, 2, trip).map(r => r.ap?.label ?? null);
+  const search = trip => m.pbDiningSearch(ap, { meal: 'Dinner' }, { ages10plus: 2 }, trip).map(r => r.ap?.label ?? null);
   assert.deepEqual(search({ annualPass: true }), [null, 'Annual Pass: 10% off'], 'Cape May has no discount data');
   assert.deepEqual(search({ annualPass: false }), [null, null]);
   assert.deepEqual(search(undefined), [null, null]);

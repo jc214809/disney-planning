@@ -200,8 +200,8 @@ function pbAddView() {
   const open = pbPickableRestaurants(diningData);
   const locations = [...new Set(open.map(d => d.location).filter(Boolean))].sort();
   return {
-    heading: `${pbDayLabel(pbState.addDay)}`.toUpperCase(), filter: f, meals: PB_MEALS, locations, adults: pbPlural(budget.guests.ages10plus, 'adult'),
-    results: pbDiningSearch(diningData, f, budget.guests.ages10plus, pbSearchTrip()), loaded: diningData.length > 0, count: open.length,
+    heading: `${pbDayLabel(pbState.addDay)}`.toUpperCase(), filter: f, meals: PB_MEALS, locations, party: pbEventParty(budget.guests),
+    results: pbDiningSearch(diningData, f, budget.guests, pbSearchTrip()), loaded: diningData.length > 0, count: open.length,
   };
 }
 
@@ -414,7 +414,7 @@ function onSheetInput(e) {
   if (e.target.dataset.field !== 'add-query') return;
   pbState.filter.query = e.target.value;
   const out = pbSheetEl().querySelector('[data-live="results"]');
-  out.innerHTML = pbDiningResultsHtml(pbDiningSearch(diningData, pbState.filter, budget.guests.ages10plus, pbSearchTrip()), diningData.length > 0);
+  out.innerHTML = pbDiningResultsHtml(pbDiningSearch(diningData, pbState.filter, budget.guests, pbSearchTrip()), diningData.length > 0);
 }
 
 function onSheetChange(e) {

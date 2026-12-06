@@ -49,7 +49,7 @@ test('a reservation has every field inline, each naming its reservation, the sam
 
 const addView = (over = {}) => ({
   heading: 'FRI, DEC 25', filter: { query: 'chef', meal: 'Dinner', characters: true, where: '' }, meals: ['Breakfast', 'Lunch', 'Dinner'], locations: ['EPCOT'],
-  adults: '2 adults', results: [{ id: 'r9', name: "Chef Mickey's", sub: 'Contemporary · $69 adult', estimate: 138 }], loaded: true, count: 136, ...over,
+  party: '2 adults, 1 child', results: [{ id: 'r9', name: "Chef Mickey's", sub: 'Contemporary · $69 adult', estimate: 138 }], loaded: true, count: 136, ...over,
 });
 
 test('the add panel searches inline: labelled, chips with one meal pressed, Characters, results that pick, and Cancel', () => {

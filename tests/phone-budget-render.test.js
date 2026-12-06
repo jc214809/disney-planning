@@ -122,14 +122,14 @@ test('dining edit: every field names its reservation, the restaurant list marks 
 test('dining add sheet: search, meal chips (one pressed), Characters chip, Where select, priced-for line and results', () => {
   const html = r.pbDiningAddHtml({
     heading: 'FRI, DEC 25', filter: { query: 'che', meal: 'Dinner', characters: true, where: 'Beach Club' }, meals: ['Breakfast', 'Lunch', 'Dinner'],
-    locations: ['Beach Club', 'EPCOT'], adults: '2 adults', results: [{ id: 'a', name: 'Chef', sub: 'x', estimate: 138 }], loaded: true, count: 136,
+    locations: ['Beach Club', 'EPCOT'], party: '2 adults, 1 child', results: [{ id: 'a', name: 'Chef', sub: 'x', estimate: 138 }], loaded: true, count: 136,
   });
   assert.match(html, /placeholder="Search 136 restaurants"[^>]*value="che"/);
   assert.match(html, /data-act="add-meal" data-value="Dinner" aria-pressed="true"/);
   assert.match(html, /data-act="add-meal" data-value="Lunch" aria-pressed="false"/);
   assert.match(html, /data-act="add-chars" data-value="characters" aria-pressed="true" aria-label="Character dining" title="Character dining"><svg class="pb-char pb-char-chip" aria-hidden="true"/); // the Mickey mark, labelled on the button
   assert.match(html, /<option value="Beach Club" selected>/);
-  assert.match(html, /Priced for 2 adults/);
+  assert.match(html, /Priced for 2 adults, 1 child/);
   assert.match(html, /data-act="dining-pick" data-id="a"/);
   assert.match(html, /data-act="add-close" aria-label="Close"/);
   assert.match(r.pbDiningResultsHtml([], true), /No restaurants match/);

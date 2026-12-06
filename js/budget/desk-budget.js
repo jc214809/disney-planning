@@ -185,7 +185,7 @@ function onDbClick(e) {
 function onDbInput(e) {
   if (e.target.dataset.field !== 'add-query') { onBudgetInput(e); return; }
   pbState.filter.query = e.target.value;
-  dbBodyEl().querySelector('[data-live="results"]').innerHTML = pbDiningResultsHtml(pbDiningSearch(diningData, pbState.filter, budget.guests.ages10plus, pbSearchTrip()), diningData.length > 0);
+  dbBodyEl().querySelector('[data-live="results"]').innerHTML = pbDiningResultsHtml(pbDiningSearch(diningData, pbState.filter, budget.guests, pbSearchTrip()), diningData.length > 0);
 }
 
 function onDbChange(e) {

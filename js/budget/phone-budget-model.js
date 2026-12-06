@@ -292,28 +292,29 @@ function pbPickableRestaurants(restaurants, keepIds = []) {
 }
 
 // One search result: { id, name, characters, sub, estimate, badges, ap, chars } (badges: the plan's credits; ap: the passholder discount, see pbDiningSearch).
-function pbSearchResult(r, filter, adults, trip) {
-  const price = pbCosts().diningMealPrice(r, filter.meal).adult;
+function pbSearchResult(r, filter, guests, trip) {
+  const { adult: price, child } = pbCosts().diningMealPrice(r, filter.meal);
   return {
     id: r.id, name: r.name, characters: Boolean(r.characters), sub: [r.location, r.type, price ? `${pbMoney(price)} adult` : 'No price yet'].filter(Boolean).join(' · '),
-    estimate: price * adults, badges: [pbPlanFns().dpSearchBadge(r, filter.meal, trip.plan)].filter(Boolean), ap: pbApDiscount(r, trip.annualPass),
+    estimate: price * (guests.ages10plus || 0) + child * (guests.ages3to9 || 0), badges: [pbPlanFns().dpSearchBadge(r, filter.meal, trip.plan)].filter(Boolean), ap: pbApDiscount(r, trip.annualPass),
     chars: pbCharFns().cdSearchView(r),
   };
 }
 
 /**
- * Restaurants for the add sheet. `filter` is { query, meal, characters, where }; `adults` prices each result; `trip` is { plan, annualPass }
+ * Restaurants for the add sheet. `filter` is { query, meal, characters, where }; `guests` (budget.guests: ages10plus, ages3to9; under 3 eat free)
+ * prices each result; `trip` is { plan, annualPass }
  * (budget.diningPlan and the Annual Pass switch: the "2 credits" badge and the Annual Pass discount icon). Returns pbSearchResult rows (estimate = adult
- * price for `meal` × adults), name order, at most PB_SEARCH_LIMIT.
+ * price for `meal` × ages 10+ plus child price × ages 3–9), name order, at most PB_SEARCH_LIMIT.
  */
-function pbDiningSearch(restaurants, filter, adults, trip = {}) {
+function pbDiningSearch(restaurants, filter, guests, trip = {}) {
   const q = (filter.query || '').trim().toLowerCase();
   const matches = pbPickableRestaurants(restaurants).filter(r => {
     if (filter.characters && !r.characters) return false;
     if (filter.where && r.location !== filter.where) return false;
     return !q || [r.name, r.location, r.cuisine, r.type].some(t => (t || '').toLowerCase().includes(q));
   });
-  return matches.slice(0, PB_SEARCH_LIMIT).map(r => pbSearchResult(r, filter, adults, trip));
+  return matches.slice(0, PB_SEARCH_LIMIT).map(r => pbSearchResult(r, filter, guests, trip));
 }
 
 // ── Transport ─────────────────────────────────────────────────────────────────

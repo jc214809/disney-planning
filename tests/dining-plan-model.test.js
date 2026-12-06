@@ -249,7 +249,7 @@ test('the cards show the warnings: filled badges after the plain ones, phone and
   assert.match(phone, /<span class="pb-badge">Dining plan · 2 table-service credits<\/span><span class="pb-badge is-warn">Disney takes 2 credits each at dinner<\/span>/);
   const desk = dr.dbReservationHtml({ ...item, edit: { restaurantId: 'a', meal: 'Dinner', date: '', adults: 2, children: 0, cost: 69, childCost: 0 } }, [], ['Dinner']);
   assert.match(desk, /class="pb-badge is-warn">Disney takes 2 credits each at dinner</);
-  const [result] = pb.pbDiningSearch([place], { meal: 'Dinner' }, 2, { plan: plan() });
+  const [result] = pb.pbDiningSearch([place], { meal: 'Dinner' }, { ages10plus: 2 }, { plan: plan() });
   assert.deepEqual(result.badges, ['2 credits']);
   assert.match(pr.pbDiningResultsHtml([result], true), /No price yet<span class="pb-badge">2 credits<\/span><\/small>/, 'folded into the sub line');
 });

@@ -72,7 +72,7 @@ function dbAddHtml(v) {
     + `<div class="db-add-top"><input type="search" class="pb-in" data-field="add-query" placeholder="Search ${v.count} restaurants" aria-label="Search restaurants" value="${dbEsc(f.query)}">`
     + `<button type="button" class="db-add-close" data-act="add-close">Cancel</button></div>`
     + `<div class="pb-chips">${chips}${where}</div>`
-    + `<div class="pb-priced"><span>Priced for ${dbEsc(v.adults)}</span><span>Estimate before tax and tip</span></div>`
+    + `<div class="pb-priced"><span>Priced for ${dbEsc(v.party)}</span><span>Estimate before tax and tip</span></div>`
     + `<div class="pb-results" data-live="results">${pbDiningResultsHtml(v.results, v.loaded)}</div></section>`;
 }
 
