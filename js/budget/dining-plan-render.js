@@ -13,9 +13,12 @@ const dpShared = () => (typeof require === 'function'
 const dpEsc = s => dpShared().prEsc(s);
 
 // ── Tabs and chips (both Dining views) ────────────────────────────────────────
-/** tabs: dpTabs' result; selected: 'res' | 'plan'. The selected tab is the one in the tab order; Left / Right move between them (phone-budget.js). */
-function dpTabsHtml(tabs, selected) {
-  const buttons = tabs.map(t => `<button type="button" role="tab" class="dp-tab" data-act="dining-tab" data-value="${t.id}" aria-selected="${t.id === selected}" tabindex="${t.id === selected ? 0 : -1}">${dpEsc(t.label)}</button>`).join('');
+/**
+ * tabs: dpTabs' result; selected: 'res' | 'plan'; prefix: an id prefix ('pb' phone, 'db' desktop) so the two editors never share ids. The selected
+ * tab is the one in the tab order; Left / Right move between them (phone-budget.js). Every tab controls the one panel (dpDiningViewHtml).
+ */
+function dpTabsHtml(tabs, selected, prefix = 'dp') {
+  const buttons = tabs.map(t => `<button type="button" role="tab" class="dp-tab" id="${prefix}-tab-${t.id}" aria-controls="${prefix}-panel" data-act="dining-tab" data-value="${t.id}" aria-selected="${t.id === selected}" tabindex="${t.id === selected ? 0 : -1}">${dpEsc(t.label)}</button>`).join('');
   return `<div class="dp-tabs" role="tablist" aria-label="Dining views">${buttons}</div>`;
 }
 
@@ -26,8 +29,15 @@ function dpChipsHtml(chips) {
   return `<div class="dp-chips" role="group" aria-label="Dining plan credits left" data-live="plan-chips">${items}</div>`;
 }
 
-/** The tabs and chips that open both Dining views: v: { tabs, tab, chips }. */
-const dpChromeHtml = v => dpTabsHtml(v.tabs, v.tab) + dpChipsHtml(v.chips);
+/**
+ * The whole Dining editor body, phone and desktop: the tabs, the chips, then the selected tab's panel (labelled by its tab).
+ * chrome: { tabs, tab, chips }; plan: dpPlanView's result; reservationsHtml: that editor's own day list (only used on the Reservations tab).
+ */
+function dpDiningViewHtml(chrome, plan, reservationsHtml, prefix) {
+  const body = chrome.tab === 'plan' ? dpPlanTabHtml({ plan }) : reservationsHtml;
+  return dpTabsHtml(chrome.tabs, chrome.tab, prefix) + dpChipsHtml(chrome.chips)
+    + `<div role="tabpanel" class="dp-panel" id="${prefix}-panel" aria-labelledby="${prefix}-tab-${chrome.tab}">${body}</div>`;
+}
 
 // ── The Dining plan tab ───────────────────────────────────────────────────────
 // "Adults  [−] 2 [+]": a stepper for one party count or the nights.
@@ -74,5 +84,5 @@ function dpResPlanHtml(view) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { dpTabsHtml, dpChipsHtml, dpChromeHtml, dpPlanTabHtml, dpResPlanHtml };
+  module.exports = { dpTabsHtml, dpChipsHtml, dpDiningViewHtml, dpPlanTabHtml, dpResPlanHtml };
 }

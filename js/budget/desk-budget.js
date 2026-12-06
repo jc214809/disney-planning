@@ -52,7 +52,7 @@ function dbDiningScreen() {
   const { days, other } = dbDiningGroups(groups, budget.dining, value => toDateTimeInputValue(value, '18:00'), pbResPlanView);
   const restaurants = [...diningData].sort((a, b) => a.name.localeCompare(b.name));
   const card = r => dbReservationHtml(r, restaurants, PB_MEALS);
-  return dbDiningHtml({ head: pbHead('dining'), tab: pbState.diningTab, chrome: pbDiningChrome(true), plan: dpPlanView(budget.diningPlan), days: days.map(d => ({ ...d, items: d.items.map(card) })), other: other.map(card), adding: dbAdding() });
+  return dbDiningHtml({ head: pbHead('dining'), chrome: pbDiningChrome(true), plan: dpPlanView(budget.diningPlan), days: days.map(d => ({ ...d, items: d.items.map(card) })), other: other.map(card), adding: dbAdding() });
 }
 
 function dbScreenHtml() {

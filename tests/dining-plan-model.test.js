@@ -148,23 +148,35 @@ test('the Dining editor shows the tabs and chips on both views; the plan view re
   const head = { title: 'Dining', amount: 616, math: '$36 meals + $580 dining plan' };
   const chrome = tab => ({ tabs: m.dpTabs(0, false), tab, chips: m.dpCreditChips(plan(), []) });
   const groups = { days: [{ date: '2026-12-24', heading: 'Thu', items: [] }], other: [] };
-  const res = pr.pbDiningHtml({ head, tab: 'res', chrome: chrome('res'), plan: m.dpPlanView(plan()), groups });
+  const res = pr.pbDiningHtml({ head, chrome: chrome('res'), plan: m.dpPlanView(plan()), groups });
   assert.match(res, /role="tablist"/);
   assert.match(res, /dp-chips/);
   assert.match(res, /data-act="dining-add"/);
   assert.doesNotMatch(res, /data-act="plan-remove"/);
-  const planTab = pr.pbDiningHtml({ head, tab: 'plan', chrome: chrome('plan'), plan: m.dpPlanView(plan()), groups });
+  const planTab = pr.pbDiningHtml({ head, chrome: chrome('plan'), plan: m.dpPlanView(plan()), groups });
   assert.match(planTab, /dp-chips/, 'chips on both tabs');
   assert.match(planTab, /data-act="plan-remove"/);
   assert.doesNotMatch(planTab, /data-act="dining-add"/);
-  const noPlan = pr.pbDiningHtml({ head, tab: 'res', chrome: { tabs: m.dpTabs(0, false), tab: 'res', chips: [] }, plan: null, groups });
+  const noPlan = pr.pbDiningHtml({ head, chrome: { tabs: m.dpTabs(0, false), tab: 'res', chips: [] }, plan: null, groups });
   assert.doesNotMatch(noPlan, /dp-chips/);
-  const desk = dr.dbDiningHtml({ head, tab: 'plan', chrome: chrome('plan'), plan: m.dpPlanView(plan()), days: [{ date: 'd', heading: 'Thu', items: [] }], other: [], adding: { open: false } });
+  const desk = dr.dbDiningHtml({ head, chrome: chrome('plan'), plan: m.dpPlanView(plan()), days: [{ date: 'd', heading: 'Thu', items: [] }], other: [], adding: { open: false } });
   assert.match(desk, /role="tablist"/);
   assert.match(desk, /data-act="plan-remove"/);
   assert.doesNotMatch(desk, /db-days/);
-  const deskRes = dr.dbDiningHtml({ head, tab: 'res', chrome: chrome('res'), plan: null, days: [{ date: 'd', heading: 'Thu', items: [] }], other: [], adding: { open: false } });
+  const deskRes = dr.dbDiningHtml({ head, chrome: chrome('res'), plan: null, days: [{ date: 'd', heading: 'Thu', items: [] }], other: [], adding: { open: false } });
   assert.match(deskRes, /db-days/);
+  // Tabs and panel are wired for assistive tech, with phone and desktop ids kept apart.
+  assert.match(planTab, /id="pb-tab-plan" aria-controls="pb-panel"/);
+  assert.match(planTab, /role="tabpanel" class="dp-panel" id="pb-panel" aria-labelledby="pb-tab-plan"/);
+  assert.match(deskRes, /role="tabpanel" class="dp-panel" id="db-panel" aria-labelledby="db-tab-res"/);
+  assert.doesNotMatch(desk, /id="pb-/);
+});
+
+test('chip text keeps the role pair at full colour (an opacity would drop the 11px "n of N used" line below 4.5:1)', () => {
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '../css/dining-plan.css'), 'utf8');
+  const chipRules = css.split('}').filter(rule => /\.dp-chip/.test(rule.split('{')[0]));
+  assert.ok(chipRules.length > 0);
+  for (const rule of chipRules) assert.doesNotMatch(rule.split('{')[1] || '', /opacity/, rule.trim());
 });
 
 test('the "Pay with" control: hidden without a plan, one select (Cash default), the 2-credit toggle only for a table credit, the live line', () => {

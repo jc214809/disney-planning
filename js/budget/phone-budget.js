@@ -59,7 +59,7 @@ const pbLlScreen = () => pbLlHtml({
 const pbDiningChrome = withCount => ({ tabs: dpTabs(budget.dining.length, withCount), tab: pbState.diningTab, chips: dpCreditChips(budget.diningPlan, budget.dining) });
 
 const pbDiningScreen = () => pbDiningHtml({
-  head: pbHead('dining'), tab: pbState.diningTab, chrome: pbDiningChrome(false), plan: dpPlanView(budget.diningPlan),
+  head: pbHead('dining'), chrome: pbDiningChrome(false), plan: dpPlanView(budget.diningPlan),
   groups: pbDiningDays(pbDatesBetween(...pbTripDates()), budget.dining, diningData, budget.travelers, budget.diningPlan),
 });
 

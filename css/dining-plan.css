@@ -6,7 +6,7 @@
 /* The segmented control: a soft track, the selected tab raised (surface, ink, small shadow). */
 .dp-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--c-border); }
 .dp-tab {
-  flex: 1; min-height: 40px; padding: 0 10px; border: 0; border-radius: 11px; background: transparent; color: var(--c-muted);
+  flex: 1; min-height: 44px; padding: 0 10px; border: 0; border-radius: 11px; background: transparent; color: var(--c-muted);
   font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
 }
 .dp-tab[aria-selected="true"] { background: var(--c-surface); color: var(--c-ink); box-shadow: 0 1px 2px color-mix(in srgb, var(--c-ink) 14%, transparent); }
@@ -17,7 +17,8 @@
 .dp-chip { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; border: 1px solid transparent; border-radius: 12px; }
 .dp-chip-lab { font-size: 11px; font-weight: 700; }
 .dp-chip b { font-size: 16px; font-weight: 800; white-space: nowrap; }
-.dp-chip small { font-size: 11px; opacity: 0.85; }
+/* Full colour, no opacity: at 11px the chip's role pair is the contrast tests/theme.test.js checks (85% opacity fell below 4.5:1). */
+.dp-chip small { font-size: 11px; }
 .dp-chip.is-ok { background: var(--c-good-soft); color: var(--c-good); }
 .dp-chip.is-low { background: var(--c-sel); color: var(--c-ink); border-color: var(--c-countdown); }
 .dp-chip.is-out { background: var(--c-accent-soft); color: var(--c-accent); }
@@ -34,5 +35,4 @@
 
 @media (min-width: 1000px) {
   .desk-budget .dp-panel { gap: 16px; }
-  .desk-budget .dp-chip small { opacity: 1; }
 }

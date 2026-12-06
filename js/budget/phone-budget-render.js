@@ -169,14 +169,12 @@ function prDiningDay(day) {
 }
 
 // The Reservations | Dining plan tabs, the credit chips and the Dining plan tab (dining-plan-render.js). Looked up at call time: that file also needs this one.
-const prDiningPlan = () => (typeof require === 'function' ? require('./dining-plan-render.js') : { dpChromeHtml, dpPlanTabHtml });
+const prDiningView = (...args) => (typeof require === 'function' ? require('./dining-plan-render.js').dpDiningViewHtml : dpDiningViewHtml)(...args);
 
-/** v: { head, tab: 'res' | 'plan', chrome: { tabs, tab, chips } (dining-plan-model.js), plan (dpPlanView, null = no plan), groups: { days, other } }. */
+/** v: { head, chrome: { tabs, tab: 'res' | 'plan', chips } (dining-plan-model.js), plan (dpPlanView, null = no plan), groups: { days, other } }. */
 function pbDiningHtml(v) {
-  const { dpChromeHtml: chrome, dpPlanTabHtml: planTab } = prDiningPlan();
   const other = v.groups.other.length ? `<h2 class="pb-dh">Other dates</h2>${v.groups.other.map(prReservationHtml).join('')}` : '';
-  const body = v.tab === 'plan' ? planTab({ plan: v.plan }) : v.groups.days.map(prDiningDay).join('') + other;
-  return prEditor('dining', v.head, `${chrome(v.chrome)}<div role="tabpanel" class="dp-panel">${body}</div>`);
+  return prEditor('dining', v.head, prDiningView(v.chrome, v.plan, v.groups.days.map(prDiningDay).join('') + other, 'pb'));
 }
 
 const prOption = (value, text, selected) => `<option value="${prEsc(value)}"${selected ? ' selected' : ''}>${prEsc(text)}</option>`;
