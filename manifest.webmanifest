@@ -1,7 +1,7 @@
 {
   "name": "Disney Trip Planner",
   "short_name": "Trip Planner",
-  "start_url": "./",
+  "start_url": "./?homescreen=1",
   "scope": "./",
   "display": "browser",
   "background_color": "#0a1628",
