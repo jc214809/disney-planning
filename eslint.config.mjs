@@ -177,7 +177,7 @@ export default [
   }),
   // desk-model.js and desk-render.js are pure and also run under Node's require (tests), hence `module` (render also `require`s phone-render).
   scriptFile('js/planner/desk-model.js', { module: 'writable', require: 'readonly', ...readonly('ticketsMath') }),
-  scriptFile('js/planner/desk-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'fmtMoneyText', 'eventBudgetHtml', 'apLogoHtml') }),
+  scriptFile('js/planner/desk-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'fmtMoneyText', 'eventBudgetHtml', 'apLogoHtml', 'shortHours') }),
   scriptFile('js/planner/desk.js', { ...readonly('payingGuests', 'addEventExtra', 'removeExtra', 'openExtrasEditor', 'focusEventControl'),
     ...readonly('agendaContext', 'buildAgenda', 'countdownInfo', 'formatTripRange', 'localDate', 'getParkDays', 'budget', 'lastPlannerData', 'llspRiders', 'showPremierPass',
       'setLlspRiders', 'setLlmpIncluded', 'setLlppIncluded', 'renderPlanner', 'openDeskBudget', 'openDeskSettings', 'openPriceCompare', 'cheapestByRide', 'cheapestLlDay', 'rideHint',

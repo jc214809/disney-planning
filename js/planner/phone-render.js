@@ -8,6 +8,20 @@ const escHtml = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;'
 
 const CHEVRON = '<svg class="ph-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 
+// "9:00 AM" -> "9a", "7:30 PM" -> "7:30p" ('' when it is not a clock time).
+function shortTime(t) {
+  const m = /^\s*(\d{1,2}):(\d{2})\s*([AP])M\s*$/i.exec(String(t || ''));
+  return m ? `${Number(m[1])}${m[2] === '00' ? '' : `:${m[2]}`}${m[3].toLowerCase()}` : '';
+}
+
+// The narrow-column form of a park's hours: "9a–9p", "7:30a–11p" (12p noon, 12a midnight). '' when either time is missing or not a clock time
+// (closed, "Hours unavailable"), so the caller keeps the full text. Shared with desk-render.js.
+function shortHours(open, close) {
+  const a = shortTime(open);
+  const b = shortTime(close);
+  return a && b ? `${a}–${b}` : '';
+}
+
 function stepperHtml(item, max) {
   const n = escHtml(item.name);
   const btn = (delta, label, glyph, disabled) =>
@@ -60,10 +74,20 @@ function parkBodyHtml(park, ctx) {
   return `<div class="ph-ll"${ctx.isOpen(park) ? '' : ' hidden'}>${rows}</div>`;
 }
 
-// One park: its hours and notes, and (when it has Lightning Lane data) a row that expands to the picks.
+// A park's hours beside its name: the full text plus, when both times parse, the short form ("9a–9p") that the container query in
+// css/phone-agenda.css swaps in when the row is narrow (a picks chip beside it). The full text stays for screen readers; the short form is aria-hidden.
+function phHoursHtml(hours) {
+  const [open, close] = String(hours || '').split(' – ');
+  const short = shortHours(open, close);
+  if (!short) return `<span class="ph-hours">${escHtml(hours)}</span>`;
+  return `<span class="ph-hours"><span class="ph-hours-full">${escHtml(hours)}</span><span class="ph-hours-short" aria-hidden="true">${escHtml(short)}</span></span>`;
+}
+
+// One park: its name with the hours beside it, its notes on the line below, and (when it has Lightning Lane data) a row that expands to the picks.
 function parkHtml(park, ctx) {
-  const sub = [ctx.lastSeen ? 'Hours unavailable' : park.hours, ...park.notes].map(escHtml).join(' · ');
-  const text = `${park.icon ? `<img class="ph-icon" src="${escHtml(park.icon)}" alt="">` : '<span class="ph-dot"></span>'}<span class="ph-ptext"><span class="ph-pn">${escHtml(park.name)}</span><span class="ph-ph">${sub}</span></span>`;
+  const notes = park.notes.length ? `<span class="ph-ph">${park.notes.map(escHtml).join(' · ')}</span>` : '';
+  const top = `<span class="ph-ptop"><span class="ph-pn">${escHtml(park.name)}</span>${phHoursHtml(ctx.lastSeen ? 'Hours unavailable' : park.hours)}</span>`;
+  const text = `${park.icon ? `<img class="ph-icon" src="${escHtml(park.icon)}" alt="">` : '<span class="ph-dot"></span>'}<span class="ph-ptext">${top}${notes}</span>`;
   if (!park.hasLl) return `<section class="ph-park" data-park="${park.slug}"><div class="ph-prow">${text}</div></section>`;
   const chip = park.chip ? `<span class="ph-chip">${escHtml(park.chip)}</span>` : '';
   const open = ctx.isOpen(park);
@@ -163,5 +187,5 @@ function skeletonHtml(headings, copy) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { escHtml, fmtCentsText, eventBudgetHtml, agendaHtml, emptyAgendaHtml, noDataHtml, fmtMoneyText, apLogoHtml, loadErrorHtml, eventsNoteHtml, skeletonHtml };
+  module.exports = { escHtml, fmtCentsText, eventBudgetHtml, agendaHtml, emptyAgendaHtml, noDataHtml, fmtMoneyText, apLogoHtml, loadErrorHtml, eventsNoteHtml, skeletonHtml, shortHours };
 }

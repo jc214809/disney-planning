@@ -74,6 +74,17 @@ test('last-seen prices are marked and the hours say unavailable', () => {
   assert.ok(!fresh.includes('last seen') && fresh.includes('9 AM – 9 PM'));
 });
 
+test('a park row puts the hours beside the name (full and short forms) and the notes on the line below', () => {
+  const html = agendaHtml([day({ parks: [park({ hours: '9:00 AM – 9:00 PM', notes: ['Extended Hours 9:00 PM – 11:00 PM'] })] })], ctx());
+  assert.ok(html.includes('<span class="ph-ptop"><span class="ph-pn">Magic Kingdom</span><span class="ph-hours">'
+    + '<span class="ph-hours-full">9:00 AM – 9:00 PM</span><span class="ph-hours-short" aria-hidden="true">9a–9p</span></span></span>'));
+  assert.ok(html.includes('</span><span class="ph-ph">Extended Hours 9:00 PM – 11:00 PM</span>'));
+  // No notes: no empty second line. Hours that are not clock times have no short form.
+  const plain = agendaHtml([day({ parks: [park()] })], ctx({ lastSeen: true }));
+  assert.ok(!plain.includes('ph-ph"'));
+  assert.ok(plain.includes('<span class="ph-hours">Hours unavailable</span>'));
+});
+
 test('a failed load with no days of park data says so instead of "No park hours"', () => {
   assert.ok(agendaHtml([day({ parks: [] })], ctx({ failed: true })).includes('Park hours unavailable right now.'));
 });

@@ -4,8 +4,8 @@
  * Colours come only from role variables in css/desk.css, never from here. See docs/dev/redesign.md.
  */
 
-// escHtml and fmtMoneyText are browser globals from phone-render.js, and a require() under Node.
-const deskFns = () => (typeof require === 'function' ? require('./phone-render.js') : { escHtml, fmtMoneyText, eventBudgetHtml, apLogoHtml });
+// escHtml, fmtMoneyText and shortHours are browser globals from phone-render.js, and a require() under Node.
+const deskFns = () => (typeof require === 'function' ? require('./phone-render.js') : { escHtml, fmtMoneyText, eventBudgetHtml, apLogoHtml, shortHours });
 const dkEsc = s => deskFns().escHtml(s);
 const dkMoney = n => deskFns().fmtMoneyText(n);
 
@@ -78,25 +78,11 @@ function dkPremierRow(p, travelers) {
     + `<span>Premier Pass${p.available ? '' : ' <small>Sold out</small>'}</span></label><b>${dkEsc(p.price ? `${p.price} × ${travelers}` : '—')}</b></div>`;
 }
 
-// "9:00 AM" -> "9a", "7:30 PM" -> "7:30p" ('' when it is not a clock time).
-function shortTime(t) {
-  const m = /^\s*(\d{1,2}):(\d{2})\s*([AP])M\s*$/i.exec(String(t || ''));
-  return m ? `${Number(m[1])}${m[2] === '00' ? '' : `:${m[2]}`}${m[3].toLowerCase()}` : '';
-}
-
-// The narrow-column form of a park's hours: "9a–9p", "7:30a–11p" (12p noon, 12a midnight). '' when either time is missing or not a clock time
-// (closed, "Hours unavailable"), so the caller keeps the full text.
-function shortHours(open, close) {
-  const a = shortTime(open);
-  const b = shortTime(close);
-  return a && b ? `${a}–${b}` : '';
-}
-
 // Hours beside the park name: the full text plus, when both times parse, a short form that the container query in css/desk.css swaps in before
 // the hours would wrap. The full text stays in the page (visually hidden when short shows) for screen readers; the short form is aria-hidden.
 function dkHoursHtml(hours) {
   const [open, close] = String(hours || '').split(' – ');
-  const short = shortHours(open, close);
+  const short = deskFns().shortHours(open, close);
   if (!short) return `<span class="dk-hours">${dkEsc(hours)}</span>`;
   return `<span class="dk-hours"><span class="dk-hours-full">${dkEsc(hours)}</span>`
     + `<span class="dk-hours-short" aria-hidden="true">${dkEsc(short)}</span></span>`;
@@ -152,5 +138,5 @@ function deskNoDataHtml() {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { weekStripHtml, dayDetailHtml, budgetColumnHtml, deskEmptyHtml, deskNoDataHtml, dkCardHtml, shortHours };
+  module.exports = { weekStripHtml, dayDetailHtml, budgetColumnHtml, deskEmptyHtml, deskNoDataHtml, dkCardHtml, shortHours: (open, close) => deskFns().shortHours(open, close) };
 }
