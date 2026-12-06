@@ -47,7 +47,8 @@ const scriptFile = (file, extra) => ({
 });
 
 export default [
-  { ignores: ['node_modules/**', 'config.js', 'events-data.json', '.claude/**'] },
+  // assets/** is git-excluded local material (.git/info/exclude), e.g. a throwaway prototype; never app code.
+  { ignores: ['node_modules/**', 'config.js', 'events-data.json', '.claude/**', 'assets/**'] },
   js.configs.recommended,
   {
     linterOptions: { reportUnusedDisableDirectives: 'error' },
@@ -80,9 +81,12 @@ export default [
   // phone-budget-model.js and phone-budget-render.js are pure and also run under Node's require (tests), hence `module`; the model's
   // budget-costs functions are browser globals there and a require() under Node (render: escHtml from phone-render.js).
   scriptFile('js/budget/phone-budget-model.js', { ...readonly('payingGuests', 'steppedGuests', 'ticketsMath', 'eventExtraAmount', 'findEventExtra', 'priceText'),
-    module: 'writable', require: 'readonly', ...readonly('llspCost', 'llmpCost', 'llppCost', 'splitLlKey', 'nightsBetween', 'overlappingHotelIds', 'hotelEffectiveRate', 'diningMealPrice', 'diningSubtotal', 'diningCashCost', 'dpReservationBadge', 'dpDiningMath'),
+    module: 'writable', require: 'readonly', ...readonly('llspCost', 'llmpCost', 'llppCost', 'splitLlKey', 'nightsBetween', 'overlappingHotelIds', 'hotelEffectiveRate', 'diningMealPrice', 'diningSubtotal', 'diningCashCost', 'dpReservationBadge', 'dpDiningMath', 'dpReservationWarnings', 'dpSearchBadge', 'cdReservationView', 'cdSearchView'),
   }),
-  scriptFile('js/budget/phone-budget-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'fmtCentsText', 'apLogoHtml', 'dpResPlanHtml', 'dpDiningViewHtml') }),
+  scriptFile('js/budget/phone-budget-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'fmtCentsText', 'apLogoHtml', 'dpResPlanHtml', 'dpDiningViewHtml', 'cdReservationHtml', 'cdSearchHtml') }),
+  // character-dining-model.js and character-dining-render.js (the character faces on the Dining cards) are pure and also run under Node's require (tests).
+  scriptFile('js/budget/character-dining-model.js', { module: 'writable' }),
+  scriptFile('js/budget/character-dining-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml') }),
   // dining-plan-model.js and dining-plan-render.js (the Dining plan) are pure and also run under Node's require (tests), hence `module` / `require`;
   // the model's budget-costs functions and the render's shared pieces are browser globals there and a require() under Node.
   scriptFile('js/budget/dining-plan-model.js', { module: 'writable', require: 'readonly', ...readonly('diningPlanBalance', 'diningPlanCost', 'isPlanPaid', 'reservationCredits', 'DINING_PLAN_PEOPLE_MAX', 'DINING_PLAN_NIGHTS_MAX') }),
@@ -103,14 +107,14 @@ export default [
   // `module` / `require`; the render's shared pieces come from phone-budget-render.js (browser globals there, a require() under Node).
   scriptFile('js/budget/desk-budget-model.js', { module: 'writable' }),
   scriptFile('js/budget/desk-budget-render.js', {
-    module: 'writable', require: 'readonly', ...readonly('prEsc', 'prMoney', 'prAmount', 'prRestaurantName', 'prEditor', 'prCard', 'prField', 'prMoneyIn', 'prChip', 'prOption', 'pbDiningResultsHtml', 'dpResPlanHtml', 'dpDiningViewHtml'),
+    module: 'writable', require: 'readonly', ...readonly('prEsc', 'prMoney', 'prAmount', 'prRestaurantName', 'prBadges', 'prChars', 'prEditor', 'prCard', 'prField', 'prMoneyIn', 'prChip', 'prOption', 'pbDiningResultsHtml', 'dpResPlanHtml', 'dpDiningViewHtml'),
   }),
   // desk-budget.js: the desktop budget editor's DOM side. It reuses the phone Budget screens and handlers (phone-budget.js) and the pure files above.
   scriptFile('js/budget/desk-budget.js', {
     ...readonly('PB_SCREENS', 'PB_CLICKS', 'PB_MEALS', 'pbState', 'pbLastCosts', 'pbHead', 'pbTripDates', 'pbAddView', 'pbFocusTarget', 'pbFocusAfter', 'pbRefreshLive', 'onBudgetInput', 'onBudgetChange',
       'pbDatesBetween', 'pbDiningDays', 'pbDiningSearch', 'pbPickableRestaurants', 'pbDiningResultsHtml', 'addDiningFor', 'setCruiseEnabled', 'setChecked', 'toDateTimeInputValue', 'diningData', 'budget',
       'deskBudgetLines', 'getParkDays', 'trapDialogTab', 'PHONE_QUERY', 'phoneMode', 'DB_ITEMS', 'dbRailRows', 'dbDiningGroups', 'dbRailHtml', 'dbCruiseOffHtml', 'dbReservationHtml',
-      'dbAddHtml', 'dbDiningHtml', 'pbResPlanView', 'pbDiningChrome', 'dpPlanView', 'onDiningTabKey'),
+      'dbAddHtml', 'dbDiningHtml', 'pbResPlanView', 'pbSearchTrip', 'pbDiningChrome', 'dpPlanView', 'onDiningTabKey'),
   }),
   scriptFile('js/app/app-state.js', { ...readonly('normalizeGuests', 'guestTotal', 'guestsFromTravelers', 'syncMearsAges', 'transportCost', 'normalizeExtras', 'normalizeDiningPlan'), ...apiGlobals, ...sheetsGlobals, STATE_VERSION: 'readonly', ...fromApp('activeParkFilters', 'budget', 'llmpIncluded', 'llppIncluded', 'llspRiders', 'load', 'nextDiningId', 'nextHotelId', 'recalcTotals', 'renderDining', 'renderHotels', 'showPremierPass', 'syncMearsWayBtns', 'updateCruiseNote', 'updateResortTier') }),
   scriptFile('js/app/app-init.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('recalcTotals') }),
