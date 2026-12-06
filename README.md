@@ -71,9 +71,9 @@ Plus supporting files:
 
 ```
 config.example.js   — A safe template showing what config.js should look like
-scraper/scrape-events.py — Python script that fetches event pricing from mousesavers.com
-scraper/scrape_events_data.py   — the scraper's event tables (add or change an event here)
-scraper/scrape_events_report.py — the scraper's date pruning and change report
+scraper/events/scrape-events.py — Python script that fetches event pricing from mousesavers.com
+scraper/events/scrape_events_data.py   — the scraper's event tables (add or change an event here)
+scraper/events/scrape_events_report.py — the scraper's date pruning and change report
 icons/              — Park logo SVGs (Magic Kingdom, EPCOT, etc.), the favicon, and the app icon (icon-512.svg is the source)
 manifest.webmanifest — Home-screen name ("Trip Planner") and icon PNGs; regenerate the PNGs with `node scripts/build-app-icons.js`
 docs/MOUSETOOLS.md  — Reference doc for the MouseTools Python library (future use)
@@ -480,7 +480,7 @@ These events come from `events-data.json`, a file that is automatically updated 
 
 The event tables named above (`PER_DATE_EVENTS`, `DATE_RANGE_EVENTS`, `LINEUP_EVENTS`, `SINGLE_DATE_EVENTS`, `FIXED_EVENTS`, `IGNORED_HEADINGS`) live in `scrape_events_data.py`; `prune_past` and the change report (`diff_events`, `build_report`) live in `scrape_events_report.py`. In `scrape-events.py`, `scrape()` fetches the page, then runs one step per kind of event (`scrape_per_date`, `scrape_date_range`, `scrape_single_date`, `scrape_fixed`, `scrape_lineup`), each adding to an `EventIndex` (the `byDate` lookup plus the per-event list). The workflow still runs `python3 scrape-events.py` from the repo root, which is what lets it import its sibling modules.
 
-`scraper/scrape-events.py` is a Python script that reads pricing and date information from [mousesavers.com](https://mousesavers.com) — a well-known Disney fan site that maintains up-to-date event calendars and pricing.
+`scraper/events/scrape-events.py` is a Python script that reads pricing and date information from [mousesavers.com](https://mousesavers.com) — a well-known Disney fan site that maintains up-to-date event calendars and pricing.
 
 The scraper handles two types of events:
 
@@ -525,7 +525,7 @@ The output is a single JSON file:
 A GitHub Actions workflow runs the scraper automatically every Monday. The workflow:
 
 0. Runs the tests (`python3 -m unittest`); a failure stops the run before anything is published
-1. Runs `scraper/scrape-events.py` with the mousesavers.com URL
+1. Runs `scraper/events/scrape-events.py` with the mousesavers.com URL
 2. Writes `events-data.json` (dates more than 60 days in the past are dropped; the scraper fails instead of writing if it finds fewer than 8 events)
 3. Switches to a special orphan branch called `data` (separate from your code on `main`)
 4. Commits and force-pushes just that one JSON file to the `data` branch

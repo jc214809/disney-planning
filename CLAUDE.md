@@ -10,7 +10,8 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 
 - No frameworks, no build step: open `index.html` in a browser.
 - `config.js` (gitignored) holds `GOOGLE_CLIENT_ID` / `GOOGLE_API_KEY`; copy from `config.example.js`.
-- Scraper: `EVENT_URL=<url> python3 scraper/scrape-events.py` → writes `events-data.json`. Runs weekly via `.github/workflows/scrape-events.yml`, output published on the `data` branch.
+- Scraper: `EVENT_URL=<url> python3 scraper/events/scrape-events.py` → writes `events-data.json`. Runs weekly via `.github/workflows/scrape-events.yml`, output published on the `data` branch.
+- Folders: `scraper/` holds the scripts that pull data for the app (what workflows run), one folder per job (`scraper/events/`); a new job gets its own folder. `scripts/` is dev tooling (screenshot harness, icon build). Keep the two apart.
 - Deploy: `.github/workflows/deploy.yml` publishes the `develop` branch (the UI-redesign beta) to GitHub Pages; redesign PRs target `develop`, and `main` does not deploy until `develop` merges back.
 
 ## Topic notes
@@ -42,9 +43,9 @@ Read before changing that area.
 | `js/planner/api.js` | Disney API fetches + special-events JSON (raw.githubusercontent `data` branch) |
 | `js/sheets/sheets-*.js` | Sheets: pure model (`STATE_VERSION` + `migrateState`), OAuth, Save/Load/Rename, the hidden trip list, switching (`docs/dev/sheets.md`) |
 | `js/sheets/trips-model.js`, `trips-render.js`, `trips-ui.js`, `new-trip.js` | Trips and account UI: phone Trips tab and Save bar, desktop trip switcher / save pill / avatar menu, New Trip sheet, Rename; calls the Sheets flows, owns no Google logic (`docs/dev/redesign.md` "Trips and account") |
-| `scraper/scrape-events.py` | mousesavers.com special-event scraper: HTML/date parsing, one `scrape_*` step per event kind, `main` |
-| `scraper/scrape_events_data.py` | Scraper's static tables (`PER_DATE_EVENTS`, `DATE_RANGE_EVENTS`, `LINEUP_EVENTS`, `SINGLE_DATE_EVENTS`, `FIXED_EVENTS`, `IGNORED_HEADINGS`, `MONTH_NUMS`); add events here |
-| `scraper/scrape_events_report.py` | Scraper's `prune_past`, `diff_events`, `build_report` (the change report) |
+| `scraper/events/scrape-events.py` | mousesavers.com special-event scraper: HTML/date parsing, one `scrape_*` step per event kind, `main` |
+| `scraper/events/scrape_events_data.py` | Scraper's static tables (`PER_DATE_EVENTS`, `DATE_RANGE_EVENTS`, `LINEUP_EVENTS`, `SINGLE_DATE_EVENTS`, `FIXED_EVENTS`, `IGNORED_HEADINGS`, `MONTH_NUMS`); add events here |
+| `scraper/events/scrape_events_report.py` | Scraper's `prune_past`, `diff_events`, `build_report` (the change report) |
 | `js/planner/planner-data.js` | Pure themeparks.wiki schedule-response processing (`processParkSchedules`), Node-testable; loaded before `api.js` |
 | `js/planner/agenda-model.js`, `phone-render.js`, `phone.js` | Phone agenda: model, HTML strings, DOM side |
 | `js/planner/desk-model.js`, `desk-render.js`, `desk.js` | Desktop Layout 2: model, HTML strings, DOM side |
