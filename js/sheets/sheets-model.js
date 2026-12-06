@@ -117,11 +117,17 @@ function canSaveTo(loaded, current) {
   return Boolean(current) && loaded === current;
 }
 
+// After a save: the trip is clean only if nothing was edited while the write was in flight. `editsAtStart` / `editsNow` are the edit
+// counter (markDirty) when the save began and when it finished; an edit in between must stay unsaved, or it would be lost.
+function savedAllEdits(editsAtStart, editsNow) {
+  return editsAtStart === editsNow;
+}
+
 // Message to show for a failed gapi call (gapi rejects with { result: { error } }) or a plain Error.
 function sheetsErrorMessage(e) {
   return e.result?.error?.message || e.message;
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { stateToRows, rowsToState, staleRowsRange, sheetRange, canSaveTo, starterState, sheetsErrorMessage, STATE_VERSION, migrateState };
+  module.exports = { stateToRows, rowsToState, staleRowsRange, sheetRange, canSaveTo, savedAllEdits, starterState, sheetsErrorMessage, STATE_VERSION, migrateState };
 }
