@@ -218,7 +218,7 @@ radios write on `change` and the screen re-renders with focus put back on the co
 
 ## Desktop budget editor (step 7b)
 
-At **1000px and wider**. Clicking a line in the desktop budget column (or the header "Budget" button, or a cost-bar button) opens a right-hand dialog (~700px)
+At **1000px and wider**. Clicking a line in the desktop budget column (or the header "Budget" button, or a cost-bar button) opens a right-hand dialog (760px)
 over the day view instead of the old dark `#budget-panel`: a **rail** on the left (trip total, per person, one button per item with its amount, the
 open one `aria-current="true"`; Cruise is listed only while the trip has a cruise; trip settings turn it on) and the **item's editor** on the right. The line opens its item;
 the header Budget button and the cost bar's total open Hotels; the cost bar's category buttons open their item (`dbItemForTarget`).
@@ -634,7 +634,7 @@ unless they are at every meal ("breakfast and dinner", "breakfast only"); no nam
 - **Rings**: `--c-accent` when the emoji's hat or accessory matches the restaurant's costume (`costumeMatch`), else the theme role `--c-char-ring` (Castle `#9fb3d6`, Main Street a tan, since its accent is blue,
   Park Day a light teal).
 - **Annual Pass discount icon**: the Annual Pass logo (`icons/annual-pass.png`, `prApHtml`) on reservation cards and search results, only while the trip's Annual Pass switch is on (`pbApDiscount` gives `ap: { label, terms }` from `annualPassDiscount`; every restaurant in the data is 10%). Hovering shows a note with "Annual Pass: 10% off" and Disney's terms; on a card the icon is a `<details>` summary, so a click or Enter keeps the note open (the note sits inside the summary: a closed `<details>` renders nothing else; on the desktop card it opens leftward, since the icon sits near the right edge). A search result is itself a `<button>`, so there it is spans only: hover, plus the label for assistive tech. Display only: the cost math is unchanged. Styles in `css/character-dining.css` (`.pb-ap`).
-- **Badges stay on existing lines**: on a search result they fold into the sub line; reservation cards use their existing badge row (phone) / top row (desktop).
+- **Badges stay on existing lines**: on a search result they fold into the sub line; the phone reservation card uses its badge row. The desktop card header is two lines: line 1 the name, the mark and the price pinned right; line 2 `deskSub` (time · meal · park) then the badges. The name's last word and the mark share a `white-space: nowrap` span (`dbNameHtml`), so a wrapped long name never strands the mark; names are never truncated. The Restaurant dropdown shows the name only (open names are unique); the phone edit header shows park · meal · time (`pbReservationWhen`).
 - **Files**: `js/budget/character-dining-model.js` (pure: `cdReservationView`, `cdSearchView`, `cdMealWords`), `js/budget/character-dining-render.js` (pure: `cdReservationHtml`, `cdSearchHtml`),
   `css/character-dining.css` (faces, row, panel, the `is-warn` badge); the views ride on `pbReservation(...).chars` / `pbDiningSearch(...).chars`. Re-renders on a `change` (meal, Pay with, 2-credit) refresh
   them; an open lineup closes when the editor fully re-renders.

@@ -34,6 +34,16 @@ function dbRailHtml(v) {
 const dbDiningPlan = () => (typeof require === 'function' ? require('./dining-plan-render.js') : { dpResPlanHtml, dpDiningViewHtml });
 const dbPlanControl = view => dbDiningPlan().dpResPlanHtml(view);
 
+/**
+ * The name for line 1 of a card: with the character mark, its last word and the mark sit in one nowrap span, so a long name that wraps
+ * never leaves the mark alone on a line. The name is never cut short.
+ */
+function dbNameHtml(name, characters) {
+  if (!characters) return dbEsc(name);
+  const cut = name.lastIndexOf(' ') + 1;
+  return `${dbEsc(name.slice(0, cut))}<span class="db-nowrap">${dbEsc(name.slice(cut))}${dbShared().prRestaurantName('', true)}</span>`;
+}
+
 /** r: a reservation from dbDiningGroups (display fields + `edit`); restaurants: [{ id, name, location }]; meals: ['Breakfast', ...]. */
 function dbReservationHtml(r, restaurants, meals) {
   const { prField, prMoneyIn, prOption } = dbShared();
@@ -41,14 +51,16 @@ function dbReservationHtml(r, restaurants, meals) {
   const e = r.edit;
   const num = (label, field, value) => prField(label, `<input class="pb-in" type="number" inputmode="numeric" min="0" max="20" step="1" data-field="${field}" ${id} value="${value}">`);
   const restaurant = prField('Restaurant', `<select class="pb-in" data-field="restaurant" ${id}>${prOption('', '— Select restaurant —', !e.restaurantId)}`
-    + `${restaurants.map(x => prOption(x.id, `${x.name} — ${x.location}`, x.id === e.restaurantId)).join('')}</select>`);
+    + `${restaurants.map(x => prOption(x.id, x.name, x.id === e.restaurantId)).join('')}</select>`);
   const meal = prField('Meal', `<select class="pb-in" data-field="meal" ${id}>${meals.map(m => prOption(m, m, m === e.meal)).join('')}</select>`);
   const when = prField('Date and time', `<input class="pb-in" type="datetime-local" data-field="date" ${id} value="${dbEsc(e.date)}">`);
   const adult = prField('Adult price', prMoneyIn(`data-field="cost" ${id}`, e.cost, 'Adult price'));
   const child = prField('Child price', prMoneyIn(`data-field="child-cost" ${id}`, e.childCost, 'Child price'));
-  const { prRestaurantName, prBadges, prApHtml, prChars } = dbShared();
-  return `<section class="db-res"><div class="db-res-top"><b class="db-res-name">${prRestaurantName(r.name, r.characters)}</b><small>${dbEsc(r.sub)}</small>${prBadges(r.badges, r.warnings)}${prApHtml(r.ap)}`
-    + `<b class="db-res-amt" data-live="res-${r.id}">${dbMoney(r.amount)}</b></div>${prChars().cdReservationHtml(r.chars)}`
+  const { prBadges, prApHtml, prChars } = dbShared();
+  // Line 1: name, mark, price pinned right. Line 2: time · meal · park, then the badges.
+  return `<section class="db-res"><div class="db-res-top"><div class="db-res-l1"><b class="db-res-name">${dbNameHtml(r.name, r.characters)}</b>`
+    + `<b class="db-res-amt" data-live="res-${r.id}">${dbMoney(r.amount)}</b></div>`
+    + `<div class="db-res-l2"><small>${dbEsc(r.deskSub ?? r.sub)}</small>${prBadges(r.badges, r.warnings)}${prApHtml(r.ap)}</div></div>${prChars().cdReservationHtml(r.chars)}`
     + `<div class="db-grid">${restaurant}${meal}${when}${num('Adults', 'adults', e.adults)}${num('Children', 'children', e.children)}${adult}${child}</div>`
     + dbPlanControl(r.plan)
     + `<div class="db-res-foot"><span data-live="party-${r.id}">${dbEsc(r.party)}</span><button type="button" class="pb-danger" data-act="dining-remove" ${id}>Remove reservation</button></div></section>`;
@@ -86,5 +98,5 @@ function dbDiningHtml(v) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { dbRailHtml, dbReservationHtml, dbAddHtml, dbDiningHtml };
+  module.exports = { dbRailHtml, dbNameHtml, dbReservationHtml, dbAddHtml, dbDiningHtml };
 }

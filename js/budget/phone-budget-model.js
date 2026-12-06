@@ -252,6 +252,9 @@ function pbApDiscount(restaurant, annualPass) {
   return annualPass && d?.percent ? { label: `Annual Pass: ${d.percent}% off`, terms: d.terms || '' } : null;
 }
 
+/** The phone edit screen's header line: park · meal · time (the Restaurant dropdown no longer shows the park). */
+const pbReservationWhen = (res, restaurant) => [restaurant?.location, res.meal, pbTimeText(res.date)].filter(Boolean).join(' · ');
+
 /**
  * One reservation card. `plan` is budget.diningPlan (or null): a plan-paid reservation shows its plan badge and costs no cash (the plan's cost
  * covers it), and `warnings` when its credits don't match Disney's. `annualPass`: the trip's Annual Pass switch (`ap`: the discount icon's note).
@@ -260,10 +263,11 @@ function pbApDiscount(restaurant, annualPass) {
 function pbReservation(res, restaurant, travelers, plan, annualPass = false) {
   const { diningCashCost } = pbCosts();
   const planFns = pbPlanFns();
-  const sub = [restaurant?.location, res.meal, pbTimeText(res.date)].filter(Boolean).join(' · ');
+  const sub = pbReservationWhen(res, restaurant);
+  const deskSub = [pbTimeText(res.date), res.meal, restaurant?.location].filter(Boolean).join(' · '); // the desktop card's second line: time first
   const badges = [restaurant?.reservations ? 'Reservation' : '', planFns.dpReservationBadge(res, plan)].filter(Boolean);
   return {
-    id: res.id, name: restaurant?.name || res._nameInput || 'Choose a restaurant', sub, amount: diningCashCost(res, plan),
+    id: res.id, name: restaurant?.name || res._nameInput || 'Choose a restaurant', sub, deskSub, amount: diningCashCost(res, plan),
     party: pbPartyText(res, travelers), badges, ap: pbApDiscount(restaurant, annualPass), warnings: planFns.dpReservationWarnings(res, restaurant, plan), characters: Boolean(restaurant?.characters),
     chars: pbCharFns().cdReservationView(restaurant, res.meal), chosen: Boolean(restaurant),
   };
@@ -405,6 +409,6 @@ if (typeof module !== 'undefined') {
     pbParkDays, pbTicketsMath, pbGuestsText, pbGuestRows, pbGuestUses,
     pbMoney, pbPlural, pbDatesBetween, pbDayLabel, pbNightLabel, pbRuns, pbRunText, pbPickCount, pbOverviewRows, pbBarSegments, pbBarLabel,
     pbExtrasMath, pbEventParty, pbExtraSuggestions, pbExtraGroups,
-    pbHeader, pbNightCoverage, pbLlGroups, pbTimeText, pbPartyText, pbDiningDays, pbPickableRestaurants, pbDiningSearch, pbMearsRows, PB_MEALS, PB_SEARCH_LIMIT,
+    pbHeader, pbNightCoverage, pbLlGroups, pbTimeText, pbReservationWhen, pbPartyText, pbDiningDays, pbPickableRestaurants, pbDiningSearch, pbMearsRows, PB_MEALS, PB_SEARCH_LIMIT,
   };
 }
