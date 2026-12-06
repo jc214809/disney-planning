@@ -35,7 +35,7 @@
 .pb-li b { margin-left: auto; }
 
 /* ── Dining ── */
-.pb-day-add, .pb-edit {
+.pb-day-add {
   margin-left: auto;
   border: 1px solid var(--c-border);
   background: var(--c-raised);
@@ -46,19 +46,21 @@
 }
 
 .pb-day-add { height: 36px; padding: 0 10px; border-radius: 10px; }
-.pb-edit { height: 40px; padding: 0 12px; border-radius: 10px; color: var(--c-ink); }
-.pb-res { gap: 10px; }
-.pb-res-top { display: flex; align-items: flex-start; gap: 10px; }
-.pb-res-name { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.pb-res-name b { font-size: 16px; font-weight: 800; }
-.pb-res-name small { font-size: 13px; color: var(--c-muted); }
-.pb-res-amt { font-size: 18px; font-weight: 800; }
+.pb-res { gap: 6px; cursor: pointer; }
+/* The compact card: line 1 = name + price; line 2 = when, Annual Pass, minis, chevron. The name wraps, never truncates. */
+.pb-res-l1 { display: flex; align-items: flex-start; gap: 10px; }
+.pb-res-name { flex: 1; min-width: 0; font-size: 16px; font-weight: 800; }
+.pb-nowrap { white-space: nowrap; }
+.pb-res-amt { flex: none; margin-left: auto; font-size: 18px; font-weight: 800; white-space: nowrap; }
+.pb-res-l2 { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.pb-res-l2 small { font-size: 13px; color: var(--c-muted); }
+.pb-chev { flex: none; order: 2; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: -6px -6px -6px auto; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--c-muted); cursor: pointer; }
+.pb-chev[aria-expanded="true"] svg { transform: rotate(90deg); }
 .pb-chip:has(.pb-char-chip) { padding: 0 6px; }
 .pb-chip .pb-char-chip { display: block; height: 18px; margin: 0 3px; color: inherit; } /* the Characters filter chip: the mark alone */
 .pb-char { display: inline-block; height: 0.8em; width: auto; margin-left: 6px; vertical-align: -0.02em; color: var(--c-accent); }
 .pb-badges { display: flex; flex-wrap: wrap; gap: 6px; }
 .pb-badge { padding: 3px 6px; border-radius: 6px; background: var(--c-accent-soft); color: var(--c-accent); font-size: 11px; font-weight: 800; }
-.pb-res-foot { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--c-border); font-size: 13px; color: var(--c-muted); }
 .pb-total-row { display: flex; align-items: center; font-size: 15px; font-weight: 700; }
 .pb-total-row b { margin-left: auto; font-size: 18px; }
 

@@ -97,7 +97,7 @@ test('dining: a heading with + Add per day, Nothing booked, reservation cards wi
   assert.match(html, /data-act="dining-add" data-date="2026-12-23" aria-label="Add a meal on Wed, Dec 23"/);
   assert.match(html, /Nothing booked/);
   assert.match(html, /data-act="dining-edit" data-id="3"/);
-  assert.match(html, /Chef &lt;Mickey&gt;<svg class="pb-char" role="img" aria-label="Character dining"/);
+  assert.match(html, /Chef <span class="pb-nowrap">&lt;Mickey&gt;<svg class="pb-char" role="img" aria-label="Character dining"/);
   assert.ok(!html.includes('>Characters<'));
   assert.match(html, /Other dates/);
   assert.ok(html.includes('Chef &lt;Mickey&gt;'));
@@ -236,6 +236,25 @@ test('Annual Pass discount: the icon opens a note with the discount and its term
   assert.match(inButton, /^<span class="pb-ap" role="img" aria-label="Annual Pass: 10% off">/);
   const item = { id: 3, name: 'Hollywood & Vine', sub: 'Hollywood Studios · Dinner', amount: 138, party: '2 adults × $69', badges: ['Reservation'], ap, chosen: true };
   const view = { head: head({ title: 'Dining' }), chrome: { tabs: [{ id: 'res', label: 'Reservations' }], tab: 'res', chips: [] }, plan: null, groups: { days: [{ date: '2026-12-24', heading: 'Thu, Dec 24', items: [item] }], other: [] } };
-  assert.match(r.pbDiningHtml(view), /<div class="pb-badges"><span class="pb-badge">Reservation<\/span><details class="pb-ap">/);
+  assert.match(r.pbDiningHtml(view), /<div class="pb-res-l2"><small><\/small><details class="pb-ap">/, 'the icon sits on line 2');
   assert.match(r.pbDiningResultsHtml([{ id: 'a', name: 'X', sub: 'Y', estimate: 10, badges: [], ap }], true), /<small>Y<span class="pb-ap" role="img"/);
+});
+
+test('the phone compact card: two lines, the short name, "8 credits", guests only when set, a chevron that opens the edit screen, none of the old parts', () => {
+  const item = { id: 3, name: 'Story Book Dining at Artist Point with Snow White', shortName: 'Story Book Dining', characters: true, time: '6:00 PM', mealPark: 'Dinner · Wilderness Lodge', guests: '3 guests',
+    amount: 0, credits: { n: 8, kind: 'table' }, party: 'Cash value $276', sub: 'x', badges: ['Reservation'], warnings: ['w'], ap: null, chars: null };
+  const html = r.prReservationHtml(item);
+  assert.match(html, /^<section class="pb-card pb-res" data-act="dining-edit" data-id="3">/);
+  assert.match(html, /<b class="pb-res-name">Story Book <span class="pb-nowrap">Dining<svg class="pb-char"/);
+  assert.ok(!html.match(/<div class="pb-res-l1">.*?<\/div>/)[0].includes('Artist Point'), 'the short name only on line 1');
+  assert.match(html, /<b class="pb-res-amt">8 credits<\/b>/);
+  assert.match(html, /<small>6:00 PM · Dinner · Wilderness Lodge · 3 guests<\/small>/);
+  assert.match(html, /<button type="button" class="pb-chev" data-act="dining-edit" data-id="3" aria-label="Edit Story Book Dining at Artist Point with Snow White">/);
+  assert.ok(!/pb-badge|pb-edit|pb-res-foot|Cash value|Reservation/.test(html), 'no badges, Edit button, party line');
+  const plain = r.prReservationHtml({ ...item, shortName: '', credits: null, amount: 138, guests: '' });
+  assert.match(plain, /Story Book Dining at Artist Point with Snow <span class="pb-nowrap">White<svg/, 'no short name: the full name, mark glued to the last word');
+  assert.match(plain, /<b class="pb-res-amt">\$138<\/b>/);
+  assert.match(plain, /<small>6:00 PM · Dinner · Wilderness Lodge<\/small>/);
+  assert.equal(r.prResAmountText({ credits: { n: 1, kind: 'snack' } }, true), '1 credit');
+  assert.equal(r.prResAmountText({ credits: { n: 2, kind: 'snack' } }, false), '2 snack credits');
 });

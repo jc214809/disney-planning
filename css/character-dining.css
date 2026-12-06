@@ -27,6 +27,13 @@
 .cd-row summary:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
 .cd-names { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; color: var(--c-muted); }
 
+/* The compact card's minis: a <details> in the wrapping line 2; open, it takes the whole row (the lineup under the faces) and the chevron stays on row 1. */
+.cd-compact { order: 1; }
+.cd-compact[open] { order: 3; flex: 1 0 100%; }
+.cd-compact summary { display: flex; align-items: center; min-height: 32px; cursor: pointer; list-style: none; border-radius: 10px; }
+.cd-compact summary::-webkit-details-marker { display: none; }
+.cd-compact summary:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+
 .cd-panel { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--c-border); border-radius: 12px; background: var(--c-raised); }
 .cd-lead { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--c-muted); }
 .cd-faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 10px 4px; margin: 0; padding: 0; list-style: none; }

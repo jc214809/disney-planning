@@ -144,7 +144,8 @@ test('dining days group by trip day, keep empty days, and gather other dates; am
   assert.equal(r.deskSub, '6:00 PM · Dinner · Contemporary'); // the desktop card's line 2: time first
   assert.equal(m.pbReservationWhen(dining[0], restaurants[0]), 'Contemporary · Dinner · 6:00 PM'); // the phone edit header
   assert.equal(m.pbReservationWhen({ meal: 'Lunch', date: '' }, undefined), 'Lunch');
-  assert.deepEqual(r.badges, ['Reservation']);
+  assert.equal(r.badges, undefined, 'the Reservation badge is gone: every card in the list is one');
+  assert.deepEqual([r.time, r.mealPark, r.guests, r.shortName, r.credits], ['6:00 PM', 'Dinner · Contemporary', '', '', null], 'the compact card line 2: time, meal · park; 2 of 2 guests is not shown');
   assert.equal(r.characters, true);
   assert.equal(g.other.length, 1);
   assert.equal(g.other[0].name, 'Choose a restaurant');
@@ -176,7 +177,6 @@ test('Annual Pass discount: on reservations and search results only while the tr
   const ap = [{ ...restaurants[0], annualPassDiscount: { percent: 10, terms: 'Lunch only.' } }, restaurants[1]];
   const dining = [{ id: 1, restaurantId: 'a', date: '2026-12-24T18:00', meal: 'Dinner', adults: 2, children: 0, costPerPerson: 69, childCostPerPerson: 0 }];
   const card = annualPass => m.pbDiningDays(['2026-12-24'], dining, ap, 2, null, annualPass).days[0].items[0];
-  assert.deepEqual(card(true).badges, ['Reservation'], 'no text badge: the discount is the Annual Pass icon');
   assert.deepEqual(card(true).ap, { label: 'Annual Pass: 10% off', terms: 'Lunch only.' });
   assert.equal(card(false).ap, null);
   const search = trip => m.pbDiningSearch(ap, { meal: 'Dinner' }, { ages10plus: 2 }, trip).map(r => r.ap?.label ?? null);
@@ -264,4 +264,19 @@ test('the Tickets header and overview row carry the Annual Pass logo flag only w
   assert.equal(m.pbHeader('hotels', b, { hotels: 0 }, 3).logo, false);
   const rows = m.pbOverviewRows([{ key: 'tickets', name: 'Tickets', sub: '', amount: 0, logo: true }, { key: 'hotels', name: 'Hotels', sub: '', amount: 5 }], 0);
   assert.deepEqual(rows.map(r => r.logo), [true, false]);
+});
+
+test('compact card fields: guests only when the party differs, shortName from the data, credits for a plan-paid card (kind and count)', () => {
+  const place = { id: 'a', name: 'Story Book Dining at Artist Point with Snow White', shortName: 'Story Book Dining', location: 'Wilderness Lodge' };
+  const card = (over, plan = null, travelers = 4) => m.pbDiningDays(['2026-12-24'], [{ id: 1, restaurantId: 'a', date: '2026-12-24T18:00', meal: 'Dinner', adults: 2, children: 0, costPerPerson: 69, childCostPerPerson: 0, ...over }], [place], travelers, plan).days[0].items[0];
+  assert.equal(card({}).guests, '2 guests', '2 of 4');
+  assert.equal(card({ adults: 3, children: 1 }).guests, '', 'the whole trip party');
+  assert.equal(card({ adults: 1, children: 0 }).guests, '1 guest');
+  assert.equal(card({ adults: undefined, partySize: 2 }, null, 2).guests, '', 'an old saved partySize still counts');
+  assert.deepEqual([card({}).shortName, card({}).name], ['Story Book Dining', place.name]);
+  assert.equal(m.pbDiningDays(['2026-12-24'], [{ id: 1, restaurantId: 'zz', date: '2026-12-24T18:00', meal: 'Dinner' }], [place], 2).days[0].items[0].shortName, '', 'none without a restaurant');
+  const plan = { type: 'standard', adults: 2, children: 0, nights: 2, adultPerNight: 60, childPerNight: 0 };
+  assert.deepEqual(card({ credit: 'table' }, plan, 2).credits, { n: 2, kind: 'table' });
+  assert.deepEqual(card({ credit: 'quick', adults: 3 }, plan, 3).credits, { n: 3, kind: 'quick' });
+  assert.equal(card({}, plan, 2).credits, null, 'cash');
 });

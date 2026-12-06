@@ -105,13 +105,13 @@
   .db-day-add { margin-left: auto; height: 32px; padding: 0 10px; border: 1px solid var(--c-border); border-radius: 9px; background: var(--c-raised); color: var(--c-primary); font-size: 12px; font-weight: 700; cursor: pointer; }
 
   .db-res { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border: 1px solid var(--c-border); border-radius: 14px; background: var(--c-surface); }
-  .db-res-top { display: flex; flex-direction: column; gap: 4px; }
-  .db-res-l1 { display: flex; align-items: flex-start; gap: 8px; }
-  .db-res-l2 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .db-nowrap { white-space: nowrap; }
-  .db-res-name { flex: 1; min-width: 0; font-size: 15px; font-weight: 800; }
-  .db-res-l2 small { font-size: 12px; color: var(--c-muted); }
-  .db-res-amt { flex: none; margin-left: auto; font-size: 16px; font-weight: 800; }
+  /* The header (both states) is the compact card's two lines (.pb-res-l1 / .pb-res-l2, phone-budget-items.css); a click on it toggles the card. */
+  .db-res-top { display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
+  .db-res-top .pb-res-name { font-size: 15px; }
+  .db-res-top .pb-res-amt { font-size: 16px; }
+  .db-res-top .pb-res-l2 small { font-size: 12px; }
+  .db-res-top .pb-chev { width: 32px; height: 32px; margin: -4px -6px -4px auto; }
+  .db-res-top .pb-chev:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 1px; }
   /* Rows: Restaurant alone; Meal + Date and time; Adults, Children (narrow) + Adult price, Child price (wider). The DOM order is the visual order. */
   .db-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
   .db-grid > :nth-child(1) { grid-column: span 12; }
@@ -121,7 +121,8 @@
   .db-res .pb-in { height: 38px; padding: 0 10px; border-radius: 10px; font-size: 13px; }
   .db-res .pb-lab { font-size: 11px; }
   .db-res-foot { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--c-muted); }
-  .db-res-foot .pb-danger { min-height: 32px; margin-left: auto; }
+  .db-res-foot .pb-danger { min-height: 32px; }
+  .db-done { min-height: 32px; margin-left: auto; padding: 0 14px; border: 0; border-radius: 10px; background: var(--c-primary); color: var(--c-on-primary, #fff); font-size: 13px; font-weight: 700; cursor: pointer; }
 
   .db-add { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 2px solid var(--c-primary); border-radius: 14px; }
   .db-add-top { display: flex; align-items: center; gap: 8px; }

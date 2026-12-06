@@ -8,7 +8,7 @@
 // budget-costs.js is a classic script in the browser (its functions are globals) and a module under Node.
 const pbCosts = () => (typeof require === 'function'
   ? require('./budget-costs.js')
-  : { payingGuests, steppedGuests, ticketsMath, llspCost, llmpCost, llppCost, splitLlKey, nightsBetween, overlappingHotelIds, hotelEffectiveRate, diningMealPrice, diningSubtotal, diningCashCost, isPlanPaid, eventExtraAmount, findEventExtra });
+  : { payingGuests, steppedGuests, ticketsMath, llspCost, llmpCost, llppCost, splitLlKey, nightsBetween, overlappingHotelIds, hotelEffectiveRate, diningMealPrice, diningSubtotal, diningCashCost, isPlanPaid, reservationCredit, reservationCredits, eventExtraAmount, findEventExtra });
 
 // dining-plan-model.js (loaded earlier) is a browser global too: the badge a plan-paid reservation shows and the Dining header's meals + plan line.
 const pbPlanFns = () => (typeof require === 'function' ? require('./dining-plan-model.js') : { dpReservationBadge, dpDiningMath, dpSearchBadge });
@@ -261,20 +261,33 @@ function pbReservationParty(res, travelers, plan, restaurant) {
   return isPlanPaid(res, plan, restaurant) ? `Cash value ${pbMoney(diningSubtotal(res))}` : pbPartyText(res, travelers);
 }
 
+// "3 guests" when the reservation's party is not the whole trip party; '' otherwise (the compact card's line 2 then leaves it out).
+function pbResGuestsText(res, travelers) {
+  const guests = (res.adults ?? res.partySize ?? travelers) + (res.children || 0);
+  return guests === travelers ? '' : pbPlural(guests, 'guest');
+}
+
+// What a plan-paid reservation uses, for the card's price slot: { n, kind } ('table' | 'quick' | 'snack'); null for a cash reservation.
+function pbCardCredits(res, plan, restaurant) {
+  const { reservationCredit, reservationCredits } = pbCosts();
+  const kind = reservationCredit(res, plan, restaurant);
+  return kind ? { n: reservationCredits(res, restaurant), kind } : null;
+}
+
 /**
- * One reservation card. `plan` is budget.diningPlan (or null): a plan-paid reservation shows its plan badge and costs no cash (the plan's cost
- * covers it; its `party` line is then "Cash value $N"). `annualPass`: the trip's Annual Pass switch (`ap`: the discount icon's note).
- * `chars`: the character faces for its meal (cdReservationView, null for a restaurant without a lineup).
+ * One reservation card. `plan` is budget.diningPlan (or null): a plan-paid reservation costs no cash (the plan's cost covers it; its `party`
+ * line is then "Cash value $N") and shows its `credits` in the price slot. `annualPass`: the trip's Annual Pass switch (`ap`: the discount
+ * icon's note). `chars`: the character faces for its meal (cdReservationView, null for a restaurant without a lineup). The compact card
+ * (line 1: name; line 2: `time`, `mealPark`, `guests`) leaves out the party line; `shortName` is for the phone's compact card only.
  */
 function pbReservation(res, restaurant, travelers, plan, annualPass = false) {
   const { diningCashCost } = pbCosts();
-  const planFns = pbPlanFns();
-  const sub = pbReservationWhen(res, restaurant);
-  const deskSub = [pbTimeText(res.date), res.meal, restaurant?.location].filter(Boolean).join(' · '); // the desktop card's second line: time first
-  const badges = [restaurant?.reservations ? 'Reservation' : '', planFns.dpReservationBadge(res, plan, restaurant)].filter(Boolean);
+  const deskSub = [pbTimeText(res.date), res.meal, restaurant?.location].filter(Boolean).join(' · '); // the open desktop form's second line: time first
   return {
-    id: res.id, name: restaurant?.name || res._nameInput || 'Choose a restaurant', sub, deskSub, amount: diningCashCost(res, plan, restaurant),
-    party: pbReservationParty(res, travelers, plan, restaurant), badges, ap: pbApDiscount(restaurant, annualPass), characters: Boolean(restaurant?.characters),
+    id: res.id, name: restaurant?.name || res._nameInput || 'Choose a restaurant', shortName: restaurant?.shortName || '', sub: pbReservationWhen(res, restaurant), deskSub,
+    time: pbTimeText(res.date), mealPark: [res.meal, restaurant?.location].filter(Boolean).join(' · '), guests: pbResGuestsText(res, travelers),
+    amount: diningCashCost(res, plan, restaurant), credits: pbCardCredits(res, plan, restaurant),
+    party: pbReservationParty(res, travelers, plan, restaurant), ap: pbApDiscount(restaurant, annualPass), characters: Boolean(restaurant?.characters),
     chars: pbCharFns().cdReservationView(restaurant, res.meal), chosen: Boolean(restaurant),
   };
 }

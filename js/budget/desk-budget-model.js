@@ -53,6 +53,12 @@ function dbDiningGroups(groups, dining, toDateTime, planFor = () => null) {
   return { days: groups.days.map(day => ({ ...day, items: day.items.map(withEdit) })), other: groups.other.map(withEdit) };
 }
 
+/**
+ * Which reservation card is open in the Dining editor (an id, or null for none): only one at a time. `id` was clicked: it opens, or closes when it
+ * was the open one; opening another closes the open one. `added`: a reservation just added opens expanded whatever was open.
+ */
+const dbNextOpen = (open, id, added = false) => (added || open !== id ? id : null);
+
 if (typeof module !== 'undefined') {
-  module.exports = { DB_ITEMS, dbItemForTarget, dbRailRows, dbShownItem, dbDiningGroups };
+  module.exports = { dbNextOpen, DB_ITEMS, dbItemForTarget, dbRailRows, dbShownItem, dbDiningGroups };
 }

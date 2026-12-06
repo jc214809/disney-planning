@@ -140,7 +140,8 @@ test('dining days: plan-paid reservations are $0 with a badge; the budget column
   const dining = [meal({ credit: 'table' }), meal({ id: 2 })];
   const g = pb.pbDiningDays(['2026-12-24'], dining, [{ id: 'a', name: 'Chef Mickey\'s', location: 'Contemporary' }], 2, plan());
   assert.deepEqual(g.days[0].items.map(i => i.amount), [0, 138]);
-  assert.deepEqual(g.days[0].items[0].badges, ['Dining plan · 2 table-service credits']);
+  assert.deepEqual(g.days[0].items[0].credits, { n: 2, kind: 'table' }, 'the price slot shows the credits');
+  assert.equal(g.days[0].items[1].credits, null);
   const budget = budgetWith({ dining, diningPlan: plan() });
   const costs = computeCosts(budget, 0, noLl);
   const lines = deskBudgetLines(costs, budget, 0);
@@ -255,8 +256,8 @@ test('paying with a credit: the edit screen and the desktop card drop the price 
   assert.match(paid, /Cash value \$138/);
   assert.match(edit(at('a')), /data-field="cost"[\s\S]*data-field="child-cost"/);
   const item = res => ({ id: 1, name: 'X', sub: '', badges: [], amount: 0, party: '', plan: viewOf(res), edit: { restaurantId: 'a', meal: 'Dinner', date: '', adults: 2, children: 0, cost: 69, childCost: 0 } });
-  assert.doesNotMatch(dr.dbReservationHtml(item(at('a', { credit: 'table' })), [], ['Dinner']), /data-field="cost"|data-field="child-cost"/);
-  assert.match(dr.dbReservationHtml(item(at('a')), [], ['Dinner']), /data-field="cost"/);
+  assert.doesNotMatch(dr.dbReservationHtml(item(at('a', { credit: 'table' })), [], ['Dinner'], true), /data-field="cost"|data-field="child-cost"/);
+  assert.match(dr.dbReservationHtml(item(at('a')), [], ['Dinner'], true), /data-field="cost"/);
   assert.equal(pb.pbReservationParty(at('a'), 2, plan(), sig), '2 adults × $69');
   assert.equal(pb.pbReservationParty(at('d', { credit: 'table' }), 2, plan(), lounge), '2 adults × $69', 'a none restaurant is cash');
 });
@@ -270,9 +271,9 @@ test('the phone edit screen and the desktop reservation card both carry the cont
   const groups = { days: [{ date: '2026-12-24', heading: 'Thu', items: [{ id: 1, name: 'X', sub: '', badges: [], amount: 138, party: '' }] }], other: [] };
   const withPlan = db.dbDiningGroups(groups, [meal()], v => v, () => view);
   assert.equal(withPlan.days[0].items[0].plan, view);
-  assert.match(dr.dbReservationHtml(withPlan.days[0].items[0], [], ['Dinner']), /data-field="res-pay"/);
+  assert.match(dr.dbReservationHtml(withPlan.days[0].items[0], [], ['Dinner'], true), /data-field="res-pay"/);
   assert.equal(db.dbDiningGroups(groups, [meal()], v => v).days[0].items[0].plan, null, 'no plan view by default');
-  assert.doesNotMatch(dr.dbReservationHtml(db.dbDiningGroups(groups, [meal()], v => v).days[0].items[0], [], ['Dinner']), /res-pay/);
+  assert.doesNotMatch(dr.dbReservationHtml(db.dbDiningGroups(groups, [meal()], v => v).days[0].items[0], [], ['Dinner'], true), /res-pay/);
 });
 
 test('search badge while the trip has a plan: 2 credits for the meal searched, or which meals, Not on plan; nothing without a plan', () => {
@@ -291,7 +292,8 @@ test('the search badge folds into the sub line; cards carry the plan badge and n
   const place = { id: 'a', name: 'Sig', location: 'EPCOT', reservations: true, diningPlan: { credit: 'table', meals: { dinner: 2 } } };
   const item = pb.pbDiningDays(['2026-12-24'], [meal({ credit: 'table' })], [place], 2, plan()).days[0].items[0];
   assert.equal(item.warnings, undefined);
-  assert.deepEqual(item.badges, ['Reservation', 'Dining plan · 4 table-service credits']);
+  assert.equal(item.badges, undefined, 'no badges on the compact card');
+  assert.deepEqual(item.credits, { n: 4, kind: 'table' });
   assert.equal(item.party, 'Cash value $138');
   const [result] = pb.pbDiningSearch([place], { meal: 'Dinner' }, { ages10plus: 2 }, { plan: plan() });
   assert.deepEqual(result.badges, ['2 credits']);
