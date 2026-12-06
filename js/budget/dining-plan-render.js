@@ -1,75 +1,78 @@
 /**
- * HTML for the Dining plan: the editor (one card per plan) and the "Pay with dining plan" control a reservation shows (phone Dining editor and
- * desktop reservation card). Built from the model in dining-plan-model.js. Pure strings (no DOM), so it is Node-testable. phone-budget.js puts the
- * result into the page and handles the clicks (data-act attributes below). Colours come only from role variables in css/dining-plan.css.
- * Every top-level name starts with `dp`: the scripts share one global scope.
+ * HTML for the Dining plan inside the Dining editor: the Reservations | Dining plan tabs, the credit chips, the plan tab (hint card or the one
+ * plan card) and the "Pay with" control a reservation shows (phone edit screen and desktop reservation card). Built from the model in
+ * dining-plan-model.js. Pure strings (no DOM), so it is Node-testable. phone-budget.js puts the result into the page and handles the clicks
+ * (data-act attributes below). Colours come only from role variables in css/dining-plan.css. Every top-level name starts with `dp`: the scripts
+ * share one global scope.
  */
 
 // Helpers shared with the other Budget editors: browser globals from phone-budget-render.js, and a require() under Node.
 const dpShared = () => (typeof require === 'function'
   ? require('./phone-budget-render.js')
-  : { prEsc, prMoney, prEditor, prCard, prField, prMoneyIn, prOption, prSeg });
+  : { prEsc, prMoney, prCard, prField, prMoneyIn, prOption, prSeg });
 const dpEsc = s => dpShared().prEsc(s);
-const dpNum = n => (n ? String(n) : ''); // a number input value: empty for 0, so the placeholder shows
 
-// ── Editor ────────────────────────────────────────────────────────────────────
-// "Adults  [−] 2 [+]": a stepper for one party count of a plan.
-function dpStepperHtml(c, field, label) {
-  const value = c[field];
-  const step = (dir, glyph, word, on) => `<button type="button" data-act="plan-step" data-id="${c.id}" data-field="${field}" data-dir="${dir}" aria-label="${word} ${label.toLowerCase()} on ${dpEsc(c.name)}"${on ? '' : ' disabled'}>${glyph}</button>`;
-  return `<div class="pb-rr"><span><b>${label}</b></span><span class="pb-step">${step(-1, '−', 'Fewer', value > 0)}<output>${value}</output>${step(1, '+', 'More', value < c.peopleMax)}</span></div>`;
+// ── Tabs and chips (both Dining views) ────────────────────────────────────────
+/** tabs: dpTabs' result; selected: 'res' | 'plan'. The selected tab is the one in the tab order; Left / Right move between them (phone-budget.js). */
+function dpTabsHtml(tabs, selected) {
+  const buttons = tabs.map(t => `<button type="button" role="tab" class="dp-tab" data-act="dining-tab" data-value="${t.id}" aria-selected="${t.id === selected}" tabindex="${t.id === selected ? 0 : -1}">${dpEsc(t.label)}</button>`).join('');
+  return `<div class="dp-tabs" role="tablist" aria-label="Dining views">${buttons}</div>`;
 }
 
-// The credits summary rows: "Table service · 8 used of 12 · 4 left" (negative and in the warning colour when overdrawn).
-function dpCreditsHtml(c) {
-  if (!c.credits.length) return '<p class="pb-hint">Set the guests and nights to see the credits.</p>';
-  return `<div class="pb-rrs">${c.credits.map(r => `<div class="pb-rr pb-credit${r.over ? ' is-over' : ''}"><span>${r.label}<small>${r.used} used of ${r.total}</small></span><b>${r.leftText} left</b></div>`).join('')}</div>`;
+/** chips: dpCreditChips' result ([] = no plan: nothing shown). The wrapper is live so typing prices or stepping refreshes it in place. */
+function dpChipsHtml(chips) {
+  if (!chips.length) return '';
+  const items = chips.map(c => `<div class="dp-chip is-${c.state}"><span class="dp-chip-lab">${dpEsc(c.label)}</span><b>${c.leftText} left</b><small>${c.used} of ${c.total} used</small></div>`).join('');
+  return `<div class="dp-chips" role="group" aria-label="Dining plan credits left" data-live="plan-chips">${items}</div>`;
 }
 
-const dpPriceHint = c => (c.priceHint ? "Enter this year's price per night" : '');
+/** The tabs and chips that open both Dining views: v: { tabs, tab, chips }. */
+const dpChromeHtml = v => dpTabsHtml(v.tabs, v.tab) + dpChipsHtml(v.chips);
 
-function dpPlanCardHtml(c) {
-  const { prCard, prField, prMoneyIn, prOption, prSeg, prMoney } = dpShared();
-  const id = `data-id="${c.id}"`;
-  const label = prField('Room or hotel', `<input class="pb-in" type="text" maxlength="60" placeholder="${dpEsc(c.name)}" data-field="plan-label" ${id} value="${dpEsc(c.label)}">`);
-  const stay = prField('Hotel stay (sets the nights)', `<select class="pb-in" data-field="plan-hotel" ${id}>${prOption('', 'Not linked', c.hotelId === '')}`
-    + `${c.hotelOptions.map(o => prOption(o.id, o.text, o.id === c.hotelId)).join('')}</select>`);
-  const party = `<div class="pb-rrs">${dpStepperHtml(c, 'adults', 'Adults')}${dpStepperHtml(c, 'children', 'Children (ages 3–9)')}</div>`;
-  const nights = prField('Nights', `<input class="pb-in" type="number" inputmode="numeric" min="0" max="60" step="1" placeholder="0" data-field="plan-nights" ${id} value="${dpNum(c.nights)}">`);
-  const adult = prField('Adult price per night', prMoneyIn(`data-field="plan-adult-price" ${id}`, c.adultPerNight, 'Adult price per night', '0.01'));
-  const child = prField('Child price per night', prMoneyIn(`data-field="plan-child-price" ${id}`, c.childPerNight, 'Child price per night', '0.01'));
-  const prices = `<div class="pb-two">${adult}${c.children > 0 ? child : ''}</div><span class="pb-hint" data-live="plan-hint-${c.id}">${dpEsc(dpPriceHint(c))}</span>`;
-  return prCard(label + stay + prSeg('Plan type', c.types, c.type, 'plan-type', id) + party + nights + prices
-    + `<div class="pb-total-row"><span>Plan cost</span><b data-live="plan-cost-${c.id}">${prMoney(c.cost)}</b></div>`
-    + `<div class="pb-credits" data-live="plan-credits-${c.id}">${dpCreditsHtml(c)}</div>`
-    + `<button type="button" class="pb-danger" data-act="plan-remove" ${id} aria-label="Remove dining plan ${dpEsc(c.name)}">Remove plan</button>`, ' pb-plan');
+// ── The Dining plan tab ───────────────────────────────────────────────────────
+// "Adults  [−] 2 [+]": a stepper for one party count or the nights.
+function dpStepperHtml(v, field, label, max, word = label.toLowerCase()) {
+  const value = v[field];
+  const step = (dir, glyph, more, on) => `<button type="button" data-act="plan-step" data-field="${field}" data-dir="${dir}" aria-label="${more} ${word}"${on ? '' : ' disabled'}>${glyph}</button>`;
+  return `<div class="pb-rr"><span><b>${label}</b></span><span class="pb-step">${step(-1, '−', 'Fewer', value > 0)}<output>${value}</output>${step(1, '+', 'More', value < max)}</span></div>`;
 }
 
-/** v: { head, plans: dpPlanCards' result }. One plan per room. */
-function pbDiningPlanHtml(v) {
-  const { prEditor, prCard } = dpShared();
-  const intro = v.plans.length ? '' : prCard('<p class="pb-hint">One plan per room: each has its own guests, nights and price per night, so you can mix people between rooms. '
-    + 'Enter this year\'s prices; they change every year. Then pick a plan on a reservation in Dining to spend its credits.</p>');
-  return prEditor('diningPlan', v.head, `${intro}${v.plans.map(dpPlanCardHtml).join('')}<button type="button" class="pb-add" data-act="plan-add">+ Add a dining plan</button>`);
+const dpPriceHint = v => (v.priceHint ? "Enter this year's price per night" : '');
+
+function dpPlanCardHtml(v) {
+  const { prCard, prField, prMoneyIn, prSeg, prMoney } = dpShared();
+  const party = `<div class="pb-rrs">${dpStepperHtml(v, 'adults', 'Adults', v.peopleMax)}${dpStepperHtml(v, 'children', 'Children (ages 3–9)', v.peopleMax, 'children')}`
+    + `${dpStepperHtml(v, 'nights', 'Nights', v.nightsMax)}</div>`;
+  const adult = prField('Adult price per night', prMoneyIn('data-field="plan-adult-price"', v.adultPerNight, 'Adult price per night', '0.01'));
+  const child = prField('Child price per night', prMoneyIn('data-field="plan-child-price"', v.childPerNight, 'Child price per night', '0.01'));
+  const prices = `<div class="pb-two">${adult}${v.children > 0 ? child : ''}</div><span class="pb-hint" data-live="plan-hint">${dpEsc(dpPriceHint(v))}</span>`;
+  return prCard(prSeg('Plan type', v.types, v.type, 'plan-type') + party + prices
+    + `<div class="pb-total-row"><span>Plan cost</span><b data-live="plan-cost">${prMoney(v.cost)}</b></div>`
+    + '<button type="button" class="pb-danger" data-act="plan-remove">Remove plan</button>', ' pb-plan');
 }
 
-// ── "Pay with dining plan" on a reservation ───────────────────────────────────
+/** The plan tab's body: v: { plan: dpPlanView's result (null = no plan) }. */
+function dpPlanTabHtml(v) {
+  if (v.plan) return dpPlanCardHtml(v.plan);
+  return dpShared().prCard('<p class="pb-hint">Track the Disney Dining Plan\'s cost and credits for your party. Enter this year\'s prices; they change every year.</p>')
+    + '<button type="button" class="pb-add" data-act="plan-add">+ Add a dining plan</button>';
+}
+
+// ── "Pay with" on a reservation ───────────────────────────────────────────────
 const dpCreditLine = view => (view.over ? `<span class="pb-over">${dpEsc(view.summary)}</span>` : dpEsc(view.summary));
+const DP_PAY = [['', 'Cash'], ['table', 'Table-service credit'], ['quick', 'Quick-service credit'], ['snack', 'Snack credit']];
 
 /** view: dpReservationView's result (null while the trip has no plan: nothing is shown). */
 function dpResPlanHtml(view) {
   if (!view) return '';
   const { prField, prOption } = dpShared();
   const id = `data-id="${view.id}"`;
-  const plan = prField('Dining plan', `<select class="pb-in" data-field="res-plan" ${id}>${prOption('', 'Pay cash', !view.planId)}`
-    + `${view.options.map(o => prOption(o.id, o.name, o.id === view.planId)).join('')}</select>`);
-  const kinds = [['table', 'Table-service credit'], ['quick', 'Quick-service credit'], ['snack', 'Snack credit']];
-  const credit = view.planId ? prField('Credit used', `<select class="pb-in" data-field="res-credit" ${id}>${kinds.map(([k, text]) => prOption(k, text, k === view.credit)).join('')}</select>`) : '';
+  const pay = prField('Pay with', `<select class="pb-in" data-field="res-pay" ${id}>${DP_PAY.map(([k, text]) => prOption(k, text, k === view.credit)).join('')}</select>`);
   const two = view.showTwo ? `<label class="pb-check"><input type="checkbox" data-field="res-two" ${id}${view.twoCredits ? ' checked' : ''}> Signature or dinner show: 2 credits each</label>` : '';
-  const line = `<p class="pb-hint" data-live="rescr-${view.id}">${view.planId ? dpCreditLine(view) : ''}</p>`;
-  return `<div class="pb-plan-pay">${plan}${credit}${two}${line}</div>`;
+  const line = `<p class="pb-hint" data-live="rescr-${view.id}">${view.credit ? dpCreditLine(view) : ''}</p>`;
+  return `<div class="pb-plan-pay">${pay}${two}${line}</div>`;
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { pbDiningPlanHtml, dpResPlanHtml };
+  module.exports = { dpTabsHtml, dpChipsHtml, dpChromeHtml, dpPlanTabHtml, dpResPlanHtml };
 }

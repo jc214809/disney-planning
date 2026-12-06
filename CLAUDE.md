@@ -36,7 +36,7 @@ Read before changing that area.
 | `js/budget/budget-setters.js` | Shared budget setters (old panel + phone Budget editors write through these) |
 | `js/budget/phone-budget-model.js`, `phone-budget-render.js`, `phone-budget.js` | Phone Budget tab: model, HTML strings, DOM side (`docs/dev/redesign.md`) |
 | `js/budget/desk-budget-model.js`, `desk-budget-render.js`, `desk-budget.js` | Desktop budget editor (1000px+): rail, Dining day rows, DOM side over the phone Budget screens; the old `#budget-panel` is no longer shown (`docs/dev/redesign.md`, step 7b) |
-| `js/budget/dining-plan-model.js`, `dining-plan-render.js` | Dining plan: pure model + markup (plan cards, credits, a reservation's "Pay with dining plan" control); the cost / credit rules are in `budget-costs.js` (`docs/dev/redesign.md` "Dining plan") |
+| `js/budget/dining-plan-model.js`, `dining-plan-render.js` | Dining plan (one plan for the party, inside Dining): pure model + markup (Reservations / Dining plan tabs, credit chips, the plan card, a reservation's "Pay with" control); the cost / credit rules are in `budget-costs.js` (`docs/dev/redesign.md` "Dining plan") |
 | `js/app/app-state.js` | `getAppState` / `blankAppState` / `applyAppState` (a table of one small apply function per state section) |
 | `js/app/app-init.js` | Initial dates and first render |
 | `js/planner/api.js` | Disney API fetches + special-events JSON (raw.githubusercontent `data` branch) |

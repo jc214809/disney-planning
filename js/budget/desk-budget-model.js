@@ -6,11 +6,11 @@
  */
 
 // The rail order, the same as the budget column (deskBudgetLines): Cruise last.
-const DB_ITEMS = ['hotels', 'tickets', 'flights', 'll', 'dining', 'diningPlan', 'transport', 'extras', 'cruise'];
+const DB_ITEMS = ['hotels', 'tickets', 'flights', 'll', 'dining', 'transport', 'extras', 'cruise'];
 
 // The budget panel input / section a cost-bar button (or an old-panel link) pointed at -> the editor item that now owns it.
 const DB_TARGET_ITEMS = {
-  'b-hotel': 'hotels', 'b-tickets': 'tickets', 'b-flights': 'flights', 'bs-dining': 'dining', 'bs-dining-plan': 'diningPlan', 'b-transport': 'transport', 'b-extras': 'extras', 'b-cruise-cabin': 'cruise',
+  'b-hotel': 'hotels', 'b-tickets': 'tickets', 'b-flights': 'flights', 'bs-dining': 'dining', 'b-transport': 'transport', 'b-extras': 'extras', 'b-cruise-cabin': 'cruise',
 };
 
 /** The item a target id opens; the first item for an unknown or empty target (the header Budget button and the total). */
@@ -33,7 +33,7 @@ function dbRailRows(lines) {
  * Dining by trip day for the desktop editor: pbDiningDays' groups (phone-budget-model.js) with each reservation's editable fields
  * attached as `edit` ({ restaurantId, meal, date, adults, children, cost, childCost }; `date` is the datetime-local value, from
  * `toDateTime`). `dining` is budget.dining, in the same order the groups were built from. `planFor(res)` (optional) gives a reservation's
- * "Pay with dining plan" view (dpReservationView, null while the trip has no plan), attached as `plan`.
+ * "Pay with" view (dpReservationView, null while the trip has no plan), attached as `plan`.
  */
 function dbDiningGroups(groups, dining, toDateTime, planFor = () => null) {
   const byId = new Map(dining.map(res => [res.id, res]));

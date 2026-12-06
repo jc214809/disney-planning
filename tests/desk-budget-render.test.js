@@ -64,10 +64,12 @@ test('the add panel searches inline: labelled, chips with one meal pressed, Char
   assert.match(r.dbAddHtml(addView({ results: [] })), /No restaurants match/);
 });
 
+const CHROME = { tab: 'res', chrome: { tabs: [{ id: 'res', label: 'Reservations · 2' }, { id: 'plan', label: 'Dining plan' }], tab: 'res', chips: [] }, plan: null };
+
 test('dining: a heading row per day with + Add, Nothing booked, the open add panel under its day, other dates', () => {
   const head = { title: 'Dining', amount: 138, math: '1 reservation', back: null };
   const days = [{ date: '2026-12-23', heading: 'Wed, Dec 23', items: [] }, { date: '2026-12-24', heading: 'Thu, Dec 24', items: ['<section class="db-res">R</section>'] }];
-  const html = r.dbDiningHtml({ head, days, other: ['<section class="db-res">O</section>'], adding: { open: true, date: '2026-12-23', html: '<section class="db-add">A</section>' } });
+  const html = r.dbDiningHtml({ head, ...CHROME, days, other: ['<section class="db-res">O</section>'], adding: { open: true, date: '2026-12-23', html: '<section class="db-add">A</section>' } });
   assert.equal((html.match(/data-act="dining-add"/g) || []).length, 2);
   assert.match(html, /data-act="dining-add" data-date="2026-12-23" aria-expanded="true" aria-label="Add a meal on Wed, Dec 23"/);
   assert.match(html, /data-date="2026-12-24" aria-expanded="false"/);
@@ -75,7 +77,7 @@ test('dining: a heading row per day with + Add, Nothing booked, the open add pan
   assert.ok(html.indexOf('db-add">A') > html.indexOf('Wed, Dec 23') && html.indexOf('db-add">A') < html.indexOf('Thu, Dec 24'));
   assert.match(html, /Other dates<\/b><\/div><section class="db-res">O/);
   assert.match(html, /data-act="close"/);
-  const closed = r.dbDiningHtml({ head, days, other: [], adding: { open: false, date: '', html: '' } });
+  const closed = r.dbDiningHtml({ head, ...CHROME, days, other: [], adding: { open: false, date: '', html: '' } });
   assert.ok(!/db-add"/.test(closed) && !/Other dates/.test(closed));
 });
 

@@ -115,8 +115,6 @@ function deskTicketsSub(b, days) {
   return deskTicketsMath(b, days);
 }
 
-const deskDiningPlanSub = plans => (plans?.length ? deskPlural(plans.length, 'plan') : 'None added');
-
 const deskExtrasSub = extras => (extras?.length ? deskPlural(extras.length, 'item') : 'None added');
 
 function deskTransportSub(b) {
@@ -138,7 +136,6 @@ function deskBudgetLines(costs, budget, days) {
     { key: 'flights', name: 'Flights', sub: deskFlightsSub(budget), amount: costs.flights, target: 'b-flights' },
     { key: 'll', name: 'Lightning Lane', sub: 'Picked by day', amount: costs.llsp + costs.llmp + (costs.llpp || 0), target: '' },
     { key: 'dining', name: 'Dining', sub: budget.dining.length ? deskPlural(budget.dining.length, 'reservation') : 'None added', amount: costs.dining, target: 'bs-dining' },
-    { key: 'diningPlan', name: 'Dining plan', sub: deskDiningPlanSub(budget.diningPlans), amount: costs.diningPlan || 0, target: 'bs-dining-plan' },
     { key: 'transport', name: 'Getting around', sub: deskTransportSub(budget), amount: costs.transport, target: 'b-transport' },
     { key: 'extras', name: 'Events & extras', sub: deskExtrasSub(budget.extras), amount: costs.extras || 0, target: 'b-extras' },
   ];

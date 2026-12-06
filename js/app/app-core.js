@@ -48,8 +48,8 @@ let budget = {
     ages10plus: 1,
     ways: 2,               // 1 = one-way, 2 = round trip
   },
-  dining: [],               // [{ id, restaurantId, date, meal, adults, children, costPerPerson, childCostPerPerson, planId?, credit?, twoCredits? }]
-  diningPlans: [],          // [{ id, label, hotelId?, type: 'quick' | 'standard', adults, children, nights, adultPerNight, childPerNight }]: one plan per room (budget-costs.js)
+  dining: [],               // [{ id, restaurantId, date, meal, adults, children, costPerPerson, childCostPerPerson, credit?, twoCredits? }]
+  diningPlan: null,         // null, or { type: 'quick' | 'standard', adults, children, nights, adultPerNight, childPerNight }: one plan for the party (budget-costs.js)
   extras: [],               // [{ id, kind: 'event' | 'custom', name, date?, amount }]: paid events (amount snapshotted when added) and custom extras
   cruise: {
     enabled: false,

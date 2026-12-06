@@ -10,8 +10,8 @@ const pbCosts = () => (typeof require === 'function'
   ? require('./budget-costs.js')
   : { payingGuests, steppedGuests, ticketsMath, llspCost, llmpCost, llppCost, splitLlKey, nightsBetween, overlappingHotelIds, hotelEffectiveRate, diningMealPrice, diningSubtotal, diningCashCost, eventExtraAmount, findEventExtra });
 
-// dining-plan-model.js (loaded earlier) is a browser global too: the badge a plan-paid reservation shows and the Dining plan header math.
-const pbPlanFns = () => (typeof require === 'function' ? require('./dining-plan-model.js') : { dpReservationBadge, dpHeaderMath });
+// dining-plan-model.js (loaded earlier) is a browser global too: the badge a plan-paid reservation shows and the Dining header's meals + plan line.
+const pbPlanFns = () => (typeof require === 'function' ? require('./dining-plan-model.js') : { dpReservationBadge, dpDiningMath });
 
 // agenda-model.js (loaded earlier) is a browser global too: `priceText` words an event's prices.
 const pbPriceText = ev => (typeof require === 'function' ? require('../planner/agenda-model.js').priceText : priceText)(ev);
@@ -143,16 +143,15 @@ function pbDiningMath(dining) {
 
 /**
  * Title, amount and math for one editor. `costs` is computeCosts' result; `days` the number of park days.
- * Returns { title, amount, math }.
+ * Returns { title, amount, math }. `desktop` (the desktop editor) shortens the Dining line to "$36 meals + $580 plan".
  */
-function pbHeader(key, budget, costs, days) {
+function pbHeader(key, budget, costs, days, desktop = false) {
   const maths = {
     hotels: () => ['Hotels', costs.hotels, pbHotelsMath(budget.hotels)],
     tickets: () => ['Tickets', costs.tickets, pbTicketsMath(budget, days), budget.annualPass],
     flights: () => ['Flights', costs.flights, pbFlightsMath(budget)],
     ll: () => ['Lightning Lane', costs.llsp + costs.llmp + (costs.llpp || 0), pbLlMath(costs)],
-    dining: () => ['Dining', costs.dining, pbDiningMath(budget.dining)],
-    diningPlan: () => ['Dining plan', costs.diningPlan || 0, pbPlanFns().dpHeaderMath(budget.diningPlans || [])],
+    dining: () => ['Dining', costs.dining, pbPlanFns().dpDiningMath(costs, budget.diningPlan, pbDiningMath(budget.dining), desktop)],
     transport: () => ['Getting around', costs.transport, pbTransportMath(budget)],
     extras: () => ['Events & extras', costs.extras || 0, pbExtrasMath(budget.extras)],
     cruise: () => ['Cruise', costs.cruise, pbCruiseMath(budget.cruise)],
@@ -243,16 +242,16 @@ function pbPartyText(res, travelers) {
   return kids ? `${adultText} + ${pbPlural(kids, 'child', 'children')} × ${pbMoney(res.childCostPerPerson)}` : adultText;
 }
 
-// `plans` is budget.diningPlans: a plan-paid reservation shows its plan badge and costs no cash (its plan's cost covers it).
-function pbReservation(res, restaurant, travelers, plans) {
+// `plan` is budget.diningPlan (or null): a plan-paid reservation shows its plan badge and costs no cash (the plan's cost covers it).
+function pbReservation(res, restaurant, travelers, plan) {
   const { diningCashCost } = pbCosts();
   const sub = [restaurant?.location, res.meal, pbTimeText(res.date)].filter(Boolean).join(' · ');
   const badges = [];
   if (restaurant?.reservations) badges.push('Reservation');
-  const planBadge = pbPlanFns().dpReservationBadge(res, plans);
+  const planBadge = pbPlanFns().dpReservationBadge(res, plan);
   if (planBadge) badges.push(planBadge);
   return {
-    id: res.id, name: restaurant?.name || res._nameInput || 'Choose a restaurant', sub, amount: diningCashCost(res, plans),
+    id: res.id, name: restaurant?.name || res._nameInput || 'Choose a restaurant', sub, amount: diningCashCost(res, plan),
     party: pbPartyText(res, travelers), badges, characters: Boolean(restaurant?.characters), chosen: Boolean(restaurant),
   };
 }
@@ -261,9 +260,9 @@ function pbReservation(res, restaurant, travelers, plans) {
  * Reservations grouped by trip day, one group per day (empty days included, so each has its "+ Add"), plus an `other` list of
  * reservations dated outside the trip or without a date. Returns { days: [{ date, heading, items }], other: [item] }.
  */
-function pbDiningDays(dates, dining, restaurants, travelers, plans = []) {
+function pbDiningDays(dates, dining, restaurants, travelers, plan = null) {
   const known = new Map(restaurants.map(r => [r.id, r]));
-  const rows = dining.map(res => ({ day: (res.date || '').slice(0, 10), item: pbReservation(res, known.get(res.restaurantId), travelers, plans) }));
+  const rows = dining.map(res => ({ day: (res.date || '').slice(0, 10), item: pbReservation(res, known.get(res.restaurantId), travelers, plan) }));
   return {
     days: dates.map(date => ({ date, heading: pbDayLabel(date), items: rows.filter(r => r.day === date).map(r => r.item) })),
     other: rows.filter(r => !dates.includes(r.day)).map(r => r.item),

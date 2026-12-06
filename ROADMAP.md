@@ -4,8 +4,6 @@ What's planned for the Disney Trip Planner, newest decisions first. The app link
 
 ## Next up
 
-- **Dining plan inside the Dining tab.** Fold the separate "Dining plan" budget line into Dining (meals + plan in one total), with the plan open from a summary card at the top of Dining. Four layouts are mocked up; one to pick.
-- **Dining plan for the party, not per room.** A plan is just the type (Quick-Service or Standard), adults, children 3–9, nights and the per-night prices. Room and hotel fields go away. Trips saved with more than one plan fold into one.
 - **Bring back the logo.** It was dropped with the old header bar in the redesign. Placement to pick: desktop top bar, phone Trips tab, or both.
 
 ## Later
@@ -23,6 +21,7 @@ What's planned for the Disney Trip Planner, newest decisions first. The app link
 
 ## Done recently
 
+- Dining plan inside Dining (Reservations | Dining plan tabs, credit chips), one plan for the party.
 - Phone park hours beside the park name.
 - Home-screen app icon and name ("Trip Planner").
 - Disney Dining Plan cost and credits.

@@ -52,7 +52,7 @@ function guestsReport(label, s) {
     ['the saved Mears ages mirror the guests', all(start.mears === '2/0/0', baby.mears === '2/0/1', kid.mears === '2/1/1', oneAdult.mears === '1/1/1')],
     ['the editor lists the new numbers (seats, riders, Mears, per-person divisor)', all(kid.used.Flights === '× 4 seats', kid.used['Lightning Lane'] === '3 riders', kid.used['Mears Connect'] === '$45 / way', kid.used['Per-person total'] === '÷ 4', /1 child/.test(kid.used['Dining defaults']))],
     ['one adult can go: 1/1/1, travelers 3, tickets x2 ($1,500), Mears $58', all(oneAdult.guests === '1/1/1', oneAdult.travelers === 3, num(oneAdult.tickets) === 1500, oneAdult.transport === 58)],
-    ['the last adult cannot be removed: 1/0/0, every minus disabled, plus stays enabled, cap 1', all(alone.guests === '1/0/0', alone.travelers === 1, alone.disabled === '10,10,10', alone.cap === 1, alone.version === 4)],
+    ['the last adult cannot be removed: 1/0/0, every minus disabled, plus stays enabled, cap 1', all(alone.guests === '1/0/0', alone.travelers === 1, alone.disabled === '10,10,10', alone.cap === 1, alone.version === 5)],
     ['the 10+ minus is disabled as soon as it is the only adult (1/1/1)', oneAdult.disabled.split(',')[0] === '10'],
   ]);
 }

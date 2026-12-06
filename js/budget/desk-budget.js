@@ -48,11 +48,11 @@ function dbAdding() {
 }
 
 function dbDiningScreen() {
-  const groups = pbDiningDays(pbDatesBetween(...pbTripDates()), budget.dining, diningData, budget.travelers, budget.diningPlans);
+  const groups = pbDiningDays(pbDatesBetween(...pbTripDates()), budget.dining, diningData, budget.travelers, budget.diningPlan);
   const { days, other } = dbDiningGroups(groups, budget.dining, value => toDateTimeInputValue(value, '18:00'), pbResPlanView);
   const restaurants = [...diningData].sort((a, b) => a.name.localeCompare(b.name));
   const card = r => dbReservationHtml(r, restaurants, PB_MEALS);
-  return dbDiningHtml({ head: pbHead('dining'), days: days.map(d => ({ ...d, items: d.items.map(card) })), other: other.map(card), adding: dbAdding() });
+  return dbDiningHtml({ head: pbHead('dining'), tab: pbState.diningTab, chrome: pbDiningChrome(true), plan: dpPlanView(budget.diningPlan), days: days.map(d => ({ ...d, items: d.items.map(card) })), other: other.map(card), adding: dbAdding() });
 }
 
 function dbScreenHtml() {
@@ -110,6 +110,7 @@ function openDeskBudget(item = DB_ITEMS[0], opener = document.activeElement) {
   }
   dbState.item = item;
   dbState.adding = false;
+  pbState.diningTab = 'res';
   dbRender('title');
 }
 
@@ -131,6 +132,7 @@ function dbClose(focus) {
 function dbSelect(item) {
   dbState.item = item;
   dbState.adding = false;
+  if (item === 'dining') pbState.diningTab = 'res';
   dbRender();
   dbBodyEl().scrollTop = 0;
 }
@@ -207,6 +209,7 @@ function wireDeskBudget() {
   root.addEventListener('click', onDbClick);
   root.addEventListener('input', onDbInput);
   root.addEventListener('change', onDbChange);
+  root.addEventListener('keydown', onDiningTabKey);
   document.addEventListener('keydown', onDbKeydown);
   dbEl('.db-scrim').addEventListener('click', () => dbClose());
   // Shrinking to the phone layout hides the editor with CSS: close it properly (no focus move), as the settings panel does.
