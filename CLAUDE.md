@@ -53,6 +53,7 @@ Read before changing that area.
 | `js/planner/feedback-model.js`, `phone-load.js`, `phone-unsaved.js` | Phone loading/error/unsaved states |
 | `js/sheets/trip-sort.js` | Pure trip-tab naming/dating, default-tab choice and year-grouped dropdown ordering (Node-testable) |
 | `data/dining-data.json` | Dining dropdown data, fetched by `app-core.js` |
+| `scripts/check_dining_urls.py` | Checks the menu links in `data/dining-data.json` against Disney's menu API (the menu pages themselves return 200 for any slug); on a 404 it takes a slug part off the end, then the front, and retries. `python3 scripts/check_dining_urls.py`; exits 1 on broken/guess/error |
 | `docs/MOUSETOOLS.md` | Reference for the MouseTools Python library (future use) |
 | `css/theme.css`, `js/app/theme.js`, `tests/theme.test.js` | Themes: `--c-*` colour roles, `THEMES`, `resolveTheme`, `setTheme` |
 | `css/*.css` | All styling, linked in `index.html` in cascade order (`theme` first); per-file list in `docs/dev/redesign.md` |
