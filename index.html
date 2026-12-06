@@ -29,6 +29,13 @@
   var query = params.toString();
   history.replaceState(null, '', location.pathname + (query ? '?' + query : '') + location.hash);
 })();
+// A remembered Google workbook means the last trip is about to reopen: show the "Opening your trip" screen (css/startup.css) instead of
+// an empty page until js/sheets/sheets-auth.js calls endStartupLoading. The timeout makes sure it can never stay up for good.
+(function () {
+  try { if (!localStorage.getItem('sheets_spreadsheet_id')) return; } catch (e) { return; /* storage blocked: nothing to reopen */ }
+  document.documentElement.dataset.startup = 'restoring';
+  setTimeout(function () { delete document.documentElement.dataset.startup; }, 15000);
+})();
 </script>
 <link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/base.css">
@@ -55,8 +62,17 @@
 <link rel="stylesheet" href="css/price-compare.css">
 <link rel="stylesheet" href="css/phone-trips.css">
 <link rel="stylesheet" href="css/desk-account.css">
+<link rel="stylesheet" href="css/startup.css">
 </head>
 <body data-phone-tab="plan">
+
+<!-- Shown while the last trip reopens on page load (html[data-startup="restoring"], set in the head script; css/startup.css) -->
+<div class="startup-loading" role="status" aria-live="polite">
+  <img class="sl-logo" src="icons/favicon-transparent.svg" alt="" width="56" height="56">
+  <p class="sl-title">Opening your trip…</p>
+  <p class="sl-note">Signing in to Google and loading your saved plan</p>
+  <span class="sl-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+</div>
 
 <header>
   <!-- The old logo header bar is gone (step 14, docs/dev/redesign.md "Trips and account"). What stays here is hidden legacy state that js/ still

@@ -94,7 +94,13 @@ function checkReady() {
 
 function showReconnectPrompt() {
   reconnectPending = true;
+  endStartupLoading();
   refreshTripsUi(); // js/sheets/trips-ui.js: the sign-in buttons say "Reconnect · email"
+}
+
+// Takes down the "Opening your trip" screen (index.html head script, css/startup.css) once the page-load reconnect has finished either way.
+function endStartupLoading() {
+  delete document.documentElement.dataset.startup;
 }
 
 // ── Auth ──────────────────────────────────────────────────────────────────────
@@ -231,10 +237,11 @@ async function autoReconnect(id) {
     await loadUserProfile();
     currentSpreadsheetId = id;
     await loadSheetTabs();
+    endStartupLoading();
   } catch (_) {
     signedIn = false;
     hideSheetsControls();
     setSheetsStatus('');
-    showReconnectPrompt();
+    showReconnectPrompt(); // also ends the startup screen
   }
 }
