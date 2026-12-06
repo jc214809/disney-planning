@@ -213,3 +213,43 @@ test('the phone edit screen and the desktop reservation card both carry the cont
   assert.equal(db.dbDiningGroups(groups, [meal()], v => v).days[0].items[0].plan, null, 'no plan view by default');
   assert.doesNotMatch(dr.dbReservationHtml(db.dbDiningGroups(groups, [meal()], v => v).days[0].items[0], [], ['Dinner']), /res-pay/);
 });
+
+test("credit warnings on a plan-paid reservation: not on the plan, the other kind, or the 2-credit choice against Disney's for that meal", () => {
+  const sig = { diningPlan: { credit: 'table', meals: { breakfast: 1, dinner: 2 } } };
+  assert.deepEqual(m.dpReservationWarnings(meal({ credit: 'table' }), sig, plan()), ['Disney takes 2 credits each at dinner']);
+  assert.deepEqual(m.dpReservationWarnings(meal({ credit: 'table', twoCredits: true }), sig, plan()), []);
+  assert.deepEqual(m.dpReservationWarnings(meal({ credit: 'table', twoCredits: true, meal: 'Breakfast' }), sig, plan()), ['Disney takes 1 credit each at breakfast']);
+  assert.deepEqual(m.dpReservationWarnings(meal({ credit: 'table', meal: 'Lunch' }), sig, plan()), [], 'a meal Disney lists no credits for: no guess');
+  assert.deepEqual(m.dpReservationWarnings(meal({ credit: 'table' }), { diningPlan: { credit: 'none' } }, plan()), ['Not on the dining plan']);
+  assert.deepEqual(m.dpReservationWarnings(meal({ credit: 'table' }), { diningPlan: { credit: 'quick' } }, plan()), ['Disney takes quick-service credits']);
+  assert.deepEqual(m.dpReservationWarnings(meal({ credit: 'snack' }), sig, plan()), ['Disney takes table-service credits']);
+  assert.deepEqual(m.dpReservationWarnings(meal(), sig, plan()), [], 'cash');
+  assert.deepEqual(m.dpReservationWarnings(meal({ credit: 'table' }), sig, null), [], 'no plan');
+  assert.deepEqual(m.dpReservationWarnings(meal({ credit: 'table' }), {}, plan()), [], 'no plan data for the restaurant');
+  assert.deepEqual(m.dpReservationWarnings(meal({ credit: 'table' }), undefined, plan()), [], 'no restaurant chosen');
+});
+
+test('search badge while the trip has a plan: 2 credits for the meal searched, or which meals, Not on plan; nothing without a plan', () => {
+  const sig = { diningPlan: { credit: 'table', meals: { breakfast: 1, lunch: 2, dinner: 2 } } };
+  assert.equal(m.dpSearchBadge(sig, 'Dinner', plan()), '2 credits');
+  assert.equal(m.dpSearchBadge(sig, 'Breakfast', plan()), '');
+  assert.equal(m.dpSearchBadge(sig, '', plan()), '2 credits at lunch and dinner');
+  assert.equal(m.dpSearchBadge({ diningPlan: { credit: 'table', meals: { dinner: 2 } } }, '', plan()), '2 credits');
+  assert.equal(m.dpSearchBadge({ diningPlan: { credit: 'none' } }, 'Dinner', plan()), 'Not on plan');
+  assert.equal(m.dpSearchBadge({ diningPlan: { credit: 'quick' } }, 'Dinner', plan()), '');
+  assert.equal(m.dpSearchBadge(sig, 'Dinner', null), '');
+  assert.equal(m.dpSearchBadge({}, 'Dinner', plan()), '');
+});
+
+test('the cards show the warnings: filled badges after the plain ones, phone and desktop', () => {
+  const place = { id: 'a', name: 'Sig', location: 'EPCOT', reservations: true, diningPlan: { credit: 'table', meals: { dinner: 2 } } };
+  const item = pb.pbDiningDays(['2026-12-24'], [meal({ credit: 'table' })], [place], 2, plan()).days[0].items[0];
+  assert.deepEqual(item.warnings, ['Disney takes 2 credits each at dinner']);
+  const phone = pr.pbDiningHtml({ head: { title: 'Dining', amount: 0, math: '' }, chrome: { tabs: [], tab: 'res', chips: [] }, plan: null, groups: { days: [{ date: '2026-12-24', heading: 'Thu', items: [item] }], other: [] } });
+  assert.match(phone, /<span class="pb-badge">Dining plan · 2 table-service credits<\/span><span class="pb-badge is-warn">Disney takes 2 credits each at dinner<\/span>/);
+  const desk = dr.dbReservationHtml({ ...item, edit: { restaurantId: 'a', meal: 'Dinner', date: '', adults: 2, children: 0, cost: 69, childCost: 0 } }, [], ['Dinner']);
+  assert.match(desk, /class="pb-badge is-warn">Disney takes 2 credits each at dinner</);
+  const [result] = pb.pbDiningSearch([place], { meal: 'Dinner' }, 2, { plan: plan() });
+  assert.deepEqual(result.badges, ['2 credits']);
+  assert.match(pr.pbDiningResultsHtml([result], true), /No price yet<span class="pb-badge">2 credits<\/span><\/small>/, 'folded into the sub line');
+});

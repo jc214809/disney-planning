@@ -166,6 +166,17 @@ test('dining search filters by text, characters and place, and prices the chosen
   assert.equal(m.pbDiningSearch(Array.from({ length: 60 }, (_, i) => ({ id: String(i), name: `R${i}` })), { meal: 'Dinner' }, 1).length, m.PB_SEARCH_LIMIT);
 });
 
+test('Annual Pass discount badge: on reservations and search results only while the trip has an Annual Pass', () => {
+  const ap = [{ ...restaurants[0], annualPassDiscount: { percent: 10, terms: 'x' } }, restaurants[1]];
+  const dining = [{ id: 1, restaurantId: 'a', date: '2026-12-24T18:00', meal: 'Dinner', adults: 2, children: 0, costPerPerson: 69, childCostPerPerson: 0 }];
+  assert.deepEqual(m.pbDiningDays(['2026-12-24'], dining, ap, 2, null, true).days[0].items[0].badges, ['Reservation', 'AP 10% off']);
+  assert.deepEqual(m.pbDiningDays(['2026-12-24'], dining, ap, 2, null, false).days[0].items[0].badges, ['Reservation']);
+  const search = trip => m.pbDiningSearch(ap, { meal: 'Dinner' }, 2, trip).map(r => r.badges);
+  assert.deepEqual(search({ annualPass: true }), [[], ['AP 10% off']], 'Cape May has no discount data');
+  assert.deepEqual(search({ annualPass: false }), [[], []]);
+  assert.deepEqual(search(undefined), [[], []]);
+});
+
 test('pickable restaurants: open ones by name, plus a closed one a reservation already uses', () => {
   const list = [{ id: 'z', name: 'Zed' }, { id: 'c', name: 'Closed Cafe', closed: true }, { id: 'a', name: 'Alpha' }];
   assert.deepEqual(m.pbPickableRestaurants(list).map(r => r.id), ['a', 'z']);

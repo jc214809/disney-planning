@@ -276,6 +276,11 @@ Seven of ours (Hoop-Dee-Doo's dinner-show page and six lounges) give no dining-p
 `reservations` and `diningPlan` alone rather than reading silence as "no". Character names on the page are prose, so the checker does not
 build the lineup from them; see `characterDining` below.
 
+Ravello (Four Seasons Orlando, not a Disney hotel; added 2026-12-06, facility id 17564465 from themeparks.wiki) is in both APIs like
+a Disney restaurant. Its character breakfast (Thursday and Saturday only) is priced as "Adult/Child Character Breakfast" items, a form
+`disney_menu.py` does not read, so it carries `pricing.menuShowsPrice: false` with the $56/$36 typed in. Disney's page books no table
+(`reservations: false`: book with the Four Seasons) and accepts no dining plan (`diningPlan.credit: "none"`).
+
 ## What we can update in `dining-data.json`
 
 Checked against all 134 open restaurants on 2026-12-06.
@@ -290,7 +295,7 @@ Checked against all 134 open restaurants on 2026-12-06.
 | `characters` | Any meal with `"Character Dining"` in `mealPeriods[].experience` or `.serviceStyle` (Ravello at the Four Seasons uses the second) | **Yes**, `--apply` updates it | Matched ours for every restaurant |
 | `characterDining.meals` | The same, per meal (`["breakfast"]`) | **Yes**, `--apply` keeps it | 'Ohana, Cape May and Topolino's have characters at breakfast only |
 | `characterDining.disneyText`, `.disneyTextChanged` | Details page, the sentences about characters | **Yes**, `--apply` keeps the text and dates a change | Recorded for the 12 character restaurants on 2026-12-06 |
-| `characterDining.characters[]`, `.theme`, `.rotatingLineup`, `.seasonal`, `.lastVerified` | — (curated: name, costume, emoji, costumeMatch per character) | **No**, a person keeps them | Once `characters[]` exists, the run needs a person when Disney's wording changed after `lastVerified`, or names a character (`scraper/dining/character_names.json`, the base names of the emoji set) missing from the lineup. Our names Disney doesn't mention are fine: Disney usually says "and other friends" |
+| `characterDining.characters[]`, `.theme`, `.rotatingLineup`, `.seasonal`, `.lastVerified` | — (curated: name, costume, emoji, costumeMatch per character) | **No**, a person keeps them | Once `characters[]` exists, the run needs a person when Disney's wording changed after `lastVerified`, or names a character (`scraper/dining/character_names.json`, the base names of the emoji set) missing from the lineup. Our names Disney doesn't mention are fine: Disney usually says "and other friends". Curated for all 13 character restaurants on 2026-12-06 (a check that day flagged none). Each `emoji` is a file in `icons/characters/` (128px heads from the Emoji Blitz set, Disney artwork); `tests/character-icons.test.js` fails on a missing file or an unused one. A costume is filled only when a source states it (empty otherwise); `costumeMatch` is true when the emoji's hat or accessory matches that costume. Hollywood & Vine is `seasonal: true` and carries the December set for now |
 | `reservations` | Details page, `reserveCta` | **Yes**, `--apply` updates it when the page is clear | 3 changed on 2026-12-06: Space 220 Lounge and Nomad Lounge now take bookings; Trail's End (now quick service) does not |
 | `diningPlan` | Details page | **Yes**, `--apply` updates it when the page is clear | `{"credit": "table", "meals": {"breakfast": 1, "dinner": 2}}`, `{"credit": "quick"}` or `{"credit": "none"}`; absent when Disney says nothing |
 | `annualPassDiscount` | Details page, `annualPass` | **Yes**, `--apply` updates it | `{"percent": 10, "terms": "..."}` with Disney's conditions as plain text (lunch only, entrées only, guest limits); `null` once Disney drops it |

@@ -11,7 +11,10 @@ const pbCosts = () => (typeof require === 'function'
   : { payingGuests, steppedGuests, ticketsMath, llspCost, llmpCost, llppCost, splitLlKey, nightsBetween, overlappingHotelIds, hotelEffectiveRate, diningMealPrice, diningSubtotal, diningCashCost, eventExtraAmount, findEventExtra });
 
 // dining-plan-model.js (loaded earlier) is a browser global too: the badge a plan-paid reservation shows and the Dining header's meals + plan line.
-const pbPlanFns = () => (typeof require === 'function' ? require('./dining-plan-model.js') : { dpReservationBadge, dpDiningMath });
+const pbPlanFns = () => (typeof require === 'function' ? require('./dining-plan-model.js') : { dpReservationBadge, dpDiningMath, dpReservationWarnings, dpSearchBadge });
+
+// character-dining-model.js is a browser global too: the character faces a reservation or a search result shows.
+const pbCharFns = () => (typeof require === 'function' ? require('./character-dining-model.js') : { cdReservationView, cdSearchView });
 
 // agenda-model.js (loaded earlier) is a browser global too: `priceText` words an event's prices.
 const pbPriceText = ev => (typeof require === 'function' ? require('../planner/agenda-model.js').priceText : priceText)(ev);
@@ -242,17 +245,23 @@ function pbPartyText(res, travelers) {
   return kids ? `${adultText} + ${pbPlural(kids, 'child', 'children')} × ${pbMoney(res.childCostPerPerson)}` : adultText;
 }
 
-// `plan` is budget.diningPlan (or null): a plan-paid reservation shows its plan badge and costs no cash (the plan's cost covers it).
-function pbReservation(res, restaurant, travelers, plan) {
+// "AP 10% off" when the trip has an Annual Pass and the restaurant gives passholders a discount (dining-data.json `annualPassDiscount`); else ''.
+const pbApBadge = (restaurant, annualPass) => (annualPass && restaurant?.annualPassDiscount?.percent ? `AP ${restaurant.annualPassDiscount.percent}% off` : '');
+
+/**
+ * One reservation card. `plan` is budget.diningPlan (or null): a plan-paid reservation shows its plan badge and costs no cash (the plan's cost
+ * covers it), and `warnings` when its credits don't match Disney's. `annualPass`: the trip's Annual Pass switch (the AP discount badge).
+ * `chars`: the character faces for its meal (cdReservationView, null for a restaurant without a lineup).
+ */
+function pbReservation(res, restaurant, travelers, plan, annualPass = false) {
   const { diningCashCost } = pbCosts();
+  const planFns = pbPlanFns();
   const sub = [restaurant?.location, res.meal, pbTimeText(res.date)].filter(Boolean).join(' · ');
-  const badges = [];
-  if (restaurant?.reservations) badges.push('Reservation');
-  const planBadge = pbPlanFns().dpReservationBadge(res, plan);
-  if (planBadge) badges.push(planBadge);
+  const badges = [restaurant?.reservations ? 'Reservation' : '', planFns.dpReservationBadge(res, plan), pbApBadge(restaurant, annualPass)].filter(Boolean);
   return {
     id: res.id, name: restaurant?.name || res._nameInput || 'Choose a restaurant', sub, amount: diningCashCost(res, plan),
-    party: pbPartyText(res, travelers), badges, characters: Boolean(restaurant?.characters), chosen: Boolean(restaurant),
+    party: pbPartyText(res, travelers), badges, warnings: planFns.dpReservationWarnings(res, restaurant, plan), characters: Boolean(restaurant?.characters),
+    chars: pbCharFns().cdReservationView(restaurant, res.meal), chosen: Boolean(restaurant),
   };
 }
 
@@ -260,9 +269,9 @@ function pbReservation(res, restaurant, travelers, plan) {
  * Reservations grouped by trip day, one group per day (empty days included, so each has its "+ Add"), plus an `other` list of
  * reservations dated outside the trip or without a date. Returns { days: [{ date, heading, items }], other: [item] }.
  */
-function pbDiningDays(dates, dining, restaurants, travelers, plan = null) {
+function pbDiningDays(dates, dining, restaurants, travelers, plan = null, annualPass = false) {
   const known = new Map(restaurants.map(r => [r.id, r]));
-  const rows = dining.map(res => ({ day: (res.date || '').slice(0, 10), item: pbReservation(res, known.get(res.restaurantId), travelers, plan) }));
+  const rows = dining.map(res => ({ day: (res.date || '').slice(0, 10), item: pbReservation(res, known.get(res.restaurantId), travelers, plan, annualPass) }));
   return {
     days: dates.map(date => ({ date, heading: pbDayLabel(date), items: rows.filter(r => r.day === date).map(r => r.item) })),
     other: rows.filter(r => !dates.includes(r.day)).map(r => r.item),
@@ -272,28 +281,35 @@ function pbDiningDays(dates, dining, restaurants, travelers, plan = null) {
 const PB_MEALS = ['Breakfast', 'Lunch', 'Dinner'];
 const PB_SEARCH_LIMIT = 40;
 
-/**
- * Restaurants for the add sheet. `filter` is { query, meal, characters, where }; `adults` prices each result.
- * Returns [{ id, name, sub, estimate }] (estimate = adult price for `meal` × adults), name order, at most PB_SEARCH_LIMIT.
- */
 // The restaurants a picker offers, by name: the open ones, plus any closed one (`closed: true` in dining-data.json) named in keepIds,
 // so a reservation already booked there still shows it.
 function pbPickableRestaurants(restaurants, keepIds = []) {
   return restaurants.filter(r => !r.closed || keepIds.includes(r.id)).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-function pbDiningSearch(restaurants, filter, adults) {
-  const { diningMealPrice } = pbCosts();
+// One search result: { id, name, characters, sub, estimate, badges, chars } (badges: the AP discount and the plan's credits, see pbDiningSearch).
+function pbSearchResult(r, filter, adults, trip) {
+  const price = pbCosts().diningMealPrice(r, filter.meal).adult;
+  return {
+    id: r.id, name: r.name, characters: Boolean(r.characters), sub: [r.location, r.type, price ? `${pbMoney(price)} adult` : 'No price yet'].filter(Boolean).join(' · '),
+    estimate: price * adults, badges: [pbApBadge(r, trip.annualPass), pbPlanFns().dpSearchBadge(r, filter.meal, trip.plan)].filter(Boolean),
+    chars: pbCharFns().cdSearchView(r),
+  };
+}
+
+/**
+ * Restaurants for the add sheet. `filter` is { query, meal, characters, where }; `adults` prices each result; `trip` is { plan, annualPass }
+ * (budget.diningPlan and the Annual Pass switch: the "2 credits" and "AP 10% off" badges). Returns pbSearchResult rows (estimate = adult
+ * price for `meal` × adults), name order, at most PB_SEARCH_LIMIT.
+ */
+function pbDiningSearch(restaurants, filter, adults, trip = {}) {
   const q = (filter.query || '').trim().toLowerCase();
   const matches = pbPickableRestaurants(restaurants).filter(r => {
     if (filter.characters && !r.characters) return false;
     if (filter.where && r.location !== filter.where) return false;
     return !q || [r.name, r.location, r.cuisine, r.type].some(t => (t || '').toLowerCase().includes(q));
   });
-  return matches.slice(0, PB_SEARCH_LIMIT).map(r => {
-    const price = diningMealPrice(r, filter.meal).adult;
-    return { id: r.id, name: r.name, characters: Boolean(r.characters), sub: [r.location, r.type, price ? `${pbMoney(price)} adult` : 'No price yet'].filter(Boolean).join(' · '), estimate: price * adults };
-  });
+  return matches.slice(0, PB_SEARCH_LIMIT).map(r => pbSearchResult(r, filter, adults, trip));
 }
 
 // ── Transport ─────────────────────────────────────────────────────────────────
