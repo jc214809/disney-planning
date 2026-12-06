@@ -14,7 +14,7 @@ reported as a guess to check, not a sure fix.
 A link whose restaurant is found but whose location differs from Disney's (boardwalk-resort vs boardwalk)
 still opens, because the page looks the restaurant up by slug alone; it is reported as moved, not as a failure.
 
-    python3 scripts/check_dining_urls.py [path/to/dining-data.json]
+    python3 scraper/dining/check_dining_urls.py [path/to/dining-data.json]
 
 Exits 1 when any link is broken, a guess, or could not be checked.
 """
@@ -32,7 +32,7 @@ API = HOST + '/dining/dinemenu/api/menu?searchTerm='
 USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
 MENU_URL = re.compile(r'^https://disneyworld\.disney\.go\.com/dining/([^/]+)/([^/]+)/menus/')
 DELAY_SECONDS = 0.5
-DEFAULT_DATA = Path(__file__).resolve().parent.parent / 'data' / 'dining-data.json'
+DEFAULT_DATA = Path(__file__).resolve().parents[2] / 'data' / 'dining-data.json'
 
 
 def fetch(url):

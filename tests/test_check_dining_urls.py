@@ -8,7 +8,7 @@ import unittest
 from unittest import mock
 
 sys.dont_write_bytecode = True
-_path = pathlib.Path(__file__).resolve().parent.parent / 'scripts' / 'check_dining_urls.py'
+_path = pathlib.Path(__file__).resolve().parent.parent / 'scraper' / 'dining' / 'check_dining_urls.py'
 _spec = importlib.util.spec_from_file_location('check_dining_urls', _path)
 cdu = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cdu)
