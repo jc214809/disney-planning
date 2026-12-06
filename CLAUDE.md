@@ -11,7 +11,7 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 - No frameworks, no build step: open `index.html` in a browser.
 - `config.js` (gitignored) holds `GOOGLE_CLIENT_ID` / `GOOGLE_API_KEY`; copy from `config.example.js`.
 - Scraper: `EVENT_URL=<url> python3 scraper/events/scrape-events.py` → writes `events-data.json`. Runs weekly via `.github/workflows/scrape-events.yml`, output published on the `data` branch.
-- Folders: `scraper/` holds the scripts that pull data for the app (what workflows run), one folder per job (`scraper/events/`); a new job gets its own folder. `scripts/` is dev tooling (screenshot harness, icon build). Keep the two apart.
+- Folders: `scraper/` holds the scripts that pull data for the app (what workflows run), one folder per job: `scraper/events/`, `scraper/dining/`; a new job gets its own folder. `scripts/` is dev tooling only (screenshot harness, icon build). Keep the two apart.
 - Deploy: `.github/workflows/deploy.yml` publishes the `develop` branch (the UI-redesign beta) to GitHub Pages; redesign PRs target `develop`, and `main` does not deploy until `develop` merges back.
 
 ## Topic notes
@@ -22,6 +22,7 @@ Read before changing that area.
 |---|---|
 | `docs/dev/redesign.md` | Changing the redesign UI (themes, colour roles, `css/theme.css`, the phone layout and Plan agenda, the desktop week strip + day detail, price by day, the phone and desktop budget editors, the Trips tab / trips and account UI); has the full file rows and stylesheet list |
 | `docs/dev/sheets.md` | Changing Google Sheets sync, trips or saved-trip state (full `js/sheets/` rows) |
+| `docs/dev/dining-menu-api.md` | Changing `scraper/dining/check_dining_*.py` or updating `data/dining-data.json` from Disney (the menu API, real responses, which fields it can update) |
 | `docs/dev/screenshot-harness.md` | Changing `scripts/screenshot*.js`, or running a visual check / before-after dump (states, variants, dump contents, assertion states) |
 
 ## File map
@@ -46,6 +47,8 @@ Read before changing that area.
 | `scraper/events/scrape-events.py` | mousesavers.com special-event scraper: HTML/date parsing, one `scrape_*` step per event kind, `main` |
 | `scraper/events/scrape_events_data.py` | Scraper's static tables (`PER_DATE_EVENTS`, `DATE_RANGE_EVENTS`, `LINEUP_EVENTS`, `SINGLE_DATE_EVENTS`, `FIXED_EVENTS`, `IGNORED_HEADINGS`, `MONTH_NUMS`); add events here |
 | `scraper/events/scrape_events_report.py` | Scraper's `prune_past`, `diff_events`, `build_report` (the change report) |
+| `scraper/dining/check_dining_urls.py` | Checks the menu links in `data/dining-data.json` against Disney's menu API (the menu pages themselves return 200 for any slug); on a 404 it takes a slug part off the end, then the front, and retries. `python3 scraper/dining/check_dining_urls.py`; exits 1 on broken/guess/error |
+| `scraper/dining/check_dining_data.py`, `disney_menu.py`, `disney_details.py`, `character_names.json` | Compares `data/dining-data.json` with Disney's menu API and restaurant details endpoint (read by `disney_menu.py` / `disney_details.py`), by `disneyId`: ids, links, `priceRange`, `flatRate` prices, `characters` and `characterDining.meals`/`disneyText`, `reservations`, `diningPlan` (credits per meal), `annualPassDiscount`; name/location/cuisine/type follow Disney's changes via each restaurant's `disney` block. `--apply` writes and stamps `lastUpdated`; `--url <name>` prints raw-response links. Curated character lineups are flagged, never written (`docs/dev/dining-menu-api.md`) |
 | `js/planner/planner-data.js` | Pure themeparks.wiki schedule-response processing (`processParkSchedules`), Node-testable; loaded before `api.js` |
 | `js/planner/agenda-model.js`, `phone-render.js`, `phone.js` | Phone agenda: model, HTML strings, DOM side |
 | `js/planner/desk-model.js`, `desk-render.js`, `desk.js` | Desktop Layout 2: model, HTML strings, DOM side |
@@ -54,7 +57,6 @@ Read before changing that area.
 | `js/planner/feedback-model.js`, `phone-load.js`, `phone-unsaved.js` | Phone loading/error/unsaved states |
 | `js/sheets/trip-sort.js` | Pure trip-tab naming/dating, default-tab choice and year-grouped dropdown ordering (Node-testable) |
 | `data/dining-data.json` | Dining dropdown data, fetched by `app-core.js`; `"closed": true` keeps a restaurant for saved reservations but hides it from the pickers and search (`pbPickableRestaurants`, `filteredDiningData`) and the link checker |
-| `scripts/check_dining_urls.py` | Checks the menu links in `data/dining-data.json` against Disney's menu API (the menu pages themselves return 200 for any slug); on a 404 it takes a slug part off the end, then the front, and retries. `python3 scripts/check_dining_urls.py`; exits 1 on broken/guess/error |
 | `docs/MOUSETOOLS.md` | Reference for the MouseTools Python library (future use) |
 | `css/theme.css`, `js/app/theme.js`, `tests/theme.test.js` | Themes: `--c-*` colour roles, `THEMES`, `resolveTheme`, `setTheme` |
 | `css/*.css` | All styling, linked in `index.html` in cascade order (`theme` first); per-file list in `docs/dev/redesign.md` |

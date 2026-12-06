@@ -29,6 +29,6 @@ max-statements = 50
 quote-style = "single"
 
 [tool.coverage.run]
-# Only scraper/ is measured: the data-pulling jobs (scraper/events/; its test loads it by path, since the filename has a hyphen).
+# Only scraper/ is measured: the data-pulling jobs (scraper/events/, scraper/dining/; their tests load them by path).
 source = ["scraper"]
 omit = ["tests/*", "node_modules/*"]
