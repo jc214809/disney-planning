@@ -43,11 +43,11 @@ test('every manifest icon is a PNG of its declared size, with a 512 any and a ma
   assert.ok(manifest.icons.some((i) => i.purpose === 'maskable'));
 });
 
-test('the home-screen icon opens with ?homescreen=1, and only that launch turns zoom off', () => {
+test('tapping a box never zooms the page, in the browser and from the home-screen icon (one viewport for both)', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, headHref('manifest')), 'utf8'));
-  assert.equal(new URL(manifest.start_url, 'https://x.test/app/').searchParams.get('homescreen'), '1');
-  assert.equal(metaContent('viewport'), 'width=device-width, initial-scale=1.0', 'the browser link keeps zoom');
-  assert.match(html, /params\.has\('homescreen'\)[\s\S]*maximum-scale=1\.0/, 'the head script turns zoom off for a home-screen launch');
+  assert.equal(manifest.start_url, './');
+  assert.equal(metaContent('viewport'), 'width=device-width, initial-scale=1.0, maximum-scale=1.0');
+  assert.doesNotMatch(html, /homescreen/, 'no separate home-screen launch handling');
 });
 
 test('the home-screen name is set once and fits under an icon', () => {
