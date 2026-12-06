@@ -1,0 +1,36 @@
+/* The "Opening your trip" screen: covers the page from first paint while a remembered trip reopens (silent Google sign-in, then the
+   trip load), so the empty planner and budget never flash. Shown only while html[data-startup="restoring"]: the head script in
+   index.html sets it, endStartupLoading (js/sheets/sheets-auth.js) or a 15s timeout clears it. Colours come only from var(--c-*). */
+
+.startup-loading { display: none; }
+
+[data-startup="restoring"] .startup-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 2000; /* above everything, the modals (1000) included */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  text-align: center;
+}
+
+[data-startup="restoring"] body { overflow: hidden; }
+
+.sl-logo { margin-bottom: 10px; }
+.sl-title { margin: 0; font-size: 18px; font-weight: 800; }
+.sl-note { margin: 0; font-size: 13px; color: var(--c-muted); }
+
+.sl-dots { display: flex; gap: 6px; margin-top: 14px; }
+.sl-dots span { width: 8px; height: 8px; border-radius: 4px; background: var(--c-primary); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sl-dots span { animation: sl-bounce 1.2s ease-in-out infinite; }
+  .sl-dots span:nth-child(2) { animation-delay: 0.15s; }
+  .sl-dots span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes sl-bounce { 0%, 80%, 100% { opacity: 0.3; transform: none; } 40% { opacity: 1; transform: translateY(-4px); } }
+}

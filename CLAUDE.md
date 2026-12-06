@@ -67,6 +67,7 @@ Read before changing that area.
 | `pyproject.toml`, `eslint.config.mjs` | Ruff and ESLint config (tool settings only) |
 | `tests/stylesheets.test.js` | Every tracked `css/*.css` is linked exactly once in `index.html`; every linked stylesheet exists |
 | `tests/file-length.test.js` | 600-line source-file cap (the allowlist is empty) |
+| `css/startup.css`, `tests/startup-loading.test.js` | "Opening your trip" screen on page load: the head script in `index.html` shows it when a workbook is remembered (15 s timeout), `endStartupLoading` (`sheets-auth.js`) hides it (`docs/dev/redesign.md` step 4c) |
 | `manifest.webmanifest`, `scripts/build-app-icons.js`, `tests/app-icon.test.js` | Home-screen name and icon: the head tags in `index.html` (a home-screen launch opens `?homescreen=1`, which turns zoom off for that tab); the PNGs in `icons/` are rendered from `icons/icon-512.svg` by the script (rerun it after changing the SVG) |
 | `scripts/screenshot*.js`, `scripts/phone-common.js` | Playwright UI-state screenshots and `--dump` (`docs/dev/screenshot-harness.md`) |
 | `.github/workflows/checks.yml` | CI: `npm ci`, `npm test`, `npm run lint` on PRs and pushes to `main` |

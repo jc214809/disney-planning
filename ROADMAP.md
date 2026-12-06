@@ -37,6 +37,7 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 ## Done recently
 
+- "Opening your trip…" screen on page load: while a remembered trip signs back in to Google and loads, the page shows a loading screen instead of an empty planner and budget (phone and desktop).
 - Trip dropdown and phone Trips list: a divider and a primary-colour label per year, a numbered date column ("5/22–5/26") before each name; years stay oldest first (Joel's call).
 - Add-meal search prices children too ("Priced for 2 adults, 1 child"; #69).
 - An edit made while a save is in flight stays unsaved (#68).
