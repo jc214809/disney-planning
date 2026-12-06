@@ -1,0 +1,5581 @@
+[
+  {
+    "id": "dd39f200-6465-42e6-bff1-6a8b25512e6e",
+    "name": "1900 Park Fare",
+    "location": "Grand Floridian",
+    "type": "Buffet",
+    "cuisine": "American",
+    "characters": true,
+    "reservations": true,
+    "priceRange": "$$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/1900-park-fare/menus/",
+    "notes": "Character breakfast with Cinderella & friends; character dinner with stepsisters & stepmother",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": "3-9",
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/1900-park-fare/menus/",
+      "meals": {
+        "breakfast": {
+          "adult": 59,
+          "child": 38
+        },
+        "dinner": {
+          "adult": 69,
+          "child": 45
+        }
+      }
+    },
+    "disneyId": "90001212",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "1900 Park Fare",
+      "location": "Disney's Grand Floridian Resort & Spa, Disney's Grand Floridian Resort & Spa",
+      "cuisine": "American",
+      "experiences": [
+        "Character Dining"
+      ],
+      "serviceStyles": [
+        "Buffet"
+      ]
+    },
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "breakfast": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    },
+    "characterDining": {
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "disneyText": "Delight in an enchanting meal at 1900 Park Fare, featuring an all-you-care-to-enjoy buffet at breakfast and dinner—with visits from some favorite Disney Characters. Beloved Characters Attend a grand gathering where your family can join together to celebrate the magical power of a wish. As you enter this space, take in the beauty of portraits inspired by favorite Disney Characters known for making dreams come true. Throughout the meal, watch as some of these Disney friends make special appearances while you dine from the buffet. These Disney friends may include: Aladdin, Cinderella, Mirabel, Princess Tiana. Character appearances and entertainment are subject to change."
+    }
+  },
+  {
+    "id": "1d659f1e-9aa9-45ff-8aa9-a75bd55a7c49",
+    "name": "'Ohana",
+    "location": "Polynesian",
+    "type": "Table Service",
+    "cuisine": "Polynesian",
+    "characters": true,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/polynesian-resort/ohana/menus/",
+    "notes": "Character breakfast with Lilo & Stitch; dinner is family-style skewers (no characters at dinner)",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": "3-9",
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/polynesian-resort/ohana/menus/",
+      "meals": {
+        "breakfast": {
+          "adult": 58,
+          "child": 36
+        },
+        "dinner": {
+          "adult": 69,
+          "child": 46
+        }
+      }
+    },
+    "disneyId": "90002606",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "'Ohana",
+      "location": "Disney's Polynesian Village Resort, Disney's Polynesian Village Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining",
+        "Character Dining"
+      ],
+      "serviceStyles": [
+        "Family-style"
+      ]
+    },
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "breakfast": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    },
+    "characterDining": {
+      "meals": [
+        "breakfast"
+      ],
+      "disneyText": "Lilo and Stitch, along with other friends, invite you and your ʻohana to an American breakfast influenced by Polynesian flavors. Feast family-style as Disney Friends visit with Guests, sign autographs and pose for photos. Character appearances and entertainment are subject to change. Please note: Disney friends join Guests for breakfast. Though filled with fun, dinner is not a Character dining experience."
+    }
+  },
+  {
+    "id": "eb6a60d7-b354-47a1-a091-0beb11b24188",
+    "name": "Akershus Royal Banquet Hall",
+    "location": "EPCOT",
+    "type": "Buffet",
+    "cuisine": "Norwegian",
+    "characters": true,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/akershus-royal-banquet-hall/menus/",
+    "notes": "Disney princess characters all day; located in Norway pavilion",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": "3-9",
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/akershus-royal-banquet-hall/menus/",
+      "meals": {
+        "breakfast": {
+          "adult": 66,
+          "child": 42
+        },
+        "lunch": {
+          "adult": 69,
+          "child": 47
+        },
+        "dinner": {
+          "adult": 69,
+          "child": 47
+        }
+      }
+    },
+    "disneyId": "90002066",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "Akershus Royal Banquet Hall",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "Norwegian",
+      "experiences": [
+        "Character Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte",
+        "Family-style"
+      ]
+    },
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "breakfast": 1,
+        "lunch": 2,
+        "dinner": 2
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    },
+    "characterDining": {
+      "meals": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "disneyText": "Akershus Banquet Hall opens its doors for a feast in honor of beloved storybook princesses—and you’re invited! Dine in a medieval castle where you'll encounter a royal promenade of princess friends who can't wait to meet you. Character appearances and entertainment are subject to change. Lunch and dinner highlights include Princess Garden Greens salad with lingonberry vinaigrette, traditional kjøttkaker (Norwegian meatballs) and grilled salmon."
+    }
+  },
+  {
+    "id": "e847a8bd-7d21-432b-a7a1-f483517a22b5",
+    "name": "Be Our Guest Restaurant",
+    "location": "Magic Kingdom",
+    "type": "Table Service",
+    "cuisine": "French",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/be-our-guest-restaurant/menus/",
+    "notes": "Beauty and the Beast themed; dinner only table service; quick service at lunch",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": "3-9",
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/be-our-guest-restaurant/menus/",
+      "meals": {
+        "lunch": {
+          "adult": 72,
+          "child": 43
+        },
+        "dinner": {
+          "adult": 72,
+          "child": 43
+        }
+      }
+    },
+    "disneyId": "16660079",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "Be Our Guest Restaurant",
+      "location": "Magic Kingdom Park, Fantasyland",
+      "cuisine": "French",
+      "experiences": [
+        "Casual Dining",
+        "Special and Unique Dining"
+      ],
+      "serviceStyles": [
+        "Prix Fixe Menu"
+      ]
+    },
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 2,
+        "dinner": 2
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "853687d0-5de6-43ec-b0c3-ac43f1217e77",
+    "name": "Chef Mickey's",
+    "location": "Contemporary",
+    "type": "Buffet",
+    "cuisine": "American",
+    "characters": true,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/contemporary-resort/chef-mickeys/menus/",
+    "notes": "Fab Five characters (Mickey, Minnie, Donald, Goofy, Pluto); breakfast and dinner",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": "3-9",
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/contemporary-resort/chef-mickeys/menus/",
+      "meals": {
+        "breakfast": {
+          "adult": 62,
+          "child": 41
+        },
+        "dinner": {
+          "adult": 72,
+          "child": 46
+        }
+      }
+    },
+    "disneyId": "90001369",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "Chef Mickey's",
+      "location": "Disney's Contemporary Resort, Disney's Contemporary Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Character Dining"
+      ],
+      "serviceStyles": [
+        "Buffet"
+      ]
+    },
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "breakfast": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    },
+    "characterDining": {
+      "meals": [
+        "breakfast",
+        "dinner"
+      ],
+      "disneyText": "Experience Character Dining and a delicious buffet meal in a bright, happy space. Each table will receive a special, autographed card keepsake from Mickey Mouse and his friends. Throughout the dining experience, Mickey Mouse and some of his favorite pals will make surprise appearances in each of the dining rooms."
+    }
+  },
+  {
+    "id": "ff9aa159-0b93-400b-a3ad-1b2a0640c132",
+    "name": "Cape May Cafe",
+    "location": "Beach Club",
+    "type": "Buffet",
+    "cuisine": "Seafood",
+    "characters": true,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/beach-club-resort/cape-may-cafe/menus/",
+    "notes": "Character breakfast with Minnie & friends; dinner is seafood clambake buffet (no characters)",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": "3-9",
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/beach-club-resort/cape-may-cafe/menus/",
+      "meals": {
+        "breakfast": {
+          "adult": 52,
+          "child": 35
+        },
+        "dinner": {
+          "adult": 52,
+          "child": 30
+        }
+      }
+    },
+    "disneyId": "90001347",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "Cape May Cafe",
+      "location": "Disney's Yacht and Beach Club Resorts, Disney's Beach Club Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining",
+        "Character Dining"
+      ],
+      "serviceStyles": [
+        "Buffet"
+      ]
+    },
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "breakfast": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    },
+    "characterDining": {
+      "meals": [
+        "breakfast"
+      ],
+      "disneyText": "Minnie Mouse and some of her friends are gathering at Cape May Cafe to start the day with Minnie’s Beach Bash Breakfast. They’re dressed up in their beachy best—and you’re invited to join in the fun. Create unforgettable memories as you get autographs and photos during a delightful meal. Note: Disney Characters only appear during breakfast. Character appearances are subject to change."
+    }
+  },
+  {
+    "id": "cinderella-royal-table",
+    "name": "Cinderella's Royal Table",
+    "location": "Magic Kingdom",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": true,
+    "reservations": true,
+    "priceRange": "$$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/cinderella-royal-table/menus/",
+    "notes": "Inside Cinderella Castle; Disney princess characters; prix fixe; hardest ADR to get at WDW",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": "3-9",
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/cinderella-royal-table/menus/",
+      "meals": {
+        "breakfast": {
+          "adult": 79,
+          "child": 49
+        },
+        "lunch": {
+          "adult": 92,
+          "child": 57
+        },
+        "dinner": {
+          "adult": 92,
+          "child": 57
+        }
+      }
+    },
+    "disneyId": "90002464",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "Cinderella's Royal Table",
+      "location": "Magic Kingdom Park, Fantasyland",
+      "cuisine": "American",
+      "experiences": [
+        "Character Dining"
+      ],
+      "serviceStyles": [
+        "Prix Fixe Menu"
+      ]
+    },
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "breakfast": 2,
+        "lunch": 2,
+        "dinner": 2
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    },
+    "characterDining": {
+      "meals": [
+        "breakfast",
+        "lunch",
+        "dinner",
+        "special"
+      ],
+      "disneyText": "During your time inside the castle, enjoy a visit with Disney Princesses. Character appearances are subject to change. Delight in a regal banquet as Disney Princesses visit for photos and autographs. Elves of all ages are welcome, but a valid party ticket is the only way to enter the park and join the flurry of festivities!"
+    }
+  },
+  {
+    "id": "crystal-palace",
+    "name": "The Crystal Palace",
+    "location": "Magic Kingdom",
+    "type": "Buffet",
+    "cuisine": "American",
+    "characters": true,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/crystal-palace/menus/",
+    "notes": "Winnie the Pooh & friends characters; breakfast, lunch, and dinner",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": "3-9",
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/crystal-palace/menus/",
+      "meals": {
+        "breakfast": {
+          "adult": 57,
+          "child": 37
+        },
+        "lunch": {
+          "adult": 64,
+          "child": 46
+        },
+        "dinner": {
+          "adult": 64,
+          "child": 46
+        }
+      }
+    },
+    "disneyId": "90002660",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "The Crystal Palace",
+      "location": "Magic Kingdom Park, Main Street, U.S.A.",
+      "cuisine": "American",
+      "experiences": [
+        "Character Dining"
+      ],
+      "serviceStyles": [
+        "Buffet"
+      ]
+    },
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "breakfast": 1,
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    },
+    "characterDining": {
+      "meals": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "disneyText": "As you dine on scrumptious fare, Winnie the Pooh and pals from the Hundred-Acre Wood stop by for photos and autographs. Please plan to stay in The Crystal Palace for 90 minutes in order to engage with all available Characters."
+    }
+  },
+  {
+    "id": "garden-grill",
+    "name": "Garden Grill Restaurant",
+    "location": "EPCOT",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": true,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/garden-grill-restaurant/menus/",
+    "notes": "Rotating restaurant above Living with the Land; Mickey, Pluto, Chip & Dale; family-style",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": "3-9",
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/garden-grill-restaurant/menus/",
+      "meals": {
+        "breakfast": {
+          "adult": 49,
+          "child": 34
+        },
+        "lunch": {
+          "adult": 62,
+          "child": 43
+        },
+        "dinner": {
+          "adult": 62,
+          "child": 43
+        }
+      }
+    },
+    "disneyId": "90002237",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "Garden Grill Restaurant",
+      "location": "EPCOT, World Nature",
+      "cuisine": "American",
+      "experiences": [
+        "Character Dining"
+      ],
+      "serviceStyles": [
+        "Family-style"
+      ]
+    },
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "breakfast": 1,
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    },
+    "characterDining": {
+      "meals": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "disneyText": "See some of your favorite Disney Characters while feasting on delicious fare—with a heaping helping of fun! Meet Disney Characters Chip, Dale, Mickey Mouse and more as they make their way through the rotating dining room to greet Guests, pause for a photo or even share a hug. All Character appearances are subject to change or cancellation without notice."
+    }
+  },
+  {
+    "id": "hollywood-vine",
+    "name": "Hollywood & Vine",
+    "location": "Hollywood Studios",
+    "type": "Buffet",
+    "cuisine": "American",
+    "characters": true,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/hollywood-and-vine/menus/",
+    "notes": "Disney Junior characters at breakfast & lunch; seasonal dinner themes",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": "3-9",
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/hollywood-and-vine/menus/",
+      "meals": {
+        "breakfast": {
+          "adult": 49,
+          "child": 34
+        },
+        "lunch": {
+          "adult": 64,
+          "child": 45
+        },
+        "dinner": {
+          "adult": 64,
+          "child": 45
+        }
+      }
+    },
+    "disneyId": "90001744",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "Hollywood & Vine",
+      "location": "Disney's Hollywood Studios, Echo Lake",
+      "cuisine": "American",
+      "experiences": [
+        "Character Dining"
+      ],
+      "serviceStyles": [
+        "Buffet"
+      ]
+    },
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "breakfast": 1,
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    },
+    "characterDining": {
+      "meals": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "disneyText": "The mouse-with-the-mostest hosts sensational soirees that mix festive music, décor and tantalizing menu items. Celebrate with popular Disney Characters—perfectly dressed for each season—throughout the year."
+    }
+  },
+  {
+    "id": "tusker-house",
+    "name": "Tusker House Restaurant",
+    "location": "Animal Kingdom",
+    "type": "Buffet",
+    "cuisine": "African",
+    "characters": true,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/tusker-house-restaurant/menus/",
+    "notes": "Donald Duck & friends in safari gear; African-inspired buffet; breakfast, lunch, dinner",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": "3-9",
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/tusker-house-restaurant/menus/",
+      "meals": {
+        "breakfast": {
+          "adult": 55,
+          "child": 38
+        },
+        "lunch": {
+          "adult": 64,
+          "child": 43
+        },
+        "dinner": {
+          "adult": 64,
+          "child": 43
+        }
+      }
+    },
+    "disneyId": "90002686",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "Tusker House Restaurant",
+      "location": "Disney's Animal Kingdom Theme Park, Africa",
+      "cuisine": "American",
+      "experiences": [
+        "Character Dining"
+      ],
+      "serviceStyles": [
+        "Buffet"
+      ]
+    },
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "breakfast": 1,
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    },
+    "characterDining": {
+      "meals": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "disneyText": "While you dine, say Jambo to Donald Duck, Mickey Mouse and other friends—all suited up for their next safari adventure—as they travel throughout the dining rooms."
+    }
+  },
+  {
+    "id": "story-book-dining",
+    "name": "Story Book Dining at Artist Point with Snow White",
+    "location": "Wilderness Lodge",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": true,
+    "reservations": true,
+    "priceRange": "$$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/wilderness-lodge-resort/artist-point/menus/",
+    "notes": "Snow White, Evil Queen, Dopey & Grumpy; prix fixe dinner only",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": "3-9",
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/wilderness-lodge-resort/artist-point/menus/",
+      "meals": {
+        "dinner": {
+          "adult": 72,
+          "child": 46
+        }
+      }
+    },
+    "disneyId": "90001248",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "Story Book Dining at Artist Point with Snow White",
+      "location": "Disney's Wilderness Lodge, Disney's Wilderness Lodge",
+      "cuisine": "American",
+      "experiences": [
+        "Character Dining"
+      ],
+      "serviceStyles": [
+        "Prix Fixe Menu"
+      ]
+    },
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "dinner": 2
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    },
+    "characterDining": {
+      "meals": [
+        "dinner"
+      ],
+      "disneyText": "Meet Snow White, Dopey and Grumpy every evening while dining in a rustic setting, inspired by the Disney film Snow White and the Seven Dwarfs ! And if you dare, meet The Queen—and even pose for a photo with her! Characters and entertainment are subject to change without notice. Characters and entertainment are subject to change without notice."
+    }
+  },
+  {
+    "id": "topolinos-terrace",
+    "name": "Topolino's Terrace – Flavors of the Riviera",
+    "location": "Riviera",
+    "type": "Table Service",
+    "cuisine": "Italian",
+    "characters": true,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/riviera-resort/topolinos-terrace/menus/",
+    "notes": "Mickey, Minnie, Donald & Daisy in artist attire at breakfast; dinner is character-free rooftop",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": "3-9",
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/riviera-resort/topolinos-terrace/menus/",
+      "meals": {
+        "breakfast": {
+          "adult": 59,
+          "child": 39
+        }
+      }
+    },
+    "disneyId": "19233597",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "Topolino's Terrace – Flavors of the Riviera",
+      "location": "Disney's Riviera Resort",
+      "cuisine": "French",
+      "experiences": [
+        "Character Dining",
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte",
+        "Prix Fixe Menu"
+      ]
+    },
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "breakfast": 1,
+        "dinner": 2
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    },
+    "characterDining": {
+      "meals": [
+        "breakfast"
+      ],
+      "disneyText": "While enjoying breakfast and the bird’s-eye views, meet some of your favorite Disney friends for a perfect photo and autograph opportunity! Character appearances and entertainment are subject to change. Characters do not appear at dinner."
+    }
+  },
+  {
+    "id": "roundup-rodeo-bbq",
+    "name": "Roundup Rodeo BBQ",
+    "location": "Hollywood Studios",
+    "type": "Table Service",
+    "cuisine": "BBQ",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/roundup-rodeo-bbq/menus/",
+    "notes": "Toy Story themed dining room (no character meet-and-greet); all-you-care-to-enjoy BBQ inside Toy Story Land",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": "3-9",
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/roundup-rodeo-bbq/menus/",
+      "meals": {
+        "lunch": {
+          "adult": 52,
+          "child": 32
+        },
+        "dinner": {
+          "adult": 52,
+          "child": 32
+        }
+      }
+    },
+    "disneyId": "19553134",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "Roundup Rodeo BBQ",
+      "location": "Disney's Hollywood Studios, Toy Story Land",
+      "cuisine": "Barbeque",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "Family-style"
+      ]
+    },
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "hoop-dee-doo",
+    "name": "Hoop-Dee-Doo Musical Revue",
+    "location": "Fort Wilderness",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/campsites-at-fort-wilderness-resort/pioneer-hall/menus/dinner/",
+    "notes": "Dinner show with live entertainment; all-you-care-to-eat BBQ; WDW's longest-running show",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": "3-9",
+      "taxIncluded": true,
+      "gratuityIncluded": true,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/campsites-at-fort-wilderness-resort/pioneer-hall/menus/dinner/",
+      "meals": {
+        "dinner": {
+          "options": [
+            {
+              "name": "Category 1",
+              "adult": 78,
+              "child": 45
+            },
+            {
+              "name": "Category 2",
+              "adult": 74,
+              "child": 41
+            },
+            {
+              "name": "Category 3",
+              "adult": 70,
+              "child": 40
+            }
+          ]
+        }
+      },
+      "menuShowsPrice": false
+    },
+    "disneyId": "90002032",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "Hoop-Dee-Doo Musical Revue",
+      "location": "Disney's Fort Wilderness Resort & Campground, The Campsites at Disney's Fort Wilderness Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Dinner Show"
+      ],
+      "serviceStyles": [
+        "Family-style"
+      ]
+    }
+  },
+  {
+    "id": "ae9a4a79-ccf1-4561-9a95-cf83d3007b98",
+    "name": "Liberty Tree Tavern",
+    "location": "Magic Kingdom",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/liberty-tree-tavern/menus/",
+    "notes": "Colonial American themed; family-style Thanksgiving dinner; à la carte lunch",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": "3-9",
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/liberty-tree-tavern/menus/",
+      "meals": {
+        "lunch": {
+          "adult": 45,
+          "child": 24
+        },
+        "dinner": {
+          "adult": 45,
+          "child": 24
+        }
+      }
+    },
+    "disneyId": "90001819",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "Liberty Tree Tavern",
+      "location": "Magic Kingdom Park, Liberty Square",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "Family-style"
+      ]
+    },
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "plaza-restaurant",
+    "name": "The Plaza Restaurant",
+    "location": "Magic Kingdom",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/plaza-restaurant/menus/",
+    "notes": "Victorian Main Street diner; sandwiches, salads, milkshakes",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/plaza-restaurant/menus/"
+    },
+    "disneyId": "90002670",
+    "disney": {
+      "name": "The Plaza Restaurant",
+      "location": "Magic Kingdom Park, Main Street, U.S.A.",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "tonys-town-square",
+    "name": "Tony's Town Square Restaurant",
+    "location": "Magic Kingdom",
+    "type": "Table Service",
+    "cuisine": "Italian",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/tonys-town-square-restaurant/menus/",
+    "notes": "Lady and the Tramp themed; pasta, pizza, and sandwiches",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/tonys-town-square-restaurant/menus/"
+    },
+    "disneyId": "90002678",
+    "disney": {
+      "name": "Tony's Town Square Restaurant",
+      "location": "Magic Kingdom Park, Main Street, U.S.A.",
+      "cuisine": "Italian",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "jungle-skipper-canteen",
+    "name": "Jungle Navigation Co. LTD Skipper Canteen",
+    "location": "Magic Kingdom",
+    "type": "Table Service",
+    "cuisine": "Global",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/jungle-navigation-skipper-canteen/menus/",
+    "notes": "Jungle Cruise themed; global cuisines; lunch and dinner",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/jungle-navigation-skipper-canteen/menus/"
+    },
+    "disneyId": "18185631",
+    "disney": {
+      "name": "Jungle Navigation Co. LTD Skipper Canteen",
+      "location": "Magic Kingdom Park, Adventureland",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "diamond-horseshoe",
+    "name": "The Diamond Horseshoe",
+    "location": "Magic Kingdom",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/diamond-horseshoe/menus/",
+    "notes": "Walk-up Liberty Square saloon; limited-time lounge menu of small plates and cocktails (family-style meal ended Oct 2026)",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/diamond-horseshoe/menus/"
+    },
+    "disneyId": "247904",
+    "disney": {
+      "name": "The Diamond Horseshoe",
+      "location": "Magic Kingdom Park, Liberty Square",
+      "cuisine": "American",
+      "experiences": [
+        "Dining Event"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "biergarten",
+    "name": "Biergarten Restaurant",
+    "location": "EPCOT",
+    "type": "Buffet",
+    "cuisine": "German",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/biergarten-restaurant/menus/",
+    "notes": "German buffet with live oompah band entertainment; Germany pavilion",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": "3-9",
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/biergarten-restaurant/menus/",
+      "meals": {
+        "lunch": {
+          "adult": 51,
+          "child": 28
+        },
+        "dinner": {
+          "adult": 51,
+          "child": 28
+        }
+      }
+    },
+    "disneyId": "90001292",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "Biergarten Restaurant",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "German",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "Buffet"
+      ]
+    },
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "chefs-de-france",
+    "name": "Chefs de France",
+    "location": "EPCOT",
+    "type": "Table Service",
+    "cuisine": "French",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/chefs-de-france/menus/",
+    "notes": "Classic French brasserie; France pavilion; lunch and dinner",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/chefs-de-france/menus/"
+    },
+    "disneyId": "90001373",
+    "disney": {
+      "name": "Chefs de France",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "French",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages at lunch (before 3:00 PM) only. Special events and dining packages excluded. Not valid on holidays."
+    }
+  },
+  {
+    "id": "coral-reef",
+    "name": "Coral Reef Restaurant",
+    "location": "EPCOT",
+    "type": "Table Service",
+    "cuisine": "Seafood",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/coral-reef-restaurant/menus/",
+    "notes": "Seats alongside The Seas aquarium; seafood focused; lunch and dinner",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/coral-reef-restaurant/menus/"
+    },
+    "disneyId": "90001416",
+    "disney": {
+      "name": "Coral Reef Restaurant",
+      "location": "EPCOT, World Nature",
+      "cuisine": "Seafood",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "la-hacienda",
+    "name": "La Hacienda de San Angel",
+    "location": "EPCOT",
+    "type": "Table Service",
+    "cuisine": "Mexican",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/hacienda-de-san-angel/menus/dinner/",
+    "notes": "Lakeside views of World Showcase Lagoon; Mexico pavilion; dinner only",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/hacienda-de-san-angel/menus/dinner/"
+    },
+    "disneyId": "15525573",
+    "disney": {
+      "name": "La Hacienda de San Angel",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "Mexican",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "le-cellier",
+    "name": "Le Cellier Steakhouse",
+    "location": "EPCOT",
+    "type": "Table Service",
+    "cuisine": "Steakhouse",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/le-cellier-steakhouse/menus/",
+    "notes": "Canadian steakhouse in a wine-cellar setting; Canada pavilion; very popular ADR",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/le-cellier-steakhouse/menus/"
+    },
+    "disneyId": "90001798",
+    "disney": {
+      "name": "Le Cellier Steakhouse",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "Steakhouse",
+      "experiences": [
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 2,
+        "dinner": 2
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "monsieur-paul",
+    "name": "Monsieur Paul",
+    "location": "EPCOT",
+    "type": "Table Service",
+    "cuisine": "French",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/monsieur-paul/menus/",
+    "notes": "Signature upscale French dining above Chefs de France; France pavilion; dinner only",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": null,
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/monsieur-paul/menus/",
+      "meals": {
+        "dinner": {
+          "adult": 195,
+          "child": null,
+          "startingAt": true
+        }
+      },
+      "minimumAge": null
+    },
+    "disneyId": "90001296",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "Monsieur Paul",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "French",
+      "experiences": [
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "Prix Fixe Menu"
+      ]
+    },
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "nine-dragons",
+    "name": "Nine Dragons Restaurant",
+    "location": "EPCOT",
+    "type": "Table Service",
+    "cuisine": "Chinese",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/nine-dragons-restaurant/menus/",
+    "notes": "Chinese cuisine; China pavilion; lunch and dinner",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/nine-dragons-restaurant/menus/"
+    },
+    "disneyId": "90001985",
+    "disney": {
+      "name": "Nine Dragons Restaurant",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "Chinese",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Discount is not valid on Thanksgiving, Christmas Eve, Christmas Day and New Year’s Eve. Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "rose-crown-dining",
+    "name": "Rose & Crown Dining Room",
+    "location": "EPCOT",
+    "type": "Table Service",
+    "cuisine": "British",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/rose-and-crown-dining-room/menus/",
+    "notes": "British pub fare; UK pavilion; great lagoon views for fireworks",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/rose-and-crown-dining-room/menus/"
+    },
+    "disneyId": "90002084",
+    "disney": {
+      "name": "Rose & Crown Dining Room",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "British",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "san-angel-inn",
+    "name": "San Angel Inn Restaurante",
+    "location": "EPCOT",
+    "type": "Table Service",
+    "cuisine": "Mexican",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/san-angel-inn-restaurante/menus/",
+    "notes": "Romantic indoor setting beside a river and pyramid; Mexico pavilion",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/san-angel-inn-restaurante/menus/"
+    },
+    "disneyId": "90002100",
+    "disney": {
+      "name": "San Angel Inn Restaurante",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "Mexican",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "space-220",
+    "name": "Space 220 Restaurant",
+    "location": "EPCOT",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/space-220/menus/",
+    "notes": "Simulated space station 220 miles above Earth; prix fixe lunch and dinner; very popular",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": "3-9",
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/space-220/menus/",
+      "meals": {
+        "lunch": {
+          "adult": 55,
+          "child": 29
+        },
+        "dinner": {
+          "adult": 84,
+          "child": 35
+        }
+      }
+    },
+    "disneyId": "19433706",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "Space 220 Restaurant",
+      "location": "EPCOT, World Discovery",
+      "cuisine": "Modern American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "Prix Fixe Menu"
+      ]
+    },
+    "diningPlan": {
+      "credit": "none"
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity) during lunch only. Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "space-220-lounge",
+    "name": "Space 220 Lounge",
+    "location": "EPCOT",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/space-220-lounge/menus/",
+    "notes": "Walk-up bar with same space views; limited menu; no reservations needed",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/space-220-lounge/menus/"
+    },
+    "disneyId": "19634138",
+    "disney": {
+      "name": "Space 220 Lounge",
+      "location": "EPCOT, World Discovery",
+      "cuisine": "Modern American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "none"
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity) during lunch only. Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "spice-road-table",
+    "name": "Spice Road Table",
+    "location": "EPCOT",
+    "type": "Table Service",
+    "cuisine": "Mediterranean",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/spice-road-table/menus/",
+    "notes": "Waterfront terrace; Morocco pavilion; small plates and cocktails",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/spice-road-table/menus/"
+    },
+    "disneyId": "17720675",
+    "disney": {
+      "name": "Spice Road Table",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "Mediterranean",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "takumi-tei",
+    "name": "Takumi-Tei",
+    "location": "EPCOT",
+    "type": "Table Service",
+    "cuisine": "Japanese",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/takumi-tei-restaurant/menus/",
+    "notes": "Signature Japanese dining; Japan pavilion; dinner only; prix fixe or à la carte options",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": null,
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/takumi-tei-restaurant/menus/",
+      "meals": {
+        "dinner": {
+          "child": null,
+          "options": [
+            {
+              "name": "Full Course",
+              "adult": 250
+            },
+            {
+              "name": "Semi Course",
+              "adult": 150
+            }
+          ]
+        }
+      }
+    },
+    "disneyId": "19317888",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "Takumi-Tei",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "Japanese",
+      "experiences": [
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "Prix Fixe Menu"
+      ]
+    },
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "tangierine-cafe",
+    "name": "Tangierine Café: Flavors of the Medina",
+    "location": "EPCOT",
+    "type": "Quick Service",
+    "cuisine": "Mediterranean",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/tangierine-cafe/menus/",
+    "notes": "Counter service; Morocco pavilion; shawarma, falafel, wraps",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/tangierine-cafe/menus/"
+    },
+    "disneyId": "90002205",
+    "disney": {
+      "name": "Tangierine Café: Flavors of the Medina",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "Mediterranean",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "teppan-edo",
+    "name": "Teppan Edo",
+    "location": "EPCOT",
+    "type": "Table Service",
+    "cuisine": "Japanese",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/teppan-edo/menus/",
+    "notes": "Teppanyaki hibachi-style cooking; Japan pavilion; lunch and dinner",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/teppan-edo/menus/"
+    },
+    "disneyId": "221625",
+    "disney": {
+      "name": "Teppan Edo",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "Japanese",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity) during lunch only. Special events excluded. Enhancements excluded. Blockout dates apply. Discount is not valid New Year's Day, Easter Sunday, Thanksgiving Day, Black Friday, Christmas Eve, Christmas Day and New Year's Eve."
+    }
+  },
+  {
+    "id": "tutto-italia",
+    "name": "Tutto Italia Ristorante",
+    "location": "EPCOT",
+    "type": "Table Service",
+    "cuisine": "Italian",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/tutto-italia-ristorante/menus/",
+    "notes": "Classic Italian; Italy pavilion; lunch and dinner",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/tutto-italia-ristorante/menus/"
+    },
+    "disneyId": "220739",
+    "disney": {
+      "name": "Tutto Italia Ristorante",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "Italian",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Discount is not valid on New Year’s Day, Easter, Independence Day, Thanksgiving, Christmas Eve, Christmas Day and New Year’s Eve. Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "via-napoli",
+    "name": "Via Napoli Ristorante e Pizzeria",
+    "location": "EPCOT",
+    "type": "Table Service",
+    "cuisine": "Italian",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/via-napoli/menus/",
+    "notes": "Neapolitan pizza cooked in wood-fired ovens; Italy pavilion; lunch and dinner",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/via-napoli/menus/"
+    },
+    "disneyId": "15525574",
+    "disney": {
+      "name": "Via Napoli Ristorante e Pizzeria",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "Italian",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Discount is not valid on New Year’s Day, Easter, Independence Day, Thanksgiving, Christmas Eve, Christmas Day and New Year’s Eve. Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "la-creperie",
+    "name": "La Crêperie de Paris",
+    "location": "EPCOT",
+    "type": "Table Service",
+    "cuisine": "French",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/creperie-de-paris/menus/",
+    "notes": "Sweet and savory crepes; France pavilion; table service and walk-up window",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/creperie-de-paris/menus/"
+    },
+    "disneyId": "19511274",
+    "disney": {
+      "name": "La Crêperie de Paris",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "French",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "breakfast": 1,
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages at dinner (after 3:00 PM) only at the table-service location. Special events and dining packages excluded. Not valid on holidays."
+    }
+  },
+  {
+    "id": "connections-eatery",
+    "name": "Connections Eatery",
+    "location": "EPCOT",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/connections-eatery/menus/",
+    "notes": "Large quick-service food court in World Discovery; multiple food stations",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/connections-eatery/menus/"
+    },
+    "disneyId": "19635791",
+    "disney": {
+      "name": "Connections Eatery",
+      "location": "EPCOT, World Celebration",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "regal-eagle",
+    "name": "Regal Eagle Smokehouse: Craft Drafts & Barbecue",
+    "location": "EPCOT",
+    "type": "Quick Service",
+    "cuisine": "BBQ",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/regal-eagle-smokehouse/menus/",
+    "notes": "American BBQ; American Adventure pavilion; quick service",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/regal-eagle-smokehouse/menus/"
+    },
+    "disneyId": "90001809",
+    "disney": {
+      "name": "Regal Eagle Smokehouse: Craft Drafts & Barbecue",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "50s-prime-time",
+    "name": "50's Prime Time Café",
+    "location": "Hollywood Studios",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/50s-prime-time-cafe/menus/",
+    "notes": "Retro 1950s TV-themed diner; comfort food; servers play the role of scolding 'mom'",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/50s-prime-time-cafe/menus/"
+    },
+    "disneyId": "90001216",
+    "disney": {
+      "name": "50's Prime Time Café",
+      "location": "Disney's Hollywood Studios, Echo Lake",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "hollywood-brown-derby",
+    "name": "The Hollywood Brown Derby",
+    "location": "Hollywood Studios",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/hollywood-brown-derby/menus/",
+    "notes": "Replica of classic Hollywood restaurant; Cobb salad signature dish; lunch and dinner",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/hollywood-brown-derby/menus/"
+    },
+    "disneyId": "90002245",
+    "disney": {
+      "name": "The Hollywood Brown Derby",
+      "location": "Disney's Hollywood Studios, Hollywood Boulevard",
+      "cuisine": "American",
+      "experiences": [
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 2,
+        "dinner": 2
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "sci-fi-dine-in",
+    "name": "Sci-Fi Dine-In Theater Restaurant",
+    "location": "Hollywood Studios",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/sci-fi-dine-in-theater/menus/",
+    "notes": "Eat in cars at a drive-in movie theater showing vintage sci-fi clips; lunch and dinner",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/sci-fi-dine-in-theater/menus/"
+    },
+    "disneyId": "90002114",
+    "disney": {
+      "name": "Sci-Fi Dine-In Theater Restaurant",
+      "location": "Disney's Hollywood Studios, Commissary Lane",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "mama-melrose",
+    "name": "Mama Melrose's Ristorante Italiano",
+    "location": "Hollywood Studios",
+    "type": "Table Service",
+    "cuisine": "Italian",
+    "characters": false,
+    "reservations": true,
+    "closed": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/mama-melroses-ristorante-italiano/menus/",
+    "notes": "Italian-American; wood-fired flatbreads and pasta; lunch and dinner",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/mama-melroses-ristorante-italiano/menus/"
+    }
+  },
+  {
+    "id": "ogas-cantina",
+    "name": "Oga's Cantina",
+    "location": "Hollywood Studios",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/ogas-cantina/menus/",
+    "notes": "Star Wars: Galaxy's Edge themed bar; limited food; reservations recommended; 45-min time limit",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/ogas-cantina/menus/"
+    },
+    "disneyId": "19267226",
+    "disney": {
+      "name": "Oga's Cantina",
+      "location": "Disney's Hollywood Studios, Star Wars: Galaxy's Edge",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "baseline-tap-house",
+    "name": "BaseLine Tap House",
+    "location": "Hollywood Studios",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/baseline-tap-house/menus/",
+    "notes": "California craft beers and wines; walk-up; light snacks",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/baseline-tap-house/menus/"
+    },
+    "disneyId": "18744584",
+    "disney": {
+      "name": "BaseLine Tap House",
+      "location": "Disney's Hollywood Studios, Grand Avenue",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge",
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "docking-bay-7",
+    "name": "Docking Bay 7 Food and Cargo",
+    "location": "Hollywood Studios",
+    "type": "Quick Service",
+    "cuisine": "Global",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/docking-bay-7-food-and-cargo/menus/",
+    "notes": "Star Wars: Galaxy's Edge quick service; galactic themed food and drinks",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/docking-bay-7-food-and-cargo/menus/"
+    },
+    "disneyId": "19267227",
+    "disney": {
+      "name": "Docking Bay 7 Food and Cargo",
+      "location": "Disney's Hollywood Studios, Star Wars: Galaxy's Edge",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "woody-lunch-box",
+    "name": "Woody's Lunch Box",
+    "location": "Hollywood Studios",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/woodys-lunchbox/menus/",
+    "notes": "Toy Story Land; totchos, grilled cheese, lunch box tarts; often long lines",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/woodys-lunchbox/menus/"
+    },
+    "disneyId": "18904173",
+    "disney": {
+      "name": "Woody's Lunch Box",
+      "location": "Disney's Hollywood Studios, Toy Story Land",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk",
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "backlot-express",
+    "name": "Backlot Express",
+    "location": "Hollywood Studios",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/backlot-express/menus/",
+    "notes": "Quick service near Star Tours; burgers, hot dogs, salads",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/backlot-express/menus/"
+    },
+    "disneyId": "90001260",
+    "disney": {
+      "name": "Backlot Express",
+      "location": "Disney's Hollywood Studios, Echo Lake",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "tiffins",
+    "name": "Tiffins Restaurant",
+    "location": "Animal Kingdom",
+    "type": "Table Service",
+    "cuisine": "Global",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/tiffins/menus/",
+    "notes": "Signature dining; inspired by global adventures; art-filled rooms; lunch and dinner",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/tiffins/menus/"
+    },
+    "disneyId": "18069632",
+    "disney": {
+      "name": "Tiffins Restaurant",
+      "location": "Disney's Animal Kingdom Theme Park, Discovery Island",
+      "cuisine": "American",
+      "experiences": [
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 2,
+        "dinner": 2
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "yak-yeti",
+    "name": "Yak & Yeti™ Restaurant",
+    "location": "Animal Kingdom",
+    "type": "Table Service",
+    "cuisine": "Asian",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/yak-and-yeti-restaurant/menus/",
+    "notes": "Pan-Asian cuisine near Expedition Everest; lunch and dinner",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/yak-and-yeti-restaurant/menus/"
+    },
+    "disneyId": "215686",
+    "disney": {
+      "name": "Yak & Yeti™ Restaurant",
+      "location": "Disney's Animal Kingdom Theme Park, Asia",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to regular price of lunch and dinner entrées (excluding applicable tax and gratuity). Offer not valid at Yak & Yeti Local Food Cafes or Yak & Yeti Quality Beverages. Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "rainforest-cafe-ak",
+    "name": "Rainforest Cafe® at Disney's Animal Kingdom",
+    "location": "Animal Kingdom",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/rainforest-cafe-animal-kingdom/menus/",
+    "notes": "Animatronic jungle animals and thunderstorms; American menu; no park ticket required",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/rainforest-cafe-animal-kingdom/menus/"
+    },
+    "disneyId": "90002440",
+    "disney": {
+      "name": "Rainforest Cafe® at Disney's Animal Kingdom",
+      "location": "Disney's Animal Kingdom Theme Park, Main Entrance - Disney's Animal Kingdom",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "breakfast": 1,
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of breakfast, lunch and dinner entrées (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "flame-tree-bbq",
+    "name": "Flame Tree Barbecue",
+    "location": "Animal Kingdom",
+    "type": "Quick Service",
+    "cuisine": "BBQ",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/flame-tree-barbecue/menus/",
+    "notes": "Outdoor quick service; ribs, pulled pork, chicken; waterfront seating",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/flame-tree-barbecue/menus/"
+    },
+    "disneyId": "90002524",
+    "disney": {
+      "name": "Flame Tree Barbecue",
+      "location": "Disney's Animal Kingdom Theme Park, Discovery Island",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "satuli-canteen",
+    "name": "Satu'li Canteen",
+    "location": "Animal Kingdom",
+    "type": "Quick Service",
+    "cuisine": "Global",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/satuli-canteen/menus/",
+    "notes": "Pandora: World of Avatar; customizable bowls; breakfast also available",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/satuli-canteen/menus/"
+    },
+    "disneyId": "18665138",
+    "disney": {
+      "name": "Satu'li Canteen",
+      "location": "Disney's Animal Kingdom Theme Park, Pandora – The World of Avatar",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "harambe-market",
+    "name": "Harambe Market",
+    "location": "Animal Kingdom",
+    "type": "Quick Service",
+    "cuisine": "African",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/harambe-market/menus/",
+    "notes": "African street food; ribs, sausage, corn; open-air market setting",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/harambe-market/menus/"
+    },
+    "disneyId": "18088970",
+    "disney": {
+      "name": "Harambe Market",
+      "location": "Disney's Animal Kingdom Theme Park, Africa",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "pizzafari",
+    "name": "Pizzafari",
+    "location": "Animal Kingdom",
+    "type": "Quick Service",
+    "cuisine": "Italian",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/pizzafari/menus/",
+    "notes": "Pizza and pasta; animal-themed murals; quick service",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/pizzafari/menus/"
+    },
+    "disneyId": "90002620",
+    "disney": {
+      "name": "Pizzafari",
+      "location": "Disney's Animal Kingdom Theme Park, Discovery Island",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "nomad-lounge",
+    "name": "Nomad Lounge",
+    "location": "Animal Kingdom",
+    "type": "Lounge",
+    "cuisine": "Global",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/nomad-lounge/menus/",
+    "notes": "Walk-up bar adjacent to Tiffins; craft cocktails and small plates; walk-up only",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/nomad-lounge/menus/"
+    },
+    "disneyId": "18377778",
+    "disney": {
+      "name": "Nomad Lounge",
+      "location": "Disney's Animal Kingdom Theme Park, Discovery Island",
+      "cuisine": "International",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06"
+  },
+  {
+    "id": "victoria-alberts",
+    "name": "The Dining Room at Victoria & Albert's",
+    "location": "Grand Floridian",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/victoria-and-alberts/menus/",
+    "notes": "AAA Five Diamond; most exclusive restaurant at WDW; prix fixe only; jackets required for men",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": null,
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/victoria-and-alberts/menus/",
+      "meals": {
+        "dinner": {
+          "adult": 295,
+          "child": null,
+          "startingAt": true
+        }
+      },
+      "minimumAge": 10,
+      "menuShowsPrice": false
+    },
+    "disneyId": "90002336",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "The Dining Room at Victoria & Albert’s",
+      "location": "Disney's Grand Floridian Resort & Spa, Disney's Grand Floridian Resort & Spa",
+      "cuisine": "American",
+      "experiences": [
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "Prix Fixe Menu"
+      ]
+    },
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "california-grill",
+    "name": "California Grill",
+    "location": "Contemporary",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/contemporary-resort/california-grill/menus/",
+    "notes": "Rooftop of Contemporary; great fireworks views; sushi, flatbreads, seasonal menu",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": "3-9",
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/contemporary-resort/california-grill/menus/",
+      "meals": {
+        "dinner": {
+          "adult": 99,
+          "child": 45
+        }
+      }
+    },
+    "disneyId": "90001336",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "California Grill",
+      "location": "Disney's Contemporary Resort, Disney's Contemporary Resort",
+      "cuisine": "Californian",
+      "experiences": [
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "diningPlan": {
+      "credit": "none"
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "narcoossees",
+    "name": "Narcoossee's",
+    "location": "Grand Floridian",
+    "type": "Table Service",
+    "cuisine": "Seafood",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/narcoossees/menus/",
+    "notes": "Waterfront signature; Seven Seas Lagoon views; seafood and steaks; dinner only",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/narcoossees/menus/"
+    },
+    "disneyId": "90001983",
+    "disney": {
+      "name": "Narcoossee's",
+      "location": "Disney's Grand Floridian Resort & Spa, Disney's Grand Floridian Resort & Spa",
+      "cuisine": "Seafood",
+      "experiences": [
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "dinner": 2
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "citricos",
+    "name": "Cítricos",
+    "location": "Grand Floridian",
+    "type": "Table Service",
+    "cuisine": "Mediterranean",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/citricos/menus/",
+    "notes": "Mediterranean-inspired signature dining; Grand Floridian; dinner only",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/citricos/menus/"
+    },
+    "disneyId": "90001378",
+    "disney": {
+      "name": "Cítricos",
+      "location": "Disney's Grand Floridian Resort & Spa, Disney's Grand Floridian Resort & Spa",
+      "cuisine": "Mediterranean",
+      "experiences": [
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "dinner": 2
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "grand-floridian-cafe",
+    "name": "Grand Floridian Cafe",
+    "location": "Grand Floridian",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/grand-floridian-cafe/menus/",
+    "notes": "Casual dining at Grand Floridian; breakfast, lunch, dinner; garden views",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/grand-floridian-cafe/menus/"
+    },
+    "disneyId": "90001724",
+    "disney": {
+      "name": "Grand Floridian Cafe",
+      "location": "Disney's Grand Floridian Resort & Spa, Disney's Grand Floridian Resort & Spa",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "breakfast": 1,
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "flying-fish",
+    "name": "Flying Fish",
+    "location": "BoardWalk",
+    "type": "Table Service",
+    "cuisine": "Seafood",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/boardwalk/flying-fish/menus/",
+    "notes": "Signature seafood and steaks; BoardWalk; dinner only",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/boardwalk/flying-fish/menus/"
+    },
+    "disneyId": "90001548",
+    "disney": {
+      "name": "Flying Fish",
+      "location": "Disney's BoardWalk",
+      "cuisine": "Seafood",
+      "experiences": [
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "dinner": 2
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "trattoria-al-forno",
+    "name": "Trattoria al Forno",
+    "location": "BoardWalk",
+    "type": "Table Service",
+    "cuisine": "Italian",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/boardwalk/trattoria-al-forno/menus/",
+    "notes": "Bon Voyage character breakfast has been suspended since 2020 (no confirmed return); currently à la carte Italian breakfast and dinner",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/boardwalk/trattoria-al-forno/menus/"
+    },
+    "disneyId": "17851099",
+    "disney": {
+      "name": "Trattoria al Forno",
+      "location": "Disney's BoardWalk",
+      "cuisine": "Italian",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "breakfast": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "yachtsman-steakhouse",
+    "name": "Yachtsman Steakhouse",
+    "location": "Yacht Club",
+    "type": "Table Service",
+    "cuisine": "Steakhouse",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/yacht-club-resort/yachtsman-steakhouse/menus/",
+    "notes": "Signature steakhouse; hand-cut steaks; Yacht Club; dinner only",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/yacht-club-resort/yachtsman-steakhouse/menus/"
+    },
+    "disneyId": "90002412",
+    "disney": {
+      "name": "Yachtsman Steakhouse",
+      "location": "Disney's Yacht and Beach Club Resorts, Disney's Yacht Club Resort",
+      "cuisine": "Steakhouse",
+      "experiences": [
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "dinner": 2
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "beaches-cream",
+    "name": "Beaches & Cream Soda Shop",
+    "location": "Beach Club",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/beach-club-resort/beaches-and-cream-soda-shop/menus/",
+    "notes": "Classic soda shop; famous Kitchen Sink sundae; burgers, shakes; Beach Club",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/beach-club-resort/beaches-and-cream-soda-shop/menus/"
+    },
+    "disneyId": "90001272",
+    "disney": {
+      "name": "Beaches & Cream Soda Shop",
+      "location": "Disney's Yacht and Beach Club Resorts, Disney's Beach Club Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "whispering-canyon",
+    "name": "Whispering Canyon Cafe",
+    "location": "Wilderness Lodge",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/wilderness-lodge-resort/whispering-canyon-cafe/menus/",
+    "notes": "Rowdy cowboy fun with all-you-care-to-enjoy skillets; ask for ketchup for a fun surprise",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/wilderness-lodge-resort/whispering-canyon-cafe/menus/"
+    },
+    "disneyId": "90002376",
+    "disney": {
+      "name": "Whispering Canyon Cafe",
+      "location": "Disney's Wilderness Lodge, Disney's Wilderness Lodge",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "brunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "kona-cafe",
+    "name": "Kona Cafe",
+    "location": "Polynesian",
+    "type": "Table Service",
+    "cuisine": "Asian",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/polynesian-resort/kona-cafe/menus/",
+    "notes": "Pan-Asian with macadamia nut pancakes at breakfast; Polynesian Resort; all day",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/polynesian-resort/kona-cafe/menus/"
+    },
+    "disneyId": "90001786",
+    "disney": {
+      "name": "Kona Cafe",
+      "location": "Disney's Polynesian Village Resort, Disney's Polynesian Village Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "breakfast": 1,
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "boma",
+    "name": "Boma - Flavors of Africa",
+    "location": "Animal Kingdom Lodge",
+    "type": "Buffet",
+    "cuisine": "African",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom-lodge/boma-flavors-of-africa/menus/",
+    "notes": "African-inspired buffet; breakfast and dinner; Animal Kingdom Lodge; Jambo House",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": "3-9",
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom-lodge/boma-flavors-of-africa/menus/",
+      "meals": {
+        "breakfast": {
+          "adult": 39,
+          "child": 23
+        },
+        "dinner": {
+          "adult": 58,
+          "child": 34
+        }
+      }
+    },
+    "disneyId": "90001320",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "Boma - Flavors of Africa",
+      "location": "Disney's Animal Kingdom Lodge, Disney's Animal Kingdom Lodge",
+      "cuisine": "African",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "Buffet"
+      ]
+    },
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "breakfast": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "jiko",
+    "name": "Jiko - The Cooking Place",
+    "location": "Animal Kingdom Lodge",
+    "type": "Table Service",
+    "cuisine": "African",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom-lodge/jiko-the-cooking-place/menus/",
+    "notes": "Signature African dining; wood-burning ovens; Animal Kingdom Lodge; dinner only",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom-lodge/jiko-the-cooking-place/menus/"
+    },
+    "disneyId": "90001778",
+    "disney": {
+      "name": "Jiko - The Cooking Place",
+      "location": "Disney's Animal Kingdom Lodge, Disney's Animal Kingdom Lodge",
+      "cuisine": "African",
+      "experiences": [
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "dinner": 2
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "sanaa",
+    "name": "Sanaa",
+    "location": "Animal Kingdom Lodge",
+    "type": "Table Service",
+    "cuisine": "African",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom-villas-kidani/sanaa/menus/",
+    "notes": "Views of the savanna; Indian-inspired with African touches; Kidani Village; lunch and dinner",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom-villas-kidani/sanaa/menus/"
+    },
+    "disneyId": "293704",
+    "disney": {
+      "name": "Sanaa",
+      "location": "Disney's Animal Kingdom Lodge, Disney's Animal Kingdom Villas - Kidani Village",
+      "cuisine": "African",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "sebastian-bistro",
+    "name": "Sebastian's Bistro",
+    "location": "Caribbean Beach",
+    "type": "Table Service",
+    "cuisine": "Caribbean",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/caribbean-beach-resort/sebastians-bistro/menus/",
+    "notes": "Caribbean-inspired; tapas-style sharing plates; Caribbean Beach Resort; dinner only",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": "3-9",
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/caribbean-beach-resort/sebastians-bistro/menus/",
+      "meals": {
+        "dinner": {
+          "adult": 39,
+          "child": 21
+        }
+      }
+    },
+    "disneyId": "19069003",
+    "lastUpdated": "2026-12-06",
+    "disney": {
+      "name": "Sebastian's Bistro",
+      "location": "Disney's Caribbean Beach Resort",
+      "cuisine": "Latin",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "Family-style"
+      ]
+    },
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "toledo",
+    "name": "Toledo - Tapas, Steak & Seafood",
+    "location": "Coronado Springs",
+    "type": "Table Service",
+    "cuisine": "Spanish",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/coronado-springs-resort/toledo/menus/",
+    "notes": "Rooftop dining at Gran Destino Tower; tapas, steaks, seafood; dinner only",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/coronado-springs-resort/toledo/menus/"
+    },
+    "disneyId": "19015837",
+    "disney": {
+      "name": "Toledo - Tapas, Steak & Seafood",
+      "location": "Disney's Coronado Springs Resort",
+      "cuisine": "Spanish",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "olivia-cafe",
+    "name": "Olivia's Cafe",
+    "location": "Old Key West",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/old-key-west-resort/olivia-cafe/menus/",
+    "notes": "Key West-inspired casual dining; breakfast, lunch, dinner; Old Key West Resort",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/old-key-west-resort/olivia-cafe/menus/"
+    },
+    "disneyId": "90002006",
+    "disney": {
+      "name": "Olivia's Cafe",
+      "location": "Disney's Old Key West Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "breakfast": 1,
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "steakhouse-71",
+    "name": "Steakhouse 71",
+    "location": "Contemporary",
+    "type": "Table Service",
+    "cuisine": "Steakhouse",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/contemporary-resort/steakhouse-71/menus/",
+    "notes": "Named for 1971 park opening; Contemporary Resort; breakfast, lunch, dinner",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/contemporary-resort/steakhouse-71/menus/"
+    },
+    "disneyId": "19631278",
+    "disney": {
+      "name": "Steakhouse 71",
+      "location": "Disney's Contemporary Resort, Disney's Contemporary Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "breakfast": 1,
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "boatwrights",
+    "name": "Boatwright's Dining Hall",
+    "location": "Port Orleans",
+    "type": "Table Service",
+    "cuisine": "Cajun",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/port-orleans-resort-riverside/boatwright-dining-hall/menus/",
+    "notes": "Cajun and Southern; Port Orleans Riverside; dinner only",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/port-orleans-resort-riverside/boatwright-dining-hall/menus/"
+    },
+    "disneyId": "90002448",
+    "disney": {
+      "name": "Boatwright's Dining Hall",
+      "location": "Disney's Port Orleans Resort, Disney's Port Orleans Resort - Riverside",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "jaleo",
+    "name": "Jaleo® by José Andrés",
+    "location": "Disney Springs",
+    "type": "Table Service",
+    "cuisine": "Spanish",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/jaleo/menus/",
+    "notes": "Spanish tapas by celebrity chef José Andrés; Town Center; lunch and dinner",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/jaleo/menus/"
+    },
+    "disneyId": "19063652",
+    "disney": {
+      "name": "Jaleo® by José Andrés",
+      "location": "Disney Springs, West Side",
+      "cuisine": "Spanish",
+      "experiences": [
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 2,
+        "dinner": 2
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Valid for the Passholder and up to 5 Guests. Discount is not valid on Independence Day, Thanksgiving, Christmas Eve, Christmas Day and New Year's Eve. Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "morimoto-asia",
+    "name": "Morimoto Asia™",
+    "location": "Disney Springs",
+    "type": "Table Service",
+    "cuisine": "Asian",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/morimoto-asia/menus/",
+    "notes": "Pan-Asian by Iron Chef Morimoto; dim sum, sushi, ramen; The Landing",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/morimoto-asia/menus/"
+    },
+    "disneyId": "17936194",
+    "disney": {
+      "name": "Morimoto Asia™",
+      "location": "Disney Springs, The Landing",
+      "cuisine": "Asian",
+      "experiences": [
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 2
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding tax and gratuity) during lunch hours for up to 6 Guests; not valid for sushi bar or on New Year’s Eve, New Year’s Day, Valentine’s Day, Mother’s Day, Thanksgiving, Black Friday, Christmas Eve and Christmas Day. Special events and ticket events excluded."
+    }
+  },
+  {
+    "id": "the-boathouse",
+    "name": "The BOATHOUSE®",
+    "location": "Disney Springs",
+    "type": "Table Service",
+    "cuisine": "Seafood",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/boathouse-restaurant/menus/",
+    "notes": "Waterfront seafood and steaks; The Landing; amphicar rides available",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/boathouse-restaurant/menus/"
+    },
+    "disneyId": "17936197",
+    "disney": {
+      "name": "The BOATHOUSE®: Great Food, Waterfront Dining, Dream Boats™",
+      "location": "Disney Springs, The Landing",
+      "cuisine": "Seafood",
+      "experiences": [
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 2,
+        "dinner": 2
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Discount also applies to select regularly priced merchandise purchased at this location."
+    }
+  },
+  {
+    "id": "paddlefish",
+    "name": "Paddlefish",
+    "location": "Disney Springs",
+    "type": "Table Service",
+    "cuisine": "Seafood",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/paddlefish/menus/",
+    "notes": "Seafood on a multi-deck riverboat; The Landing; lunch and dinner",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/paddlefish/menus/"
+    },
+    "disneyId": "18457125",
+    "disney": {
+      "name": "Paddlefish",
+      "location": "Disney Springs, The Landing",
+      "cuisine": "Seafood",
+      "experiences": [
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 2,
+        "dinner": 2
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "chef-art-smith",
+    "name": "Chef Art Smith's Homecomin'",
+    "location": "Disney Springs",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/chef-art-smiths-homecomin/menus/",
+    "notes": "Southern comfort food by Top Chef's Art Smith; fried chicken and donuts; The Landing",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/chef-art-smiths-homecomin/menus/"
+    },
+    "disneyId": "18427314",
+    "disney": {
+      "name": "Chef Art Smith's Homecomin'",
+      "location": "Disney Springs, The Landing",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "brunch": 1,
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded. Discount also applies to select regularly priced merchandise purchased at this location."
+    }
+  },
+  {
+    "id": "wine-bar-george",
+    "name": "Wine Bar George – A Restaurant & Bar",
+    "location": "Disney Springs",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/wine-bar-george/menus/",
+    "notes": "100+ wines by the glass; small plates; Master Sommelier George Miliotes; Town Center",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/wine-bar-george/menus/"
+    },
+    "disneyId": "18667615",
+    "disney": {
+      "name": "Wine Bar George – A Restaurant & Bar",
+      "location": "Disney Springs, The Landing",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "none"
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax, and gratuity) during lunch hours only. Discount is not valid on holidays or merchandise. Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "stk-steakhouse",
+    "name": "STK® Steakhouse",
+    "location": "Disney Springs",
+    "type": "Table Service",
+    "cuisine": "Steakhouse",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/stk-steakhouse/menus/",
+    "notes": "Upscale steakhouse with a modern vibe; rooftop dining; The Landing",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/stk-steakhouse/menus/"
+    },
+    "disneyId": "17957969",
+    "disney": {
+      "name": "STK® Steakhouse",
+      "location": "Disney Springs, The Landing",
+      "cuisine": "Steakhouse",
+      "experiences": [
+        "Bar/Lounge",
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "none"
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Discount is not valid on holidays. Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "terralina",
+    "name": "Terralina Crafted Italian",
+    "location": "Disney Springs",
+    "type": "Table Service",
+    "cuisine": "Italian",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/terralina-crafted-italian/menus/",
+    "notes": "Lakefront Italian; wood-fired dishes; The Landing; lunch and dinner",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/terralina-crafted-italian/menus/"
+    },
+    "disneyId": "18752054",
+    "disney": {
+      "name": "Terralina Crafted Italian",
+      "location": "Disney Springs, The Landing",
+      "cuisine": "Italian",
+      "experiences": [
+        "Casual Dining",
+        "Special and Unique Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "raglan-road",
+    "name": "Raglan Road™ Irish Pub and Restaurant",
+    "location": "Disney Springs",
+    "type": "Table Service",
+    "cuisine": "Irish",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/raglan-road-irish-pub-and-restaurant/menus/",
+    "notes": "Authentic Irish pub with live Celtic music and step dancing; Marketplace",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/raglan-road-irish-pub-and-restaurant/menus/"
+    },
+    "disneyId": "90002044",
+    "disney": {
+      "name": "Raglan Road™ Irish Pub and Restaurant",
+      "location": "Disney Springs, The Landing",
+      "cuisine": "Irish",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "brunch": 1,
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity) only during lunch hours from 11:00 AM to 3:00 PM, Monday to Friday, for any reservation slot. Special events and Saturday through Sunday dining excluded."
+    }
+  },
+  {
+    "id": "d-luxe-burger",
+    "name": "D-Luxe Burger",
+    "location": "Disney Springs",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/d-luxe-burger/menus/",
+    "notes": "Gourmet burgers and hand-cut fries; Town Center; quick service",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/d-luxe-burger/menus/"
+    },
+    "disneyId": "18396826",
+    "disney": {
+      "name": "D-Luxe Burger",
+      "location": "Disney Springs, Town Center",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "frontera-cocina",
+    "name": "Frontera Cocina",
+    "location": "Disney Springs",
+    "type": "Table Service",
+    "cuisine": "Mexican",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/frontera-cocina/menus/",
+    "notes": "Mexican by Rick Bayless; margaritas and tacos; Town Center",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/frontera-cocina/menus/"
+    },
+    "disneyId": "18436515",
+    "disney": {
+      "name": "Frontera Cocina",
+      "location": "Disney Springs, Town Center",
+      "cuisine": "Mexican",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "planet-hollywood",
+    "name": "Planet Hollywood®",
+    "location": "Disney Springs",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/planet-hollywood-observatory/menus/",
+    "notes": "Movie memorabilia themed; American comfort food; The Landing",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/planet-hollywood-observatory/menus/"
+    },
+    "disneyId": "18475350",
+    "disney": {
+      "name": "Planet Hollywood®",
+      "location": "Disney Springs, Town Center",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Discount also applies to the regular price of merchandise purchased at this location. Special events excluded. VIP Skip the Line seating offered."
+    }
+  },
+  {
+    "id": "rainforest-cafe-springs",
+    "name": "Rainforest Cafe® at Disney Springs Marketplace",
+    "location": "Disney Springs",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/rainforest-cafe-disney-springs/menus/",
+    "notes": "Jungle-themed with animatronics and thunderstorms; Marketplace; no park ticket required",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/rainforest-cafe-disney-springs/menus/"
+    },
+    "disneyId": "90001873",
+    "disney": {
+      "name": "Rainforest Cafe® at Disney Springs Marketplace",
+      "location": "Disney Springs, Marketplace",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of lunch and dinner entrées (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "t-rex",
+    "name": "T-REX™",
+    "location": "Disney Springs",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/t-rex/menus/",
+    "notes": "Dinosaur-themed with animatronics; American menu; Marketplace; kid-friendly",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/t-rex/menus/"
+    },
+    "disneyId": "293563",
+    "disney": {
+      "name": "T-REX ™",
+      "location": "Disney Springs, Marketplace",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of entrées (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "splitsville",
+    "name": "Splitsville Dining Room",
+    "location": "Disney Springs",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/splitsville/menus/",
+    "notes": "Bowling alley restaurant; sushi, flatbreads, burgers; West Side",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/splitsville/menus/"
+    },
+    "disneyId": "17134590",
+    "disney": {
+      "name": "Splitsville Dining Room",
+      "location": "Disney Springs, West Side",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "enzo-hideaway",
+    "name": "Enzo's Hideaway",
+    "location": "Disney Springs",
+    "type": "Table Service",
+    "cuisine": "Italian",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/enzos-hideaway/menus/",
+    "notes": "Speakeasy-style underground Italian; The Landing; Roman pasta and cocktails",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/enzos-hideaway/menus/"
+    },
+    "disneyId": "18808553",
+    "disney": {
+      "name": "Enzo's Hideaway",
+      "location": "Disney Springs, The Landing",
+      "cuisine": "Italian",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "maria-enzos",
+    "name": "Maria & Enzo's Ristorante",
+    "location": "Disney Springs",
+    "type": "Table Service",
+    "cuisine": "Italian",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/maria-enzo/menus/",
+    "notes": "Italian in a 1930s airline terminal setting; The Landing; lunch and dinner",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/maria-enzo/menus/"
+    },
+    "disneyId": "18807537",
+    "disney": {
+      "name": "Maria & Enzo's Ristorante",
+      "location": "Disney Springs, The Landing",
+      "cuisine": "Italian",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "house-of-blues",
+    "name": "House of Blues® Restaurant & Bar",
+    "location": "Disney Springs",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/house-of-blues-restaurant/menus/",
+    "notes": "Southern-inspired; live music venue; Gospel Brunch on Sundays; West Side",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/house-of-blues-restaurant/menus/"
+    },
+    "disneyId": "90001754",
+    "disney": {
+      "name": "House of Blues® Restaurant & Bar",
+      "location": "Disney Springs, West Side",
+      "cuisine": "Southern and American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "brunch": 1,
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded. Discount also applies to select regularly priced merchandise purchased at this location."
+    }
+  },
+  {
+    "id": "summer-house",
+    "name": "Summer House on the Lake",
+    "location": "Disney Springs",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/summer-house-on-the-lake/menus/",
+    "notes": "California coastal-inspired; lakefront; Town Center; brunch and dinner",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/summer-house-on-the-lake/menus/"
+    },
+    "disneyId": "411854928",
+    "disney": {
+      "name": "Summer House on the Lake",
+      "location": "Disney Springs, West Side",
+      "cuisine": "Californian",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "none"
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to food and beverages (including alcoholic beverages) for the Passholder and one Guest."
+    }
+  },
+  {
+    "id": "the-edison",
+    "name": "The Edison",
+    "location": "Disney Springs",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/edison/menus/",
+    "notes": "Industrial-era themed bar and restaurant; West Side; dinner and late night",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/edison/menus/"
+    },
+    "disneyId": "18472966",
+    "disney": {
+      "name": "The Edison",
+      "location": "Disney Springs, The Landing",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "cosmic-rays",
+    "name": "Cosmic Ray's Starlight Café",
+    "location": "Magic Kingdom",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/cosmic-ray-starlight-cafe/menus/",
+    "notes": "Largest quick service in MK; burgers, chicken, hot dogs; Tomorrowland",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/cosmic-ray-starlight-cafe/menus/"
+    },
+    "disneyId": "90002470",
+    "disney": {
+      "name": "Cosmic Ray's Starlight Café",
+      "location": "Magic Kingdom Park, Tomorrowland",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "pecos-bill",
+    "name": "Pecos Bill Tall Tale Inn and Cafe",
+    "location": "Magic Kingdom",
+    "type": "Quick Service",
+    "cuisine": "Mexican",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/pecos-bill-tall-tale-inn-and-cafe/menus/",
+    "notes": "Tex-Mex; burgers and bowls; Frontierland",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/pecos-bill-tall-tale-inn-and-cafe/menus/"
+    },
+    "disneyId": "90002610",
+    "disney": {
+      "name": "Pecos Bill Tall Tale Inn and Cafe",
+      "location": "Magic Kingdom Park, Frontierland",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "columbia-harbour-house",
+    "name": "Columbia Harbour House",
+    "location": "Magic Kingdom",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/columbia-harbour-house/menus/",
+    "notes": "New England seafood; lobster roll, clam chowder, fish and chips; Liberty Square",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/columbia-harbour-house/menus/"
+    },
+    "disneyId": "90001399",
+    "disney": {
+      "name": "Columbia Harbour House",
+      "location": "Magic Kingdom Park, Liberty Square",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "caseys-corner",
+    "name": "Casey's Corner",
+    "location": "Magic Kingdom",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/caseys-corner/menus/",
+    "notes": "Baseball-themed; hot dogs and corn dog nuggets; Main Street USA",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/caseys-corner/menus/"
+    },
+    "disneyId": "90002458",
+    "disney": {
+      "name": "Casey's Corner",
+      "location": "Magic Kingdom Park, Main Street, U.S.A.",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "pinocchio-haus",
+    "name": "Pinocchio Village Haus",
+    "location": "Magic Kingdom",
+    "type": "Quick Service",
+    "cuisine": "Italian",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/pinocchio-village-haus/menus/",
+    "notes": "Pizza and flatbreads; overlooks 'it's a small world' boats; Fantasyland",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/pinocchio-village-haus/menus/"
+    },
+    "disneyId": "90002618",
+    "disney": {
+      "name": "Pinocchio Village Haus",
+      "location": "Magic Kingdom Park, Fantasyland",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "sleepy-hollow",
+    "name": "Sleepy Hollow",
+    "location": "Magic Kingdom",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/sleepy-hollow/menus/",
+    "notes": "Funnel cakes and waffle sandwiches; Liberty Square; outdoor walk-up",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/sleepy-hollow/menus/"
+    },
+    "disneyId": "90002140",
+    "disney": {
+      "name": "Sleepy Hollow",
+      "location": "Magic Kingdom Park, Liberty Square",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk",
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "sunshine-tree-terrace",
+    "name": "Sunshine Tree Terrace",
+    "location": "Magic Kingdom",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/sunshine-tree-terrace/menus/",
+    "notes": "Citrus Swirl soft-serve; slushes; Adventureland walk-up",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/sunshine-tree-terrace/menus/"
+    },
+    "disneyId": "90002656",
+    "disney": {
+      "name": "Sunshine Tree Terrace",
+      "location": "Magic Kingdom Park, Adventureland",
+      "cuisine": "American",
+      "experiences": [
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "tortuga-tavern",
+    "name": "Tortuga Tavern",
+    "location": "Magic Kingdom",
+    "type": "Quick Service",
+    "cuisine": "Mexican",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/tortuga-tavern/menus/",
+    "notes": "Pirates of the Caribbean themed; seasonal operation; Adventureland",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/tortuga-tavern/menus/"
+    },
+    "disneyId": "90001473",
+    "disney": {
+      "name": "Tortuga Tavern",
+      "location": "Magic Kingdom Park, Adventureland",
+      "cuisine": "Mexican",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "trail-end",
+    "name": "Trail's End Restaurant",
+    "location": "Fort Wilderness",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/cabins-at-fort-wilderness-resort/trails-end-restaurant/menus/",
+    "notes": "Quick-service counter at Fort Wilderness (mobile order); comfort food; breakfast, lunch, dinner; good value",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/cabins-at-fort-wilderness-resort/trails-end-restaurant/menus/"
+    },
+    "disneyId": "18039048",
+    "disney": {
+      "name": "Trail's End Restaurant",
+      "location": "Disney's Fort Wilderness Resort & Campground, The Campsites at Disney's Fort Wilderness Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "maya-grill",
+    "name": "Maya Grill",
+    "location": "Coronado Springs",
+    "type": "Table Service",
+    "cuisine": "Mexican",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/coronado-springs-resort/maya-grill/menus/",
+    "notes": "Mayan-inspired; Coronado Springs; dinner only",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/coronado-springs-resort/maya-grill/menus/"
+    },
+    "disneyId": "90001879",
+    "disney": {
+      "name": "Maya Grill",
+      "location": "Disney's Coronado Springs Resort",
+      "cuisine": "Mexican",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded. Day/time/holiday exclusions."
+    }
+  },
+  {
+    "id": "contempo-cafe",
+    "name": "Contempo Café",
+    "location": "Contemporary",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/contemporary-resort/contempo-cafe/menus/",
+    "notes": "Quick service at Contemporary; paninis, flatbreads, salads; monorail views",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/contemporary-resort/contempo-cafe/menus/"
+    },
+    "disneyId": "293614",
+    "disney": {
+      "name": "Contempo Café",
+      "location": "Disney's Contemporary Resort, Disney's Contemporary Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "roaring-fork",
+    "name": "Roaring Fork",
+    "location": "Wilderness Lodge",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/wilderness-lodge-resort/roaring-fork/menus/",
+    "notes": "Quick service at Wilderness Lodge; burgers, sandwiches, grab-and-go; open all day",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/wilderness-lodge-resort/roaring-fork/menus/"
+    },
+    "disneyId": "90002080",
+    "disney": {
+      "name": "Roaring Fork",
+      "location": "Disney's Wilderness Lodge, Disney's Wilderness Lodge",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "capt-cooks",
+    "name": "Capt. Cook's",
+    "location": "Polynesian",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/polynesian-resort/capt-cooks/menus/",
+    "notes": "Quick service at Polynesian; open 24 hours; Tonga Toast available at breakfast",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/polynesian-resort/capt-cooks/menus/"
+    },
+    "disneyId": "90001357",
+    "disney": {
+      "name": "Capt. Cook's",
+      "location": "Disney's Polynesian Village Resort, Disney's Polynesian Village Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "gasparilla-grill",
+    "name": "Gasparilla Island Grill",
+    "location": "Grand Floridian",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/gasparilla-island-grill/menus/",
+    "notes": "Quick service at Grand Floridian; open 24 hours; burgers, pizza, sandwiches",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/gasparilla-island-grill/menus/"
+    },
+    "disneyId": "90001583",
+    "disney": {
+      "name": "Gasparilla Island Grill",
+      "location": "Disney's Grand Floridian Resort & Spa, Disney's Grand Floridian Resort & Spa",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "landscape-flavors",
+    "name": "Landscape of Flavors",
+    "location": "Art of Animation",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/art-of-animation-resort/landscape-of-flavors/menus/",
+    "notes": "Large food court at Art of Animation; multiple stations; breakfast through late night",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/art-of-animation-resort/landscape-of-flavors/menus/"
+    },
+    "disneyId": "16472580",
+    "disney": {
+      "name": "Landscape of Flavors",
+      "location": "Disney's Art of Animation Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "everything-pop",
+    "name": "Everything POP Shopping & Dining",
+    "location": "Pop Century",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/pop-century-resort/everything-pop-dining/menus/",
+    "notes": "Food court at Pop Century; multiple stations; open all day",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/pop-century-resort/everything-pop-dining/menus/"
+    },
+    "disneyId": "90001527",
+    "disney": {
+      "name": "Everything POP Shopping & Dining",
+      "location": "Disney's Pop Century Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "sassagoula",
+    "name": "Sassagoula Floatworks and Food Factory",
+    "location": "Port Orleans",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/port-orleans-resort-french-quarter/sassagoula-floatworks-and-food-factory/menus/",
+    "notes": "Food court at Port Orleans French Quarter; Mardi Gras themed; beignets!",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/port-orleans-resort-french-quarter/sassagoula-floatworks-and-food-factory/menus/"
+    },
+    "disneyId": "90002110",
+    "disney": {
+      "name": "Sassagoula Floatworks and Food Factory",
+      "location": "Disney's Port Orleans Resort, Disney's Port Orleans Resort - French Quarter",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "centertown-market",
+    "name": "Centertown Market",
+    "location": "Caribbean Beach",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/caribbean-beach-resort/centertown-market/menus/",
+    "notes": "Food court at Caribbean Beach; multiple stations; open all day",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/caribbean-beach-resort/centertown-market/menus/"
+    },
+    "disneyId": "19094230",
+    "disney": {
+      "name": "Centertown Market",
+      "location": "Disney's Caribbean Beach Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "primo-piatto",
+    "name": "Primo Piatto",
+    "location": "Riviera",
+    "type": "Quick Service",
+    "cuisine": "Italian",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/riviera-resort/primo-piatto/menus/",
+    "notes": "Quick service at Riviera Resort; Italian breakfast and dinner",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/riviera-resort/primo-piatto/menus/"
+    },
+    "disneyId": "19401806",
+    "disney": {
+      "name": "Primo Piatto",
+      "location": "Disney's Riviera Resort",
+      "cuisine": "French",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "intermission-food-court",
+    "name": "Intermission Food Court",
+    "location": "All-Star Music",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/all-star-music-resort/intermission-food-court/menus/",
+    "notes": "Food court at All-Star Music Resort; multiple stations",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/all-star-music-resort/intermission-food-court/menus/"
+    },
+    "disneyId": "90001762",
+    "disney": {
+      "name": "Intermission Food Court",
+      "location": "Disney's All-Star Resorts",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "sommerfest",
+    "name": "Sommerfest",
+    "location": "EPCOT",
+    "type": "Quick Service",
+    "cuisine": "German",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/sommerfest/menus/",
+    "notes": "Bratwurst and beer; Germany pavilion walk-up; quick service",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/sommerfest/menus/"
+    },
+    "disneyId": "90002154",
+    "disney": {
+      "name": "Sommerfest",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "German",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "karamell-kuche",
+    "name": "Karamell-Küche",
+    "location": "EPCOT",
+    "type": "Snack",
+    "cuisine": "German",
+    "characters": false,
+    "reservations": false,
+    "closed": true,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/karamell-kuche/menus/",
+    "notes": "Werther's caramel treats; Germany pavilion; candy shop and snack counter",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/karamell-kuche/menus/"
+    }
+  },
+  {
+    "id": "refreshment-outpost",
+    "name": "Refreshment Outpost",
+    "location": "EPCOT",
+    "type": "Snack",
+    "cuisine": "African",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/refreshment-outpost/menus/",
+    "notes": "African beer, frozen drinks, snacks; between China and Germany pavilions",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/refreshment-outpost/menus/"
+    },
+    "disneyId": "90001409",
+    "disney": {
+      "name": "Refreshment Outpost",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "American",
+      "experiences": [
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "la-cava-tequila",
+    "name": "La Cava del Tequila",
+    "location": "EPCOT",
+    "type": "Lounge",
+    "cuisine": "Mexican",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/cava-del-tequila/menus/",
+    "notes": "Cave bar inside Mexico pyramid; 200+ tequilas and margaritas; walk-up",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/cava-del-tequila/menus/"
+    },
+    "disneyId": "348023",
+    "disney": {
+      "name": "La Cava del Tequila",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "Mexican",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "rose-crown-pub",
+    "name": "Rose & Crown Pub",
+    "location": "EPCOT",
+    "type": "Lounge",
+    "cuisine": "British",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/rose-and-crown-pub/menus/",
+    "notes": "British ales and pub snacks; UK pavilion; walk-up pub section",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/rose-and-crown-pub/menus/"
+    },
+    "disneyId": "90002086",
+    "disney": {
+      "name": "Rose & Crown Pub",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "British",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "tutto-gusto",
+    "name": "Tutto Gusto Wine Cellar",
+    "location": "EPCOT",
+    "type": "Lounge",
+    "cuisine": "Italian",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/tutto-gusto-wine-cellar/menus/",
+    "notes": "Italian wines and small plates; Italy pavilion; walk-up wine bar",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/tutto-gusto-wine-cellar/menus/"
+    },
+    "disneyId": "16526362",
+    "disney": {
+      "name": "Tutto Gusto Wine Cellar",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "Italian",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Discount is not valid on New Year’s Day, Easter, Independence Day, Thanksgiving, Christmas Eve, Christmas Day and New Year’s Eve. Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "choza-margarita",
+    "name": "Choza de Margarita",
+    "location": "EPCOT",
+    "type": "Snack",
+    "cuisine": "Mexican",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/choza-de-margarita/menus/",
+    "notes": "Outdoor margarita bar; Mexico pavilion walk-up; snacks and drinks",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/choza-de-margarita/menus/"
+    },
+    "disneyId": "18463740",
+    "disney": {
+      "name": "Choza de Margarita",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "Mexican",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "fife-drum",
+    "name": "Fife & Drum Tavern",
+    "location": "EPCOT",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/fife-and-drum-tavern/menus/",
+    "notes": "Turkey legs, beer, slushes; American Adventure pavilion walk-up",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/fife-and-drum-tavern/menus/"
+    },
+    "disneyId": "248784",
+    "disney": {
+      "name": "Fife & Drum Tavern",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "American",
+      "experiences": [
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "yorkshire-fish",
+    "name": "Yorkshire County Fish Shop",
+    "location": "EPCOT",
+    "type": "Quick Service",
+    "cuisine": "British",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/yorkshire-county-fish-shop/menus/",
+    "notes": "Fish and chips; UK pavilion walk-up",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/yorkshire-county-fish-shop/menus/"
+    },
+    "disneyId": "90002416",
+    "disney": {
+      "name": "Yorkshire County Fish Shop",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "British",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "katsaka-kettle",
+    "name": "Kat Saka's Kettle",
+    "location": "Hollywood Studios",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/kat-sakas-kettle/menus/",
+    "notes": "Galaxy's Edge; Outpost Mix popcorn and specialty drinks; walk-up",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/kat-sakas-kettle/menus/"
+    },
+    "disneyId": "19296379",
+    "disney": {
+      "name": "Kat Saka's Kettle",
+      "location": "Disney's Hollywood Studios, Star Wars: Galaxy's Edge",
+      "cuisine": "American",
+      "experiences": [
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "ronto-roasters",
+    "name": "Ronto Roasters",
+    "location": "Hollywood Studios",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/ronto-roasters/menus/",
+    "notes": "Galaxy's Edge; Ronto wraps cooked on a pod-racer engine; walk-up",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/ronto-roasters/menus/"
+    },
+    "disneyId": "19296378",
+    "disney": {
+      "name": "Ronto Roasters",
+      "location": "Disney's Hollywood Studios, Star Wars: Galaxy's Edge",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "milk-stand",
+    "name": "Milk Stand",
+    "location": "Hollywood Studios",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/milk-stand/menus/",
+    "notes": "Galaxy's Edge; Blue and Green Milk; must-try; walk-up",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/milk-stand/menus/"
+    },
+    "disneyId": "19267228",
+    "disney": {
+      "name": "Milk Stand",
+      "location": "Disney's Hollywood Studios, Star Wars: Galaxy's Edge",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant",
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "dawa-bar",
+    "name": "Dawa Bar",
+    "location": "Animal Kingdom",
+    "type": "Lounge",
+    "cuisine": "African",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/dawa-bar/menus/",
+    "notes": "African-inspired cocktails; Africa area walk-up bar; adjacent to Tusker House",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/dawa-bar/menus/"
+    },
+    "disneyId": "90001443",
+    "disney": {
+      "name": "Dawa Bar",
+      "location": "Disney's Animal Kingdom Theme Park, Africa",
+      "cuisine": "African",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "jock-lindsey",
+    "name": "Jock Lindsey's Hangar Bar",
+    "location": "Disney Springs",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/jock-lindseys-hangar-bar/menus/",
+    "notes": "Indiana Jones themed bar; The Landing; walk-up; small plates and specialty drinks",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/jock-lindseys-hangar-bar/menus/"
+    },
+    "disneyId": "18107544",
+    "disney": {
+      "name": "Jock Lindsey's Hangar Bar",
+      "location": "Disney Springs, The Landing",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06"
+  },
+  {
+    "id": "trader-sams",
+    "name": "Trader Sam's Grog Grotto",
+    "location": "Polynesian",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/polynesian-resort/trader-sams-grog-grotto/menus/",
+    "notes": "Tiki bar with theatrical reactions to certain drink orders; walk-up; very popular",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/polynesian-resort/trader-sams-grog-grotto/menus/"
+    },
+    "disneyId": "18050972",
+    "disney": {
+      "name": "Trader Sam's Grog Grotto",
+      "location": "Disney's Polynesian Village Resort, Disney's Polynesian Village Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "enchanted-rose",
+    "name": "Enchanted Rose",
+    "location": "Grand Floridian",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/enchanted-rose-lounge/menus/",
+    "notes": "Beauty and the Beast themed lounge; Grand Floridian; cocktails and light bites",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/enchanted-rose-lounge/menus/"
+    },
+    "disneyId": "90001963",
+    "disney": {
+      "name": "Enchanted Rose",
+      "location": "Disney's Grand Floridian Resort & Spa, Disney's Grand Floridian Resort & Spa",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06"
+  },
+  {
+    "id": "abracadabar",
+    "name": "AbracadaBar",
+    "location": "BoardWalk",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/boardwalk/abracadabar/menus/",
+    "notes": "Magic-themed cocktail bar; BoardWalk; walk-up",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/boardwalk/abracadabar/menus/"
+    },
+    "disneyId": "18451303",
+    "disney": {
+      "name": "AbracadaBar",
+      "location": "Disney's BoardWalk",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "crews-cup",
+    "name": "Crew's Cup Lounge",
+    "location": "Yacht Club",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/yacht-club-resort/crew-cup-lounge/menus/bar-%E2%80%93-lounge/",
+    "notes": "Nautical-themed bar adjacent to Yachtsman Steakhouse; walk-up",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/yacht-club-resort/crew-cup-lounge/menus/bar-%E2%80%93-lounge/"
+    },
+    "disneyId": "90001433",
+    "disney": {
+      "name": "Crew's Cup Lounge",
+      "location": "Disney's Yacht and Beach Club Resorts, Disney's Yacht Club Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06"
+  },
+  {
+    "id": "gurgling-suitcase",
+    "name": "Gurgling Suitcase",
+    "location": "Old Key West",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/old-key-west-resort/gurgling-suitcase-libations-and-spirits/menus/",
+    "notes": "Tiny walk-up bar at Old Key West; margaritas and light snacks",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/old-key-west-resort/gurgling-suitcase-libations-and-spirits/menus/"
+    },
+    "disneyId": "90002243",
+    "disney": {
+      "name": "Gurgling Suitcase",
+      "location": "Disney's Old Key West Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-06"
+  },
+  {
+    "id": "muddy-rivers",
+    "name": "Muddy Rivers",
+    "location": "Port Orleans",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/port-orleans-resort-riverside/muddy-rivers/menus/",
+    "notes": "Poolside bar at Port Orleans Riverside; walk-up; frozen drinks",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/port-orleans-resort-riverside/muddy-rivers/menus/"
+    },
+    "disneyId": "90002604",
+    "disney": {
+      "name": "Muddy Rivers",
+      "location": "Disney's Port Orleans Resort, Disney's Port Orleans Resort - Riverside",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  }
+]
