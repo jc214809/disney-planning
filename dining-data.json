@@ -57,7 +57,37 @@
         "breakfast",
         "dinner"
       ],
-      "disneyText": "Delight in an enchanting meal at 1900 Park Fare, featuring an all-you-care-to-enjoy buffet at breakfast and dinner—with visits from some favorite Disney Characters. Beloved Characters Attend a grand gathering where your family can join together to celebrate the magical power of a wish. As you enter this space, take in the beauty of portraits inspired by favorite Disney Characters known for making dreams come true. Throughout the meal, watch as some of these Disney friends make special appearances while you dine from the buffet. These Disney friends may include: Aladdin, Cinderella, Mirabel, Princess Tiana. Character appearances and entertainment are subject to change."
+      "theme": "Wish-makers",
+      "rotatingLineup": false,
+      "seasonal": false,
+      "characters": [
+        {
+          "name": "Aladdin",
+          "costume": "Prince Ali outfit",
+          "emoji": "Aladdin.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Cinderella",
+          "costume": "Ball gown",
+          "emoji": "Cinderella.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Mirabel",
+          "costume": "Encanto skirt, green glasses",
+          "emoji": "Mirabel.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Tiana",
+          "costume": "Green gown",
+          "emoji": "Tiana.png",
+          "costumeMatch": false
+        }
+      ],
+      "disneyText": "Delight in an enchanting meal at 1900 Park Fare, featuring an all-you-care-to-enjoy buffet at breakfast and dinner—with visits from some favorite Disney Characters. Beloved Characters Attend a grand gathering where your family can join together to celebrate the magical power of a wish. As you enter this space, take in the beauty of portraits inspired by favorite Disney Characters known for making dreams come true. Throughout the meal, watch as some of these Disney friends make special appearances while you dine from the buffet. These Disney friends may include: Aladdin, Cinderella, Mirabel, Princess Tiana. Character appearances and entertainment are subject to change.",
+      "lastVerified": "2026-12-06"
     }
   },
   {
@@ -118,7 +148,37 @@
       "meals": [
         "breakfast"
       ],
-      "disneyText": "Lilo and Stitch, along with other friends, invite you and your ʻohana to an American breakfast influenced by Polynesian flavors. Feast family-style as Disney Friends visit with Guests, sign autographs and pose for photos. Character appearances and entertainment are subject to change. Please note: Disney friends join Guests for breakfast. Though filled with fun, dinner is not a Character dining experience."
+      "theme": "Hawaiian outfits",
+      "rotatingLineup": false,
+      "seasonal": false,
+      "characters": [
+        {
+          "name": "Lilo",
+          "costume": "",
+          "emoji": "Lilo.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Stitch",
+          "costume": "",
+          "emoji": "Stitch.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Mickey",
+          "costume": "Aloha shirt",
+          "emoji": "Mickey.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Pluto",
+          "costume": "",
+          "emoji": "Pluto.png",
+          "costumeMatch": false
+        }
+      ],
+      "disneyText": "Lilo and Stitch, along with other friends, invite you and your ʻohana to an American breakfast influenced by Polynesian flavors. Feast family-style as Disney Friends visit with Guests, sign autographs and pose for photos. Character appearances and entertainment are subject to change. Please note: Disney friends join Guests for breakfast. Though filled with fun, dinner is not a Character dining experience.",
+      "lastVerified": "2026-12-06"
     }
   },
   {
@@ -186,7 +246,55 @@
         "lunch",
         "dinner"
       ],
-      "disneyText": "Akershus Banquet Hall opens its doors for a feast in honor of beloved storybook princesses—and you’re invited! Dine in a medieval castle where you'll encounter a royal promenade of princess friends who can't wait to meet you. Character appearances and entertainment are subject to change. Lunch and dinner highlights include Princess Garden Greens salad with lingonberry vinaigrette, traditional kjøttkaker (Norwegian meatballs) and grilled salmon."
+      "theme": "Princess attire",
+      "rotatingLineup": true,
+      "seasonal": false,
+      "characters": [
+        {
+          "name": "Belle",
+          "costume": "Gold gown",
+          "emoji": "Belle.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Snow White",
+          "costume": "",
+          "emoji": "SnowWhite.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Aurora",
+          "costume": "",
+          "emoji": "Aurora.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Ariel",
+          "costume": "",
+          "emoji": "Ariel.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Tiana",
+          "costume": "Green lily-pad gown",
+          "emoji": "Tiana.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Cinderella",
+          "costume": "",
+          "emoji": "Cinderella.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Jasmine",
+          "costume": "",
+          "emoji": "Jasmine.png",
+          "costumeMatch": false
+        }
+      ],
+      "disneyText": "Akershus Banquet Hall opens its doors for a feast in honor of beloved storybook princesses—and you’re invited! Dine in a medieval castle where you'll encounter a royal promenade of princess friends who can't wait to meet you. Character appearances and entertainment are subject to change. Lunch and dinner highlights include Princess Garden Greens salad with lingonberry vinaigrette, traditional kjøttkaker (Norwegian meatballs) and grilled salmon.",
+      "lastVerified": "2026-12-06"
     }
   },
   {
@@ -302,7 +410,43 @@
         "breakfast",
         "dinner"
       ],
-      "disneyText": "Experience Character Dining and a delicious buffet meal in a bright, happy space. Each table will receive a special, autographed card keepsake from Mickey Mouse and his friends. Throughout the dining experience, Mickey Mouse and some of his favorite pals will make surprise appearances in each of the dining rooms."
+      "theme": "Chef outfits",
+      "rotatingLineup": false,
+      "seasonal": false,
+      "characters": [
+        {
+          "name": "Mickey",
+          "costume": "",
+          "emoji": "Mickey.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Minnie",
+          "costume": "",
+          "emoji": "Minnie.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Donald",
+          "costume": "",
+          "emoji": "Donald.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Goofy",
+          "costume": "",
+          "emoji": "Goofy.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Pluto",
+          "costume": "",
+          "emoji": "Pluto.png",
+          "costumeMatch": false
+        }
+      ],
+      "disneyText": "Experience Character Dining and a delicious buffet meal in a bright, happy space. Each table will receive a special, autographed card keepsake from Mickey Mouse and his friends. Throughout the dining experience, Mickey Mouse and some of his favorite pals will make surprise appearances in each of the dining rooms.",
+      "lastVerified": "2026-12-06"
     }
   },
   {
@@ -363,7 +507,37 @@
       "meals": [
         "breakfast"
       ],
-      "disneyText": "Minnie Mouse and some of her friends are gathering at Cape May Cafe to start the day with Minnie’s Beach Bash Breakfast. They’re dressed up in their beachy best—and you’re invited to join in the fun. Create unforgettable memories as you get autographs and photos during a delightful meal. Note: Disney Characters only appear during breakfast. Character appearances are subject to change."
+      "theme": "Beach outfits",
+      "rotatingLineup": false,
+      "seasonal": false,
+      "characters": [
+        {
+          "name": "Minnie",
+          "costume": "",
+          "emoji": "Minnie.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Donald",
+          "costume": "",
+          "emoji": "Donald.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Daisy",
+          "costume": "",
+          "emoji": "SeashellDaisy.png",
+          "costumeMatch": true
+        },
+        {
+          "name": "Goofy",
+          "costume": "Beachwear and sunhat",
+          "emoji": "VacationGoofy.png",
+          "costumeMatch": true
+        }
+      ],
+      "disneyText": "Minnie Mouse and some of her friends are gathering at Cape May Cafe to start the day with Minnie’s Beach Bash Breakfast. They’re dressed up in their beachy best—and you’re invited to join in the fun. Create unforgettable memories as you get autographs and photos during a delightful meal. Note: Disney Characters only appear during breakfast. Character appearances are subject to change.",
+      "lastVerified": "2026-12-06"
     }
   },
   {
@@ -431,7 +605,49 @@
         "dinner",
         "special"
       ],
-      "disneyText": "During your time inside the castle, enjoy a visit with Disney Princesses. Character appearances are subject to change. Delight in a regal banquet as Disney Princesses visit for photos and autographs. Elves of all ages are welcome, but a valid party ticket is the only way to enter the park and join the flurry of festivities!"
+      "theme": "Royal attire",
+      "rotatingLineup": true,
+      "seasonal": false,
+      "characters": [
+        {
+          "name": "Cinderella",
+          "costume": "Silver-blue ball gown",
+          "emoji": "Cinderella.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Ariel",
+          "costume": "Human-princess gown",
+          "emoji": "Ariel.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Aurora",
+          "costume": "Pink gown",
+          "emoji": "Aurora.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Jasmine",
+          "costume": "Teal outfit",
+          "emoji": "Jasmine.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Snow White",
+          "costume": "Blue-and-yellow gown",
+          "emoji": "SnowWhite.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Merida",
+          "costume": "Dark blue Highland dress",
+          "emoji": "Merida.png",
+          "costumeMatch": false
+        }
+      ],
+      "disneyText": "During your time inside the castle, enjoy a visit with Disney Princesses. Character appearances are subject to change. Delight in a regal banquet as Disney Princesses visit for photos and autographs. Elves of all ages are welcome, but a valid party ticket is the only way to enter the park and join the flurry of festivities!",
+      "lastVerified": "2026-12-06"
     }
   },
   {
@@ -498,7 +714,37 @@
         "lunch",
         "dinner"
       ],
-      "disneyText": "As you dine on scrumptious fare, Winnie the Pooh and pals from the Hundred-Acre Wood stop by for photos and autographs. Please plan to stay in The Crystal Palace for 90 minutes in order to engage with all available Characters."
+      "theme": "Hundred Acre Wood",
+      "rotatingLineup": false,
+      "seasonal": false,
+      "characters": [
+        {
+          "name": "Pooh",
+          "costume": "Red shirt",
+          "emoji": "Pooh.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Tigger",
+          "costume": "",
+          "emoji": "Tigger.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Piglet",
+          "costume": "",
+          "emoji": "Piglet.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Eeyore",
+          "costume": "",
+          "emoji": "Eeyore.png",
+          "costumeMatch": false
+        }
+      ],
+      "disneyText": "As you dine on scrumptious fare, Winnie the Pooh and pals from the Hundred-Acre Wood stop by for photos and autographs. Please plan to stay in The Crystal Palace for 90 minutes in order to engage with all available Characters.",
+      "lastVerified": "2026-12-06"
     }
   },
   {
@@ -565,7 +811,37 @@
         "lunch",
         "dinner"
       ],
-      "disneyText": "See some of your favorite Disney Characters while feasting on delicious fare—with a heaping helping of fun! Meet Disney Characters Chip, Dale, Mickey Mouse and more as they make their way through the rotating dining room to greet Guests, pause for a photo or even share a hug. All Character appearances are subject to change or cancellation without notice."
+      "theme": "Farming and harvest",
+      "rotatingLineup": false,
+      "seasonal": false,
+      "characters": [
+        {
+          "name": "Mickey",
+          "costume": "Farmer overalls and straw hat",
+          "emoji": "GardenerMickey.png",
+          "costumeMatch": true
+        },
+        {
+          "name": "Pluto",
+          "costume": "",
+          "emoji": "Pluto.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Chip",
+          "costume": "Farm outfit",
+          "emoji": "ChipN.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Dale",
+          "costume": "Farm outfit",
+          "emoji": "Dale.png",
+          "costumeMatch": false
+        }
+      ],
+      "disneyText": "See some of your favorite Disney Characters while feasting on delicious fare—with a heaping helping of fun! Meet Disney Characters Chip, Dale, Mickey Mouse and more as they make their way through the rotating dining room to greet Guests, pause for a photo or even share a hug. All Character appearances are subject to change or cancellation without notice.",
+      "lastVerified": "2026-12-06"
     }
   },
   {
@@ -632,7 +908,37 @@
         "lunch",
         "dinner"
       ],
-      "disneyText": "The mouse-with-the-mostest hosts sensational soirees that mix festive music, décor and tantalizing menu items. Celebrate with popular Disney Characters—perfectly dressed for each season—throughout the year."
+      "theme": "Minnie's Seasonal Dining (December set)",
+      "rotatingLineup": false,
+      "seasonal": true,
+      "characters": [
+        {
+          "name": "Minnie",
+          "costume": "Holiday dress",
+          "emoji": "HolidayMinnie.png",
+          "costumeMatch": true
+        },
+        {
+          "name": "Mickey",
+          "costume": "",
+          "emoji": "HolidayMickey.png",
+          "costumeMatch": true
+        },
+        {
+          "name": "Goofy",
+          "costume": "",
+          "emoji": "SantaGoofy.png",
+          "costumeMatch": true
+        },
+        {
+          "name": "Pluto",
+          "costume": "",
+          "emoji": "HolidayPluto.png",
+          "costumeMatch": true
+        }
+      ],
+      "disneyText": "The mouse-with-the-mostest hosts sensational soirees that mix festive music, décor and tantalizing menu items. Celebrate with popular Disney Characters—perfectly dressed for each season—throughout the year.",
+      "lastVerified": "2026-12-06"
     }
   },
   {
@@ -699,7 +1005,37 @@
         "lunch",
         "dinner"
       ],
-      "disneyText": "While you dine, say Jambo to Donald Duck, Mickey Mouse and other friends—all suited up for their next safari adventure—as they travel throughout the dining rooms."
+      "theme": "Safari outfits",
+      "rotatingLineup": false,
+      "seasonal": false,
+      "characters": [
+        {
+          "name": "Donald",
+          "costume": "",
+          "emoji": "Donald.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Daisy",
+          "costume": "",
+          "emoji": "Daisy.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Mickey",
+          "costume": "",
+          "emoji": "Mickey.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Goofy",
+          "costume": "",
+          "emoji": "Goofy.png",
+          "costumeMatch": false
+        }
+      ],
+      "disneyText": "While you dine, say Jambo to Donald Duck, Mickey Mouse and other friends—all suited up for their next safari adventure—as they travel throughout the dining rooms.",
+      "lastVerified": "2026-12-06"
     }
   },
   {
@@ -754,7 +1090,37 @@
       "meals": [
         "dinner"
       ],
-      "disneyText": "Meet Snow White, Dopey and Grumpy every evening while dining in a rustic setting, inspired by the Disney film Snow White and the Seven Dwarfs ! And if you dare, meet The Queen—and even pose for a photo with her! Characters and entertainment are subject to change without notice. Characters and entertainment are subject to change without notice."
+      "theme": "Enchanted Forest",
+      "rotatingLineup": false,
+      "seasonal": false,
+      "characters": [
+        {
+          "name": "Snow White",
+          "costume": "",
+          "emoji": "SnowWhite.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Dopey",
+          "costume": "Purple cap",
+          "emoji": "Dopey.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Grumpy",
+          "costume": "Brown cap",
+          "emoji": "Grumpy.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Evil Queen",
+          "costume": "Black and purple robes, crown",
+          "emoji": "EvilQueen.png",
+          "costumeMatch": false
+        }
+      ],
+      "disneyText": "Meet Snow White, Dopey and Grumpy every evening while dining in a rustic setting, inspired by the Disney film Snow White and the Seven Dwarfs ! And if you dare, meet The Queen—and even pose for a photo with her! Characters and entertainment are subject to change without notice. Characters and entertainment are subject to change without notice.",
+      "lastVerified": "2026-12-06"
     }
   },
   {
@@ -812,7 +1178,112 @@
       "meals": [
         "breakfast"
       ],
-      "disneyText": "While enjoying breakfast and the bird’s-eye views, meet some of your favorite Disney friends for a perfect photo and autograph opportunity! Character appearances and entertainment are subject to change. Characters do not appear at dinner."
+      "theme": "Artists of the Riviera",
+      "rotatingLineup": false,
+      "seasonal": false,
+      "characters": [
+        {
+          "name": "Mickey",
+          "costume": "Painter: smock and beret",
+          "emoji": "Mickey.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Minnie",
+          "costume": "Poet",
+          "emoji": "Minnie.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Donald",
+          "costume": "Sculptor",
+          "emoji": "Donald.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Daisy",
+          "costume": "Dancer",
+          "emoji": "Daisy.png",
+          "costumeMatch": false
+        }
+      ],
+      "disneyText": "While enjoying breakfast and the bird’s-eye views, meet some of your favorite Disney friends for a perfect photo and autograph opportunity! Character appearances and entertainment are subject to change. Characters do not appear at dinner.",
+      "lastVerified": "2026-12-06"
+    }
+  },
+  {
+    "id": "ravello",
+    "name": "Ravello",
+    "location": "Four Seasons",
+    "type": "Table Service",
+    "cuisine": "Italian",
+    "characters": true,
+    "reservations": false,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/four-seasons/ravello/menus/",
+    "notes": "Four Seasons Orlando (not a Disney hotel). Character breakfast Thursday and Saturday only; buffet breakfast other days; Italian dinner, no characters",
+    "pricing": {
+      "mode": "flatRate",
+      "currency": "USD",
+      "childAgeRange": "3-9",
+      "taxIncluded": false,
+      "gratuityIncluded": false,
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/four-seasons/ravello/menus/breakfast/",
+      "meals": {
+        "breakfast": {
+          "adult": 56,
+          "child": 36
+        }
+      },
+      "menuShowsPrice": false
+    },
+    "disneyId": "17564465",
+    "lastUpdated": "2026-12-06",
+    "diningPlan": {
+      "credit": "none"
+    },
+    "characterDining": {
+      "meals": [
+        "breakfast"
+      ],
+      "theme": "Resort-style outfits",
+      "rotatingLineup": false,
+      "seasonal": false,
+      "characters": [
+        {
+          "name": "Goofy",
+          "costume": "",
+          "emoji": "VacationGoofy.png",
+          "costumeMatch": true
+        },
+        {
+          "name": "Mickey",
+          "costume": "",
+          "emoji": "Mickey.png",
+          "costumeMatch": false
+        },
+        {
+          "name": "Minnie",
+          "costume": "",
+          "emoji": "Minnie.png",
+          "costumeMatch": false
+        }
+      ],
+      "lastVerified": "2026-12-06"
+    },
+    "disney": {
+      "name": "Ravello",
+      "location": "Four Seasons Resort Orlando at Walt Disney World Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining",
+        "Dining Event"
+      ],
+      "serviceStyles": [
+        "A la Carte",
+        "Buffet",
+        "Character Dining"
+      ]
     }
   },
   {
