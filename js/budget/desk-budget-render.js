@@ -9,7 +9,7 @@
 // Helpers shared with the phone editors: browser globals from phone-budget-render.js, and a require() under Node.
 const dbShared = () => (typeof require === 'function'
   ? require('./phone-budget-render.js')
-  : { prEsc, prMoney, prAmount, prRestaurantName, prEditor, prCard, prField, prMoneyIn, prChip, prOption, pbDiningResultsHtml });
+  : { prEsc, prMoney, prAmount, prRestaurantName, prBadges, prChars, prEditor, prCard, prField, prMoneyIn, prChip, prOption, pbDiningResultsHtml });
 const dbEsc = s => dbShared().prEsc(s);
 const dbMoney = n => dbShared().prMoney(n);
 const dbAmount = r => dbShared().prAmount(r.amount, r.logo);
@@ -42,10 +42,6 @@ function dbCruiseOffHtml() {
 const dbDiningPlan = () => (typeof require === 'function' ? require('./dining-plan-render.js') : { dpResPlanHtml, dpDiningViewHtml });
 const dbPlanControl = view => dbDiningPlan().dpResPlanHtml(view);
 
-function dbBadges(badges) {
-  return badges.map(b => `<span class="pb-badge">${dbEsc(b)}</span>`).join('');
-}
-
 /** r: a reservation from dbDiningGroups (display fields + `edit`); restaurants: [{ id, name, location }]; meals: ['Breakfast', ...]. */
 function dbReservationHtml(r, restaurants, meals) {
   const { prField, prMoneyIn, prOption } = dbShared();
@@ -58,8 +54,9 @@ function dbReservationHtml(r, restaurants, meals) {
   const when = prField('Date and time', `<input class="pb-in" type="datetime-local" data-field="date" ${id} value="${dbEsc(e.date)}">`);
   const adult = prField('Adult price', prMoneyIn(`data-field="cost" ${id}`, e.cost, 'Adult price'));
   const child = prField('Child price', prMoneyIn(`data-field="child-cost" ${id}`, e.childCost, 'Child price'));
-  return `<section class="db-res"><div class="db-res-top"><b class="db-res-name">${dbShared().prRestaurantName(r.name, r.characters)}</b><small>${dbEsc(r.sub)}</small>${dbBadges(r.badges)}`
-    + `<b class="db-res-amt" data-live="res-${r.id}">${dbMoney(r.amount)}</b></div>`
+  const { prRestaurantName, prBadges, prChars } = dbShared();
+  return `<section class="db-res"><div class="db-res-top"><b class="db-res-name">${prRestaurantName(r.name, r.characters)}</b><small>${dbEsc(r.sub)}</small>${prBadges(r.badges, r.warnings)}`
+    + `<b class="db-res-amt" data-live="res-${r.id}">${dbMoney(r.amount)}</b></div>${prChars().cdReservationHtml(r.chars)}`
     + `<div class="db-grid">${restaurant}${meal}${when}${num('Adults', 'adults', e.adults)}${num('Children', 'children', e.children)}${adult}${child}</div>`
     + dbPlanControl(r.plan)
     + `<div class="db-res-foot"><span data-live="party-${r.id}">${dbEsc(r.party)}</span><button type="button" class="pb-danger" data-act="dining-remove" ${id}>Remove reservation</button></div></section>`;

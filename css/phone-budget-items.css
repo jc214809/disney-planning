@@ -121,6 +121,7 @@
 .pb-results { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
 
 .pb-pick {
+  flex: none; /* never squeezed by the scrolling list: a row with character faces or wrapped badges is taller than min-height */
   display: flex;
   align-items: center;
   gap: 10px;
