@@ -61,9 +61,9 @@ Everything runs in the browser. There is no server, no database, no back end of 
 index.html      — The page structure (all the HTML elements)
 css/*.css       — All the visual styling (colors, layout, fonts), one stylesheet per panel (see "The stylesheets" below)
 js/app/, js/budget/ — The main app logic, split by area (see "The app scripts" below)
-js/planner/     — calendar.js, api.js (talks to the themeparks.wiki API and events data) and planner-data.js (turns the schedule responses into the date/park map; pure, tested)
+js/planner/     — calendar.js, api.js (talks to the themeparks.wiki API and events data), planner-data.js (turns the schedule responses into the date/park map; pure, tested) and the phone layout: agenda-model.js, phone-render.js, settings-model.js and feedback-model.js (pure, tested), phone.js, phone-load.js, phone-settings.js and phone-unsaved.js, and the desktop layout: desk-model.js, desk-render.js (pure, tested), desk.js, desk-settings.js and the shared settings-controller.js; price by day: price-model.js, price-render.js (pure, tested), price-compare.js (the dialog) and dialog-focus.js (the Tab trap shared with the settings dialogs)
 js/sheets/      — Google Sheets sync (sign-in, save, load, trips), split by area (see "The Sheets scripts" below), plus trip-sort.js
-data/           — dining-data.json (the dining reservation dropdown data)
+data/           — dining-data.json (the dining reservation dropdown data; the curated source, a checked copy is published weekly to the `data` branch)
 config.js       — YOUR secret credentials (never committed to git)
 ```
 
@@ -71,12 +71,15 @@ Plus supporting files:
 
 ```
 config.example.js   — A safe template showing what config.js should look like
-scraper/scrape-events.py — Python script that fetches event pricing from mousesavers.com
-scraper/scrape_events_data.py   — the scraper's event tables (add or change an event here)
-scraper/scrape_events_report.py — the scraper's date pruning and change report
-icons/              — Park logo SVGs (Magic Kingdom, EPCOT, etc.)
+scraper/events/scrape-events.py — Python script that fetches event pricing from mousesavers.com
+scraper/events/scrape_events_data.py   — the scraper's event tables (add or change an event here)
+scraper/events/scrape_events_report.py — the scraper's date pruning and change report
+scraper/dining/     — check_dining_data.py (checks data/dining-data.json against Disney; the weekly copy it publishes), check_dining_urls.py (menu links)
+scraper/publish-data.sh — commits one file to the `data` branch (both workflows), never force-pushing
+icons/              — Park logo SVGs (Magic Kingdom, EPCOT, etc.), the favicon, and the app icon (icon-512.svg is the source)
+manifest.webmanifest — Home-screen name ("Trip Planner") and icon PNGs; regenerate the PNGs with `node scripts/build-app-icons.js`
 docs/MOUSETOOLS.md  — Reference doc for the MouseTools Python library (future use)
-.github/workflows/  — GitHub Actions automation (runs the scraper weekly)
+.github/workflows/  — GitHub Actions automation (events scrape and dining check weekly, tests, deploy)
 ```
 
 ---
@@ -120,7 +123,7 @@ const GOOGLE_API_KEY   = 'your-api-key-here';
 
 Just open `index.html` in Chrome or Firefox. No `npm install`. No build step. No local server required (though one helps for development — VS Code's Live Server extension works great).
 
-**Dev tooling (optional, not needed to run the app):** `npm install` once, then `npm test` (Node + Python tests, including a source-file length check; `npm run coverage` runs both with coverage and writes `lcov.info` and `coverage.xml`, which CI uploads to Codecov) and `npm run lint` (ESLint, plus `ruff check` / `ruff format --check` through `uvx ruff@0.17.5`, so [uv](https://docs.astral.sh/uv/) must be installed). `.github/workflows/checks.yml` runs both on every PR and push to `main`. `node scripts/screenshot.js --dump <dir>` saves every UI state's screenshot and HTML for before/after comparison (deterministic: the themeparks.wiki schedule is answered from a built-in fixture and Google's scripts are stubbed, so two dumps of the same code with the same `EVENTS_JSON` are byte-identical; `stale-load` saves only a `.result.txt`). The rules and the plan for paying down existing offenders are in [docs/CODE-HEALTH-PLAN.md](docs/CODE-HEALTH-PLAN.md).
+**Dev tooling (optional, not needed to run the app):** `npm install` once, then `npm test` (Node + Python tests, including a source-file length check; `npm run coverage` runs both with coverage and writes `lcov.info` and `coverage.xml`, which CI uploads to Codecov) and `npm run lint` (ESLint, plus `ruff check` / `ruff format --check` through `uvx ruff@0.17.5`, so [uv](https://docs.astral.sh/uv/) must be installed). `.github/workflows/checks.yml` runs both on every PR and push to `main`. `node scripts/screenshot.js --dump <dir>` saves every UI state's screenshot and HTML for before/after comparison (deterministic: the themeparks.wiki schedule is answered from a built-in fixture and Google's scripts are stubbed, so two dumps of the same code with the same `EVENTS_JSON` are byte-identical; `stale-load` saves only a `.result.txt`). Any state name takes `@phone` / `@tablet` / `@desktop` and `#castle` / `#main-street` / `#park-day` suffixes (or `THEME=<name>`), e.g. `full@phone`, `budget@tablet#park-day`; the default dump also runs `full@phone`, `budget@phone`, `trip-state@phone`, `sheets:signin@phone` and `full` once per theme (`DUMP_VARIANTS` in `scripts/screenshot-variants.js`). The rules and the plan for paying down existing offenders are in [docs/CODE-HEALTH-PLAN.md](docs/CODE-HEALTH-PLAN.md).
 
 ---
 
@@ -130,23 +133,35 @@ Just open `index.html` in Chrome or Firefox. No `npm install`. No build step. No
 
 The skeleton of the entire page. Every button, input, and panel lives here. Key sections:
 
-- **`.header-top`** — The "Disney Trip Planner" title on the left, and on the right: the trip dropdown (switches between saved trips) and the Google sign-in/avatar button.
+- **`header`** — No visible chrome since step 14 (the old logo bar is gone). It holds hidden legacy state the scripts still read (`#header-trip-select` is the trip list, `#trip-name-text`, `#sheets-tab-name`, the date controls) and the old budget drawer. Trips and sign-in live in the phone Trips tab (`.phone-trips`) and the desktop top bar (`.desk-bar`: trip switcher, save pill, avatar menu).
 - **`.controls`** — The date pickers (Start / End), the Load button, park filter toggles (Magic Kingdom, EPCOT, etc.), the Lightning Lane Premier Pass checkbox, and the Budget button. All on one row.
 - **`#budget-panel`** — Hidden by default, slides open when you click Budget. Contains the Travel, Hotels, and Tickets sections.
-- **`#trip-name-bar`** — Shown only when signed in to Google. Displays the current trip name with a pencil icon to rename it, a trash icon to delete it, a status message, and a Save button.
+- **`#trip-name-bar`** — The Sheets status line (hidden while empty); the rename offer and the desktop unsaved-changes banner appear right below it. Save is the phone Save bar (`.phone-savebar`) and the desktop save pill.
 - **`#planner`** — Empty `<div>` that `js/planner/calendar.js` fills in with the calendar grid when you load dates.
 - **`.cost-summary-bar`** — Sticky bar at the bottom of the page showing live cost totals.
-- **`#new-trip-modal`** — A popup dialog for creating a new trip (date pickers, hotel selector, traveler count, trip name).
+- **`.tr-new`** / **`.tr-rename`** — The New Trip sheet (name, dates, who's going; bottom sheet on the phone, dialog on desktop) and the Rename dialog (`js/sheets/new-trip.js`, `js/sheets/trips-ui.js`).
 - **`#delete-trip-modal`** — A confirmation popup that asks "Are you sure?" before deleting a trip tab from Google Sheets.
+
+### The phone layout (under 1000px)
+
+Below 1000px the page shows a phone layout instead of the calendar grid: a summary card (trip name, countdown, budget total; it collapses to one line on scroll), a day-by-day agenda (each park's hours, Lightning Lane prices with Multi Pass / Single Pass picks, and special events) and a fixed bottom tab bar (Plan / Budget / Trips). Budget opens the existing budget panel full screen; Trips shows the existing trip and Sheets controls. At 1000px and wider the page is the desktop grid, unchanged. The agenda renders from the same data and the same pick maps as the grid, so a pick made on a phone is what Save writes to the sheet. Tapping the trip name on the summary card opens a trip settings sheet (name, dates, travelers, parks, Premier Pass, Cruise; a valid date change reloads the planner by itself), and the Trips tab has a theme picker (Castle Morning / Main Street / Park Day, saved on the device). While the schedule loads the agenda shows skeleton day cards (the saved trip's name, dates and totals are already in the summary card); if it fails, a Retry banner appears and, if the same dates loaded earlier in the session, those prices stay on screen marked "last seen"; a failed special-events fetch is a quiet note with Try again; a failed Google Sheets save shows a toast (the changes stay unsaved) with Retry; and switching trips with unsaved changes opens a Save and open / Discard / Stay sheet. Tapping a Lightning Lane price (a ride's Single Pass or a park's Multi Pass) opens a bottom sheet with that price on every day of the trip: the cheapest day is highlighted, and each day has the same riders stepper / Multi Pass box as the agenda so you can pick from it. Details for developers are in `docs/dev/redesign.md`.
+
+### The desktop layout (1000px and wider)
+
+At 1000px and wider the page is a week strip with a day detail: a top bar (trip name, countdown, dates / guests / Premier Pass / Cruise buttons that open the trip settings panel, and a Theme menu), five day cards (arrows page through longer trips; each card shows the day's events and Lightning Lane total), the selected day's park panels side by side (hours, events, Single Pass riders steppers, a Multi Pass box) and a budget column (trip total, per person, and one line per cost; a line opens the budget editor, a right-hand panel with a rail of every cost and that cost's fields, over the day view). Trip settings is a dialog with the same fields as the phone sheet (name, dates with automatic reload and an error for an invalid range, travelers, parks, Premier Pass, Cruise). Clicking a Lightning Lane price opens a popover with that price on every trip day (cheapest day highlighted, steppers to pick from it, "Go to" the cheapest day); a ride's price turns green on its cheapest day and says "Fri $15 cheapest" on the others, and the week strip marks the cheapest Lightning Lane day. It renders from the same data and pick maps as the phone agenda, so a pick made here is what Save writes to the sheet. The old calendar grid is still built but hidden on desktop; the phone layout and the budget panel read its controls. Details for developers are in `docs/dev/redesign.md`.
 
 ### The stylesheets (`css/*.css`)
 
-All visual styling, split per panel into plain CSS files (no preprocessors, each under 600 lines). `index.html` links them in this order, which is the cascade order: `base.css` (Google Fonts `@import`, root rules, header), `budget.css` (budget toggle and panel), `hotel.css` (hotel rows, datetime-local and cruise fields), `planner.css` (status, calendar grid, Lightning Lane, special events), `cost-bar.css` (cost summary bar, header top row), `sheets.css` (Sheets panel, unsaved and rename banners), `trips.css` (trip selector, trip name bar, New Trip modal), `dining.css`, `signin.css`. A new file needs its own `<link>` (`tests/stylesheets.test.js` checks). Key things to know:
+All visual styling, split per panel into plain CSS files (no preprocessors, each under 600 lines). `index.html` links them in this order, which is the cascade order: `theme.css` (the `--c-*` colour roles for the themes, linked first), `base.css` (Google Fonts `@import`, root rules, header), `budget.css` (budget toggle and panel), `hotel.css` (hotel rows, datetime-local and cruise fields), `planner.css` (status, calendar grid, Lightning Lane, special events), `cost-bar.css` (cost summary bar, header top row), `sheets.css` (Sheets panel, unsaved and rename banners), `trips.css` (trip selector, trip name bar, New Trip modal), `dining.css`, `signin.css`, `phone.css` (phone shell: summary card, tab bar, tab visibility) and `phone-agenda.css` (the phone Plan agenda) `switch.css` (settings switches), `phone-settings.css` (settings sheet, theme picker) and `phone-feedback.css` (loading skeleton, error banners, toast, unsaved sheet); `price-compare.css` (the price-by-day sheet / popover, linked last); `desk.css` (desktop layout) and `desk-settings.css` (desktop settings panel); the phone files only apply under 1000px and the desk files at 1000px and wider. A new file needs its own `<link>` (`tests/stylesheets.test.js` checks). Key things to know:
 
 - **`.modal-backdrop[hidden] { display: none }`** (`css/trips.css`) — This is a critical rule. CSS `display: flex` on `.modal-backdrop` would normally override the HTML `hidden` attribute and show the modal even when it's supposed to be hidden. This rule fixes that by making `[hidden]` always win.
 - **`--num-rows`** (set inline by `js/planner/calendar.js`) — A CSS custom property set per park group. Controls how tall the park's left-side label column is. It's calculated dynamically in JavaScript based on how many rows are actually shown (events row is skipped if there's nothing to show).
-- **`#sheets-save-btn.dirty`** (`css/sheets.css`) — When you've made unsaved changes, the Save button turns amber and pulses with a glow animation. This is the visual "hey, save your work" signal.
-- **`.unsaved-banner`** (`css/sheets.css`) — The amber warning strip that appears when you try to switch trips with unsaved changes. It has "Save & Switch" and "Discard" buttons.
+- **`.phone-savebar`** (`css/phone-trips.css`) — The floating Save bar above the phone tab bar: shown only when signed in and there are unsaved changes (the desktop equivalent is the "Unsaved · Save" pill in the top bar).
+- **`.unsaved-banner`** (`css/trips.css`) — The warning strip (desktop) that appears when you try to switch trips with unsaved changes. It has "Save & Switch" and "Discard" buttons; the phone shows the same choice as a bottom sheet.
+
+### Themes (`css/theme.css`, `js/app/theme.js`)
+
+The redesign has three light themes: Castle Morning (`castle`, the default), Main Street (`main-street`) and Park Day (`park-day`). `css/theme.css` defines the same 16 colour roles (`--c-bg`, `--c-surface`, `--c-ink`, `--c-primary`, ...) for each under `[data-theme="..."]` (castle is also `:root`). The choice is saved per device in localStorage `theme`; a small inline script in `index.html`'s `<head>` sets `data-theme` on `<html>` before first paint, and `js/app/theme.js` holds `THEMES`, `resolveTheme` and `setTheme` for the (future) theme picker. The older stylesheets keep their hardcoded colours; only new redesign CSS uses the roles. See `docs/dev/redesign.md`.
 
 ### The app scripts (`js/app/app-constants.js` ... `js/app/app-init.js`)
 
@@ -157,7 +172,7 @@ The brain of the app. Everything about what you see in the calendar, how the bud
 | `js/app/app-constants.js` | `DCL_SHIPS`, `RESORT_GROUPS`, `PARK_ICONS` tables |
 | `js/app/app-core.js` | Dining data fetch and filter, shared state (`budget`, `llspRiders`, `llmpIncluded`, `lastPlannerData`), small helpers |
 | `js/budget/budget-costs.js` | Pure cost arithmetic with no DOM (`computeCosts` and one function per cost line: `hotelsCost`, `flightsCost`, `ticketsCost`, `llspCost`, `llmpCost`, `cruiseCost`, `diningCost`; the hotel/dining helpers `nightsBetween`, `overlappingHotelIds`, `hotelEffectiveRate`, `diningMealPrice`, `diningSubtotal`); unit-tested in `tests/budget-costs.test.js` |
-| `js/budget/budget.js` | Hotel and dining rows (`renderDining` builds each row from small `dining*Field` helpers), `getTripDays`, `recalcTotals` |
+| `js/budget/budget.js` | Hotel and dining rows (`renderDining` builds each row from small `dining*Field` helpers), `getParkDays`, `recalcTotals` |
 | `js/planner/calendar.js` | `renderPlanner`, `setStatus`, `load`, park/Premier/cruise toggle listeners |
 | `js/budget/budget-events.js` | Budget panel open/close and all budget input listeners (hotels, dining, cruise, flights, transport, Mears, tickets, planner and cost-bar clicks) |
 | `js/app/app-state.js` | `getAppState`, `blankAppState`, `applyAppState` (runs the `APP_STATE_SECTIONS` table: one small apply function per saved-state section) |
@@ -171,8 +186,10 @@ let budget = {
   hotels: [],           // array of hotel objects with check-in/out dates and rate
   flights: 0,
   flightsMode: 'person', // 'person' (per person) or 'total' (flat total)
-  transport: 0,
+  otherTransport: 0,    // rental car, rideshare, parking; Mears is computed from `mears`
   ticketPerPersonPerDay: 0,
+  ticketChildPerDay: 0,     // ages 3-9; 0 = the adult price
+  skippedParkDays: [],      // trip days that are not park days
   annualPass: false,
 };
 
@@ -186,7 +203,7 @@ const llmpIncluded = new Map(); // "Magic Kingdom|2026-06-28" → true/false
 - **`renderPlanner(data)`** — Builds the entire calendar HTML as a big template string and injects it into `#planner`. Called every time data changes (dates, park filters, traveler count, etc.).
 - **`recalcTotals()`** — Calls `computeCosts()` (`budget-costs.js`) and writes the result into the cost bar. `computeCosts` adds up hotel costs (nights × rate per hotel), flights, transport, tickets, LL Single Pass selections, and LLMP checkboxes. Updates all the numbers in the bottom cost bar.
 - **`getAppState()`** — Snapshots all current state (dates, budget fields, hotel list, LL selections, park filters) into a plain JavaScript object. This is what gets saved to Google Sheets.
-- **`applyAppState(state)`** — Takes a saved state object and restores all the fields, checkboxes, and budget values, one section at a time (`APP_STATE_SECTIONS`, in a fixed order that matters: the Mears section overwrites `transport`). Then calls `load()` to fetch fresh park data for the restored dates.
+- **`applyAppState(state)`** — Takes a saved state object and restores all the fields, checkboxes, and budget values, one section at a time (`APP_STATE_SECTIONS`, in a fixed order that matters: hotels and dining render from the date inputs set before them). Then calls `load()` to fetch fresh park data for the restored dates.
 - **`markDirty()`** — Called whenever the user changes anything. Sets a `stateDirty` flag and makes the Save button amber/pulsing. Called from every input listener.
 - **`clearDirty()`** — Called after saving or loading. Resets the flag and removes the amber styling.
 
@@ -253,19 +270,19 @@ Pure response processing for `loadPlannerData()`, with no DOM or network access,
 
 ### The Sheets scripts (`js/sheets/sheets-model.js` ... `js/sheets/sheets-ui.js`)
 
-Handles everything Google: sign-in, finding/creating the spreadsheet, loading/saving trip data, renaming and deleting tabs, and the trip switcher dropdown. It used to be one `sheets.js`; it is five classic scripts that share globals (state such as `currentSheetName` is declared in `sheets-auth.js`), loaded by `index.html` after `trip-sort.js` in this order: `sheets-model.js`, `sheets-auth.js`, `sheets-data.js`, `sheets-trips.js`, `sheets-ui.js`. Nothing runs at load except `sheets-ui.js` registering `initSheetsUI` on `DOMContentLoaded`, so only the call-time order of names matters. The async Google scripts come last and their `onload` calls `gapiLoaded()` / `gisLoaded()` from `sheets-auth.js`.
+Handles everything Google: sign-in, finding/creating the spreadsheet, loading/saving trip data, renaming and deleting tabs, and the trip switcher dropdown. It used to be one `sheets.js`; it is classic scripts that share globals (the trips and account UI is `trips-model.js` / `trips-render.js` / `trips-ui.js` / `new-trip.js`, see `docs/dev/redesign.md`) (state such as `currentSheetName` is declared in `sheets-auth.js`), loaded by `index.html` after `trip-sort.js` in this order: `sheets-model.js`, `sheets-auth.js`, `sheets-data.js`, `sheets-trips.js`, `sheets-ui.js`. Nothing runs at load except `sheets-ui.js` registering `initSheetsUI` on `DOMContentLoaded`, so only the call-time order of names matters. The async Google scripts come last and their `onload` calls `gapiLoaded()` / `gisLoaded()` from `sheets-auth.js`.
 
 | File | Owns |
 |---|---|
 | `js/sheets/sheets-model.js` | Pure, Node-tested (`tests/sheets-model.test.js`): `stateToRows` / `rowsToState` (the key/value sheet format), `staleRowsRange`, `starterState` (New Trip), `sheetsErrorMessage` |
-| `js/sheets/sheets-auth.js` | `SCOPES`, `WORKBOOK_NAME`, the shared state `let`s, gapi/GIS bootstrap, `signIn` / `signOut`, silent reconnect, user menu, `findOrCreateWorkbook` |
+| `js/sheets/sheets-auth.js` | `SCOPES`, `WORKBOOK_NAME`, the shared state `let`s, gapi/GIS bootstrap, `signIn` / `signOut`, silent reconnect, `findOrCreateWorkbook`; the account UI is redrawn through `refreshTripsUi` |
 | `js/sheets/sheets-data.js` | `markDirty` / `clearDirty` and the unsaved banner, `saveToSheet`, `loadFromSheet`, `renameCurrentTab` |
-| `js/sheets/sheets-trips.js` | Status line, trip-name bar and edit row, `loadSheetTabs`, `populateSheetDropdown`, `deleteCurrentTab`, the New Trip modal and `createNewTab` |
-| `js/sheets/sheets-ui.js` | `initSheetsUI` (one `wire*` step per area) and trip switching |
+| `js/sheets/sheets-trips.js` | Status line, the hidden trip list, `loadSheetTabs`, `populateSheetDropdown`, `deleteCurrentTab` (`createNewTab` and the New Trip sheet are in `new-trip.js`) |
+| `js/sheets/sheets-ui.js` | Trip switching (`onTripSelectChange`, the unsaved-changes prompt) and the Delete modal wiring |
 
 The naming and default-tab rules (`tripTabName`, `newTripFormName`, `chooseDefaultTab`) are pure and live in `trip-sort.js`.
 
-To check a change here without a Google account, `node scripts/screenshot.js --dump <dir>` runs the `sheets:*` states against an in-memory fake `gapi`/GIS (`scripts/sheets-fake-page.js`, scenarios in `scripts/sheets-fake.js`); `<state>.calls.json` lists every Google call in order, so a refactor that changes what is sent to Google shows up in `diff -r`.
+To check a change here without a Google account, `node scripts/screenshot.js --dump <dir>` runs the `sheets:*` states against an in-memory fake `gapi`/GIS (`scripts/sheets-fake-page.js`, scenarios in `scripts/sheets-fake.js`); `<state>.calls.json` lists every Google call in order, so a refactor that changes what is sent to Google shows up in `diff -r`. `sheets:load-missing-keys` is an assertion state (exits 1 on failure): `loadFromSheet` applies `{ ...blankAppState(), ...rowsToState(rows) }`, so a tab saved before a key existed loads that key blank instead of keeping the previously open trip's value (which a later Save would write into the tab).
 
 See the [Google Sheets Sync](#how-google-sheets-sync-works) section below for the full breakdown.
 
@@ -344,7 +361,7 @@ The whole thing is assembled as one giant HTML string and set with `innerHTML`. 
 
 ### Step 6: `recalcTotals()` updates the bottom bar
 
-After rendering, all the cost numbers in the sticky bar at the bottom are recalculated from scratch: hotel nights × rate, flights × travelers (or flat total), transport, tickets × travelers × days, LL Single rider selections × prices, LLMP checkboxes × traveler count × price.
+After rendering, all the cost numbers in the sticky bar at the bottom are recalculated from scratch: hotel nights × rate, flights × travelers (or flat total), transport, tickets × paying guests × park days, LL Single rider selections × prices, LLMP checkboxes × traveler count × price.
 
 ---
 
@@ -355,7 +372,7 @@ The budget panel has three sections:
 ### Travel
 - **Travelers** — How many people. Affects flights total (if per-person mode), tickets total, and LLMP total.
 - **Flights** — Can be entered per person OR as a flat total (toggle buttons). Automatically multiplied by travelers if per-person.
-- **Transportation** — A flat number for parking, Uber, rental car, etc.
+- **Transportation** — Mears Connect (priced from the guests' ages) and, on top of it, a flat "other transport" number for parking, Uber, rental car, etc.
 
 ### Hotels
 You can add multiple hotels (useful if you're splitting your trip between resorts or doing a split stay). Each hotel has:
@@ -369,12 +386,14 @@ The app calculates nights automatically and shows the subtotal inline. If two ho
 Hotel tier (Value / Moderate / Deluxe) is detected automatically from the resort name and affects calendar behavior (Early Entry, Extended Hours).
 
 ### Tickets
-- **Tickets / person / day** — Your average ticket cost. Multiply by travelers and trip days for total.
+- **Tickets / person / day** — Your average ticket cost (ages 10+). Multiplied by the paying guests and the park days for the total; under 3 are free.
+- **Child price** — Ages 3–9 pay their own price when one is set (it appears once Who's going has children), otherwise the adult price.
+- **Park days** — Every trip day is a park day unless you switch it off in the Tickets editor; tickets are charged for park days only.
 - **Annual Pass** — Check this to zero out the ticket cost (AP holders don't pay per day).
 
 ### The cost bar
 
-Clicking any cost category in the sticky bar at the bottom opens the budget panel and scrolls to + highlights that field so you can quickly edit it.
+Clicking any cost category in the sticky bar at the bottom opens the budget panel and scrolls to + highlights that field so you can quickly edit it. (At 1000px and wider the bar is hidden and the budget opens in the desktop budget editor instead, from the budget column or the header Budget button.)
 
 ---
 
@@ -389,7 +408,7 @@ One Google Sheets workbook named **"Disney Trip Planner"** lives in your Google 
 The app uses **Google Identity Services (GIS)** — Google's modern OAuth 2.0 library — to handle sign-in. There are two ways you end up signed in:
 
 **First time (or after signing out):**
-1. Click the "Sign in" button in the top-right corner
+1. Click "Sign in with Google" (the phone Trips tab) or "Sign in" (the desktop top bar). Signed out there are no trips and no Save: nothing is saved without Google
 2. A Google account chooser popup appears
 3. You pick your account and approve the permissions
 4. The app gets an access token and uses it for all API calls
@@ -423,16 +442,16 @@ When you select a trip from the dropdown, `loadFromSheet()` reads the sheet tab,
 
 ### Unsaved changes protection
 
-Any time you change a budget field, add/remove a hotel, change dates, or adjust LL selections, `markDirty()` is called. The Save button turns amber and pulses. If you try to switch to a different trip while there are unsaved changes, the dropdown reverts and an amber warning banner appears:
+Any time you change a budget field, add/remove a hotel, change dates, or adjust LL selections, `markDirty()` is called. The phone Save bar appears above the tab bar (and the desktop pill says "Unsaved · Save"). If you try to switch to a different trip while there are unsaved changes, the trip does not change and a warning appears first (a bottom sheet on the phone, a banner on desktop):
 
 > **"You have unsaved changes to Jun 28 – Jul 4 · Grand Floridian."** [Save & Switch] [Discard]
 
 ### Trip management
 
-- **New Trip** — Opens a modal. Fill in dates, hotel, traveler count, and a name (auto-filled from your inputs). Creates a new tab in the spreadsheet and applies a starter state.
-- **Rename** — Click the pencil icon next to the trip name. Edit the name, click Rename. This saves the current state AND renames the sheet tab in one operation.
-- **Delete** — Click the trash icon. A confirmation modal appears asking "Are you sure?" before permanently deleting the tab. If it's the last tab, a blank "New Trip" tab is created first (Google Sheets requires at least one sheet).
-- **Switch trips** — Use the dropdown in the top-right header. Loads the selected trip automatically.
+- **New Trip** — Opens a sheet (a dialog on desktop). Fill in a name (auto-filled from the dates), start and end dates and who's going (guests 10+, children 3-9). Creates a new tab in the spreadsheet and applies a starter state (dates and guests; add the hotel on the Budget tab). Unsaved changes to the open trip are saved first.
+- **Rename** — Trip menu (the ⋯ on the open trip, or the trip switcher on desktop) > Rename. Edit the name; this saves the current state AND renames the sheet tab in one operation.
+- **Delete** — Trip menu > Delete. A confirmation appears asking "Are you sure?" before permanently deleting the tab. If it's the last tab, a blank "New Trip" tab is created first (Google Sheets requires at least one sheet).
+- **Switch trips** — Tap a trip in the phone Trips tab, or use the trip name in the desktop top bar. Loads the selected trip automatically.
 
 ### Auto-selecting the most upcoming trip
 
@@ -463,7 +482,7 @@ These events come from `events-data.json`, a file that is automatically updated 
 
 The event tables named above (`PER_DATE_EVENTS`, `DATE_RANGE_EVENTS`, `LINEUP_EVENTS`, `SINGLE_DATE_EVENTS`, `FIXED_EVENTS`, `IGNORED_HEADINGS`) live in `scrape_events_data.py`; `prune_past` and the change report (`diff_events`, `build_report`) live in `scrape_events_report.py`. In `scrape-events.py`, `scrape()` fetches the page, then runs one step per kind of event (`scrape_per_date`, `scrape_date_range`, `scrape_single_date`, `scrape_fixed`, `scrape_lineup`), each adding to an `EventIndex` (the `byDate` lookup plus the per-event list). The workflow still runs `python3 scrape-events.py` from the repo root, which is what lets it import its sibling modules.
 
-`scraper/scrape-events.py` is a Python script that reads pricing and date information from [mousesavers.com](https://mousesavers.com) — a well-known Disney fan site that maintains up-to-date event calendars and pricing.
+`scraper/events/scrape-events.py` is a Python script that reads pricing and date information from [mousesavers.com](https://mousesavers.com) — a well-known Disney fan site that maintains up-to-date event calendars and pricing.
 
 The scraper handles two types of events:
 
@@ -508,10 +527,11 @@ The output is a single JSON file:
 A GitHub Actions workflow runs the scraper automatically every Monday. The workflow:
 
 0. Runs the tests (`python3 -m unittest`); a failure stops the run before anything is published
-1. Runs `scraper/scrape-events.py` with the mousesavers.com URL
+1. Runs `scraper/events/scrape-events.py` with the mousesavers.com URL
 2. Writes `events-data.json` (dates more than 60 days in the past are dropped; the scraper fails instead of writing if it finds fewer than 8 events)
-3. Switches to a special orphan branch called `data` (separate from your code on `main`)
-4. Commits and force-pushes just that one JSON file to the `data` branch
+3. Commits just that one JSON file on top of the `data` branch (separate from your code on `main`) with `scraper/publish-data.sh`, which leaves the branch's other file alone and never force-pushes
+
+A second workflow, `scrape-dining.yml` (Mondays 8:30 UTC), checks `data/dining-data.json` against Disney's dining APIs and publishes the checked copy as `dining-data.json` on the same branch; the app loads it on the live site and falls back to the repo copy. Restaurants that need a person go to one open GitHub issue labelled `dining-review`. Details: [docs/dev/dining-menu-api.md](docs/dev/dining-menu-api.md#publishing). The two workflows share a concurrency group so they never push at the same time.
 
 The app fetches this file directly from GitHub's raw content CDN:
 ```

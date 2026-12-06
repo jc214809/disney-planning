@@ -1,0 +1,226 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const r = require('../js/budget/phone-budget-render.js');
+
+const head = (over = {}) => ({ title: 'Hotels', amount: 1560, math: '4 nights × $390', ...over });
+
+test('the overview has the bar (with its text alternative) and one tile button per item', () => {
+  const html = r.pbOverviewHtml({
+    rows: [{ key: 'hotels', name: 'Hotels', sub: 'Yacht <Club>', amount: 1560 }, { key: 'dining', name: 'Dining', sub: 'None added', amount: 0 }],
+    bar: [{ key: 'hotels', flex: 156000 }], barLabel: 'Hotels 100%',
+  });
+  assert.match(html, /role="img" aria-label="Hotels 100%"/);
+  assert.match(html, /<span class="pb-seg" data-key="hotels" style="flex:156000">/);
+  assert.equal((html.match(/class="pb-tile"/g) || []).length, 2);
+  assert.match(html, /data-act="open" data-item="hotels"/);
+  assert.match(html, /<b>\$1,560<\/b>/);
+  assert.ok(html.includes('Yacht &lt;Club&gt;'), 'text is escaped');
+  assert.ok(!/pb-who/.test(html), "no Who's going row unless given");
+  const who = r.pbOverviewHtml({ rows: [], bar: [], barLabel: '', guests: '3 guests' });
+  assert.match(who, /class="pb-who" data-act="open" data-item="guests"><span>Who's going<\/span><b>3 guests<\/b>/);
+});
+
+test('every editor has a Back button, a heading to focus and live amount/math', () => {
+  const html = r.pbTicketsHtml({ head: head({ title: 'Tickets' }), annualPass: false, price: 150, parkDays: PARK_DAYS });
+  assert.match(html, /data-act="back"/);
+  assert.match(html, /<h1 class="pb-title" tabindex="-1">Tickets<\/h1>/);
+  assert.match(html, /data-live="amount">\$1,560</);
+  assert.match(html, /data-live="math">4 nights/);
+});
+
+test('hotels: a card per stay with wired fields, the overlap warning, and the nights block', () => {
+  const html = r.pbHotelsHtml({
+    head: head(), coverage: { nights: [{ label: 'TUE 22', count: 1 }, { label: 'WED 23', count: 3 }], text: '1 night counted twice', tone: 'overlap' },
+    hotels: [{ id: 7, checkIn: '2026-12-22', checkOut: '2026-12-26', min: '2026-12-22', max: '2026-12-26', rateMode: 'total', rateValue: 1560, overlap: true, resortGuest: true, resortOptionsHtml: '<option>X</option>' }],
+  });
+  assert.match(html, /data-field="resort" data-id="7"/);
+  assert.match(html, /data-field="checkin" data-id="7" value="2026-12-22" min="2026-12-22" max="2026-12-26"/);
+  assert.match(html, /data-act="hotel-mode" data-value="total" data-id="7" aria-pressed="true"/);
+  assert.match(html, /data-act="hotel-mode" data-value="night" data-id="7" aria-pressed="false"/);
+  assert.match(html, /aria-label="Rate for the whole stay"/);
+  assert.match(html, /role="alert">This stay overlaps/);
+  assert.match(html, /Early Entry/);
+  assert.match(html, /data-act="hotel-remove" data-id="7"/);
+  assert.match(html, /data-act="hotel-add"/);
+  assert.match(html, /data-tone="overlap">1 night counted twice/);
+  assert.match(html, /data-count="2"/, 'three stays on a night show as an overlap');
+});
+
+test('tickets: Annual Pass disables the price (the park days stay editable)', () => {
+  const on = r.pbTicketsHtml({ head: head(), annualPass: true, price: 0, parkDays: PARK_DAYS });
+  assert.match(on, /data-field="annual-pass" checked/);
+  assert.match(on, /data-field="ticket-price" disabled/);
+  assert.match(on, /data-act="park-day"/);
+});
+
+const PARK_DAYS = { days: [
+  { date: '2026-12-22', weekday: 'TUE', number: 22, label: 'Tue, Dec 22', on: true },
+  { date: '2026-12-23', weekday: 'WED', number: 23, label: 'Wed, Dec 23', on: false },
+], text: '1 of 2 trip days' };
+
+test('tickets: a pressed button per park day, the count, and the child price only with children', () => {
+  const none = r.pbTicketsHtml({ head: head(), annualPass: false, price: 150, childPrice: 0, hasChildren: false, parkDays: PARK_DAYS });
+  assert.match(none, /data-act="park-day" data-date="2026-12-22" aria-pressed="true" aria-label="Tue, Dec 22">TUE<b>22<\/b>/);
+  assert.match(none, /data-act="park-day" data-date="2026-12-23" aria-pressed="false"/);
+  assert.match(none, /data-live="park-days">1 of 2 trip days</);
+  assert.ok(!/ticket-child-price/.test(none));
+  assert.match(none, /Price per guest per day/);
+  const kids = r.pbTicketsHtml({ head: head(), annualPass: false, price: 150, childPrice: 120, hasChildren: true, parkDays: PARK_DAYS });
+  assert.match(kids, /value="120" aria-label="Price per child per day" data-field="ticket-child-price"/);
+  assert.match(kids, /Price per adult per day/);
+  const empty = r.pbTicketsHtml({ head: head(), annualPass: false, price: 150, parkDays: { days: [], text: '0 of 0 trip days' } });
+  assert.ok(!/park-day"/.test(empty) && /Pick the trip dates/.test(empty));
+});
+
+test('flights: mode buttons, the fare label follows the mode, seats link to the guests editor, time fields', () => {
+  const html = r.pbFlightsHtml({ head: head({ title: 'Flights' }), mode: 'total', fare: 840, travelers: 2, arriveAt: '2026-12-22T10:30', departAt: '' });
+  assert.match(html, /data-act="flights-mode" data-value="total"\s+aria-pressed="true"/);
+  assert.match(html, /Fare for the whole party/);
+  assert.match(html, /data-act="open" data-item="guests"><span>Seats<\/span><span class="pb-link-val" data-live="seats">2 · from Who's going/);
+  assert.match(html, /data-field="arrive" value="2026-12-22T10:30"/);
+});
+
+test('Lightning Lane lists picks by day with a link to Plan, and says so when nothing is loaded or picked', () => {
+  const days = [{ date: '2026-12-22', heading: 'Tue, Dec 22', total: 88, items: [{ title: 'Multi Pass · MK', detail: '2 riders × $26', amount: 52 }, { title: 'TRON', detail: 'Single Pass · 2 riders × $18', amount: 36 }] }];
+  const html = r.pbLlHtml({ head: head({ title: 'Lightning Lane' }), groups: { loaded: true, days, idle: 'Thu 24 – Sat 26' } });
+  assert.match(html, /Tue, Dec 22<span>\$88<\/span>/);
+  assert.match(html, /Single Pass · 2 riders × \$18/);
+  assert.match(html, /Thu 24 – Sat 26<span>\$0<\/span>/);
+  assert.match(html, /data-act="go-plan"/);
+  assert.match(r.pbLlHtml({ head: head(), groups: { loaded: false, days: [], idle: '' } }), /load with your trip dates/);
+  assert.match(r.pbLlHtml({ head: head(), groups: { loaded: true, days: [], idle: '' } }), /No Lightning Lane picks yet/);
+});
+
+test('dining: a heading with + Add per day, Nothing booked, reservation cards with Edit, other dates', () => {
+  const item = { id: 3, name: 'Chef <Mickey>', sub: 'Contemporary · Dinner', amount: 138, party: '2 adults × $69', badges: [], characters: true, chosen: true };
+  const html = r.pbDiningHtml({ head: head({ title: 'Dining' }), chrome: { tabs: [{ id: 'res', label: 'Reservations' }, { id: 'plan', label: 'Dining plan' }], tab: 'res', chips: [] }, plan: null, groups: { days: [{ date: '2026-12-23', heading: 'Wed, Dec 23', items: [] }, { date: '2026-12-24', heading: 'Thu, Dec 24', items: [item] }], other: [item] } });
+  assert.match(html, /data-act="dining-add" data-date="2026-12-23" aria-label="Add a meal on Wed, Dec 23"/);
+  assert.match(html, /Nothing booked/);
+  assert.match(html, /data-act="dining-edit" data-id="3"/);
+  assert.match(html, /Chef &lt;Mickey&gt;<svg class="pb-char" role="img" aria-label="Character dining"/);
+  assert.ok(!html.includes('>Characters<'));
+  assert.match(html, /Other dates/);
+  assert.ok(html.includes('Chef &lt;Mickey&gt;'));
+});
+
+const res = { id: 5, restaurantId: 'a', meal: 'Dinner', date: '2026-12-24T18:00', adults: 2, children: 0, costPerPerson: 69, childCostPerPerson: 40 };
+
+test('dining edit: every field names its reservation, the restaurant list marks the chosen one, Back goes to Dining', () => {
+  const html = r.pbDiningEditHtml({
+    head: head({ title: 'Chef Mickey\'s' }), res, restaurants: [{ id: 'a', name: 'Chef Mickey\'s', location: 'Contemporary' }, { id: 'b', name: 'Cape May', location: 'Beach Club' }],
+    meals: ['Breakfast', 'Lunch', 'Dinner'], subtotal: 138, party: '2 adults × $69 + 2 children × $40', note: 'Buffet', min: '2026-12-22T00:00', max: '2026-12-26T23:59',
+  });
+  for (const f of ['restaurant', 'meal', 'date', 'adults', 'children', 'cost', 'child-cost']) assert.match(html, new RegExp(`data-field="${f}" data-id="5"`));
+  assert.match(html, /<option value="a" selected>/);
+  assert.match(html, /<option value="Dinner" selected>/);
+  assert.match(html, /data-live="subtotal">\$138</);
+  assert.match(html, /data-live="party">2 adults × \$69 \+ 2 children × \$40</);
+  assert.match(html, /data-act="dining-remove" data-id="5"/);
+  assert.match(html, /<\/svg>Dining<\/button>/);
+});
+
+test('dining add sheet: search, meal chips (one pressed), Characters chip, Where select, priced-for line and results', () => {
+  const html = r.pbDiningAddHtml({
+    heading: 'FRI, DEC 25', filter: { query: 'che', meal: 'Dinner', characters: true, where: 'Beach Club' }, meals: ['Breakfast', 'Lunch', 'Dinner'],
+    locations: ['Beach Club', 'EPCOT'], adults: '2 adults', results: [{ id: 'a', name: 'Chef', sub: 'x', estimate: 138 }], loaded: true, count: 136,
+  });
+  assert.match(html, /placeholder="Search 136 restaurants"[^>]*value="che"/);
+  assert.match(html, /data-act="add-meal" data-value="Dinner" aria-pressed="true"/);
+  assert.match(html, /data-act="add-meal" data-value="Lunch" aria-pressed="false"/);
+  assert.match(html, /data-act="add-chars" data-value="characters" aria-pressed="true" aria-label="Character dining" title="Character dining"><svg class="pb-char pb-char-chip" aria-hidden="true"/); // the Mickey mark, labelled on the button
+  assert.match(html, /<option value="Beach Club" selected>/);
+  assert.match(html, /Priced for 2 adults/);
+  assert.match(html, /data-act="dining-pick" data-id="a"/);
+  assert.match(html, /data-act="add-close" aria-label="Close"/);
+  assert.match(r.pbDiningResultsHtml([], true), /No restaurants match/);
+  assert.match(r.pbDiningResultsHtml([], false), /could not be loaded/);
+});
+
+test("transport: a Mears switch with ways and the ages from Who's going (read only) when on, and the other-transport amount always", () => {
+  const rows = [{ field: 'ages10plus', label: 'Ages 10+', price: 16, count: 2, perWay: 32 }, { field: 'under3', label: 'Under 3', price: 0, count: 0, perWay: 0 }];
+  const on = r.pbTransportHtml({ head: head({ title: 'Getting around' }), mears: true, ways: 2, rows, total: 64, other: 25 });
+  assert.match(on, /role="switch" data-field="mears-on" checked/);
+  assert.match(on, /data-act="mears-ways" data-value="2"\s+aria-pressed="true"/);
+  assert.ok(!/mears-step|pb-step/.test(on), 'the ages are not edited here');
+  assert.match(on, /Ages 10\+<small>\$16 \/ way<\/small><\/span><output class="pb-count">2<\/output><b>\$32</);
+  assert.match(on, /data-act="open" data-item="guests"><span>Change who's going/);
+  assert.match(on, /Round trip<\/span><b>\$64/);
+  assert.match(on, /value="25"[^>]*data-field="transport-amount"/, 'other transport shows beside Mears');
+  const off = r.pbTransportHtml({ head: head(), mears: false, ways: 2, rows, total: 0, other: 25 });
+  assert.ok(!/data-field="mears-on" checked/.test(off) && /data-field="mears-on"/.test(off));
+  assert.ok(!/mears-ways|Change who's going/.test(off));
+  assert.match(off, /value="25"[^>]*data-field="transport-amount"/);
+});
+
+test('cruise: fields for ship, dates, nights and the three amounts, the live total and Remove', () => {
+  const html = r.pbCruiseHtml({
+    head: head({ title: 'Cruise', amount: 2950 }), c: { sailDate: '2026-09-07', nights: 3, cabinCost: 2400, portFees: 350, onboard: 200 }, shipOptionsHtml: '<option selected>Disney Wish</option>',
+  });
+  for (const f of ['cruise-ship', 'cruise-sail', 'cruise-nights', 'cruise-cabin', 'cruise-fees', 'cruise-onboard']) assert.match(html, new RegExp(`data-field="${f}"`));
+  assert.match(html, /data-live="cruise-total">\$2,950</);
+  assert.match(html, /data-act="cruise-remove"/);
+});
+
+test('a head with back === null is the desktop editor: a dialog heading, Close instead of Back, same live pieces and body', () => {
+  const html = r.pbTicketsHtml({ head: head({ title: 'Tickets', back: null }), annualPass: false, price: 150, parkDays: PARK_DAYS });
+  assert.ok(!/data-act="back"/.test(html));
+  assert.match(html, /<h2 class="pb-title" tabindex="-1">Tickets<\/h2>/);
+  assert.match(html, /data-act="close" aria-label="Close budget editor"/);
+  assert.match(html, /data-live="amount">\$1,560</);
+  assert.match(html, /data-live="math">4 nights/);
+  assert.match(html, /data-field="ticket-price"/);
+});
+
+test("Who's going: a stepper per age (disabled at the limits), no amount in the header, and the used-by list", () => {
+  const rows = [
+    { field: 'ages10plus', label: 'Ages 10+', sub: 'Adult prices everywhere', count: 1, canLess: false, canMore: true },
+    { field: 'under3', label: 'Under 3', sub: 'Free: <x>', count: 2, canLess: true, canMore: true },
+  ];
+  const html = r.pbGuestsHtml({ head: head({ title: "Who's going", amount: null, math: 'Set once' }), rows, uses: [['Flights', '× 3 seats']] });
+  assert.match(html, /data-screen="guests"/);
+  assert.ok(!/class="pb-amount"/.test(html), 'no amount');
+  assert.match(html, /data-act="guest-step" data-field="ages10plus" data-dir="-1" aria-label="Fewer Ages 10\+" disabled>/);
+  assert.match(html, /data-act="guest-step" data-field="ages10plus" data-dir="1" aria-label="More Ages 10\+">/);
+  assert.match(html, /<output>2<\/output>/);
+  assert.ok(html.includes('Free: &lt;x&gt;'), 'text is escaped');
+  assert.match(html, /Used by[\s\S]*Flights<\/span><b>× 3 seats</);
+});
+
+// ── Events & extras ───────────────────────────────────────────────────────────
+const SUGGESTION = { date: '2026-12-22', kicker: 'TUE DEC 22 · MAGIC KINGDOM', name: 'Party <b>', price: '$243.89 adult · $233.24 child', amount: 487.78 };
+
+test('the Events & extras editor lists suggestions with "Add $X", saved events and custom extras with their fields', () => {
+  const html = r.pbExtrasHtml({
+    head: head({ title: 'Events & extras', amount: 100, math: '1 event · 1 extra' }), party: '2 adults', suggestions: [SUGGESTION, { ...SUGGESTION, name: 'Late', amount: null, price: 'TBD' }],
+    groups: {
+      events: [{ id: 4, kind: 'event', name: 'Jollywood', date: '2026-12-23', amount: 423.88 }],
+      custom: [{ id: 5, kind: 'custom', name: 'Spa', amount: 90.5 }],
+    },
+  });
+  assert.match(html, /data-screen="extras"/);
+  assert.ok(html.includes('ON YOUR DATES · NOT ADDED'));
+  assert.match(html, /data-act="extra-suggest" data-date="2026-12-22" data-name="Party &lt;b&gt;">Add \$487.78</);
+  assert.equal((html.match(/data-act="extra-suggest"/g) || []).length, 1, 'an event with no price has no Add button');
+  assert.ok(html.includes('2 adults'));
+  assert.match(html, /data-field="extra-name" data-id="4" value="Jollywood"/);
+  assert.match(html, /data-field="extra-date" data-id="4" value="2026-12-23"/);
+  assert.match(html, /value="423.88"[^>]*data-field="extra-amount" data-id="4"/);
+  assert.match(html, /data-field="extra-name" data-id="5" value="Spa"/);
+  assert.match(html, /data-field="extra-date" data-id="5" value=""/);
+  assert.equal((html.match(/data-act="extra-remove"/g) || []).length, 2);
+  assert.match(html, /data-act="extra-add-custom">\+ Add your own extra</);
+  assert.ok(!html.includes('<b>Party <b>'), 'text is escaped');
+});
+
+test('with nothing to show the editor says so and still offers "Add your own extra"', () => {
+  const html = r.pbExtrasHtml({ head: head({ title: 'Events & extras', amount: 0, math: 'Nothing added yet' }), party: '2 adults', suggestions: [], groups: { events: [], custom: [] } });
+  assert.ok(html.includes('pb-empty-card'));
+  assert.match(html, /data-act="extra-add-custom"/);
+});
+
+test('the overview tile and the editor header show the Annual Pass logo instead of the amount', () => {
+  const tile = r.pbOverviewHtml({ rows: [{ key: 'tickets', name: 'Tickets', amount: 0, sub: 'Annual Pass', logo: true }], bar: [], barLabel: '', guests: '' });
+  assert.match(tile, /<b><img src="icons\/annual-pass.png" class="ap-logo" alt="Annual Pass"><\/b>/);
+  const head = r.pbTicketsHtml({ head: { title: 'Tickets', amount: 0, math: 'x', logo: true }, annualPass: true, price: 0, childPrice: 0, hasChildren: false, parkDays: { days: [], text: '' } });
+  assert.match(head, /data-live="amount"><img src="icons\/annual-pass.png" class="ap-logo" alt="Annual Pass">/);
+});

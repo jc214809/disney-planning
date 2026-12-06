@@ -1,24 +1,33 @@
 // ── Google Sheets state serialization ────────────────────────────────────────
+// Saved-trip format version (STATE_VERSION and migrateState live in sheets-model.js). applyAppState ignores the key.
 function getAppState() {
   return {
+    stateVersion:          STATE_VERSION,
     startDate:             document.getElementById('start-date').value,
     endDate:               document.getElementById('end-date').value,
     travelers:             budget.travelers,
+    guests:                { ...budget.guests },
     flights:               budget.flights,
     flightsMode:           budget.flightsMode,
     arriveAt:              budget.arriveAt,
     departAt:              budget.departAt,
-    transport:             budget.transport,
+    transport:             transportCost(budget), // Mears + other: what an older app version reads as its one amount
+    otherTransport:        budget.otherTransport,
     annualPass:            budget.annualPass,
     ticketPerPersonPerDay: budget.ticketPerPersonPerDay,
+    ticketChildPerDay:     budget.ticketChildPerDay,
+    skippedParkDays:       [...budget.skippedParkDays],
     activeParkFilters:     [...activeParkFilters],
     hotels:                budget.hotels,
     mears:                 budget.mears,
     cruise:                budget.cruise,
     dining:                budget.dining,
+    diningPlan:            budget.diningPlan && { ...budget.diningPlan },
+    extras:                budget.extras.map(e => ({ ...e })),
     showPremierPass:       showPremierPass,
     llspRiders:            [...llspRiders.entries()],
     llmpIncluded:          [...llmpIncluded.entries()],
+    llppIncluded:          [...llppIncluded.entries()],
   };
 }
 
@@ -30,22 +39,24 @@ function blankAppState() {
   end.setDate(start.getDate() + 6);
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   return {
+    stateVersion: STATE_VERSION,
     startDate: ymd(start), endDate: ymd(end),
-    travelers: 1, flights: 0, flightsMode: 'person', arriveAt: '', departAt: '',
-    transport: 0, annualPass: false, ticketPerPersonPerDay: 0,
+    travelers: 1, guests: { ages10plus: 1, ages3to9: 0, under3: 0 },
+    flights: 0, flightsMode: 'person', arriveAt: '', departAt: '',
+    transport: 0, otherTransport: 0, annualPass: false, ticketPerPersonPerDay: 0, ticketChildPerDay: 0, skippedParkDays: [],
     activeParkFilters: ['Magic Kingdom', 'EPCOT', 'Hollywood Studios', 'Animal Kingdom'],
     hotels: [],
-    mears:  { enabled: false, under3: 0, ages3to9: 0, ages10plus: 0, ways: 2 },
+    mears:  { enabled: false, under3: 0, ages3to9: 0, ages10plus: 1, ways: 2 }, // the Mears ages mirror `guests`
     cruise: { enabled: false, ship: '', sailDate: '', nights: 0, cabinCost: 0, portFees: 0, onboard: 0 },
-    dining: [],
+    dining: [], diningPlan: null, extras: [],
     showPremierPass: false,
-    llspRiders: [], llmpIncluded: [],
+    llspRiders: [], llmpIncluded: [], llppIncluded: [],
   };
 }
 
 // ── applyAppState ────────────────────────────────────────────────────────────
 // One small function per saved-state section, run in APP_STATE_SECTIONS order (the order matters: the Mears
-// section overwrites `transport`, and hotels/dining render from `budget` and the date inputs set before them).
+// section reads the ages Who's going set, and hotels/dining render from `budget` and the date inputs set before them).
 // Each element lookup is guarded so a missing control is skipped.
 function setInputValue(id, value) {
   const el = document.getElementById(id);
@@ -113,21 +124,23 @@ function applyHotels(hotels) {
   renderHotels();
 }
 
+function applyGuests(guests) {
+  budget.guests = normalizeGuests(guests);
+  budget.travelers = guestTotal(budget.guests);
+  setInputValue('b-travelers', budget.travelers);
+  syncMearsAges();
+}
+
 function applyMears(mears) {
   budget.mears = { ...budget.mears, ...mears };
+  syncMearsAges(); // the ages come from Who's going, whatever an older save holds
   const m = budget.mears;
   setChecked('b-mears-toggle', m.enabled);
   setHidden('b-mears-fields', !m.enabled);
-  const transportWrap = document.querySelector('#bs-transport .budget-dollar-wrap');
-  if (transportWrap) transportWrap.hidden = !!m.enabled;
   syncMearsWayBtns();
-  if (m.enabled) {
-    applyMearsToTransport();
-  } else {
-    setText('mv-u3',     m.under3     || 0);
-    setText('mv-3to9',   m.ages3to9   || 0);
-    setText('mv-10plus', m.ages10plus || 0);
-  }
+  setText('mv-u3',     m.under3     || 0);
+  setText('mv-3to9',   m.ages3to9   || 0);
+  setText('mv-10plus', m.ages10plus || 0);
 }
 
 // Cruise budget inputs: [input id, budget.cruise key].
@@ -157,6 +170,15 @@ function applyDining(dining) {
   renderDining();
 }
 
+// Always applied (a tab with no plan, or a saved one without the key, clears the previous trip's plan).
+function applyDiningPlan(plan) {
+  budget.diningPlan = normalizeDiningPlan(plan);
+}
+
+function applyExtras(extras) {
+  budget.extras = normalizeExtras(extras);
+}
+
 const replaceMapEntries = (map, entries) => {
   map.clear();
   entries.forEach(([k, v]) => map.set(k, v));
@@ -169,12 +191,14 @@ const isArray  = value => Array.isArray(value);
 const APP_STATE_SECTIONS = [
   ['startDate',             isTruthy, value => setInputValue('start-date', value)],
   ['endDate',               isTruthy, value => setInputValue('end-date', value)],
-  ['travelers',             isSet,    numberSection('travelers', 'b-travelers', 1)],
+  ['guests',                isSet,    applyGuests],
   ['flights',               isSet,    numberSection('flights', 'b-flights', 0)],
   ['flightsMode',           isTruthy, applyFlightsMode],
-  ['transport',             isSet,    numberSection('transport', 'b-transport', 0)],
+  ['otherTransport',        isSet,    numberSection('otherTransport', 'b-transport', 0)],
   ['annualPass',            isSet,    applyAnnualPass],
   ['ticketPerPersonPerDay', isSet,    numberSection('ticketPerPersonPerDay', 'b-tickets', 0)],
+  ['ticketChildPerDay',     isSet,    value => { budget.ticketChildPerDay = Number(value) || 0; }],
+  ['skippedParkDays',       isArray,  days => { budget.skippedParkDays = [...days]; }],
   ['activeParkFilters',     isArray,  applyParkFilters],
   ['hotels',                isArray,  applyHotels],
   ['arriveAt',              isSet,    textSection('arriveAt', 'b-arrive')],
@@ -183,11 +207,16 @@ const APP_STATE_SECTIONS = [
   ['cruise',                isSet,    applyCruise],
   ['showPremierPass',       isSet,    applyPremierPass],
   ['dining',                isArray,  applyDining],
+  ['diningPlan',            () => true, applyDiningPlan],
+  ['extras',                isArray,  applyExtras],
   ['llspRiders',            isArray,  entries => replaceMapEntries(llspRiders, entries)],
   ['llmpIncluded',          isArray,  entries => replaceMapEntries(llmpIncluded, entries)],
+  ['llppIncluded',          isArray,  entries => replaceMapEntries(llppIncluded, entries)],
 ];
 
-function applyAppState(state) {
+function applyAppState(saved) {
+  // A state with only a traveler count (a starter state, an older app version) is a party of that many ages 10+.
+  const state = saved.guests == null && saved.travelers != null ? { ...saved, guests: guestsFromTravelers(saved.travelers) } : saved;
   for (const [key, isPresent, apply] of APP_STATE_SECTIONS) {
     if (isPresent(state[key])) apply(state[key]);
   }

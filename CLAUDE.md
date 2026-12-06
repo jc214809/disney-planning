@@ -10,8 +10,21 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 
 - No frameworks, no build step: open `index.html` in a browser.
 - `config.js` (gitignored) holds `GOOGLE_CLIENT_ID` / `GOOGLE_API_KEY`; copy from `config.example.js`.
-- Scraper: `EVENT_URL=<url> python3 scraper/scrape-events.py` → writes `events-data.json`. Runs weekly via `.github/workflows/scrape-events.yml`, output published on the `data` branch.
-- Deploy: `.github/workflows/deploy.yml`.
+- Scraper: `EVENT_URL=<url> python3 scraper/events/scrape-events.py` → writes `events-data.json`. Runs weekly via `.github/workflows/scrape-events.yml`, output published on the `data` branch.
+- Dining: `.github/workflows/scrape-dining.yml` runs `check_dining_data.py --out` weekly and publishes `dining-data.json` on the `data` branch (`docs/dev/dining-menu-api.md` "Publishing"). Both workflows publish with `scraper/publish-data.sh` (one file, on top of `origin/data`, never force-push).
+- Folders: `scraper/` holds the scripts that pull data for the app (what workflows run), one folder per job: `scraper/events/`, `scraper/dining/`; a new job gets its own folder. `scripts/` is dev tooling only (screenshot harness, icon build). Keep the two apart.
+- Deploy: `.github/workflows/deploy.yml` publishes the `develop` branch (the UI-redesign beta) to GitHub Pages; redesign PRs target `develop`, and `main` does not deploy until `develop` merges back.
+
+## Topic notes
+
+Read before changing that area.
+
+| Note | Read before |
+|---|---|
+| `docs/dev/redesign.md` | Changing the redesign UI (themes, colour roles, `css/theme.css`, the phone layout and Plan agenda, the desktop week strip + day detail, price by day, the phone and desktop budget editors, the Trips tab / trips and account UI); has the full file rows and stylesheet list |
+| `docs/dev/sheets.md` | Changing Google Sheets sync, trips or saved-trip state (full `js/sheets/` rows) |
+| `docs/dev/dining-menu-api.md` | Changing `scraper/dining/*.py`, `scrape-dining.yml`, `scraper/publish-data.sh`, or updating `data/dining-data.json` from Disney (the menu API, real responses, which fields it can update, publishing) |
+| `docs/dev/screenshot-harness.md` | Changing `scripts/screenshot*.js`, or running a visual check / before-after dump (states, variants, dump contents, assertion states) |
 
 ## File map
 
@@ -22,35 +35,48 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 | `js/budget/budget-costs.js` | Pure cost arithmetic (`computeCosts`, one function per cost line, hotel/dining helpers), Node-testable |
 | `js/budget/budget.js` | Hotel/dining rows, `recalcTotals` (writes `computeCosts`'s result into the cost bar) |
 | `js/planner/calendar.js` | `renderPlanner`, `load`, park/Premier/cruise toggles |
-| `js/budget/budget-events.js` | Budget panel and all budget input listeners |
+| `js/budget/budget-events.js` | Budget panel and its input listeners (they call the shared setters) |
+| `js/budget/budget-setters.js` | Shared budget setters (old panel + phone Budget editors write through these) |
+| `js/budget/phone-budget-model.js`, `phone-budget-render.js`, `phone-budget.js` | Phone Budget tab: model, HTML strings, DOM side (`docs/dev/redesign.md`) |
+| `js/budget/desk-budget-model.js`, `desk-budget-render.js`, `desk-budget.js` | Desktop budget editor (1000px+): rail, Dining day rows, DOM side over the phone Budget screens; the old `#budget-panel` is no longer shown (`docs/dev/redesign.md`, step 7b) |
+| `js/budget/dining-plan-model.js`, `dining-plan-render.js` | Dining plan (one plan for the party, inside Dining): pure model + markup (Reservations / Dining plan tabs, credit chips, the plan card, a reservation's "Pay with" control); the cost / credit rules are in `budget-costs.js` (`docs/dev/redesign.md` "Dining plan") |
 | `js/app/app-state.js` | `getAppState` / `blankAppState` / `applyAppState` (a table of one small apply function per state section) |
 | `js/app/app-init.js` | Initial dates and first render |
 | `js/planner/api.js` | Disney API fetches + special-events JSON (raw.githubusercontent `data` branch) |
-| `js/sheets/sheets-model.js` | Pure Sheets rules: state <-> sheet rows, starter state, error text (Node-testable) |
-| `js/sheets/sheets-auth.js` | Google OAuth (gapi + GIS) sign-in/out, reconnect, workbook lookup, shared Sheets state |
-| `js/sheets/sheets-data.js` | Dirty flag + unsaved banner, Save, Load, Rename (saves first) |
-| `js/sheets/sheets-trips.js` | Trip dropdowns and name bar, tab list on sign-in, Delete, New Trip modal |
-| `js/sheets/sheets-ui.js` | Sheets event wiring (runs on `DOMContentLoaded`), trip switching |
-| `scraper/scrape-events.py` | mousesavers.com special-event scraper: HTML/date parsing, one `scrape_*` step per event kind, `main` |
-| `scraper/scrape_events_data.py` | Scraper's static tables (`PER_DATE_EVENTS`, `DATE_RANGE_EVENTS`, `LINEUP_EVENTS`, `SINGLE_DATE_EVENTS`, `FIXED_EVENTS`, `IGNORED_HEADINGS`, `MONTH_NUMS`); add events here |
-| `scraper/scrape_events_report.py` | Scraper's `prune_past`, `diff_events`, `build_report` (the change report) |
+| `js/sheets/sheets-*.js` | Sheets: pure model (`STATE_VERSION` + `migrateState`), OAuth, Save/Load/Rename, the hidden trip list, switching (`docs/dev/sheets.md`) |
+| `js/sheets/trips-model.js`, `trips-render.js`, `trips-ui.js`, `new-trip.js` | Trips and account UI: phone Trips tab and Save bar, desktop trip switcher / save pill / avatar menu, New Trip sheet, Rename; calls the Sheets flows, owns no Google logic (`docs/dev/redesign.md` "Trips and account") |
+| `scraper/events/scrape-events.py` | mousesavers.com special-event scraper: HTML/date parsing, one `scrape_*` step per event kind, `main` |
+| `scraper/events/scrape_events_data.py` | Scraper's static tables (`PER_DATE_EVENTS`, `DATE_RANGE_EVENTS`, `LINEUP_EVENTS`, `SINGLE_DATE_EVENTS`, `FIXED_EVENTS`, `IGNORED_HEADINGS`, `MONTH_NUMS`); add events here |
+| `scraper/events/scrape_events_report.py` | Scraper's `prune_past`, `diff_events`, `build_report` (the change report) |
+| `scraper/dining/publish_dining.py`, `scraper/publish-data.sh`, `.github/workflows/scrape-dining.yml` | Publishing dining data: `--out` guardrails, dates against the last published file, review report; the shared one-file `data`-branch commit (`docs/dev/dining-menu-api.md` "Publishing") |
+| `scraper/dining/check_dining_urls.py` | Checks the menu links in `data/dining-data.json` against Disney's menu API (the menu pages themselves return 200 for any slug); on a 404 it takes a slug part off the end, then the front, and retries. `python3 scraper/dining/check_dining_urls.py`; exits 1 on broken/guess/error |
+| `scraper/dining/check_dining_data.py`, `disney_menu.py`, `disney_details.py`, `character_names.json` | Compares `data/dining-data.json` with Disney's menu API and restaurant details endpoint (read by `disney_menu.py` / `disney_details.py`), by `disneyId`: ids, links, `priceRange`, `flatRate` prices, `characters` and `characterDining.meals`/`disneyText`, `reservations`, `diningPlan` (credits per meal), `annualPassDiscount`; name/location/cuisine/type follow Disney's changes via each restaurant's `disney` block. `--apply` writes and stamps `lastUpdated`; `--url <name>` prints raw-response links. Curated character lineups are flagged, never written (`docs/dev/dining-menu-api.md`) |
 | `js/planner/planner-data.js` | Pure themeparks.wiki schedule-response processing (`processParkSchedules`), Node-testable; loaded before `api.js` |
+| `js/planner/agenda-model.js`, `phone-render.js`, `phone.js` | Phone agenda: model, HTML strings, DOM side |
+| `js/planner/desk-model.js`, `desk-render.js`, `desk.js` | Desktop Layout 2: model, HTML strings, DOM side |
+| `js/planner/price-model.js`, `price-render.js`, `price-compare.js`, `dialog-focus.js` | Price by day: model, HTML strings, dialog DOM side, shared Tab trap |
+| `js/planner/settings-controller.js`, `desk-settings.js`, `settings-model.js`, `phone-settings.js` | Settings (phone sheet, desktop panel), theme picker |
+| `js/planner/feedback-model.js`, `phone-load.js`, `phone-unsaved.js` | Phone loading/error/unsaved states |
 | `js/sheets/trip-sort.js` | Pure trip-tab naming/dating, default-tab choice and year-grouped dropdown ordering (Node-testable) |
-| `data/dining-data.json` | Dining dropdown data, fetched by `app-core.js` |
+| `data/dining-data.json` | Dining dropdown data, fetched by `app-core.js`; `"closed": true` keeps a restaurant for saved reservations but hides it from the pickers and search (`pbPickableRestaurants`, `filteredDiningData`) and the link checker |
 | `docs/MOUSETOOLS.md` | Reference for the MouseTools Python library (future use) |
-| `css/*.css` | All styling, linked in `index.html` in cascade order: `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar, header top row), `sheets` (Sheets panel, unsaved/rename banners), `trips` (trip selector/name bar, New Trip modal), `dining`, `signin` |
+| `css/theme.css`, `js/app/theme.js`, `tests/theme.test.js` | Themes: `--c-*` colour roles, `THEMES`, `resolveTheme`, `setTheme` |
+| `css/*.css` | All styling, linked in `index.html` in cascade order (`theme` first); per-file list in `docs/dev/redesign.md` |
 | `pyproject.toml`, `eslint.config.mjs` | Ruff and ESLint config (tool settings only) |
 | `tests/stylesheets.test.js` | Every tracked `css/*.css` is linked exactly once in `index.html`; every linked stylesheet exists |
 | `tests/file-length.test.js` | 600-line source-file cap (the allowlist is empty) |
-| `scripts/screenshot.js` | Playwright UI-state screenshots and `--dump` (see Front-end verification) |
+| `manifest.webmanifest`, `scripts/build-app-icons.js`, `tests/app-icon.test.js` | Home-screen name and icon: the head tags in `index.html`; the PNGs in `icons/` are rendered from `icons/icon-512.svg` by the script (rerun it after changing the SVG) |
+| `scripts/screenshot*.js`, `scripts/phone-common.js` | Playwright UI-state screenshots and `--dump` (`docs/dev/screenshot-harness.md`) |
 | `.github/workflows/checks.yml` | CI: `npm ci`, `npm test`, `npm run lint` on PRs and pushes to `main` |
+| `ROADMAP.md` | What's planned (next / later / ideas / done); linked from the desktop avatar menu and the phone Trips tab (GitHub `develop` copy). Update it when a roadmap item ships or is decided |
 | `docs/CODE-HEALTH-PLAN.md` | The lint/structure plan, baseline and phase 2 work list |
 
 ## Gotchas
 
-- The `js/app/`, `js/budget/` and `js/planner/calendar.js` files are classic scripts sharing globals, loaded in the order listed in `index.html` (constants, core, budget-costs, budget, calendar, budget-events, app-state, app-init). Their top-level statements run at load in that order; a new top-level statement must only use names from files before it (or from `api.js`). Cross-file names are declared per file in `eslint.config.mjs`.
+- The `js/app/`, `js/budget/` and `js/planner/calendar.js` files are classic scripts sharing globals, loaded in the order listed in `index.html` (constants, core, budget-costs, budget, feedback-model, calendar, agenda-model, phone-render, settings-model, phone-load, phone, desk-model, desk-render, desk, phone-budget-model, phone-budget-render, phone-budget, budget-setters, budget-events, app-state, app-init; theme, settings-controller, phone-settings, desk-settings and phone-unsaved load later). Their top-level statements run at load in that order; a new top-level statement must only use names from files before it (or from `api.js`). Cross-file names are declared per file in `eslint.config.mjs`.
 - The app fetches `events-data.json` from the `data` branch on raw.githubusercontent.com — local scraper output is NOT picked up until the workflow (or a manual push) updates that branch.
-- Tests: `npm test` (Node tests for `trip-sort.js`, `planner-data.js` and `budget-costs.js` + Python unittests for the scraper); the scrape and deploy workflows run them. `node scripts/screenshot.js blank-trip` asserts an empty tab resets the planner; `state-roundtrip` asserts `getAppState` -> `applyAppState` -> `getAppState` is lossless; `stale-load` asserts an older, slower `load()` cannot overwrite a newer one (`load()` drops a result whose `loadSeq` number is no longer the latest). Front-end changes: open `index.html` and check the browser console. Scraper changes: also run it against the live page and diff the JSON (macOS python.org builds can fail SSL verification locally — fetch via curl and patch `fetch_html`).
+- Dining data: the live site loads the published `data`-branch `dining-data.json` (falls back to the repo copy); `localhost`/`file://` loads the repo's `data/dining-data.json` first. Edit the repo copy (the curated source); the workflow never writes it, and a repo edit reaches the live site at the next dining run. Never force-push the `data` branch: it holds both files.
+- Tests: `npm test` (Node tests for the pure `*-model.js` / `*-render.js` / `planner-data.js` / `budget-costs.js` / `trip-sort.js` files + Python unittests for the scraper); the scrape and deploy workflows run them. Front-end changes: open `index.html` and check the browser console; the `blank-trip`, `state-roundtrip`, `sheets:load-missing-keys`, `stale-load` and `trips:*` screenshot states assert behaviour (`docs/dev/screenshot-harness.md`). Scraper changes: also run it against the live page and diff the JSON (macOS python.org builds can fail SSL verification locally — fetch via curl and patch `fetch_html`).
 - The scraper takes each section's year from the page text (`section_year`), not from today's date; it exits non-zero if fewer than `MIN_EVENTS` events are found, so the workflow fails (and the `data` branch keeps the last good file) when the page layout changes.
 - Stylesheets are separate `<link>`s in `index.html` in cascade order. A new CSS file needs a `<link>` (`tests/stylesheets.test.js` checks), and moving rules between files can change the cascade; the `@import` for Inter must stay first in `css/base.css`.
 - `config.js` must never be committed; only `config.example.js` is tracked.
@@ -61,8 +87,4 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 
 ## Front-end verification
 
-`scripts/screenshot.js` (Playwright, dev-only — `npm install` once) drives common UI states headlessly and saves a screenshot, so visual checks don't require re-deriving DOM quirks (e.g. the budget panel needs both `hidden = false` and `.open`) each session.
-
-- Requires the local server on port 8765 (`python3 -m http.server 8765` — Google OAuth is registered to that origin, [[Local dev port is always 8765]]).
-- `node scripts/screenshot.js <state> [outfile]` — states: `full`, `budget`, `budget:cruise`, `budget:mears`, `trip-state` / `trip-state:pass` (a saved-trip fixture applied through `applyAppState`), `budget-interactions` (scripted input on the budget listeners), `events-sept`, `events-dec` (the events-* states load a date range and print the Notes/Events rows; `EVENTS_JSON=<file>` serves a local events file, `BASE_URL=<url>` checks the deployed site). Add new states to the `STATES` map in the script as new panels/toggles need covering.
-- `node scripts/screenshot.js --dump <dir>` (`DUMP_ONLY=a,b` limits it to those states) runs every state on a fresh page with the clock fixed to 2026-12-02 and writes each screenshot plus `<state>.planner.html`, `.budget.html`, `.events.html`, `.cost.html` (the cost bar) and `.fields.html` (values/checked/hidden state of controls, which outerHTML misses) (`stale-load` writes only `<state>.result.txt`, and a failed assertion state (`blank-trip`, `state-roundtrip`, `stale-load`) makes the dump exit non-zero; the `sheets:*` states run against a fake `gapi`/GIS in `scripts/sheets-fake*.js` and write `<state>.sheets.html` and `<state>.calls.json`, the ordered log of every Google call plus the fake spreadsheet's final contents). The dump is deterministic: the harness answers themeparks.wiki from a built-in fixture (`scheduleFixture`), stubs Google's scripts, runs each state in its own Chromium process (text anti-aliasing depended on earlier pages), reopens a page that lost a script to a `http.server` connection reset, waits for dining data, events, fonts and any planner load before capturing, and turns animations off, so only app changes (and a different `EVENTS_JSON`) alter it. Any change to the app scripts, `api.js`, the `sheets-*.js` files, `index.html` or `css/*.css` that should not alter the page: dump before and after (same `EVENTS_JSON=<file>`) and `diff -r` the two directories.
+Read `docs/dev/screenshot-harness.md` before a visual check or dump. Local server on port 8765 (`python3 -m http.server 8765`; Google OAuth is registered to that origin). `node scripts/screenshot.js <state> [outfile]`; `--dump <dir>` before and after a no-visual-change edit, then `diff -r`.

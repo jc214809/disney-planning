@@ -68,8 +68,98 @@ function diningSubtotal(res) {
   return (res.costPerPerson || 0) * adults + (res.childCostPerPerson || 0) * children;
 }
 
-function diningCost(dining) {
-  return dining.reduce((sum, r) => sum + diningSubtotal(r), 0);
+// A reservation's cash cost: 0 when it is paid with the dining plan (the plan's cost covers it), else its subtotal.
+function diningCashCost(res, plan) {
+  return isPlanPaid(res, plan) ? 0 : diningSubtotal(res);
+}
+
+// The meals' cash: `plan` (budget.diningPlan, or null) excludes the plan-paid reservations; without it every reservation counts.
+function diningCost(dining, plan) {
+  return dining.reduce((sum, r) => sum + diningCashCost(r, plan), 0);
+}
+
+// ── Dining plan ───────────────────────────────────────────────────────────────
+// `budget.diningPlan` is null or { type: 'quick' | 'standard', adults, children (ages 3-9), nights, adultPerNight, childPerNight }: ONE plan for the
+// party (not per room). Prices are typed (Disney changes them every year), never hard-coded. Its cost is nights x (adults x adult price + children x
+// child price); it buys credits, per person per night: Quick-Service plan = 2 quick-service + 1 snack; standard plan = 1 table-service +
+// 1 quick-service + 1 snack.
+const DINING_PLAN_TYPES = ['quick', 'standard'];
+const CREDIT_KINDS = ['table', 'quick', 'snack'];
+const DINING_PLAN_CREDITS = { quick: { table: 0, quick: 2, snack: 1 }, standard: { table: 1, quick: 1, snack: 1 } };
+const DINING_PLAN_PEOPLE_MAX = 20;
+const DINING_PLAN_NIGHTS_MAX = 60;
+
+const clampWhole = (value, max) => Math.min(max, Math.max(0, Math.trunc(Number(value)) || 0));
+
+// The saved plan, cleaned up (null when there is none): a known type (Quick-Service when unknown), whole counts, prices of at least 0.
+function normalizeDiningPlan(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  return {
+    type: DINING_PLAN_TYPES.includes(raw.type) ? raw.type : 'quick',
+    adults: clampWhole(raw.adults, DINING_PLAN_PEOPLE_MAX), children: clampWhole(raw.children, DINING_PLAN_PEOPLE_MAX), nights: clampWhole(raw.nights, DINING_PLAN_NIGHTS_MAX),
+    adultPerNight: Math.max(0, Number(raw.adultPerNight) || 0), childPerNight: Math.max(0, Number(raw.childPerNight) || 0),
+  };
+}
+
+const diningPlanCost = plan => (plan ? plan.nights * (plan.adults * plan.adultPerNight + plan.children * plan.childPerNight) : 0);
+
+// The credits the plan buys: { table, quick, snack } = per person per night x (adults + children) x nights.
+function diningPlanCredits(plan) {
+  const perNight = DINING_PLAN_CREDITS[plan?.type] || DINING_PLAN_CREDITS.quick;
+  const people = plan ? plan.adults + plan.children : 0;
+  return Object.fromEntries(CREDIT_KINDS.map(kind => [kind, perNight[kind] * people * (plan?.nights || 0)]));
+}
+
+// A reservation paid by the plan: the trip has a plan and the reservation names a credit kind. (No plan leaves every reservation as cash.)
+const isPlanPaid = (res, plan) => Boolean(plan) && CREDIT_KINDS.includes(res.credit);
+
+const reservationParty = res => (res.adults ?? res.partySize ?? 1) + (res.children || 0);
+
+// What a plan-paid reservation uses: its party x 1 credit of its kind, or 2 table credits each for a signature / dinner-show restaurant (`twoCredits`).
+function reservationCredits(res) {
+  return reservationParty(res) * (res.credit === 'table' && res.twoCredits ? 2 : 1);
+}
+
+// Credits the plan's reservations use: { table, quick, snack }.
+function diningPlanUsed(plan, dining) {
+  const used = { table: 0, quick: 0, snack: 0 };
+  for (const res of dining) if (isPlanPaid(res, plan)) used[res.credit] += reservationCredits(res);
+  return used;
+}
+
+// One row per credit kind: [{ kind, total, used, left }]; `left` goes negative when the reservations use more than the plan buys.
+function diningPlanBalance(plan, dining) {
+  const total = diningPlanCredits(plan);
+  const used = diningPlanUsed(plan, dining);
+  return CREDIT_KINDS.map(kind => ({ kind, total: total[kind], used: used[kind], left: total[kind] - used[kind] }));
+}
+
+// ── Who's going ───────────────────────────────────────────────────────────────
+// `guests` is { ages10plus, ages3to9, under3 }. Everyone counts as a traveler (seats, per-person total, headcount); under-3s are free
+// for tickets, Lightning Lane and Mears, so only ages 3+ count as "paying" guests (tickets, Lightning Lane riders and their caps).
+const GUEST_FIELDS = ['ages10plus', 'ages3to9', 'under3'];
+const GUESTS_MAX = 20; // the most guests on one trip (the old Travelers input had the same max)
+
+const guestTotal = guests => GUEST_FIELDS.reduce((sum, key) => sum + (guests[key] || 0), 0);
+
+// A whole-number 0..GUESTS_MAX count per field; every trip has at least one guest aged 10+ (a child or baby cannot go alone).
+function normalizeGuests(guests) {
+  const out = {};
+  for (const key of GUEST_FIELDS) out[key] = Math.min(GUESTS_MAX, Math.max(0, Math.trunc(Number(guests?.[key])) || 0));
+  return { ...out, ages10plus: Math.max(1, out.ages10plus) };
+}
+
+// The party a saved trip with only a traveler count has: all of them ages 10+.
+const guestsFromTravelers = travelers => normalizeGuests({ ages10plus: Number(travelers) || 1 });
+
+// Guests who pay for tickets and Lightning Lane (ages 3+). Older state without `guests` falls back to `travelers`.
+const payingGuests = budget => (budget.guests ? budget.guests.ages10plus + budget.guests.ages3to9 : budget.travelers);
+
+// `field` stepped by `dir` (+1 / -1): the new guests, or null when the step would break the limits (below 0, past the max, or no guest aged 10+).
+function steppedGuests(guests, field, dir) {
+  const next = { ...guests, [field]: (guests[field] || 0) + dir };
+  if (next[field] < 0 || guestTotal(next) > GUESTS_MAX || next.ages10plus < 1) return null;
+  return next;
 }
 
 // ── Travel ────────────────────────────────────────────────────────────────────
@@ -77,8 +167,58 @@ function flightsCost({ flights, flightsMode, travelers }) {
   return flightsMode === 'total' ? flights : flights * travelers;
 }
 
-function ticketsCost({ annualPass, ticketPerPersonPerDay, travelers }, days) {
-  return annualPass ? 0 : ticketPerPersonPerDay * travelers * days;
+// ── Tickets and park days ─────────────────────────────────────────────────────
+// Every date start..end inclusive ('YYYY-MM-DD'); [] for a missing or backwards range.
+function isoDatesBetween(start, end) {
+  if (!start || !end || start > end) return [];
+  const out = [];
+  const day = new Date(start + 'T12:00:00Z');
+  while (day.toISOString().slice(0, 10) <= end && out.length < 400) {
+    out.push(day.toISOString().slice(0, 10));
+    day.setUTCDate(day.getUTCDate() + 1);
+  }
+  return out;
+}
+
+// Trip days that are park days: every day of start..end except the `skipped` ones. Skipped dates outside the range are ignored (so
+// changing the trip dates never needs a clean-up, and a date that comes back into range is skipped again).
+function parkDayCount(start, end, skipped) {
+  const off = new Set(skipped || []);
+  return isoDatesBetween(start, end).filter(d => !off.has(d)).length;
+}
+
+// The skipped-days list after turning `date` on (a park day) or off: sorted, no duplicates; the input is not changed.
+function toggledParkDays(skipped, date, on) {
+  const off = new Set(skipped || []);
+  if (on) off.delete(date); else off.add(date);
+  return [...off].sort();
+}
+
+// Ticket-paying guests by price: ages 10+ pay the adult price, ages 3-9 the child price (the adult price while no child price is set),
+// under 3 are free. Older state without `guests` is all adults.
+function ticketHeads(budget) {
+  return budget.guests ? { adults: budget.guests.ages10plus, children: budget.guests.ages3to9 } : { adults: budget.travelers, children: 0 };
+}
+
+function ticketPrices(budget) {
+  const adult = budget.ticketPerPersonPerDay || 0;
+  return { adult, child: budget.ticketChildPerDay || adult };
+}
+
+function ticketsCost(budget, parkDays) {
+  if (budget.annualPass) return 0;
+  const { adults, children } = ticketHeads(budget);
+  const { adult, child } = ticketPrices(budget);
+  return parkDays * (adult * adults + child * children);
+}
+
+// "$150 × 2 guests × 5 park days", or with children "$150 × 2 adults × 4 park days + $120 × 1 child × 4"; `money` formats a price.
+function ticketsMath(budget, parkDays, money) {
+  const { adults, children } = ticketHeads(budget);
+  const { adult, child } = ticketPrices(budget);
+  const days = `${parkDays} park day${parkDays === 1 ? '' : 's'}`;
+  if (!children) return `${money(adult)} × ${adults} guest${adults === 1 ? '' : 's'} × ${days}`;
+  return `${money(adult)} × ${adults} adult${adults === 1 ? '' : 's'} × ${days} + ${money(child)} × ${children} child${children === 1 ? '' : 'ren'} × ${parkDays}`;
 }
 
 function cruiseCost(cruise) {
@@ -122,37 +262,120 @@ function llmpDayCost(dayData, parkName, travelers) {
   return mp && mp.priceAmount ? (mp.priceAmount / 100) * travelers : 0;
 }
 
-function llmpCost(llmpIncluded, plannerData, travelers) {
+// A pass picked per park per day ("<park>|<date>" -> true): the sum of `dayCost(dayData, park, travelers)` over the picked entries.
+function pickedPassCost(included, plannerData, travelers, dayCost) {
   let total = 0;
   if (!plannerData) return total;
-  for (const [key, included] of llmpIncluded.entries()) {
-    if (!included) continue;
+  for (const [key, on] of included.entries()) {
+    if (!on) continue;
     const { name, date } = splitLlKey(key);
     const dayData = plannerData[date];
-    if (dayData) total += llmpDayCost(dayData, name, travelers);
+    if (dayData) total += dayCost(dayData, name, travelers);
   }
   return total;
 }
 
+function llmpCost(llmpIncluded, plannerData, travelers) {
+  return pickedPassCost(llmpIncluded, plannerData, travelers, llmpDayCost);
+}
+
+// Premier Pass: the park's first Premier price x guests, for every park/day picked.
+function llppDayCost(dayData, parkName, travelers) {
+  const pass = dayData[parkName]?.llpp?.[0];
+  return pass && pass.priceAmount ? (pass.priceAmount / 100) * travelers : 0;
+}
+
+function llppCost(llppIncluded, plannerData, travelers) {
+  return pickedPassCost(llppIncluded, plannerData, travelers, llppDayCost);
+}
+
+// ── Events & extras ───────────────────────────────────────────────────────────
+// `extras` is [{ id, kind: 'event' | 'custom', name, date?, amount }]. An event extra's amount is a snapshot taken when it was added (prices
+// change), so it is data here, not recomputed; a custom extra's amount is typed.
+const EXTRA_KINDS = ['event', 'custom'];
+
+const priceOrNull = value => (value == null || !Number.isFinite(Number(value)) ? null : Number(value));
+
+// What a paid event costs the party: the adult price x guests aged 10+, plus the child price x guests aged 3-9 (the adult price while the
+// event has no child price); under 3 are free. `ev` is { adult, child } (prices or null). Rounded to cents; null when the event has no adult price.
+function eventExtraAmount(ev, guests) {
+  const adult = priceOrNull(ev?.adult);
+  if (adult === null) return null;
+  const child = priceOrNull(ev.child) ?? adult;
+  return Math.round((adult * (guests?.ages10plus || 0) + child * (guests?.ages3to9 || 0)) * 100) / 100;
+}
+
+const extrasCost = extras => (extras || []).reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+
+// The event extra already added for this event on this date, or null (an event is added once per date).
+const findEventExtra = (extras, name, date) => (extras || []).find(e => e.kind === 'event' && e.name === name && e.date === date) || null;
+
+const nextExtraId = extras => (extras || []).reduce((max, e) => Math.max(max, Number(e.id) || 0), 0) + 1;
+
+// One saved entry, cleaned up: a known kind, text name, a date only when there is one, a number amount of at least 0. null for a non-object.
+function normalizeExtra(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const extra = { id: Number(raw.id) || 0, kind: EXTRA_KINDS.includes(raw.kind) ? raw.kind : 'custom', name: typeof raw.name === 'string' ? raw.name : '' };
+  if (typeof raw.date === 'string' && raw.date) extra.date = raw.date;
+  extra.amount = Math.max(0, Number(raw.amount) || 0);
+  return extra;
+}
+
+// A saved list, cleaned: bad entries dropped, every id a unique positive number (a missing or repeated id gets the next free one).
+function normalizeExtras(list) {
+  const out = [];
+  for (const raw of Array.isArray(list) ? list : []) {
+    const extra = normalizeExtra(raw);
+    if (!extra) continue;
+    if (!extra.id || out.some(e => e.id === extra.id)) extra.id = nextExtraId(out);
+    out.push(extra);
+  }
+  return out;
+}
+
+// ── Getting around ────────────────────────────────────────────────────────────
+// Mears Connect: $16 (ages 10+) / $13 (ages 3-9) per way, under 3 free. `mears` is { ages10plus, ages3to9, ways }.
+function mearsTotal(mears) {
+  return ((mears.ages3to9 || 0) * 13 + (mears.ages10plus || 0) * 16) * (mears.ways || 0);
+}
+
+// The transport line: Mears (computed from the ages and ways, only while it is on) + the hand-entered other transport. Mears is never
+// stored as an amount, so it cannot be counted twice.
+function transportCost(budget) {
+  const mears = budget.mears?.enabled ? mearsTotal(budget.mears) : 0;
+  return mears + (Number(budget.otherTransport) || 0);
+}
+
 // ── All cost lines ────────────────────────────────────────────────────────────
-// `ll` is { riders, included, plannerData }: the LL selection maps and the last loaded planner data.
+// `ll` is { riders, included, plannerData, premier, showPremier }: the LL selection maps and the last loaded planner data. Premier picks
+// (a Map like `included`) count only while `showPremier` is true: switching Premier off hides them and keeps them saved.
+// `days` is the number of park days (parkDayCount): it only prices tickets.
 function computeCosts(budget, days, ll) {
   const hotels    = hotelsCost(budget.hotels);
   const flights   = flightsCost(budget);
-  const transport = budget.transport;
+  const transport = transportCost(budget);
   const tickets   = ticketsCost(budget, days);
   const llsp      = llspCost(ll.riders, ll.plannerData);
-  const llmp      = llmpCost(ll.included, ll.plannerData, budget.travelers);
+  const llmp      = llmpCost(ll.included, ll.plannerData, payingGuests(budget));
+  const llpp      = ll.showPremier && ll.premier ? llppCost(ll.premier, ll.plannerData, payingGuests(budget)) : 0;
   const cruise    = cruiseCost(budget.cruise);
-  const dining    = diningCost(budget.dining);
-  const total     = hotels + flights + transport + tickets + llsp + llmp + cruise + dining;
+  const diningMeals = diningCost(budget.dining, budget.diningPlan);
+  const diningPlan = diningPlanCost(budget.diningPlan);
+  const dining    = diningMeals + diningPlan; // the Dining line: meals paid in cash + the plan
+  const extras    = extrasCost(budget.extras);
+  const total     = hotels + flights + transport + tickets + llsp + llmp + llpp + cruise + dining + extras;
   const perPerson = budget.travelers > 0 ? total / budget.travelers : 0;
-  return { hotels, flights, transport, tickets, llsp, llmp, cruise, dining, total, perPerson };
+  return { hotels, flights, transport, tickets, llsp, llmp, llpp, cruise, dining, diningMeals, diningPlan, extras, total, perPerson };
 }
 
 if (typeof module !== 'undefined') {
   module.exports = {
-    nightsBetween, overlappingHotelIds, hotelEffectiveRate, hotelsCost, diningMealPrice, diningSubtotal, diningCost,
-    flightsCost, ticketsCost, cruiseCost, splitLlKey, llspCost, llmpCost, computeCosts,
+    nightsBetween, overlappingHotelIds, hotelEffectiveRate, hotelsCost, diningMealPrice, diningSubtotal, diningCost, diningCashCost,
+    DINING_PLAN_TYPES, CREDIT_KINDS, DINING_PLAN_CREDITS, DINING_PLAN_PEOPLE_MAX, DINING_PLAN_NIGHTS_MAX, normalizeDiningPlan,
+    diningPlanCost, diningPlanCredits, isPlanPaid, reservationParty, reservationCredits, diningPlanUsed, diningPlanBalance,
+    GUEST_FIELDS, GUESTS_MAX, guestTotal, normalizeGuests, guestsFromTravelers, payingGuests, steppedGuests,
+    isoDatesBetween, parkDayCount, toggledParkDays, ticketHeads, ticketPrices, ticketsMath,
+    EXTRA_KINDS, eventExtraAmount, extrasCost, findEventExtra, nextExtraId, normalizeExtra, normalizeExtras,
+    flightsCost, ticketsCost, cruiseCost, mearsTotal, transportCost, splitLlKey, llspCost, llmpCost, llppCost, llppDayCost, computeCosts,
   };
 }

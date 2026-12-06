@@ -6,6 +6,8 @@ function renderPlanner(data) {
   const dates = Object.keys(data).sort();
   if (!dates.length) {
     planner.innerHTML = '<div class="empty-state">No data found for these dates.</div>';
+    renderPhoneAgenda(data);
+    renderDesktop(data);
     recalcTotals();
     return;
   }
@@ -30,7 +32,7 @@ function renderPlanner(data) {
       const price = ev.priceNote ? ` · ${ev.priceNote}` : '';
       const cls   = ev.requiresTicket ? 'ticketed-event' : 'festival-event';
       const icon  = ev.requiresTicket ? '🎟 ' : '🎪 ';
-      return `<span class="event-badge ${cls}">${icon}${ev.name}${price}</span>`;
+      return `<span class="event-badge ${cls}">${icon}${escHtml(ev.name)}${escHtml(price)}</span>`;
     }).join('');
     return `<div class="cal-cell cal-cell-notes"><div class="cell-events">${badges}</div></div>`;
   }).join('');
@@ -79,7 +81,7 @@ function renderPlanner(data) {
         const price = adult ? ` · ${adult}${child}` : (ev.priceNote ? ` · ${ev.priceNote}` : '');
         const cls   = ev.requiresTicket ? 'ticketed-event' : 'festival-event';
         const icon  = ev.requiresTicket ? '🎟 ' : '🎪 ';
-        return `<span class="event-badge ${cls}">${icon}${ev.name}${price}</span>`;
+        return `<span class="event-badge ${cls}">${icon}${escHtml(ev.name)}${escHtml(price)}</span>`;
       }).join('');
       return `<div class="cal-cell"><div class="cell-events">${badges}</div></div>`;
     });
@@ -91,14 +93,14 @@ function renderPlanner(data) {
         const key          = `${r.name}|${date}`;
         const currentRiders = llspRiders.get(key) ?? 0;
         let opts = '';
-        for (let i = 0; i <= budget.travelers; i++) {
+        for (let i = 0; i <= payingGuests(budget); i++) {
           opts += `<option value="${i}"${i === currentRiders ? ' selected' : ''}>${i}</option>`;
         }
         return `
         <div class="cell-ll-item ${r.available ? 'available' : 'unavailable'}">
           <div class="cell-ll-item-top">
             <select class="llsp-riders-select" data-key="${escAttr(key)}" title="Riders">${opts}</select>
-            <span class="cell-ll-name">${r.name}</span>
+            <span class="cell-ll-name">${escHtml(r.name)}</span>
             <span class="cell-ll-price">${r.price || '—'}</span>
           </div>
         </div>`;
@@ -123,16 +125,20 @@ function renderPlanner(data) {
       </div>`;
     });
 
-    const premierCells = !showPremierPass ? '' : rowCells(d => {
+    const premierCells = !showPremierPass ? '' : rowCells((d, date) => {
       if (!d) return `<div class="cal-cell cal-cell-empty"></div>`;
       if (!d.llpp.length) return `<div class="cal-cell"><span class="cell-none">—</span></div>`;
-      return `<div class="cal-cell">${d.llpp.map(r => `
-        <div class="cell-ll-item ${r.available ? 'available' : 'unavailable'}">
+      const ppKey = `${parkName}|${date}`;
+      const pp = d.llpp[0];
+      return `<div class="cal-cell">
+        <div class="cell-ll-item ${pp.available ? 'available' : 'unavailable'}">
           <div class="cell-ll-item-top">
+            <input type="checkbox" class="llpp-include-check" data-key="${escAttr(ppKey)}" data-date="${escAttr(date)}" ${llppIncluded.get(ppKey) ? 'checked' : ''}>
             <span class="cell-ll-name">Premier Pass</span>
-            <span class="cell-ll-price">${r.price || '—'}</span>
+            <span class="cell-ll-price">${pp.price || '—'}</span>
           </div>
-        </div>`).join('')}</div>`;
+        </div>
+      </div>`;
     });
 
     const parkNumRows   = numRows - (hasEvents ? 0 : 1);
@@ -143,7 +149,7 @@ function renderPlanner(data) {
       <div class="cal-park-group" style="--num-rows: ${parkNumRows}">
         <div class="cal-park-col">
           ${icon}
-          <span class="cal-park-name">${parkName}</span>
+          <span class="cal-park-name">${escHtml(parkName)}</span>
         </div>
         <div class="cal-subrows">
           <div class="cal-row">
@@ -186,6 +192,8 @@ function renderPlanner(data) {
       ${parkGroups}
     </div>`;
 
+  renderPhoneAgenda(data);
+  renderDesktop(data);
   recalcTotals();
 }
 
@@ -202,6 +210,12 @@ function setStatus(msg, isError = false) {
 // drops its result. Taken before validation so an invalid-date call also cancels loads still in flight.
 let loadSeq = 0;
 
+// Schedules that loaded fully this page session, by date range: shown as "last seen" if the same range fails to load later.
+const scheduleCache = createScheduleCache();
+
+// The status line for a schedule load that had failed requests (the phone shows its own banner; the settings sheet reads this text).
+const failedLoadStatus = shown => `${loadErrorCopy(shown).title}.${shown.lastSeen ? ' Showing prices from your last load.' : ''}`;
+
 async function load() {
   const seq = ++loadSeq;
   const start = document.getElementById('start-date').value;
@@ -210,9 +224,11 @@ async function load() {
   if (start > end)    { setStatus('Start date must be before end date.', true); return; }
   setStatus('Loading park data…');
   document.getElementById('planner').innerHTML = '';
+  setPhoneLoading();
   try {
     // Wait for events JSON so it can't lose a race with the schedule fetch
-    const [data] = await Promise.all([loadPlannerData(start, end), specialEventsReady]);
+    const outcome = {};
+    const [data] = await Promise.all([loadPlannerData(start, end, outcome), specialEventsReady]);
     // Keep a column for every date in the range, even when the schedule API
     // returned nothing, so special events (parties, etc.) still show.
     for (const d = new Date(start + 'T12:00:00'), last = new Date(end + 'T12:00:00'); d <= last; d.setDate(d.getDate() + 1)) {
@@ -220,44 +236,55 @@ async function load() {
       if (!data[key]) data[key] = {};
     }
     if (seq !== loadSeq) return;
-    renderPlanner(data);
-    setStatus('');
+    const shown = resolveSchedule(scheduleCache, rangeKey(start, end), data, outcome);
+    setPhoneLoadResult(shown);
+    renderPlanner(shown.data);
+    if (shown.failed) setStatus(failedLoadStatus(shown), true);
+    else setStatus('');
   } catch (err) {
     if (seq !== loadSeq) return;
+    setPhoneLoadError();
     setStatus(`Error loading data: ${err.message}`, true);
   }
 }
 
 // ── Event listeners ───────────────────────────────────────────────────────────
 
+// Shared by the desktop park buttons and the phone settings sheet: flips a park filter, mirrors it on the desktop button, reloads.
+function toggleParkFilter(park) {
+  const on = !activeParkFilters.has(park);
+  if (on) activeParkFilters.add(park);
+  else activeParkFilters.delete(park);
+  document.querySelector(`.park-toggle[data-park="${park}"]`)?.classList.toggle('active', on);
+  if (typeof markDirty === 'function') markDirty();
+  if (document.getElementById('planner').innerHTML) load();
+}
+
 document.getElementById('park-toggles').addEventListener('click', e => {
   const btn = e.target.closest('.park-toggle');
-  if (!btn) return;
-  const park = btn.dataset.park;
-  if (activeParkFilters.has(park)) {
-    activeParkFilters.delete(park);
-    btn.classList.remove('active');
-  } else {
-    activeParkFilters.add(park);
-    btn.classList.add('active');
-  }
-  if (document.getElementById('planner').innerHTML) load();
+  if (btn) toggleParkFilter(btn.dataset.park);
 });
 
 document.getElementById('load-btn').addEventListener('click', load);
 
-document.getElementById('toggle-premier').addEventListener('change', e => {
-  showPremierPass = e.target.checked;
+// Shared by the desktop checkboxes and the phone settings sheet.
+function setPremierPass(on) {
+  showPremierPass = on;
+  recalcTotals(); // Premier picks count only while it is on
+  if (typeof markDirty === 'function') markDirty();
   if (document.getElementById('planner').innerHTML) load();
-});
+}
 
-document.getElementById('toggle-cruise').addEventListener('change', e => {
-  budget.cruise.enabled = e.target.checked;
+function setCruiseEnabled(on) {
+  budget.cruise.enabled = on;
   const cruiseWrap = document.getElementById('cs-cruise-wrap');
-  if (cruiseWrap) cruiseWrap.hidden = !e.target.checked;
+  if (cruiseWrap) cruiseWrap.hidden = !on;
   // Show/hide the whole cruise budget section
   const cruiseSection = document.getElementById('bs-cruise');
-  if (cruiseSection) cruiseSection.hidden = !e.target.checked;
+  if (cruiseSection) cruiseSection.hidden = !on;
   recalcTotals();
   if (typeof markDirty === 'function') markDirty();
-});
+}
+
+document.getElementById('toggle-premier').addEventListener('change', e => setPremierPass(e.target.checked));
+document.getElementById('toggle-cruise').addEventListener('change', e => setCruiseEnabled(e.target.checked));

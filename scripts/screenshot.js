@@ -4,7 +4,10 @@
 // screenshot. Not part of the app — see README "Front-end verification".
 //
 // Usage:
-//   node scripts/screenshot.js <state> [outfile]
+//   node scripts/screenshot.js <state>[@viewport][#theme] [outfile]   e.g. full@phone, budget@tablet#park-day
+//   (viewports phone 390x844 / tablet 820x1180 / desktop 1280x900 (default); themes castle / main-street / park-day, also THEME=<name>;
+//   see scripts/screenshot-variants.js. The default --dump adds full@phone, budget@phone, trip-state@phone, sheets:signin@phone and
+//   full#castle / full#main-street / full#park-day; DUMP_ONLY takes any suffixed name.)
 //
 // States:
 //   full                 full page, panel closed
@@ -12,7 +15,10 @@
 //   budget:cruise          budget panel open, Cruise section toggled on
 //   budget:mears            budget panel open, Transportation + Mears Connect toggled on
 //   budget:dining           budget panel open, a dining reservation row added
-//   header-budget-click     clicks the header "Budget" button (real user path)
+//                           (these budget states, trip-state* and budget-interactions are in scripts/screenshot-budget.js; at desktop width they
+//                           open the desktop budget editor on the matching item instead of the old panel, which is no longer shown there)
+//   header-budget-click     clicks the first line (Hotels) of the desktop budget column (the old header Budget button is gone, step 14; opens the budget editor)
+//   db:hotels|tickets|flights|ll|dining|transport|cruise|cruise-off|dining-add|nav, db:edit-*   the desktop budget editor (scripts/screenshot-desktop-budget.js)
 //   blank-trip              asserts blankAppState() fully resets a populated trip (exits 1 on mismatch)
 //   events-dec              loads Dec 22–26 2026 (holiday-crowded notes row)
 //   events-sept             loads Sep 5–9 2026 through the real Load button, prints Notes + Events rows
@@ -21,6 +27,8 @@
 //                           save, load, switch, rename, delete, new trip and their error paths
 //   trip-state              applies a rich saved-trip fixture (every getAppState field: overlapping hotels, dining, cruise,
 //                           Mears, Premier Pass, park filters, LL riders/included) once, waits for the load, budget panel open
+//   plan, plan:scrolled, plan:pick, tab:budget, tab:trips, settings, settings:error|dates|controls|name, theme:pick   phone-layout states (use with @phone; see scripts/screenshot-phone.js)
+//   desk, desk:day|week|pick|line|empty|settings|error|dates|controls|theme   desktop Layout 2 states (scripts/screenshot-desktop.js)
 //   trip-state:pass         a second fixture (annual pass, total-rate hotel, legacy hotel/dining fields, Mears off, no cruise)
 //   budget-interactions    trip-state, then drives the budget listeners (hotel resort/rate/dates, dining restaurant/meal/party/prices,
 //                           Single Pass riders, Multi Pass include with same-day exclusion) and leaves the panel open
@@ -43,6 +51,7 @@
 //   page waits for dining data, events and fonts before the state runs and for any planner load after it, and animations are off,
 //   so two dumps of identical code (same EVENTS_JSON) are byte-identical, screenshots included.
 //
+// Set VIEWPORT_ONLY=1 to capture only the viewport instead of the full page (phone states: the fixed tab bar lands at the bottom).
 // Set DUMP_ONLY=state1,state2 to dump just those states. Each state runs in its own Chromium process.
 // Set EVENTS_JSON=<file> to serve that file instead of the published events-data.json (needed for a reproducible dump; the
 // schedule API is always the built-in fixture).
@@ -54,6 +63,18 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const { SHEETS_STATES, installFake, collectSheets } = require('./sheets-fake');
+const { tripsStates } = require('./screenshot-trips'); // the trips and account states (step 14)
+const { DUMP_VARIANTS, parseName, fileBase, applyTheme } = require('./screenshot-variants');
+const { phoneStates, PHONE_STATES } = require('./screenshot-phone');
+const { deskStates } = require('./screenshot-desktop');
+const { deskBudgetStates } = require('./screenshot-desktop-budget');
+const { budgetPanelStates } = require('./screenshot-budget');
+const { flightStates } = require('./screenshot-flights');
+const { premierStates } = require('./screenshot-premier');
+const { parkDayStates } = require('./screenshot-parkdays');
+const { extrasStates } = require('./screenshot-extras');
+const { diningPlanStates } = require('./screenshot-dining-plan');
+const { accountStates } = require('./screenshot-account');
 
 const PORT = 8765;
 // Assertion state whose dump records only its console result: stale-load stubs the schedule API with its own delays, and its
@@ -92,8 +113,9 @@ async function loadRange(page, start, end) {
     document.getElementById('start-date').value = s;
     document.getElementById('end-date').value = e;
   }, [start, end]);
-  await page.click('#load-btn');
-  await page.waitForSelector('.calendar-grid', { timeout: 20000 });
+  // The old Load button and the grid are hidden on desktop (Layout 2: dates live in the settings panel): call load() and read the grid's DOM.
+  await page.evaluate(() => window.load());
+  await page.waitForSelector('.calendar-grid', { state: 'attached', timeout: 20000 });
   // Print the Notes row and each park's Events row as text, so event checks don't need eyeballing
   const rows = await page.evaluate(() => {
     const cells = (row) => [...row.querySelectorAll('.cal-cell')].map(c => c.textContent.trim());
@@ -111,9 +133,10 @@ async function loadRange(page, start, end) {
 // The LL keys match the rides/parks in the live Sep 5-9 2026 schedule the events states already load.
 const TRIP_FIXTURES = {
   rich: {
+    stateVersion: 5,
     startDate: '2026-09-05', endDate: '2026-09-09',
-    travelers: 4, flights: 350, flightsMode: 'person', arriveAt: '2026-09-05T10:30', departAt: '2026-09-09T18:00',
-    transport: 0, annualPass: false, ticketPerPersonPerDay: 120,
+    travelers: 4, guests: { ages10plus: 2, ages3to9: 1, under3: 1 }, flights: 350, flightsMode: 'person', arriveAt: '2026-09-05T10:30', departAt: '2026-09-09T18:00',
+    transport: 120, otherTransport: 30, annualPass: false, ticketPerPersonPerDay: 120, ticketChildPerDay: 90, skippedParkDays: ['2026-09-07'],
     activeParkFilters: ['Magic Kingdom', 'EPCOT'],
     hotels: [
       { id: 1, resort: 'Yacht Club Resort', checkIn: '2026-09-05', checkOut: '2026-09-07', ratePerNight: 600, rateMode: 'night', rateValue: 600 },
@@ -125,31 +148,39 @@ const TRIP_FIXTURES = {
     dining: [
       { id: 3, restaurantId: 'dd39f200-6465-42e6-bff1-6a8b25512e6e', _nameInput: '1900 Park Fare', date: '2026-09-06T08:00', meal: 'Breakfast',
         adults: 2, children: 2, costPerPerson: 40, childCostPerPerson: 25 },
-      { id: 4, restaurantId: null, _nameInput: '', date: '2026-09-07T18:00', meal: 'Dinner', adults: 4, children: 0, costPerPerson: 0, childCostPerPerson: 0 },
+      { id: 4, restaurantId: null, _nameInput: '', date: '2026-09-07T18:00', meal: 'Dinner', adults: 4, children: 0, costPerPerson: 0, childCostPerPerson: 0,
+        credit: 'table', twoCredits: true }, // paid by the dining plan: 2 table credits each
     ],
+    diningPlan: { type: 'standard', adults: 2, children: 1, nights: 2, adultPerNight: 62.5, childPerNight: 21.25 },
+    extras: [{ id: 6, kind: 'event', name: "Mickey's Very Merry Christmas Party", date: '2026-09-06', amount: 487.78 }, { id: 7, kind: 'custom', name: 'Souvenirs', amount: 150 }],
     showPremierPass: true,
     llspRiders: [['Seven Dwarfs Mine Train|2026-09-05', 2], ['TRON Lightcycle / Run|2026-09-06', 0], ['Seven Dwarfs Mine Train|2026-09-07', 4]],
     llmpIncluded: [['Magic Kingdom|2026-09-05', true], ['Magic Kingdom|2026-09-06', false], ['EPCOT|2026-09-06', true]],
+    llppIncluded: [['Magic Kingdom|2026-09-05', true], ['EPCOT|2026-09-06', false]],
   },
   pass: {
+    stateVersion: 5,
     startDate: '2026-09-06', endDate: '2026-09-08',
-    travelers: 2, flights: 700, flightsMode: 'total', arriveAt: '', departAt: '',
-    transport: 85, annualPass: true, ticketPerPersonPerDay: 0,
+    travelers: 2, guests: { ages10plus: 1, ages3to9: 1, under3: 0 }, flights: 700, flightsMode: 'total', arriveAt: '', departAt: '',
+    transport: 85, otherTransport: 85, annualPass: true, ticketPerPersonPerDay: 0, ticketChildPerDay: 0, skippedParkDays: [],
     activeParkFilters: ['Hollywood Studios', 'Animal Kingdom', 'Magic Kingdom'],
     hotels: [
       { id: 7, resort: 'Beach Club Resort', checkIn: '2026-09-06', checkOut: '2026-09-08', rateMode: 'total', rateValue: 1000, ratePerNight: 500 },
       { id: 8, resort: 'Off-site / Day Guest', checkIn: '2026-09-08', checkOut: '2026-09-09', ratePerNight: 90 },
     ],
-    mears: { enabled: false, under3: 0, ages3to9: 2, ages10plus: 1, ways: 1 },
+    mears: { enabled: false, under3: 0, ages3to9: 1, ages10plus: 1, ways: 1 }, // the Mears ages mirror guests
     cruise: { enabled: false, ship: '', sailDate: '', nights: 0, cabinCost: 0, portFees: 0, onboard: 0 },
     dining: [{ id: 9, restaurantId: 'x-unknown', date: '2026-09-07T12:00', meal: 'Lunch', partySize: 3, costPerPerson: 30, childCostPerPerson: 0 }],
+    diningPlan: null,
+    extras: [{ id: 2, kind: 'custom', name: 'Spa', date: '2026-09-07', amount: 90.5 }],
     showPremierPass: false,
     llspRiders: [['TRON Lightcycle / Run|2026-09-07', 1]], llmpIncluded: [['Magic Kingdom|2026-09-07', true]],
+    llppIncluded: [['Animal Kingdom|2026-09-07', true]], // picked, then Premier switched off: kept saved
   },
 };
 
-async function applyTripFixture(page, name) {
-  await page.evaluate((state) => applyAppState(state), TRIP_FIXTURES[name]);
+async function applyTripFixture(page, nameOrState) {
+  await page.evaluate((state) => applyAppState(state), typeof nameOrState === 'string' ? TRIP_FIXTURES[nameOrState] : nameOrState);
   // applyAppState starts an async planner load; wait for the grid and an empty status line
   await page.waitForFunction(() => document.querySelector('#planner .calendar-grid') && !document.getElementById('status').textContent,
     null, { timeout: 20000 });
@@ -167,41 +198,9 @@ async function roundTripFixture(page, name) {
   }, TRIP_FIXTURES[name]);
 }
 
-// Scripted user input for 'budget-interactions': [selector, property to set, value, event to dispatch], run in order.
-// Rows are re-rendered by some events, so each step looks its element up afresh.
-const INTERACTIONS = [
-  ['.hotel-row[data-hotel-id="5"] .hotel-resort-select', 'selectedIndex', 3, 'input'],
-  ['.hotel-row[data-hotel-id="5"] .hotel-rate-input', 'value', '310', 'input'],
-  ['.hotel-row[data-hotel-id="5"] .hotel-checkin', 'value', '2026-08-01', 'input'], // before the trip: clamps to the start
-  ['.hotel-row[data-hotel-id="1"] .hotel-checkout', 'value', '2030-01-01', 'input'], // after the trip: clamps to the end
-  ['.hotel-row[data-hotel-id="2"] .hotel-checkout', 'value', '2026-09-07', 'input'],
-  ['.dining-row[data-dining-id="4"] .dining-meal-select', 'value', 'Lunch', 'input'], // no restaurant yet: no re-price
-  ['.dining-row[data-dining-id="4"] .dining-name-select', 'value', 'dd39f200-6465-42e6-bff1-6a8b25512e6e', 'input'],
-  ['.dining-row[data-dining-id="4"] .dining-meal-select', 'value', 'Breakfast', 'input'], // restaurant set: re-prices
-  ['.dining-row[data-dining-id="4"] .dining-adults-input', 'value', '3', 'input'],
-  ['.dining-row[data-dining-id="4"] .dining-children-input', 'value', '1', 'input'],
-  ['.dining-row[data-dining-id="4"] .dining-cost-input', 'value', '55', 'input'],
-  ['.dining-row[data-dining-id="4"] .dining-child-cost-input', 'value', '22', 'input'],
-  ['.dining-row[data-dining-id="3"] .dining-date-input', 'value', '2026-09-06T09:30', 'input'],
-  ['.llsp-riders-select[data-key="Seven Dwarfs Mine Train|2026-09-08"]', 'value', '2', 'change'],
-  ['.llmp-include-check[data-key="Magic Kingdom|2026-09-06"]', 'checked', true, 'change'], // clears EPCOT|2026-09-06
-  ['.llmp-include-check[data-key="Magic Kingdom|2026-09-05"]', 'checked', false, 'change'],
-];
-
-async function runInteractions(page) {
-  await page.evaluate((steps) => {
-    for (const [selector, prop, value, eventType] of steps) {
-      const el = document.querySelector(selector);
-      if (!el) throw new Error(`no element for ${selector}`);
-      el[prop] = value;
-      el.dispatchEvent(new Event(eventType, { bubbles: true }));
-    }
-  }, INTERACTIONS);
-}
-
 // What getAppState() must report after blankAppState() is applied over a populated trip.
 const BLANK_TRIP_EXPECTED = {
-  travelers: 1, flights: 0, transport: 0, annualPass: false, ticket: 0, hotels: 0, dining: 0, cruise: false, mears: false, premier: false,
+  travelers: 1, guests: '1/0/0', flights: 0, transport: 0, annualPass: false, ticket: 0, childTicket: 0, skipped: 0, hotels: 0, dining: 0, diningPlan: null, extras: 0, cruise: false, mears: false, premier: false,
   notOldDates: true,
 };
 
@@ -209,44 +208,20 @@ const STATES = {
   async full() {
     // default state, nothing to do
   },
-  async budget(page) {
-    await openBudgetPanel(page);
-  },
-  async 'budget:cruise'(page) {
-    await openBudgetPanel(page);
-    await toggleCheckbox(page, 'toggle-cruise');
-  },
-  async 'budget:mears'(page) {
-    await openBudgetPanel(page);
-    await toggleCheckbox(page, 'b-mears-toggle');
-  },
-  async 'budget:dining'(page) {
-    await openBudgetPanel(page);
-    await page.evaluate(() => {
-      addDining();
-      const res = budget.dining[budget.dining.length - 1];
-      res.restaurantId = 'dd39f200-6465-42e6-bff1-6a8b25512e6e'; // 1900 Park Fare (flatRate pricing)
-      res.meal = 'Breakfast';
-      res.children = 2;
-      const match = diningData.find(d => d.id === res.restaurantId);
-      const price = diningMealPrice(match, res.meal);
-      res.costPerPerson = price.adult;
-      res.childCostPerPerson = price.child;
-      renderDining();
-      recalcTotals();
-    });
-  },
   async 'header-budget-click'(page) {
-    await page.click('#header-open-budget-btn');
+    await page.click('.dk-line[data-line="hotels"]'); // the header Budget button is gone (step 14): the budget column's first line
   },
   async 'blank-trip'(page) {
     const result = await page.evaluate(() => {
       // Populate every area, then reset, as loading an empty tab does
       applyAppState({
-        travelers: 5, flights: 900, transport: 120, annualPass: true, ticketPerPersonPerDay: 150,
+        travelers: 5, guests: { ages10plus: 2, ages3to9: 2, under3: 1 }, flights: 900, otherTransport: 120, annualPass: true, ticketPerPersonPerDay: 150,
+        ticketChildPerDay: 60, skippedParkDays: ['2030-01-02'],
         hotels: [{ id: 1, resort: 'Yacht Club', checkIn: '2026-12-01', checkOut: '2026-12-05', ratePerNight: 500 }],
         dining: [{ id: 1, restaurantId: 'x', date: '2026-12-02', meal: 'Dinner', adults: 2, children: 0, costPerPerson: 50, childCostPerPerson: 0 }],
         cruise: { enabled: true, ship: 'Wish', nights: 4, cabinCost: 2000 },
+        extras: [{ id: 1, kind: 'custom', name: 'Spa', amount: 90 }],
+        diningPlan: { type: 'standard', adults: 2, children: 0, nights: 3, adultPerNight: 60, childPerNight: 0 },
         mears: { enabled: true, under3: 1, ages3to9: 1, ages10plus: 2, ways: 1 },
         showPremierPass: true,
         startDate: '2030-01-01', endDate: '2030-01-05',
@@ -254,8 +229,8 @@ const STATES = {
       applyAppState(blankAppState());
       const s = getAppState();
       return {
-        travelers: s.travelers, flights: s.flights, transport: s.transport, annualPass: s.annualPass,
-        ticket: s.ticketPerPersonPerDay, hotels: s.hotels.length, dining: s.dining.length,
+        travelers: s.travelers, guests: [s.guests.ages10plus, s.guests.ages3to9, s.guests.under3].join('/'), flights: s.flights, transport: s.transport, annualPass: s.annualPass,
+        ticket: s.ticketPerPersonPerDay, childTicket: s.ticketChildPerDay, skipped: s.skippedParkDays.length, hotels: s.hotels.length, dining: s.dining.length, diningPlan: s.diningPlan, extras: s.extras.length,
         cruise: s.cruise.enabled, mears: s.mears.enabled, premier: s.showPremierPass,
         start: s.startDate, notOldDates: s.startDate !== '2030-01-01',
       };
@@ -264,19 +239,6 @@ const STATES = {
     const ok = Object.entries(BLANK_TRIP_EXPECTED).every(([key, expected]) => result[key] === expected);
     if (!ok) { console.error('FAIL: blank trip did not fully reset'); process.exitCode = 1; }
     else console.log('PASS: blank trip fully resets');
-  },
-  async 'trip-state'(page) {
-    await openBudgetPanel(page);
-    await applyTripFixture(page, 'rich');
-  },
-  async 'trip-state:pass'(page) {
-    await openBudgetPanel(page);
-    await applyTripFixture(page, 'pass');
-  },
-  async 'budget-interactions'(page) {
-    await openBudgetPanel(page);
-    await applyTripFixture(page, 'rich');
-    await runInteractions(page);
   },
   async 'state-roundtrip'(page) {
     let ok = true;
@@ -330,7 +292,18 @@ const STATES = {
       document.getElementById('end-date').value = '2026-08-07';
     });
   },
+  ...budgetPanelStates({ applyTripFixture, openBudgetPanel, toggleCheckbox }), // scripts/screenshot-budget.js: budget, budget:*, trip-state*, budget-interactions
   ...SHEETS_STATES,
+  ...tripsStates(), // scripts/screenshot-trips.js: trips:* (run at either layout)
+  ...phoneStates({ applyTripFixture }), // scripts/screenshot-phone.js: run with @phone
+  ...premierStates({ applyTripFixture }), // scripts/screenshot-premier.js: Premier Pass picks (premier, premier@phone)
+  ...parkDayStates({ applyTripFixture }), // scripts/screenshot-parkdays.js: park days + child ticket price (parkdays, parkdays@phone)
+  ...extrasStates({ applyTripFixture }), // scripts/screenshot-extras.js: events & extras (extras, extras:card|added|editor; extras@phone)
+  ...diningPlanStates({ applyTripFixture }), // scripts/screenshot-dining-plan.js: dining plans (dining-plan, dining-plan:editor|reservation; @phone)
+  ...flightStates({ applyTripFixture }), // scripts/screenshot-flights.js: flight times on Plan (flights, flights@phone)
+  ...deskStates({ applyTripFixture }), // scripts/screenshot-desktop.js: desktop Layout 2 (week strip, day detail, budget column, settings panel)
+  ...accountStates({ applyTripFixture }), // scripts/screenshot-account.js: account avatar, menus over the editor, settings parks, Annual Pass logo, top bar
+  ...deskBudgetStates({ applyTripFixture }), // scripts/screenshot-desktop-budget.js: the desktop budget editor (step 7b)
 };
 
 // Fixed stand-in for the themeparks.wiki schedule API, so a dump never depends on live hours or prices. Every day of the
@@ -395,7 +368,7 @@ async function settlePage(page, state) {
 // clears it when its render lands), then for any font file the new text needed (Inter comes in unicode-range subsets, so text
 // the page did not have at open can pull one in) and two frames. The sheets states keep a short fixed settle for their own async work.
 async function settleState(page, state) {
-  await page.waitForFunction(() => !document.getElementById('status').textContent.startsWith('Loading'), null, { timeout: 20000 });
+  if (!state.holdsLoad) await page.waitForFunction(() => !document.getElementById('status').textContent.startsWith('Loading'), null, { timeout: 20000 }); // holdsLoad: the state leaves a load pending on purpose
   await page.evaluate(async () => {
     await document.fonts.ready;
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -404,12 +377,13 @@ async function settleState(page, state) {
   if (state.sheets) await page.waitForTimeout(300);
 }
 
-async function openPageOnce(browser, { fixedClock, state }) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+async function openPageOnce(browser, { fixedClock, state, viewport, theme }) {
+  const page = await browser.newPage({ viewport });
   const failed = [];
   page.on('requestfailed', (req) => { if (req.url().startsWith(new URL(BASE_URL).origin)) failed.push(req.url()); });
   await stubNetwork(page); // before installFake, whose own routes (registered later) take precedence
   if (STATES[state]?.sheets) await installFake(page, STATES[state].sheets); // gapi/GIS replaced by an in-memory fake
+  await applyTheme(page, theme); // before goto: the app's <head> script reads localStorage `theme`
   if (fixedClock) await page.clock.setFixedTime(DUMP_NOW); // `new Date()` in the app must not vary between dumps
   await page.goto(BASE_URL);
   await settlePage(page, STATES[state] || {});
@@ -421,12 +395,12 @@ async function openPageOnce(browser, { fixedClock, state }) {
 // beyond the network data above; a page whose own-origin request failed is discarded, with its whole Chromium process (a retry in
 // the same process rendered text slightly differently), and opened again in a new one. Every state gets its own process: text
 // anti-aliasing in a screenshot depended on which pages the same browser had already rendered. Returns { browser, page }.
-async function openPage({ fixedClock = false, state = '' } = {}) {
+async function openPage({ fixedClock = false, state = '', viewport, theme = null } = {}) {
   const attempts = 5;
   for (let attempt = 1; attempt <= attempts; attempt++) {
     const browser = await chromium.launch({ args: CHROMIUM_ARGS });
     try {
-      const { page, failed } = await openPageOnce(browser, { fixedClock, state });
+      const { page, failed } = await openPageOnce(browser, { fixedClock, state, viewport, theme });
       if (!failed.length) return { browser, page };
       console.warn(`Page load attempt ${attempt} failed requests: ${failed.join(', ')}`);
     } catch (err) {
@@ -444,7 +418,7 @@ async function stableScreenshot(page, file) {
   const shots = [];
   for (let i = 0; i < 12; i++) {
     if (i) await page.waitForTimeout(100);
-    shots.push(await page.screenshot({ fullPage: true }));
+    shots.push(await page.screenshot({ fullPage: !process.env.VIEWPORT_ONLY })); // VIEWPORT_ONLY=1: just the viewport (the phone's fixed tab bar sits at its bottom)
     const [last, prev, before] = shots.slice().reverse();
     if (prev && last.equals(prev)) return fs.writeFileSync(file, last);
     if (before && last.equals(before)) return fs.writeFileSync(file, Buffer.compare(last, prev) < 0 ? last : prev);
@@ -495,8 +469,9 @@ async function captureConsole(fn) {
 }
 
 // Dumps one state from a freshly opened page; returns what it wrote, for the progress line.
-async function dumpState(page, dir, state) {
-  const name = state.replace(':', '-');
+async function dumpState(page, dir, entry) {
+  const { state } = parseName(entry);
+  const name = fileBase(entry);
   if (DUMP_RESULT_ONLY.has(state)) {
     const lines = await captureConsole(async () => { await STATES[state](page); await settleState(page, STATES[state]); });
     fs.writeFileSync(path.join(dir, `${name}.result.txt`), lines.join('\n') + '\n');
@@ -517,11 +492,14 @@ async function dumpState(page, dir, state) {
 
 async function dumpAll(dir) {
   fs.mkdirSync(dir, { recursive: true });
-  const only = process.env.DUMP_ONLY ? process.env.DUMP_ONLY.split(',') : null; // e.g. DUMP_ONLY=budget,budget:cruise dumps just those
-  for (const state of Object.keys(STATES).filter((s) => !only || only.includes(s))) {
-    const { browser, page } = await openPage({ fixedClock: true, state });
+  // e.g. DUMP_ONLY=budget,budget:cruise,full@phone dumps just those (any state name, with optional @viewport / #theme suffix)
+  const entries = process.env.DUMP_ONLY ? process.env.DUMP_ONLY.split(',') : [...Object.keys(STATES).filter((name) => !PHONE_STATES.includes(name)), ...DUMP_VARIANTS];
+  for (const entry of entries) {
+    const { state, viewport, theme } = parseName(entry);
+    if (!STATES[state]) throw new Error(`Unknown state "${state}"`);
+    const { browser, page } = await openPage({ fixedClock: true, state, viewport, theme });
     try {
-      console.log(`Dumped ${state}${await dumpState(page, dir, state)}`);
+      console.log(`Dumped ${entry}${await dumpState(page, dir, entry)}`);
     } finally {
       await browser.close();
     }
@@ -541,14 +519,15 @@ async function main() {
     return;
   }
 
-  const [state = 'full', outfile = `${state.replace(':', '-')}.png`] = args;
+  const [entry = 'full', outfile = `${fileBase(entry)}.png`] = args;
+  const { state, viewport, theme } = parseName(entry);
 
   if (!STATES[state]) {
     console.error(`Unknown state "${state}". Available: ${Object.keys(STATES).join(', ')}`);
     process.exit(1);
   }
 
-  const { browser, page } = await openPage({ state });
+  const { browser, page } = await openPage({ state, viewport, theme });
   try {
     await STATES[state](page);
     await settleState(page, STATES[state]);

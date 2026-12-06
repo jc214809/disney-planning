@@ -90,7 +90,7 @@ function diningNameField(res, restaurant) {
   const menuLink   = restaurant?.menuUrl
     ? `<a class="dining-menu-link" href="${restaurant.menuUrl}" target="_blank" rel="noopener" title="View menu">↗</a>`
     : '';
-  const options = filteredDiningData().map(d =>
+  const options = filteredDiningData(res.restaurantId).map(d =>
     `<option value="${d.id}" ${d.id === res.restaurantId ? 'selected' : ''}>${d.name} — ${d.location}</option>`
   ).join('');
   return `<div class="dining-field dining-field-name">
@@ -126,7 +126,7 @@ function diningPartyFields(adults, children) {
   return `<div class="dining-field dining-field-adults">
             <label class="dining-field-label">Adults</label>
             <input class="dining-adults-input" type="number" min="0" max="20" step="1"
-              value="${adults}" placeholder="${budget.travelers}">
+              value="${adults}" placeholder="${budget.guests.ages10plus}">
           </div>
           <div class="dining-field dining-field-children">
             <label class="dining-field-label">Children</label>
@@ -193,18 +193,23 @@ function renderDining() {
   list.innerHTML = budget.dining.map(res => diningRowHtml(res, tripStart, tripEnd)).join('');
 }
 
-function addDining() {
-  budget.dining.push({
+// A blank reservation (dinner for the whole party); the caller adds it to budget.dining.
+function newDiningReservation(date) {
+  return {
     id: nextDiningId++,
     restaurantId: null,
     _nameInput: '',
-    date: toDateTimeInputValue(document.getElementById('start-date').value || '', '18:00'),
+    date,
     meal: 'Dinner',
-    adults: budget.travelers,
-    children: 0,
+    adults: budget.guests.ages10plus,
+    children: budget.guests.ages3to9,
     costPerPerson: 0,
     childCostPerPerson: 0,
-  });
+  };
+}
+
+function addDining() {
+  budget.dining.push(newDiningReservation(toDateTimeInputValue(document.getElementById('start-date').value || '', '18:00')));
   renderDining();
   recalcTotals();
   if (typeof markDirty === 'function') markDirty();
@@ -218,14 +223,9 @@ function removeDining(id) {
 }
 
 // ── Budget date calculations ──────────────────────────────────────────────────
-function getTripDays() {
-  const start = document.getElementById('start-date').value;
-  const end   = document.getElementById('end-date').value;
-  if (!start || !end) return 0;
-  const s = new Date(start + 'T12:00:00');
-  const e = new Date(end   + 'T12:00:00');
-  const diff = Math.round((e - s) / 86400000);
-  return diff >= 0 ? diff + 1 : 0;
+// Trip days that are park days (the ones tickets are charged for); 0 without dates.
+function getParkDays() {
+  return parkDayCount(document.getElementById('start-date').value, document.getElementById('end-date').value, budget.skippedParkDays);
 }
 
 // ── recalcTotals ──────────────────────────────────────────────────────────────
@@ -244,7 +244,7 @@ function renderTicketNote(travelers, days) {
   const el = document.getElementById('b-ticket-days');
   if (!el) return;
   el.textContent = days > 0
-    ? `× ${travelers} traveler${travelers !== 1 ? 's' : ''} × ${days} day${days !== 1 ? 's' : ''}`
+    ? `× ${travelers} traveler${travelers !== 1 ? 's' : ''} × ${days} park day${days !== 1 ? 's' : ''}`
     : '';
 }
 
@@ -252,19 +252,26 @@ function renderCostBar(costs) {
   // The dining and cruise lines may be absent from the page; the rest always exist.
   if (document.getElementById('cs-dining-val')) setCostText('cs-dining-val', costs.dining);
   if (document.getElementById('cs-cruise-val')) setCostText('cs-cruise-val', costs.cruise);
+  if (document.getElementById('cs-extras-val')) setCostText('cs-extras-val', costs.extras);
   setCostText('cs-hotel-val',     costs.hotels);
   setCostText('cs-flights-val',   costs.flights);
   setCostText('cs-transport-val', costs.transport);
   renderTicketsCost(budget.annualPass, costs.tickets);
   setCostText('cs-llsp-val',      costs.llsp);
   setCostText('cs-llmp-val',      costs.llmp);
+  const premierWrap = document.getElementById('cs-llpp-wrap');
+  if (premierWrap) premierWrap.hidden = !showPremierPass;
+  if (document.getElementById('cs-llpp-val')) setCostText('cs-llpp-val', costs.llpp);
   setCostText('cs-total-val',     costs.total);
   setCostText('cs-perperson-val', costs.perPerson);
 }
 
 function recalcTotals() {
-  const days  = getTripDays();
-  const costs = computeCosts(budget, days, { riders: llspRiders, included: llmpIncluded, plannerData: lastPlannerData });
+  const days  = getParkDays();
+  const costs = computeCosts(budget, days, { riders: llspRiders, included: llmpIncluded, plannerData: lastPlannerData, premier: llppIncluded, showPremier: showPremierPass });
   renderCostBar(costs);
-  renderTicketNote(budget.travelers, days);
+  renderTicketNote(payingGuests(budget), days);
+  renderPhoneSummary(costs);
+  renderPhoneBudget(costs);
+  renderDeskBudget(costs);
 }

@@ -1,0 +1,188 @@
+/* Phone Budget tab (step 7a): the overview (breakdown bar + item tiles), the editor shell (Back, title, amount, math), and the shared
+   controls the editors use (cards, fields, switch rows, segmented buttons, notes). Per-item pieces are css/phone-budget-items.css.
+   Phone only for the page rules (under 1000px; the markup is display: none above it); the editor controls are shared with the desktop editor; colours come only from var(--c-*). See docs/dev/redesign.md. */
+
+.phone-budget, .pb-backdrop, .pb-sheet { display: none; }
+
+@media (max-width: 999px) {
+  /* The Budget tab gets the light page, like Plan; the summary card shows on the overview only. */
+  body[data-phone-tab="budget"] { background: var(--c-bg); background-image: none; color: var(--c-ink); }
+  body[data-phone-tab="budget"][data-pb="overview"] .phone-summary { display: block; }
+
+  body[data-phone-tab="budget"] .phone-budget {
+    display: block;
+    order: 3;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 16px 24px;
+    box-sizing: border-box;
+  }
+
+  /* Beats the legacy header reset (base.css `header`). The desktop editor has its own in css/desk-budget.css. */
+  body[data-phone-tab="budget"] .phone-budget .pb-head { /* beats the legacy header reset */ display: flex; flex-direction: column; gap: 4px; padding: 10px 0 16px; }
+}
+
+/* ── Shared by the phone screens and the desktop budget editor (css/desk-budget.css sets the desktop sizes) ── */
+.pb-screen button, .pb-screen input, .pb-screen select, .pb-sheet button, .pb-sheet input, .pb-sheet select { font-family: inherit; }
+.pb-screen :focus-visible, .pb-sheet :focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+
+/* ── Overview ── */
+.pb-overview { display: flex; flex-direction: column; gap: 12px; }
+.pb-who { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 14px; border: 1px solid var(--c-border); border-radius: 16px; background: var(--c-surface); color: var(--c-ink); font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; }
+.pb-who b { margin-left: auto; font-size: 14px; color: var(--c-muted); font-weight: 600; }
+.pb-who svg { flex: none; color: var(--c-muted); }
+.pb-bar { display: flex; height: 14px; gap: 2px; overflow: hidden; border-radius: 7px; background: var(--c-border); }
+.pb-seg { min-width: 3px; }
+.pb-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+.pb-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 84px;
+  padding: 12px;
+  border: 1px solid var(--c-border);
+  border-radius: 16px;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pb-tile b { font-size: 20px; font-weight: 800; }
+.pb-tile small { font-size: 11px; font-weight: 600; color: var(--c-muted); }
+.pb-tile-lab { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--c-muted); }
+.pb-sw { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+
+/* One colour per item: the swatch and its bar segment. */
+.pb-sw[data-key="hotels"], .pb-seg[data-key="hotels"] { background: var(--c-good); }
+.pb-sw[data-key="tickets"], .pb-seg[data-key="tickets"] { background: var(--c-primary); }
+.pb-sw[data-key="flights"], .pb-seg[data-key="flights"] { background: var(--c-accent); }
+.pb-sw[data-key="ll"], .pb-seg[data-key="ll"] { background: var(--c-head); }
+.pb-sw[data-key="dining"], .pb-seg[data-key="dining"] { background: var(--c-countdown); }
+.pb-sw[data-key="transport"], .pb-seg[data-key="transport"] { background: var(--c-muted); }
+.pb-sw[data-key="extras"], .pb-seg[data-key="extras"] { background: color-mix(in srgb, var(--c-primary) 45%, var(--c-countdown)); }
+.pb-sw[data-key="cruise"], .pb-seg[data-key="cruise"] { background: color-mix(in srgb, var(--c-accent) 55%, var(--c-primary)); }
+
+/* ── Editor shell ── */
+
+.pb-back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-primary);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pb-title-row { display: flex; align-items: baseline; gap: 10px; }
+/* The base h1 style is a gradient clipped to the text: undo it here. */
+.pb-title { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: normal; background: none; -webkit-text-fill-color: currentColor; color: var(--c-ink); }
+.pb-title:focus { outline: none; }
+.pb-title:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 4px; border-radius: 6px; }
+.pb-amount { margin-left: auto; font-size: 24px; font-weight: 800; }
+.pb-math { font-size: 13px; font-weight: 600; color: var(--c-muted); }
+.pb-body { display: flex; flex-direction: column; gap: 14px; }
+
+/* ── Shared controls ── */
+.pb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--c-border);
+  border-radius: 16px;
+  background: var(--c-surface);
+}
+
+.pb-card.pb-tight { gap: 10px; }
+.pb-card.pb-list { gap: 0; padding: 0 14px; }
+
+.pb-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pb-lab { font-size: 12px; font-weight: 700; color: var(--c-muted); }
+.pb-pad { padding: 0 4px; }
+.pb-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pb-hint { margin: 0; font-size: 12px; color: var(--c-muted); }
+
+.pb-in {
+  box-sizing: border-box;
+  width: 100%;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-size: 15px;
+}
+
+.pb-in:disabled { opacity: 0.5; }
+
+.pb-money { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 15px; font-weight: 700; color: var(--c-muted); }
+
+.pb-seg-ctl { display: flex; padding: 3px; border-radius: 12px; background: var(--c-border); }
+
+.pb-seg-ctl button {
+  flex: 1;
+  height: 38px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--c-muted);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pb-seg-ctl button[aria-pressed="true"] { background: var(--c-surface); color: var(--c-ink); box-shadow: 0 1px 2px color-mix(in srgb, var(--c-ink) 14%, transparent); }
+
+.pb-row { flex-direction: row; align-items: center; min-height: 44px; cursor: pointer; }
+.pb-row-text { display: flex; flex-direction: column; gap: 2px; }
+.pb-row-text small { font-size: 12px; color: var(--c-muted); }
+.pb-row input[type="checkbox"] { margin-left: auto; }
+
+.pb-note { padding: 10px 12px; border-radius: 12px; background: var(--c-good-soft); color: var(--c-good); font-size: 13px; font-weight: 600; }
+.pb-note.is-warn { background: var(--c-accent-soft); color: var(--c-accent); }
+
+.pb-danger { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--c-accent); font-size: 14px; font-weight: 700; cursor: pointer; }
+
+.pb-add, .pb-plan-link {
+  min-height: 52px;
+  border-radius: 16px;
+  background: none;
+  color: var(--c-primary);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pb-add { border: 2px dashed var(--c-border); }
+.pb-plan-link { margin-top: 14px; border: 1px solid var(--c-border); background: var(--c-raised); color: var(--c-ink); }
+
+.pb-link-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--c-border);
+  background: none;
+  color: var(--c-ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pb-link-val { margin-left: auto; color: var(--c-muted); }
+.pb-link-row svg { flex: none; color: var(--c-muted); }
+.pb-empty-card { margin: 0; padding: 14px; border: 1px dashed var(--c-border); border-radius: 14px; color: var(--c-muted); font-size: 13px; }

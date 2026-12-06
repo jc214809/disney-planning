@@ -5,7 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Disney Trip Planner</title>
 <link rel="icon" type="image/svg+xml" href="icons/favicon-transparent.svg">
-<link rel="apple-touch-icon" href="icons/icon-192.svg">
+<!-- Home-screen icon and name ("Add to Home Screen"); icons/*.png come from scripts/build-app-icons.js -->
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Trip Planner">
+<meta name="application-name" content="Trip Planner">
+<script>
+// Sets the saved theme before first paint. Keep this list in sync with THEMES in js/app/theme.js (tests/theme.test.js checks).
+(function () {
+  var themes = ['castle', 'main-street', 'park-day'], t = 'castle';
+  try { var v = localStorage.getItem('theme'); if (themes.indexOf(v) !== -1) t = v; } catch (e) { /* storage blocked: keep default */ }
+  document.documentElement.dataset.theme = t;
+})();
+</script>
+<link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/budget.css">
 <link rel="stylesheet" href="css/hotel.css">
@@ -15,42 +28,32 @@
 <link rel="stylesheet" href="css/trips.css">
 <link rel="stylesheet" href="css/dining.css">
 <link rel="stylesheet" href="css/signin.css">
+<link rel="stylesheet" href="css/phone.css">
+<link rel="stylesheet" href="css/phone-agenda.css">
+<link rel="stylesheet" href="css/switch.css">
+<link rel="stylesheet" href="css/phone-settings.css">
+<link rel="stylesheet" href="css/desk.css">
+<link rel="stylesheet" href="css/desk-settings.css">
+<link rel="stylesheet" href="css/phone-feedback.css">
+<link rel="stylesheet" href="css/phone-budget.css">
+<link rel="stylesheet" href="css/phone-budget-items.css">
+<link rel="stylesheet" href="css/dining-plan.css">
+<link rel="stylesheet" href="css/desk-budget.css">
+<link rel="stylesheet" href="css/price-compare.css">
+<link rel="stylesheet" href="css/phone-trips.css">
+<link rel="stylesheet" href="css/desk-account.css">
 </head>
-<body>
+<body data-phone-tab="plan">
 
 <header>
-  <div class="header-top">
-    <img src="icons/logo-wide.svg" alt="Disney Trip Planner" class="app-logo">
-    <div class="header-top-right">
-      <button class="budget-toggle-btn" id="header-open-budget-btn">Budget</button>
-      <button class="budget-toggle-btn" id="sheets-new-tab-btn" disabled>+ New Trip</button>
-      <div id="google-auth-area">
-        <div id="header-trips" hidden>
-          <select id="header-trip-select" title="Switch trip"></select>
-        </div>
-        <button id="google-auth-btn" hidden></button>
-        <div id="google-user-menu" hidden>
-          <button id="google-signout-btn">Sign out</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
+  <!-- The old logo header bar is gone (step 14, docs/dev/redesign.md "Trips and account"). What stays here is hidden legacy state that js/ still
+       reads or writes: the Budget button (budget-events.js), the trip list select (sheets-trips.js: the trips UI renders from its options), the
+       trip name text and rename input, and the date / Premier / Cruise controls. The old budget drawer follows. -->
+  <button class="budget-toggle-btn" id="header-open-budget-btn" hidden>Budget</button>
+  <select id="header-trip-select" hidden aria-hidden="true" tabindex="-1"></select>
   <div id="trip-name-slot" hidden>
     <span id="trip-name-text"></span>
-    <button id="trip-name-edit-btn" title="Rename trip">
-      <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M13.586 3.586a2 2 0 1 1 2.828 2.828L7 15.828 3 17l1.172-4L13.586 3.586z"/>
-      </svg>
-    </button>
-    <button id="trip-delete-btn" title="Delete trip">
-      <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="3 5 5 5 17 5"/><path d="M6 5V3h8v2"/><path d="M7 8l.5 8M10 8v8M13 8l-.5 8"/><rect x="4" y="5" width="12" height="12" rx="1"/>
-      </svg>
-    </button>
-    <input type="text" id="sheets-tab-name" placeholder="Trip name…" spellcheck="false" hidden>
-    <button id="sheets-rename-btn" hidden>Rename</button>
-    <button id="trip-name-cancel-btn" hidden>Cancel</button>
+    <input type="text" id="sheets-tab-name" hidden>
   </div>
 
   <div class="controls" hidden>
@@ -62,14 +65,6 @@
     <div class="controls-right">
       <label class="resort-toggle"><input type="checkbox" id="toggle-premier"> Lightning Lane Premier Pass</label>
       <label class="resort-toggle"><input type="checkbox" id="toggle-cruise"> Cruise</label>
-      <button class="budget-toggle-btn" id="sheets-toggle-btn" hidden>Sheets</button>
-    </div>
-  </div>
-
-  <!-- Sheets Panel (hidden select kept for internal state tracking) -->
-  <div class="sheets-panel" id="sheets-panel" hidden>
-    <div class="sheets-panel-inner">
-      <select id="sheets-tab-select" hidden></select>
     </div>
   </div>
 
@@ -343,10 +338,78 @@
   </div>
 </header>
 
+<!-- Desktop layout (1000px and wider, see css/desk.css and js/planner/desk.js): top bar, week strip, day detail, budget column. No ids on purpose. -->
+<div class="desk-bar">
+  <span class="dk-trip">
+    <button type="button" class="dk-bar-name" data-act="open-settings" aria-haspopup="dialog" aria-label="Trip settings"><span data-bar="name">Your trip</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <!-- The trip switcher (signed in): filled by js/sheets/trips-ui.js -->
+    <div class="dk-menu dk-trips" role="menu" aria-label="Trips" hidden></div>
+  </span>
+  <span class="dk-bar-count" data-bar="count"></span>
+  <span class="dk-bar-right">
+    <button type="button" class="dk-hb" data-act="open-settings" aria-haspopup="dialog" data-bar="dates">Pick dates</button>
+    <button type="button" class="dk-hb" data-act="open-settings" aria-haspopup="dialog" data-bar="guests">1 guest</button>
+    <!-- Saved / unsaved pill (signed in only): filled by js/sheets/trips-ui.js -->
+    <span class="dk-slot" data-slot="save-state"></span>
+    <span class="dk-acct">
+      <button type="button" class="dk-signin" data-tr="sign-in" hidden>Sign in</button>
+      <!-- Signed in: the Google photo (initials under it) and the first name; signed out: only a menu icon (Theme and Trip settings stay reachable) -->
+      <button type="button" class="dk-av is-out" data-tr="account-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Menu"><span class="dk-av-pic"></span><span class="dk-who" data-field="first-name"></span><svg class="dk-av-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button>
+      <div class="dk-menu dk-account" role="menu" aria-label="Account" hidden>
+        <p class="dk-menu-h" data-field="email">Not signed in</p>
+        <details class="dk-theme">
+          <summary class="dk-item">Theme</summary>
+          <div class="dk-theme-pop"><div class="dk-theme-options" role="radiogroup" aria-label="Theme"></div><p class="dk-note">Saved on this device.</p></div>
+        </details>
+        <button type="button" role="menuitem" class="dk-item" data-tr="settings">Trip settings</button>
+        <a role="menuitem" class="dk-item" href="https://github.com/jc214809/disney-planning/blob/develop/ROADMAP.md" target="_blank" rel="noopener">Roadmap<small>opens GitHub</small></a>
+        <hr>
+        <button type="button" role="menuitem" class="dk-item" data-tr="sign-in" hidden>Sign in with Google</button>
+        <button type="button" role="menuitem" class="dk-item" data-tr="sign-out" hidden>Sign out</button>
+      </div>
+    </span>
+  </span>
+</div>
+
+<!-- Phone layout (under 1000px, see css/phone.css and js/planner/phone.js): summary card, day agenda, tab bar. Hidden on desktop. -->
+<section class="phone-summary" aria-label="Trip summary">
+  <div class="ps-card">
+    <div class="ps-top">
+      <button type="button" class="ps-trip" aria-label="Trip settings" aria-haspopup="dialog">
+        <span class="ps-name">Your trip</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <span class="ps-short"></span>
+      <!-- Saved / unsaved indicator goes here (step 4c) -->
+      <span class="ps-slot" data-slot="save-state"></span>
+      <span class="ps-total-short"></span>
+    </div>
+    <div class="ps-body">
+      <span class="ps-number"></span>
+      <span class="ps-when"><span class="ps-label"></span><span class="ps-meta"></span></span>
+      <span class="ps-money"><span class="ps-total"></span><span class="ps-per-person"></span></span>
+    </div>
+  </div>
+</section>
+
 <div id="status"></div>
 
-<!-- Trip name bar — shown above the calendar when signed in -->
-<div id="trip-name-bar" hidden>
+<main class="phone-agenda" aria-label="Day-by-day plan"></main>
+
+<!-- Phone Budget tab: overview + one editor per item, and the Dining add sheet (under 1000px; css/phone-budget*.css, js/budget/phone-budget.js). No ids on purpose. -->
+<main class="phone-budget" aria-label="Budget"><div class="pb-screen"></div></main>
+<div class="pb-backdrop" hidden></div>
+<section class="pb-sheet" role="dialog" aria-modal="true" aria-label="Add a meal" hidden></section>
+
+<!-- Desktop budget editor (1000px and wider; css/desk-budget.css, js/budget/desk-budget.js): rail + the item's editor over the day view. No ids on purpose. -->
+<div class="db-scrim" hidden></div>
+<section class="desk-budget" role="dialog" aria-modal="true" aria-label="Budget editor" hidden>
+  <nav class="db-rail" aria-label="Budget items"></nav>
+  <div class="db-main"></div>
+</section>
+
+<!-- Notices bar: the Sheets status line (the rename offer and the desktop unsaved-changes banner are inserted after it) -->
+<div id="trip-name-bar">
   <div class="park-toggles" id="park-toggles">
     <button class="park-toggle active" data-park="Magic Kingdom">Magic Kingdom</button>
     <button class="park-toggle active" data-park="EPCOT">EPCOT</button>
@@ -354,7 +417,30 @@
     <button class="park-toggle active" data-park="Animal Kingdom">Animal Kingdom</button>
   </div>
   <span id="sheets-status" class="sheets-status"></span>
-  <button id="sheets-save-btn" disabled>Save</button>
+</div>
+
+<!-- Phone Trips tab (under 1000px; css/phone-trips.css, js/sheets/trips-ui.js): account, trips grouped by year, theme. No ids on purpose. -->
+<section class="phone-trips" aria-label="Trips">
+  <div class="tr-head">
+    <h2 class="tr-title">Trips</h2>
+    <button type="button" class="tr-btn tr-primary" data-tr="new-trip" hidden>+ New trip</button>
+  </div>
+  <div class="tr-account-slot" data-slot="account"></div>
+  <div class="tr-list" data-slot="trip-list"></div>
+  <div class="phone-theme">
+    <h2 class="pt-title">Theme</h2>
+    <div class="phone-theme-options" role="radiogroup" aria-label="Theme"></div>
+    <p class="pt-note">Saved on this device.</p>
+  </div>
+  <a class="tr-roadmap" href="https://github.com/jc214809/disney-planning/blob/develop/ROADMAP.md" target="_blank" rel="noopener">Roadmap<small>What's coming next · opens GitHub</small></a>
+</section>
+
+<div class="desk">
+  <div class="dk-main">
+    <nav class="dk-week" aria-label="Trip days"></nav>
+    <section class="dk-day" aria-label="Selected day"></section>
+  </div>
+  <aside class="dk-budget" aria-label="Budget"></aside>
 </div>
 
 <div id="planner"></div>
@@ -386,6 +472,11 @@
       <span class="cost-label">Dining</span>
       <span class="cost-value" id="cs-dining-val">$0</span>
     </button>
+    <div class="cost-sep"></div>
+    <button class="cost-item" id="cs-extras" data-target="b-extras">
+      <span class="cost-label">Extras</span>
+      <span class="cost-value" id="cs-extras-val">$0</span>
+    </button>
     <div class="cost-group" id="cs-llsp-wrap">
       <div class="cost-sep"></div>
       <button class="cost-item" id="cs-llsp">
@@ -397,6 +488,13 @@
         <span class="cost-label">LLMP</span>
         <span class="cost-value" id="cs-llmp-val">$0</span>
       </button>
+      <div id="cs-llpp-wrap" class="cost-group" hidden>
+        <div class="cost-sep"></div>
+        <button class="cost-item" id="cs-llpp">
+          <span class="cost-label">LL Premier</span>
+          <span class="cost-value" id="cs-llpp-val">$0</span>
+        </button>
+      </div>
     </div>
     <div class="cost-group" id="cs-cruise-wrap" hidden>
       <div class="cost-sep"></div>
@@ -418,43 +516,152 @@
   </div>
 </div>
 
-<!-- New Trip Modal -->
-<div id="new-trip-modal" class="modal-backdrop" hidden>
-  <div class="modal">
-    <h2 class="modal-title">New Trip</h2>
+<nav class="phone-tabs" aria-label="Main">
+  <button type="button" class="phone-tab" data-tab="plan" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</button>
+  <button type="button" class="phone-tab" data-tab="budget"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M17 7H9.5a3 3 0 000 6h5a3 3 0 010 6H6"/></svg>Budget</button>
+  <button type="button" class="phone-tab" data-tab="trips"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Trips</button>
+</nav>
 
-    <div class="modal-field">
-      <label for="nt-start">Start date</label>
-      <input type="date" id="nt-start">
-    </div>
-    <div class="modal-field">
-      <label for="nt-end">End date</label>
-      <input type="date" id="nt-end">
-    </div>
-    <div class="modal-field">
-      <label for="nt-resort">Hotel</label>
-      <select id="nt-resort"></select>
-    </div>
-    <div class="modal-field">
-      <label for="nt-travelers">Travelers</label>
-      <input type="number" id="nt-travelers" min="1" max="20" value="2">
-    </div>
-    <div class="modal-field">
-      <label for="nt-name">Trip name</label>
-      <input type="text" id="nt-name" placeholder="Auto-filled from dates & hotel" spellcheck="false">
-    </div>
+<!-- Phone Save bar (all phone tabs; signed in and unsaved only; css/phone-trips.css, js/sheets/trips-ui.js). No ids on purpose. -->
+<div class="phone-savebar" hidden></div>
 
-    <div class="modal-actions">
-      <button id="nt-cancel-btn" class="modal-btn-cancel">Cancel</button>
-      <button id="nt-create-btn" class="modal-btn-create">Create Trip</button>
-    </div>
+<!-- Phone trip settings sheet (under 1000px; css/phone-settings.css, js/planner/phone-settings.js). No ids on purpose. -->
+<div class="phone-sheet-backdrop" hidden></div>
+<section class="phone-sheet" role="dialog" aria-modal="true" aria-label="Trip settings" hidden>
+  <span class="pst-grab" aria-hidden="true"></span>
+  <div class="pst-head">
+    <h2 class="pst-title" data-field="title" tabindex="-1">Trip settings</h2>
+    <button type="button" class="pst-done" data-act="close">Done</button>
   </div>
+
+  <div class="pst-body">
+    <div data-field="name-row" hidden>
+      <label class="pst-field"><span class="pst-lab">TRIP NAME</span><input type="text" class="pst-in" data-field="name" spellcheck="false" autocomplete="off" enterkeyhint="done"></label>
+      <p class="pst-error" data-field="name-error" role="alert" hidden></p>
+    </div>
+
+    <div class="pst-dates">
+      <label class="pst-field"><span class="pst-lab">FIRST DAY</span><input type="date" class="pst-in" data-field="start"></label>
+      <label class="pst-field"><span class="pst-lab">LAST DAY</span><input type="date" class="pst-in" data-field="end"></label>
+    </div>
+    <p class="pst-error" data-field="date-error" role="alert" hidden></p>
+    <p class="pst-hint" data-field="load-note" role="status"></p>
+    <p class="pst-hint">Hours and prices reload a moment after both dates are valid.</p>
+
+    <div class="pst-rows">
+      <div class="pst-row"><span class="pst-row-text"><b>Who's going</b><small>Ages set once; used for flights, tickets, Lightning Lane</small></span>
+        <button type="button" class="pst-go" data-act="guests" aria-label="Edit who's going"><span data-field="guests" aria-live="polite">1 guest</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+      <div class="pst-row pst-row-col"><b>Parks to show</b>
+        <div class="pst-chips">
+          <button type="button" class="pk" data-park="Magic Kingdom" aria-pressed="true" aria-label="Magic Kingdom" title="Magic Kingdom"><img src="icons/magic-kingdom.svg" alt="" width="18" height="18"><span>MK</span></button>
+          <button type="button" class="pk" data-park="EPCOT" aria-pressed="true" aria-label="EPCOT" title="EPCOT"><img src="icons/epcot.svg" alt="" width="18" height="18"><span>EPCOT</span></button>
+          <button type="button" class="pk" data-park="Hollywood Studios" aria-pressed="true" aria-label="Hollywood Studios" title="Hollywood Studios"><img src="icons/hollywood-studios.svg" alt="" width="18" height="18"><span>HS</span></button>
+          <button type="button" class="pk" data-park="Animal Kingdom" aria-pressed="true" aria-label="Animal Kingdom" title="Animal Kingdom"><img src="icons/animal-kingdom.svg" alt="" width="18" height="18"><span>AK</span></button>
+        </div>
+      </div>
+      <label class="pst-row"><span class="pst-row-text"><b>Premier Pass</b><small>Adds a Premier Pass you can pick on each park day</small></span><input type="checkbox" role="switch" data-field="premier"></label>
+      <label class="pst-row"><span class="pst-row-text"><b>Cruise</b><small>Adds cruise costs to the budget</small></span><input type="checkbox" role="switch" data-field="cruise"></label>
+    </div>
+
+    <p class="pst-hint pst-foot">Theme lives on the Trips tab, since it is saved per device.</p>
+  </div>
+</section>
+
+<!-- Price by day (step 6, js/planner/price-compare.js): phone bottom sheet / desktop popover, filled when a Lightning Lane price is tapped -->
+<div class="pc-backdrop" hidden></div>
+<section class="pc" role="dialog" aria-modal="true" aria-label="Prices by day" hidden></section>
+
+<div class="desk-scrim" hidden></div>
+<section class="desk-settings" role="dialog" aria-modal="true" aria-label="Trip settings" hidden>
+  <div class="dst-head">
+    <h2 class="dst-title" data-field="title" tabindex="-1">Trip settings</h2>
+    <button type="button" class="dst-done" data-act="close">Done</button>
+  </div>
+  <div class="dst-grid">
+    <label class="dst-field dst-name" data-field="name-row" hidden><span class="dst-lab">TRIP NAME</span><input type="text" class="dst-in" data-field="name" spellcheck="false" autocomplete="off"></label>
+    <label class="dst-field"><span class="dst-lab">FIRST DAY</span><input type="date" class="dst-in" data-field="start"></label>
+    <label class="dst-field"><span class="dst-lab">LAST DAY</span><input type="date" class="dst-in" data-field="end"></label>
+  </div>
+  <p class="dst-error" data-field="name-error" role="alert" hidden></p>
+  <p class="dst-error" data-field="date-error" role="alert" hidden></p>
+  <p class="dst-hint dst-load" data-field="load-note" role="status"></p>
+  <p class="dst-hint">Hours and prices reload a moment after both dates are valid.</p>
+  <div class="dst-rows">
+    <div class="dst-row"><span class="dst-row-text"><b>Who's going</b><small>Ages set once; used for flights, tickets, Lightning Lane</small></span>
+      <button type="button" class="dst-go" data-act="guests" aria-label="Edit who's going"><span data-field="guests" aria-live="polite">1 guest</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <div class="dst-row dst-row-col"><b>Parks to show</b>
+      <div class="dst-chips">
+        <button type="button" class="pk" data-park="Magic Kingdom" aria-pressed="true">Magic Kingdom</button>
+        <button type="button" class="pk" data-park="EPCOT" aria-pressed="true">EPCOT</button>
+        <button type="button" class="pk" data-park="Hollywood Studios" aria-pressed="true">Hollywood Studios</button>
+        <button type="button" class="pk" data-park="Animal Kingdom" aria-pressed="true">Animal Kingdom</button>
+      </div>
+    </div>
+    <label class="dst-row"><span class="dst-row-text"><b>Premier Pass</b><small>Adds a Premier Pass you can pick on each park day</small></span><input type="checkbox" role="switch" data-field="premier"></label>
+    <label class="dst-row"><span class="dst-row-text"><b>Cruise</b><small>Adds cruise costs to the budget</small></span><input type="checkbox" role="switch" data-field="cruise"></label>
+  </div>
+  <p class="dst-hint dst-foot">Theme lives in the account menu (desktop) and on the Trips tab (phone), since it is saved per device.</p>
+</section>
+<!-- Phone save-failed toast and unsaved-changes sheet (under 1000px; css/phone-feedback.css, js/planner/phone-unsaved.js). No ids on purpose. -->
+<div class="phone-toast" role="alert" hidden>
+  <span class="pto-text"><b class="pto-title"></b><span class="pto-body"></span></span>
+  <button type="button" class="pto-btn" data-act="retry-save">Retry</button>
 </div>
+
+<!-- Sheets status toast (css/sheets.css, js/sheets/sheets-trips.js): info auto-hides, errors stay until dismissed. -->
+<div class="sheets-toast" role="status" aria-live="polite" hidden>
+  <span class="st-text"></span>
+  <button type="button" class="st-close" aria-label="Dismiss">&times;</button>
+</div>
+
+<div class="phone-unsaved-backdrop" hidden></div>
+<section class="phone-unsaved" role="alertdialog" aria-modal="true" aria-label="Unsaved changes" hidden>
+  <span class="pun-grab" aria-hidden="true"></span>
+  <h2 class="pun-title" data-field="title"></h2>
+  <p class="pun-desc"><span data-field="before"></span><b data-field="target"></b></p>
+  <button type="button" class="pun-btn pun-save" data-act="save"></button>
+  <button type="button" class="pun-btn pun-discard" data-act="discard"></button>
+  <button type="button" class="pun-btn pun-stay" data-act="stay"></button>
+</section>
+
+<!-- New Trip (bottom sheet on phone, dialog on desktop) and Rename trip: css/trips.css, js/sheets/new-trip.js, js/sheets/trips-ui.js. No ids on purpose. -->
+<div class="tr-backdrop" hidden></div>
+<section class="tr-sheet tr-new" role="dialog" aria-modal="true" aria-label="New trip" hidden>
+  <span class="tr-grab" aria-hidden="true"></span>
+  <div class="tr-sheet-head">
+    <h2 class="tr-sheet-title" data-field="title" tabindex="-1">New trip</h2>
+    <button type="button" class="tr-btn tr-ghost" data-tr="nt-cancel">Cancel</button>
+  </div>
+  <label class="tr-field"><span class="tr-lab">TRIP NAME</span><input type="text" class="tr-in" data-field="name" placeholder="Filled in from the dates" spellcheck="false" autocomplete="off"></label>
+  <div class="tr-dates">
+    <label class="tr-field"><span class="tr-lab">START</span><input type="date" class="tr-in" data-field="start"></label>
+    <label class="tr-field"><span class="tr-lab">END</span><input type="date" class="tr-in" data-field="end"></label>
+  </div>
+  <p class="tr-error" data-field="error" role="alert" hidden></p>
+  <div class="tr-who" role="group" aria-label="Who's going">
+    <span class="tr-lab">WHO'S GOING</span>
+    <div class="tr-who-row"><span>Guests 10+</span><span class="tr-stepper"><button type="button" data-tr="nt-step" data-who="ages10plus" data-dir="-1" aria-label="Fewer guests aged 10 and over">&minus;</button><output data-field="ages10plus" aria-live="polite">2</output><button type="button" data-tr="nt-step" data-who="ages10plus" data-dir="1" aria-label="More guests aged 10 and over">+</button></span></div>
+    <div class="tr-who-row"><span>Children 3&ndash;9</span><span class="tr-stepper"><button type="button" data-tr="nt-step" data-who="ages3to9" data-dir="-1" aria-label="Fewer children aged 3 to 9">&minus;</button><output data-field="ages3to9" aria-live="polite">0</output><button type="button" data-tr="nt-step" data-who="ages3to9" data-dir="1" aria-label="More children aged 3 to 9">+</button></span></div>
+  </div>
+  <button type="button" class="tr-btn tr-primary tr-wide" data-tr="nt-create">Create trip</button>
+</section>
+
+<section class="tr-sheet tr-rename" role="dialog" aria-modal="true" aria-label="Rename trip" hidden>
+  <span class="tr-grab" aria-hidden="true"></span>
+  <div class="tr-sheet-head">
+    <h2 class="tr-sheet-title" data-field="title" tabindex="-1">Rename trip</h2>
+    <button type="button" class="tr-btn tr-ghost" data-tr="rename-cancel">Cancel</button>
+  </div>
+  <label class="tr-field"><span class="tr-lab">TRIP NAME</span><input type="text" class="tr-in" data-field="name" spellcheck="false" autocomplete="off"></label>
+  <p class="tr-hint">Your changes are saved first, then the trip is renamed.</p>
+  <p class="tr-error" data-field="error" role="alert" hidden></p>
+  <button type="button" class="tr-btn tr-primary tr-wide" data-tr="rename-ok">Save and rename</button>
+</section>
 
 <!-- Delete Trip Modal -->
 <div id="delete-trip-modal" class="modal-backdrop" hidden>
-  <div class="modal modal-sm">
-    <h2 class="modal-title">Delete Trip</h2>
+  <div class="modal modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="delete-trip-title">
+    <h2 class="modal-title" id="delete-trip-title">Delete Trip</h2>
     <p class="modal-body">Are you sure you want to delete <strong id="delete-trip-name"></strong>? This cannot be undone.</p>
     <div class="modal-actions">
       <button id="dt-cancel-btn" class="modal-btn-cancel">Cancel</button>
@@ -470,16 +677,47 @@
 <script src="js/app/app-core.js"></script>
 <script src="js/budget/budget-costs.js"></script>
 <script src="js/budget/budget.js"></script>
+<script src="js/planner/feedback-model.js"></script>
 <script src="js/planner/calendar.js"></script>
+<script src="js/planner/agenda-model.js"></script>
+<script src="js/planner/phone-render.js"></script>
+<script src="js/planner/settings-model.js"></script>
+<script src="js/planner/phone-load.js"></script>
+<script src="js/planner/phone.js"></script>
+<script src="js/planner/price-model.js"></script>
+<script src="js/planner/price-render.js"></script>
+<script src="js/planner/desk-model.js"></script>
+<script src="js/planner/desk-render.js"></script>
+<script src="js/planner/desk.js"></script>
+<script src="js/budget/phone-budget-model.js"></script>
+<script src="js/budget/phone-budget-render.js"></script>
+<script src="js/budget/dining-plan-model.js"></script>
+<script src="js/budget/dining-plan-render.js"></script>
+<script src="js/budget/phone-budget.js"></script>
+<script src="js/budget/desk-budget-model.js"></script>
+<script src="js/budget/desk-budget-render.js"></script>
+<script src="js/budget/desk-budget.js"></script>
+<script src="js/budget/budget-setters.js"></script>
 <script src="js/budget/budget-events.js"></script>
 <script src="js/app/app-state.js"></script>
 <script src="js/app/app-init.js"></script>
+<script src="js/app/theme.js"></script>
+<script src="js/planner/dialog-focus.js"></script>
+<script src="js/planner/settings-controller.js"></script>
+<script src="js/planner/phone-settings.js"></script>
+<script src="js/planner/desk-settings.js"></script>
+<script src="js/planner/price-compare.js"></script>
+<script src="js/planner/phone-unsaved.js"></script>
 <script src="js/sheets/trip-sort.js"></script>
 <script src="js/sheets/sheets-model.js"></script>
 <script src="js/sheets/sheets-auth.js"></script>
 <script src="js/sheets/sheets-data.js"></script>
 <script src="js/sheets/sheets-trips.js"></script>
 <script src="js/sheets/sheets-ui.js"></script>
+<script src="js/sheets/trips-model.js"></script>
+<script src="js/sheets/trips-render.js"></script>
+<script src="js/sheets/new-trip.js"></script>
+<script src="js/sheets/trips-ui.js"></script>
 <!-- Google Identity Services and gapi — loaded async; callbacks wired in sheets-auth.js -->
 <script async defer src="https://accounts.google.com/gsi/client" onload="gisLoaded()"></script>
 <script async defer src="https://apis.google.com/js/api.js" onload="gapiLoaded()"></script>

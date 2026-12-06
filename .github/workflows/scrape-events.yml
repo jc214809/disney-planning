@@ -9,9 +9,10 @@ permissions:
   contents: write
   issues: write   # open an issue when events are added/removed
 
+# Shared with scrape-dining.yml: both commit to the `data` branch, so they take turns (never cancel the other's run).
 concurrency:
-  group: scrape-events
-  cancel-in-progress: true
+  group: publish-data
+  cancel-in-progress: false
 
 jobs:
   scrape:
@@ -37,19 +38,11 @@ jobs:
         env:
           EVENT_URL: ${{ vars.EVENT_URL }}
           OLD_EVENTS: old-events-data.json
-        run: python3 scraper/scrape-events.py
+        run: python3 scraper/events/scrape-events.py
 
-      - name: Push data to orphan branch
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan data-tmp
-          git reset
-          git add -f events-data.json
-          git commit -m "Update events-data.json"
-          git push origin data-tmp:data --force
-          git checkout -f main
-          git branch -D data-tmp
+      # Commits on top of the data branch, changing only events-data.json (dining-data.json is published there too).
+      - name: Publish to the data branch
+        run: scraper/publish-data.sh events-data.json "Update events-data.json"
 
       - name: Change report in run summary
         if: always() && hashFiles('scrape-report.md') != ''

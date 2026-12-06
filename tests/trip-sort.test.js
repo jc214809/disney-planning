@@ -35,6 +35,24 @@ test('escapes quotes and ampersands in option values', () => {
   assert.ok(html.includes('value="Jun 1 – Jun 5 · Beach &amp; &quot;Club&quot;"'));
 });
 
+test('tripGroups: years oldest first, each in date order, undated tabs apart', () => {
+  t.tripStartDates.set('Dec 28 – Jan 3 · B', '2026-12-28');
+  t.tripStartDates.set('Jan 5 – Jan 9 · A', '2027-01-05');
+  t.tripStartDates.set('Mar 1 – Mar 5 · C', '2026-03-01');
+  assert.deepEqual(t.tripGroups(['Jan 5 – Jan 9 · A', 'Misc', 'Dec 28 – Jan 3 · B', 'Mar 1 – Mar 5 · C']), {
+    years: [{ year: 2026, names: ['Mar 1 – Mar 5 · C', 'Dec 28 – Jan 3 · B'] }, { year: 2027, names: ['Jan 5 – Jan 9 · A'] }],
+    undated: ['Misc'],
+  });
+});
+
+test('tripStartText shows the saved start date with its year, and nothing without one', () => {
+  t.tripStartDates.set('A', '2026-12-22');
+  assert.equal(t.tripStartText('A'), 'Dec 22, 2026');
+  assert.equal(t.tripStartText('Unknown'), '');
+  t.tripStartDates.set('Bad', 'nonsense');
+  assert.equal(t.tripStartText('Bad'), '');
+});
+
 test('formatTripDates has no year', () => {
   assert.doesNotMatch(t.formatTripDates('2026-12-28', '2027-01-03'), /20\d\d/);
 });
@@ -82,4 +100,21 @@ test('chooseDefaultTab prefers an upcoming trip over a nearer past one', () => {
   t.tripStartDates.set('Yesterday', '2026-12-01');
   t.tripStartDates.set('Next week', '2026-12-09');
   assert.equal(t.chooseDefaultTab(['Yesterday', 'Next week'], null, new Date('2026-12-02T00:00:00')), 'Next week');
+});
+
+test('startDateFromRows finds startDate by key wherever it sits in the top rows', () => {
+  const head = ['key', 'value'];
+  assert.equal(t.startDateFromRows([head, ['stateVersion', '2'], ['startDate', '2027-06-28']]), '2027-06-28');
+  assert.equal(t.startDateFromRows([head, ['startDate', '2027-06-28'], ['endDate', '2027-07-04']]), '2027-06-28');
+});
+
+test('startDateFromRows returns null for missing, malformed or empty input', () => {
+  const head = ['key', 'value'];
+  assert.equal(t.startDateFromRows([head, ['stateVersion', '2'], ['endDate', '2027-07-04']]), null);
+  assert.equal(t.startDateFromRows([head, ['startDate', 'June 28']]), null);
+  assert.equal(t.startDateFromRows([head, ['startDate']]), null);
+  assert.equal(t.startDateFromRows([head, ['startDate', 20270628]]), null);
+  assert.equal(t.startDateFromRows([head, null, 'x', []]), null);
+  assert.equal(t.startDateFromRows([]), null);
+  assert.equal(t.startDateFromRows(undefined), null);
 });

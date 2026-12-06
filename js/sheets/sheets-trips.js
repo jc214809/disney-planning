@@ -1,7 +1,7 @@
 /**
- * Trip tabs: the dropdowns and trip-name bar, loading the tab list on sign-in, default tab naming,
- * Delete, and the New Trip modal. Part of the Google Sheets integration (see sheets-auth.js for the
- * flow); the pure naming and default-tab rules live in trip-sort.js and sheets-model.js.
+ * Trip tabs: the (hidden) trip list the trips UI renders from, loading the tab list on sign-in, default tab naming,
+ * and Delete. Part of the Google Sheets integration (see sheets-auth.js for the flow); the pure naming and default-tab
+ * rules live in trip-sort.js and sheets-model.js; New Trip is new-trip.js; the trips and account UI is trips-ui.js.
  */
 
 function pickDefaultTab(sheets) {
@@ -22,55 +22,94 @@ async function loadSheetTabs() {
   populateSheetDropdown(sheets);
 
   const defaultTab = pickDefaultTab(sheets);
-  const select      = document.getElementById('sheets-tab-select');
-  const headerSelect = document.getElementById('header-trip-select');
-  if (select)       select.value = defaultTab;
-  if (headerSelect) headerSelect.value = defaultTab;
+  for (const sel of tripSelects()) sel.value = defaultTab;
   currentSheetName = defaultTab;
   showTripName(defaultTab);
 
   setSheetsStatus('Ready.');
-  if (currentSheetName) await loadFromSheet();
+  // A saved tab that fails to load must not stay open: the screen shows no trip's data, so nothing may be saved to it
+  if (currentSheetName && !(await loadFromSheet())) {
+    currentSheetName = null;
+    for (const sel of tripSelects()) sel.value = '';
+    refreshTripsUi();
+  }
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
+// The status text stays in #sheets-status (hidden; rename errors and the harness read it). Finished messages also show as a toast:
+// info ones slide in and hide themselves after SHEETS_TOAST_MS (hover or focus pauses it), errors stay until dismissed. Progress
+// text ("Saving…") and routine sign-in notes only update the hidden line.
+const SHEETS_TOAST_MS = 4000;
+const QUIET_STATUS = /…$|^(Ready\.|Found existing workbook\.|Created new workbook\.)$/;
+let sheetsToastTimer = null;
+
 function setSheetsStatus(msg, isError = false) {
   const el = document.getElementById('sheets-status');
-  if (!el) return;
-  el.textContent = msg;
-  el.className   = 'sheets-status' + (isError ? ' sheets-status-error' : msg ? ' sheets-status-info' : '');
+  if (el) {
+    el.textContent = msg;
+    el.className   = 'sheets-status' + (isError ? ' sheets-status-error' : msg ? ' sheets-status-info' : '');
+  }
+  routeSheetsToast(msg, isError);
 }
 
-function setSaveLoadEnabled(enabled) {
-  ['sheets-save-btn', 'sheets-new-tab-btn'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.disabled = !enabled;
-  });
+// What the toast does with a status message: 'show', or 'hide' (nothing to say, or the 4c phone toast already says it).
+function routeSheetsToast(msg, isError) {
+  const failedToast = document.querySelector('.phone-toast');
+  const phoneToastSaysIt = isError && msg.startsWith('Save failed') && failedToast && !failedToast.hidden && phoneMode();
+  if (!msg || phoneToastSaysIt) { hideSheetsToast(); return; }
+  if (isError || !QUIET_STATUS.test(msg)) { showSheetsToast(msg, isError); return; }
+  if (!document.querySelector('.sheets-toast.is-error')) hideSheetsToast(); // "Saving…" replaces a shown "Saved"
 }
+
+function showSheetsToast(msg, isError) {
+  const toast = document.querySelector('.sheets-toast');
+  if (!toast) return;
+  toast.querySelector('.st-text').textContent = msg;
+  toast.classList.toggle('is-error', isError);
+  toast.hidden = false;
+  armSheetsToast();
+}
+
+function armSheetsToast() {
+  clearTimeout(sheetsToastTimer);
+  const toast = document.querySelector('.sheets-toast');
+  if (!toast || toast.classList.contains('is-error') || toast.hidden) return;
+  sheetsToastTimer = setTimeout(hideSheetsToast, SHEETS_TOAST_MS);
+}
+
+function hideSheetsToast() {
+  clearTimeout(sheetsToastTimer);
+  const toast = document.querySelector('.sheets-toast');
+  if (toast) toast.hidden = true;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const toast = document.querySelector('.sheets-toast');
+  if (!toast) return;
+  toast.querySelector('.st-close').addEventListener('click', hideSheetsToast);
+  for (const ev of ['mouseenter', 'focusin']) toast.addEventListener(ev, () => clearTimeout(sheetsToastTimer));
+  for (const ev of ['mouseleave', 'focusout']) toast.addEventListener(ev, armSheetsToast);
+});
 
 function hideSheetsControls() {
-  for (const id of ['header-trips', 'trip-name-bar', 'trip-name-slot', 'cost-summary-bar']) {
-    const el = document.getElementById(id);
-    if (el) el.hidden = true;
-  }
+  const costBar = document.getElementById('cost-summary-bar');
+  if (costBar) costBar.hidden = true;
   const controls = document.querySelector('.controls');
   if (controls) controls.hidden = true;
   const budgetPanel = document.getElementById('budget-panel');
   if (budgetPanel) { budgetPanel.hidden = true; budgetPanel.classList.remove('open'); }
   const budgetBackdrop = document.getElementById('budget-backdrop');
   if (budgetBackdrop) budgetBackdrop.classList.remove('open');
-  setSaveLoadEnabled(false);
 
-  for (const selId of ['sheets-tab-select', 'header-trip-select']) {
-    const sel = document.getElementById(selId);
-    if (sel) sel.innerHTML = '';
-  }
+  for (const sel of tripSelects()) sel.innerHTML = '';
   setTripNameDisplay('');
+  refreshTripsUi(); // js/sheets/trips-ui.js: no trips in the UI
 }
 
 function setTripNameDisplay(name) {
   const text = document.getElementById('trip-name-text');
   if (text) text.textContent = name || 'New Trip';
+  refreshTripsUi();
 }
 
 // Puts a trip's name in the (hidden) rename input, marked as typed so it isn't auto-suggested over, and in the bar
@@ -80,56 +119,16 @@ function showTripName(name) {
   setTripNameDisplay(name);
 }
 
-// The trip dropdowns that exist: the legacy panel select (hidden) and the header one
+// The trip list select (hidden: the trips UI renders from its options) as an array, so callers loop the same way as before
 function tripSelects() {
-  return ['sheets-tab-select', 'header-trip-select'].map(id => document.getElementById(id)).filter(Boolean);
-}
-
-function openTripNameEdit() {
-  const nameText  = document.getElementById('trip-name-text');
-  const editBtn   = document.getElementById('trip-name-edit-btn');
-  const deleteBtn = document.getElementById('trip-delete-btn');
-  const input     = document.getElementById('sheets-tab-name');
-  const renameBtn = document.getElementById('sheets-rename-btn');
-  const cancelBtn = document.getElementById('trip-name-cancel-btn');
-  if (nameText)  nameText.hidden  = true;
-  if (editBtn)   editBtn.hidden   = true;
-  if (deleteBtn) deleteBtn.hidden = true;
-  if (input) {
-    input.hidden = false;
-    delete input.dataset.userEdited;
-    const suggested = defaultTabName();
-    input.value = suggested !== currentSheetName ? suggested : (currentSheetName || '');
-    input.focus();
-    input.select();
-  }
-  if (renameBtn) { renameBtn.hidden = false; renameBtn.disabled = (input?.value.trim() === currentSheetName); }
-  if (cancelBtn) cancelBtn.hidden = false;
-}
-
-function closeTripNameEdit() {
-  const nameText  = document.getElementById('trip-name-text');
-  const editBtn   = document.getElementById('trip-name-edit-btn');
-  const deleteBtn = document.getElementById('trip-delete-btn');
-  const input     = document.getElementById('sheets-tab-name');
-  const renameBtn = document.getElementById('sheets-rename-btn');
-  const cancelBtn = document.getElementById('trip-name-cancel-btn');
-  if (nameText)  nameText.hidden  = false;
-  if (editBtn)   editBtn.hidden   = false;
-  if (deleteBtn) deleteBtn.hidden = false;
-  if (input)     input.hidden     = true;
-  if (renameBtn) renameBtn.hidden = true;
-  if (cancelBtn) cancelBtn.hidden = true;
+  return [document.getElementById('header-trip-select')].filter(Boolean);
 }
 
 function refreshSheetsTabName() {
-  // Only update the input if the edit row is open and the user hasn't manually typed
+  // Only update the input if it is shown (it is hidden now: renaming happens in the Rename dialog, trips-ui.js) and the user hasn't typed
   const input = document.getElementById('sheets-tab-name');
   if (!input || input.hidden || input.dataset.userEdited === 'true') return;
-  const name = defaultTabName();
-  input.value = name;
-  const renameBtn = document.getElementById('sheets-rename-btn');
-  if (renameBtn) renameBtn.disabled = (name === currentSheetName);
+  input.value = defaultTabName();
 }
 
 function defaultTabName() {
@@ -144,44 +143,35 @@ async function loadTripStartDates(names) {
   try {
     const res = await gapi.client.sheets.spreadsheets.values.batchGet({
       spreadsheetId: currentSpreadsheetId,
-      ranges: names.map(n => `'${n.replace(/'/g, "''")}'!A2:B2`),
+      ranges: names.map(n => sheetRange(n, `A1:B${START_DATE_ROWS}`)),
     });
     (res.result.valueRanges || []).forEach((vr, idx) => {
-      const [k, v] = vr.values?.[0] ?? [];
-      if (k === 'startDate' && /^\d{4}-\d{2}-\d{2}$/.test(v)) tripStartDates.set(names[idx], v);
+      const iso = startDateFromRows(vr.values);
+      if (iso) tripStartDates.set(names[idx], iso);
     });
   } catch (e) {
     console.warn('Could not read trip start dates; sorting by title:', e.result?.error?.message || e.message);
   }
 }
 
-// Re-sort the trip dropdowns in place after a trip is added or renamed
+// Re-sort the trip list in place after a trip is added or renamed
 function resortTripSelects(selected) {
-  for (const selId of ['sheets-tab-select', 'header-trip-select']) {
-    const sel = document.getElementById(selId);
-    if (!sel) continue;
+  for (const sel of tripSelects()) {
     sel.innerHTML = tripOptionsHtml([...sel.options].map(o => o.value));
     sel.value = selected;
   }
+  refreshTripsUi();
 }
 
 function fillTripSelects(sheets) {
-  // Header trip selector
-  const headerSelect = document.getElementById('header-trip-select');
-  if (headerSelect) headerSelect.innerHTML = tripOptionsHtml(sheets);
-  const headerTrips = document.getElementById('header-trips');
-  if (headerTrips) headerTrips.hidden = false;
-
-  // Legacy panel select (kept for compat, hidden in UI)
-  const select = document.getElementById('sheets-tab-select');
-  if (select) select.innerHTML = tripOptionsHtml(sheets);
+  for (const sel of tripSelects()) sel.innerHTML = tripOptionsHtml(sheets);
 }
 
-// Show controls, trip name bar, and cost bar
+// Show the date controls and the cost bar (hidden legacy elements the planner code still reads)
 function showTripControls() {
   const controls = document.querySelector('.controls');
   if (controls) controls.hidden = false;
-  for (const id of ['trip-name-bar', 'trip-name-slot', 'cost-summary-bar', 'budget-panel']) {
+  for (const id of ['cost-summary-bar', 'budget-panel']) {
     const el = document.getElementById(id);
     if (el) el.hidden = false;
   }
@@ -199,23 +189,30 @@ function populateSheetDropdown(sheets) {
   fillTripSelects(sheets);
 
   currentSheetName = sorted[0];
-  setSaveLoadEnabled(true);
 
   showTripControls();
   syncTripNameInput();
 }
 
 // ── Delete tab ────────────────────────────────────────────────────────────────
-function openDeleteTripModal() {
+let deleteOpener = null;
+
+// The in-page confirmation (no confirm()): focus starts on Cancel, Escape and a tap outside cancel, focus returns to what opened it.
+function openDeleteTripModal(opener) {
   const modal = document.getElementById('delete-trip-modal');
   if (!modal) return;
   document.getElementById('delete-trip-name').textContent = currentSheetName || 'this trip';
+  deleteOpener = opener || document.activeElement;
   modal.hidden = false;
+  document.getElementById('dt-cancel-btn')?.focus();
 }
 
 function closeDeleteTripModal() {
   const modal = document.getElementById('delete-trip-modal');
-  if (modal) modal.hidden = true;
+  if (!modal || modal.hidden) return;
+  modal.hidden = true;
+  if (deleteOpener?.isConnected && deleteOpener.offsetParent !== null) deleteOpener.focus();
+  deleteOpener = null;
 }
 
 // Google Sheets needs at least one tab left, so deleting the last one adds a blank "New Trip" first
@@ -248,7 +245,7 @@ async function deleteCurrentTab() {
 
     await removeSheet(sheet, tabs.length);
 
-    // Remove from both selects
+    // Remove it from the trip list
     for (const sel of tripSelects()) {
       const opt = [...sel.options].find(o => o.value === currentSheetName);
       if (opt) opt.remove();
@@ -262,113 +259,5 @@ async function deleteCurrentTab() {
     setSheetsStatus('Trip deleted.');
   } catch (e) {
     setSheetsStatus('Delete failed: ' + sheetsErrorMessage(e), true);
-  }
-}
-
-// ── New trip modal ────────────────────────────────────────────────────────────
-// Text of the hotel picked in the New Trip form (undefined when the form or its options are missing)
-function selectedResortText() {
-  const resortEl = document.getElementById('nt-resort');
-  return resortEl?.options[resortEl.selectedIndex]?.text;
-}
-
-function ntDefaultName() {
-  const start  = document.getElementById('nt-start')?.value;
-  const end    = document.getElementById('nt-end')?.value;
-  const resort = selectedResortText();
-  return newTripFormName(start, end, resort && resort !== OFF_SITE_RESORT ? [resort] : []);
-}
-
-function syncNtName() {
-  const nameEl = document.getElementById('nt-name');
-  if (nameEl && !nameEl.dataset.userEdited) nameEl.value = ntDefaultName();
-}
-
-function openNewTripModal() {
-  const modal = document.getElementById('new-trip-modal');
-  if (!modal) return;
-
-  // Populate resort select from app's RESORT_GROUPS
-  const resortEl = document.getElementById('nt-resort');
-  if (resortEl && typeof resortSelectHtml === 'function') {
-    resortEl.innerHTML = resortSelectHtml('');
-  }
-
-  // Pre-fill from current app state
-  const state = typeof getAppState === 'function' ? getAppState() : {};
-  if (state.startDate) document.getElementById('nt-start').value = state.startDate;
-  if (state.endDate)   document.getElementById('nt-end').value   = state.endDate;
-  if (state.travelers) document.getElementById('nt-travelers').value = state.travelers;
-
-  // Reset name auto-fill
-  const nameEl = document.getElementById('nt-name');
-  if (nameEl) { nameEl.value = ntDefaultName(); delete nameEl.dataset.userEdited; }
-
-  modal.hidden = false;
-  document.getElementById('nt-start')?.focus();
-}
-
-function closeNewTripModal() {
-  const modal = document.getElementById('new-trip-modal');
-  if (modal) modal.hidden = true;
-}
-
-function readNewTripForm() {
-  return {
-    newName:    document.getElementById('nt-name')?.value.trim() || ntDefaultName(),
-    startDate:  document.getElementById('nt-start')?.value,
-    endDate:    document.getElementById('nt-end')?.value,
-    resortName: selectedResortText() || '',
-    travelers:  parseInt(document.getElementById('nt-travelers')?.value) || 1,
-  };
-}
-
-function appendTripOption(name) {
-  for (const sel of tripSelects()) {
-    const opt = document.createElement('option');
-    opt.value = name; opt.textContent = name;
-    sel.appendChild(opt);
-  }
-}
-
-// Apply starter state to the app
-function applyStarterState({ startDate, endDate, travelers, resortName }) {
-  if (typeof applyAppState === 'function') {
-    applyAppState(starterState(startDate, endDate, travelers, resortName));
-  }
-}
-
-async function createNewTab() {
-  if (!currentSpreadsheetId) return;
-  const form = readNewTripForm();
-  const newName = form.newName;
-
-  closeNewTripModal();
-  setSheetsStatus('Creating trip…');
-
-  try {
-    await ensureToken();
-    await gapi.client.sheets.spreadsheets.batchUpdate({
-      spreadsheetId: currentSpreadsheetId,
-      resource: { requests: [{ addSheet: { properties: { title: newName } } }] },
-    });
-
-    appendTripOption(newName);
-    if (form.startDate) tripStartDates.set(newName, form.startDate);
-    resortTripSelects(newName);
-
-    currentSheetName = newName;
-    localStorage.setItem('sheets_tab_name', newName);
-
-    applyStarterState(form);
-
-    showTripName(newName);
-    closeTripNameEdit();
-    setSaveLoadEnabled(true);
-    // Write the starter state now; otherwise the new tab stays empty until a manual
-    // Save, and switching away/reloading hits the empty-tab path.
-    await saveToSheet();
-  } catch (e) {
-    setSheetsStatus('Create failed: ' + sheetsErrorMessage(e), true);
   }
 }

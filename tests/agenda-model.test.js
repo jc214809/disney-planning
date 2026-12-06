@@ -1,0 +1,227 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { buildAgenda, countdownInfo, formatDayHeading, formatTripRange, daysBetween, datesInRange, pickChip, premierWarning, priceText } = require('../js/planner/agenda-model.js');
+const { llspCost, llmpCost, llppCost, computeCosts } = require('../js/budget/budget-costs.js');
+const { processParkSchedules } = require('../js/planner/planner-data.js');
+
+// A two-day, two-park planner map built through the real schedule processor.
+function sampleData() {
+  const results = {};
+  const day = (date, purchases, extra = []) => ({
+    schedule: [
+      { date, type: 'OPERATING', openingTime: `${date}T09:00:00-05:00`, closingTime: `${date}T21:00:00-05:00`, purchases },
+      ...extra.map(e => ({ date, ...e })),
+    ],
+  });
+  const ride = (name, amount) => ({ name: `Lightning Lane for ${name}`, type: 'ATTRACTION', available: true, price: { amount, formatted: `$${amount / 100}` } });
+  const multi = amount => ({ name: 'Lightning Lane Multi Pass', type: 'PACKAGE', available: true, price: { amount, formatted: `$${amount / 100}` } });
+  const mk = { name: 'Magic Kingdom' };
+  const epcot = { name: 'EPCOT' };
+  processParkSchedules(results, mk, [day('2026-12-22', [ride('Seven Dwarfs', 1700), multi(2600)], [{ type: 'EXTRA_HOURS', description: 'Early Entry', openingTime: '2026-12-22T08:30:00-05:00', closingTime: '2026-12-22T09:00:00-05:00' }]),
+    day('2026-12-23', [ride('Seven Dwarfs', 1800), multi(2700)])], '2026-12-22', '2026-12-23');
+  processParkSchedules(results, epcot, [day('2026-12-22', [multi(2500)]), day('2026-12-23', [multi(2400)])], '2026-12-22', '2026-12-23');
+  return results;
+}
+
+const EVENTS = {
+  '2026-12-22': [
+    { name: "Mickey's Very Merry Christmas Party", park: 'Magic Kingdom', requiresTicket: true, priceAdult: 243.89, priceChild: 233.24 },
+    { name: 'Festival of the Holidays', park: 'EPCOT', requiresTicket: false },
+    { name: 'Second Party', park: 'EPCOT', requiresTicket: true, priceNote: 'TBD' },
+  ],
+  '2026-12-24': [{ name: 'Christmas Eve', park: '', requiresTicket: false, priceNote: null }],
+};
+
+const baseCtx = (over = {}) => ({
+  eventsFor: date => EVENTS[date] || [], riders: new Map(), included: new Map(), travelers: 2, tierOnDate: () => '',
+  showPremier: false, parks: new Set(['Magic Kingdom', 'EPCOT', 'Hollywood Studios', 'Animal Kingdom']), fmtTime: iso => (iso ? iso.slice(11, 16) : '—'), ...over,
+});
+
+test('one section per date, with numbered days and a readable heading', () => {
+  const days = buildAgenda(sampleData(), baseCtx());
+  assert.deepEqual(days.map(d => [d.date, d.number, d.heading]), [['2026-12-22', 1, 'Tuesday, Dec 22'], ['2026-12-23', 2, 'Wednesday, Dec 23']]);
+});
+
+test('parks follow the fixed order, honour the park filter, and skip parks with no record for the day', () => {
+  assert.deepEqual(buildAgenda(sampleData(), baseCtx())[0].parks.map(p => p.name), ['Magic Kingdom', 'EPCOT']);
+  assert.deepEqual(buildAgenda(sampleData(), baseCtx({ parks: new Set(['EPCOT']) }))[0].parks.map(p => p.name), ['EPCOT']);
+});
+
+test('hours, Early Entry for resort guests, and notes under the park', () => {
+  const [d1] = buildAgenda(sampleData(), baseCtx());
+  assert.equal(d1.parks[0].hours, '09:00 – 21:00');
+  const resort = buildAgenda(sampleData(), baseCtx({ tierOnDate: () => 'value' }))[0];
+  assert.equal(resort.parks[0].hours, '08:30 – 21:00');
+  assert.deepEqual(d1.parks[1].notes, ['Festival of the Holidays']);
+});
+
+test('the first ticketed event is featured, other ticketed ones are rows, non-park free events are notes', () => {
+  const days = buildAgenda(sampleData(), baseCtx());
+  assert.equal(days[0].featured.name, "Mickey's Very Merry Christmas Party");
+  assert.equal(days[0].featured.price, '$243.89 adult · $233.24 child');
+  assert.deepEqual(days[0].ticketed.map(e => [e.name, e.price]), [['Second Party', 'TBD']]);
+  assert.equal(days[1].featured, null);
+  const withDay3 = buildAgenda({ ...sampleData(), '2026-12-24': {} }, baseCtx());
+  assert.deepEqual(withDay3[2].notes, [{ name: 'Christmas Eve', detail: '' }]);
+  assert.deepEqual(withDay3[2].parks, []);
+});
+
+test('picks come from the shared maps and the chip summarises them', () => {
+  const riders = new Map([['Seven Dwarfs|2026-12-22', 2]]);
+  const included = new Map([['Magic Kingdom|2026-12-22', true]]);
+  const mk = buildAgenda(sampleData(), baseCtx({ riders, included }))[0].parks[0];
+  assert.equal(mk.singles[0].riders, 2);
+  assert.equal(mk.multi.included, true);
+  assert.equal(mk.chip, 'Multi Pass + 2');
+  assert.equal(mk.picks, true);
+  assert.equal(buildAgenda(sampleData(), baseCtx())[0].parks[0].picks, false);
+});
+
+test('pickChip wording', () => {
+  assert.equal(pickChip({ included: true }, []), 'Multi Pass');
+  assert.equal(pickChip({ included: false }, [{ riders: 3 }]), '3 Single');
+  assert.equal(pickChip(null, [{ riders: 0 }]), '');
+});
+
+test("a day's LL total uses the budget's own rules and sums to the budget's LL lines", () => {
+  const data = sampleData();
+  const riders = new Map([['Seven Dwarfs|2026-12-22', 2], ['Seven Dwarfs|2026-12-23', 1]]);
+  const included = new Map([['Magic Kingdom|2026-12-22', true], ['EPCOT|2026-12-23', true]]);
+  const days = buildAgenda(data, baseCtx({ riders, included }));
+  assert.equal(days[0].llTotal, 17 * 2 + 26 * 2);
+  assert.equal(days[1].llTotal, 18 + 24 * 2);
+  const costs = computeCosts({ travelers: 2, hotels: [], flights: 0, flightsMode: 'person', otherTransport: 0, ticketPerPersonPerDay: 0, annualPass: false, dining: [], cruise: {} }, 0, { riders, included, plannerData: data });
+  assert.equal(days[0].llTotal + days[1].llTotal, costs.llsp + costs.llmp);
+  assert.equal(llspCost(riders, data) + llmpCost(included, data, 2), days[0].llTotal + days[1].llTotal);
+});
+
+test('Premier Pass rows only when it is turned on; a park with no LL data is marked', () => {
+  const off = buildAgenda(sampleData(), baseCtx())[0].parks[0];
+  assert.deepEqual(off.premier, []);
+  assert.equal(off.hasLl, true);
+  const noLl = buildAgenda({ '2026-12-22': { EPCOT: { park: 'EPCOT', date: '2026-12-22', openTime: 'a', closeTime: 'b', specialEvents: [], llsp: [], llmp: [], llpp: [] } } }, baseCtx())[0].parks[0];
+  assert.equal(noLl.hasLl, false);
+});
+
+function dataWithPremier() {
+  const data = sampleData();
+  for (const date of ['2026-12-22', '2026-12-23']) data[date]['Magic Kingdom'].llpp = [{ price: '$189', priceAmount: 18900, available: true }];
+  return data;
+}
+
+test('Premier Pass pick: item, chip, picks flag, and the day total follow the Premier map only while it is on', () => {
+  const premierIncluded = new Map([['Magic Kingdom|2026-12-22', true]]);
+  const days = buildAgenda(dataWithPremier(), baseCtx({ showPremier: true, premierIncluded }));
+  const mk = days[0].parks[0];
+  assert.deepEqual(mk.premier, [{ key: 'Magic Kingdom|2026-12-22', park: 'Magic Kingdom', date: '2026-12-22', price: '$189', available: true, included: true }]);
+  assert.equal(mk.chip, 'Premier Pass');
+  assert.equal(mk.picks, true);
+  assert.equal(mk.warning, '');
+  assert.equal(days[0].llTotal, 189 * 2);
+  assert.equal(days[0].llTotal, llppCost(premierIncluded, dataWithPremier(), 2));
+  assert.equal(days[1].parks[0].premier[0].included, false);
+  assert.equal(days[1].llTotal, 0);
+  const off = buildAgenda(dataWithPremier(), baseCtx({ showPremier: false, premierIncluded }));
+  assert.deepEqual(off[0].parks[0].premier, []);
+  assert.equal(off[0].llTotal, 0);
+  assert.equal(off[0].parks[0].picks, false);
+});
+
+test('Premier plus a Multi or Single Pass at the same park and day warns about paying twice; nothing else does', () => {
+  const premierIncluded = new Map([['Magic Kingdom|2026-12-22', true]]);
+  const ctx = over => baseCtx({ showPremier: true, premierIncluded, ...over });
+  const warn = (over) => buildAgenda(dataWithPremier(), ctx(over))[0].parks[0].warning;
+  assert.equal(warn({}), '');
+  assert.match(warn({ included: new Map([['Magic Kingdom|2026-12-22', true]]) }), /paying twice/);
+  assert.match(warn({ included: new Map([['Magic Kingdom|2026-12-22', true]]) }), /Multi Pass would/);
+  assert.match(warn({ riders: new Map([['Seven Dwarfs|2026-12-22', 1]]) }), /Single Pass would/);
+  assert.match(warn({ included: new Map([['Magic Kingdom|2026-12-22', true]]), riders: new Map([['Seven Dwarfs|2026-12-22', 1]]) }), /Multi Pass and Single Pass/);
+  // A Multi Pass at another park, or on another day, is not a conflict.
+  assert.equal(warn({ included: new Map([['EPCOT|2026-12-22', true]]) }), '');
+  assert.equal(warn({ included: new Map([['Magic Kingdom|2026-12-23', true]]) }), '');
+  assert.equal(buildAgenda(dataWithPremier(), baseCtx({ showPremier: true, included: new Map([['Magic Kingdom|2026-12-22', true]]) }))[0].parks[0].warning, '');
+});
+
+test('premierWarning and the Premier chip wording', () => {
+  const on = [{ included: true }];
+  assert.equal(premierWarning([], { included: true }, []), '');
+  assert.equal(premierWarning([{ included: false }], { included: true }, []), '');
+  assert.equal(premierWarning(on, null, [{ riders: 0 }]), '');
+  assert.match(premierWarning(on, null, [{ riders: 2 }]), /Single Pass would be paying twice/);
+  assert.equal(pickChip(null, [], on), 'Premier Pass');
+  assert.equal(pickChip({ included: true }, [{ riders: 2 }], on), 'Premier Pass + Multi Pass + 2');
+});
+
+test('empty or missing data gives no days', () => {
+  assert.deepEqual(buildAgenda({}, baseCtx()), []);
+  assert.deepEqual(buildAgenda(null, baseCtx()), []);
+});
+
+test('countdown text before, during and after a trip', () => {
+  assert.deepEqual(countdownInfo('2026-12-22', '2026-12-26', '2026-12-03'), { number: '19', label: 'days to go', short: '19 days' });
+  assert.equal(countdownInfo('2026-12-22', '2026-12-26', '2026-12-21').label, 'day to go');
+  assert.deepEqual(countdownInfo('2026-12-22', '2026-12-26', '2026-12-23'), { number: 'Day 2', label: 'of 5', short: 'Day 2' });
+  assert.equal(countdownInfo('2026-12-22', '2026-12-26', '2026-12-22').number, 'Day 1');
+  assert.equal(countdownInfo('2026-12-22', '2026-12-26', '2026-12-27').number, 'Done');
+  assert.equal(countdownInfo('', '', '2026-12-03').number, '—');
+});
+
+test('date helpers', () => {
+  assert.equal(formatDayHeading('2026-12-22'), 'Tuesday, Dec 22');
+  assert.equal(formatTripRange('2026-12-22', '2026-12-26'), 'Dec 22 – 26');
+  assert.equal(formatTripRange('2026-12-28', '2027-01-02'), 'Dec 28 – Jan 2');
+  assert.equal(formatTripRange('2026-12-22', '2026-12-22'), 'Dec 22');
+  assert.equal(formatTripRange('', '2026-12-22'), '');
+  assert.equal(daysBetween('2026-12-31', '2027-01-02'), 2);
+});
+
+test('event price text', () => {
+  assert.equal(priceText({ priceAdult: 100, priceChild: 100 }), '$100.00 adult');
+  assert.equal(priceText({ priceAdult: null, priceNote: 'Included' }), 'Included');
+  assert.equal(priceText({ priceAdult: null }), '');
+});
+
+test('datesInRange lists the first days of a trip, across month ends, and nothing for a bad range', () => {
+  assert.deepEqual(datesInRange('2026-12-22', '2026-12-26', 3), ['2026-12-22', '2026-12-23', '2026-12-24']);
+  assert.deepEqual(datesInRange('2026-12-30', '2027-01-01', 5), ['2026-12-30', '2026-12-31', '2027-01-01']);
+  assert.deepEqual(datesInRange('2026-12-22', '2026-12-22', 3), ['2026-12-22']);
+  assert.deepEqual(datesInRange('2026-12-26', '2026-12-22', 3), []);
+  assert.deepEqual(datesInRange('', '2026-12-22', 3), []);
+});
+
+test('flight times: "Lands" on the first day, "Flight home" on the last, nothing for a time outside the trip', () => {
+  const lines = over => buildAgenda(sampleData(), baseCtx(over)).map(d => d.flights);
+  assert.deepEqual(lines(), [[], []]);
+  assert.deepEqual(lines({ arriveAt: '2026-12-22T10:05', departAt: '2026-12-23T18:00' }), [['Lands 10:05 AM'], ['Flight home 6:00 PM']]);
+  assert.deepEqual(lines({ arriveAt: '2026-12-22T00:00', departAt: '2026-12-23T12:30' }), [['Lands 12:00 AM'], ['Flight home 12:30 PM']]);
+  assert.deepEqual(lines({ arriveAt: '2026-12-21T09:00', departAt: '2026-12-24T07:30' }), [[], []]); // the day before / after the trip
+  assert.deepEqual(lines({ arriveAt: '2026-12-23T09:00', departAt: '2026-12-22T09:00' }), [[], []]); // right date, wrong end of the trip
+  assert.deepEqual(lines({ arriveAt: 'nonsense', departAt: '2026-12-22T25:00' }), [[], []]);
+});
+
+test('parseFlightTime reads a datetime-local value and rejects blanks and bad times', () => {
+  const { parseFlightTime } = require('../js/planner/agenda-model.js');
+  assert.deepEqual(parseFlightTime('2026-12-22T13:07'), { date: '2026-12-22', time: '1:07 PM' });
+  assert.deepEqual(parseFlightTime('2026-12-22T09:00:00'), { date: '2026-12-22', time: '9:00 AM' });
+  for (const bad of ['', undefined, null, '2026-12-22', '2026-12-22T24:00', '2026-12-22T10:60']) assert.equal(parseFlightTime(bad), null);
+});
+
+test('a ticketed event offers "Add to budget" with the amount for the party, and shows In budget once an extra holds it', () => {
+  const guests = { ages10plus: 2, ages3to9: 1, under3: 1 };
+  const plain = buildAgenda(sampleData(), baseCtx({ guests }));
+  assert.equal(plain[0].featured.date, '2026-12-22');
+  assert.equal(plain[0].featured.addAmount, 721.02, '2 x $243.89 + 1 x $233.24; the baby is free');
+  assert.equal(plain[0].featured.added, null);
+  assert.equal(plain[0].ticketed[0].addAmount, null, 'an event with only a price note has nothing to add');
+  const extras = [{ id: 4, kind: 'event', name: "Mickey's Very Merry Christmas Party", date: '2026-12-22', amount: 500 }];
+  const added = buildAgenda(sampleData(), baseCtx({ guests, extras }));
+  assert.deepEqual(added[0].featured.added, { id: 4, amount: 500 });
+  assert.equal(added[0].ticketed[0].added, null);
+  const otherDate = buildAgenda(sampleData(), baseCtx({ guests, extras: [{ ...extras[0], date: '2026-12-23' }] }));
+  assert.equal(otherDate[0].featured.added, null, 'the same event on another date is a different extra');
+});
+
+test('without guests in the context the amount is every traveler as an adult', () => {
+  const days = buildAgenda(sampleData(), baseCtx({ travelers: 3 }));
+  assert.equal(days[0].featured.addAmount, 731.67);
+});

@@ -1,0 +1,452 @@
+/**
+ * Phone Budget tab (viewport under 1000px): the overview (breakdown bar + one tile per budget item) and one editor per item, pushed
+ * over it with a Back control. See docs/dev/redesign.md ("Phone Budget screens, step 7a").
+ * This file is the DOM side. The rows, headers and per-item summaries are the pure model (phone-budget-model.js), the markup is
+ * phone-budget-render.js, and every edit goes through the shared setters in budget-setters.js (the same ones the old budget panel
+ * uses), so the state is the same `budget` / `getAppState()`. Static markup in index.html with no ids (the desktop per-id dumps do
+ * not change); css/phone-budget*.css shows it.
+ * Re-rendering: a discrete action (toggle, select, remove, add) re-renders the screen and puts focus back on the control used; typing
+ * only refreshes the `[data-live]` pieces (amount, math, derived blocks) so the field being typed in is never replaced.
+ */
+
+const pbState = {
+  screen: 'overview', sub: '', editId: null, addDay: '', diningTab: 'res', // diningTab: 'res' | 'plan', the Dining editor's view (back to Reservations each time Dining opens)
+  filter: { query: '', meal: 'Dinner', characters: false, where: '' },
+};
+let pbLastCosts = null;   // last computeCosts result, passed in by recalcTotals
+
+const pbEl = selector => document.querySelector(selector);
+const pbScreenEl = () => pbEl('.phone-budget .pb-screen');
+const pbSheetEl = () => pbEl('.pb-sheet');
+const pbActive = () => phoneMode() && document.body.dataset.phoneTab === 'budget';
+const pbTripDates = () => [document.getElementById('start-date').value, document.getElementById('end-date').value];
+// `back: null` marks the desktop editor (desk-budget.js), which shares these screens: its header has Close instead of Back.
+const pbHead = key => ({ ...pbHeader(key, budget, pbLastCosts, getParkDays(), dbIsOpen()), ...(dbIsOpen() ? { back: null } : {}) });
+
+// The Premier picks count (and list) only while the trip's Premier switch is on; they stay saved either way.
+const pbPremierPicks = () => (showPremierPass ? llppIncluded : new Map());
+
+// ── Screen views (model + budget state -> markup) ─────────────────────────────
+function pbOverviewScreen() {
+  const rows = pbOverviewRows(deskBudgetLines(pbLastCosts, budget, getParkDays()), pbPickCount(llspRiders, llmpIncluded, pbPremierPicks()));
+  return pbOverviewHtml({ rows, bar: pbBarSegments(rows), barLabel: pbBarLabel(rows), guests: pbGuestsText(budget.guests) });
+}
+
+function pbHotelsScreen() {
+  const [start, end] = pbTripDates();
+  const overlaps = overlappingHotelIds(budget.hotels);
+  const hotels = budget.hotels.map(h => ({
+    id: h.id, checkIn: h.checkIn, checkOut: h.checkOut, min: start, max: end, rateMode: h.rateMode || 'night', rateValue: h.rateValue,
+    overlap: overlaps.has(h.id), resortGuest: resortTier(h.resort || '') !== '', resortOptionsHtml: resortSelectHtml(h.resort || ''),
+  }));
+  return pbHotelsHtml({ head: pbHead('hotels'), coverage: pbNightCoverage(start, end, budget.hotels), hotels });
+}
+
+const pbTicketsScreen = () => pbTicketsHtml({
+  head: pbHead('tickets'), annualPass: budget.annualPass, price: budget.ticketPerPersonPerDay, childPrice: budget.ticketChildPerDay,
+  hasChildren: budget.guests.ages3to9 > 0, parkDays: pbParkDays(...pbTripDates(), budget.skippedParkDays),
+});
+
+const pbFlightsScreen = () => pbFlightsHtml({
+  head: pbHead('flights'), mode: budget.flightsMode, fare: budget.flights, travelers: budget.travelers, arriveAt: budget.arriveAt, departAt: budget.departAt,
+});
+
+const pbLlScreen = () => pbLlHtml({
+  head: pbHead('ll'), groups: pbLlGroups(lastPlannerData, { riders: llspRiders, included: llmpIncluded, premier: pbPremierPicks(), travelers: payingGuests(budget) }),
+});
+
+// The Dining editor's tabs and credit chips (dining-plan-model.js), shared with the desktop Dining editor (`withCount`: "Reservations · 3").
+const pbDiningChrome = withCount => ({ tabs: dpTabs(budget.dining.length, withCount), tab: pbState.diningTab, chips: dpCreditChips(budget.diningPlan, budget.dining) });
+
+const pbDiningScreen = () => pbDiningHtml({
+  head: pbHead('dining'), chrome: pbDiningChrome(false), plan: dpPlanView(budget.diningPlan),
+  groups: pbDiningDays(pbDatesBetween(...pbTripDates()), budget.dining, diningData, budget.travelers, budget.diningPlan),
+});
+
+// A reservation's "Pay with" control (null while the trip has no plan); shared with the desktop Dining editor.
+const pbResPlanView = res => dpReservationView(res, budget.diningPlan, budget.dining);
+
+function pbDiningEditScreen() {
+  const res = budget.dining.find(r => r.id === pbState.editId);
+  if (!res) return pbDiningScreen();
+  const restaurant = diningData.find(d => d.id === res.restaurantId);
+  const [start, end] = pbTripDates();
+  const subtotal = diningCashCost(res, budget.diningPlan); // 0 while the dining plan pays for it
+  const when = [res.meal, pbTimeText(res.date)].filter(Boolean).join(' · ');
+  return pbDiningEditHtml({
+    head: { title: restaurant?.name || 'Reservation', amount: subtotal, math: when }, res: { ...res, date: toDateTimeInputValue(res.date || '', '18:00') },
+    restaurants: pbPickableRestaurants(diningData, [res.restaurantId]), meals: PB_MEALS, subtotal, party: pbPartyText(res, budget.travelers), note: restaurant?.notes || '', plan: pbResPlanView(res),
+    min: toDateTimeInputValue(start, '00:00'), max: toDateTimeInputValue(end, '23:59'),
+  });
+}
+
+const pbTransportScreen = () => pbTransportHtml({
+  head: pbHead('transport'), mears: budget.mears.enabled, ways: budget.mears.ways, rows: pbMearsRows(budget.mears), total: calcMearsTotal(), other: budget.otherTransport,
+});
+
+// The ship options are the old panel's own list, with the saved ship marked.
+function pbShipOptions(ship) {
+  const select = document.createElement('select');
+  select.innerHTML = document.getElementById('b-cruise-ship').innerHTML;
+  for (const option of select.querySelectorAll('option')) if (option.value === ship) option.setAttribute('selected', '');
+  return select.innerHTML;
+}
+
+const pbCruiseScreen = () => pbCruiseHtml({ head: pbHead('cruise'), c: budget.cruise, shipOptionsHtml: pbShipOptions(budget.cruise.ship) });
+
+const pbGuestsScreen = () => pbGuestsHtml({ head: pbHead('guests'), rows: pbGuestRows(budget.guests), uses: pbGuestUses(budget) });
+
+// The trip dates' ticketed events not in the budget yet, then the saved events and custom extras.
+function pbExtrasScreen() {
+  const dates = pbDatesBetween(...pbTripDates());
+  return pbExtrasHtml({
+    head: pbHead('extras'), party: pbEventParty(budget.guests), groups: pbExtraGroups(budget.extras),
+    suggestions: pbExtraSuggestions(dates, getEventsForDate, budget.extras, budget.guests),
+  });
+}
+
+const PB_SCREENS = {
+  hotels: pbHotelsScreen, tickets: pbTicketsScreen, flights: pbFlightsScreen, ll: pbLlScreen, dining: pbDiningScreen,
+  transport: pbTransportScreen, extras: pbExtrasScreen, cruise: pbCruiseScreen, guests: pbGuestsScreen,
+};
+
+function pbScreenHtml() {
+  if (pbState.screen === 'overview') return pbOverviewScreen();
+  if (pbState.sub === 'dining-edit') return pbDiningEditScreen();
+  return PB_SCREENS[pbState.screen]();
+}
+
+// ── Rendering ─────────────────────────────────────────────────────────────────
+// Copies the `[data-live]` pieces of a fresh render (`html`: the open screen's markup) into the open screen, leaving every input (and the
+// focus) where it is. Shared with the desktop editor.
+function pbRefreshLive(el, html = pbScreenHtml()) {
+  const next = document.createElement('div');
+  next.innerHTML = html;
+  for (const node of el.querySelectorAll('[data-live]')) {
+    const fresh = next.querySelector(`[data-live="${node.dataset.live}"]`);
+    if (fresh && fresh.innerHTML !== node.innerHTML) node.innerHTML = fresh.innerHTML;
+  }
+}
+
+// What focus was on, so a re-render can give it back: [data-field][data-id] or [data-act][data-value|data-item|data-id].
+function pbFocusTarget(root = pbScreenEl()) {
+  const a = document.activeElement;
+  if (!a || !root?.contains(a)) return null;
+  const pick = ['field', 'act', 'id', 'value', 'item', 'date', 'dir'].filter(k => a.dataset[k] !== undefined);
+  return pick.length ? pick.map(k => `[data-${k}="${CSS.escape(a.dataset[k])}"]`).join('') : null;
+}
+
+// Moves focus after a render: `keep` is a selector, or 'title' for the screen's heading. Shared with the desktop editor.
+function pbFocusAfter(el, keep) {
+  if (keep === 'title') el.querySelector('.pb-title')?.focus();
+  else if (keep) (el.querySelector(keep) || el.querySelector('.pb-title, .pb-tile'))?.focus();
+}
+
+// Full render of the open screen. `focus`: a selector to focus afterwards, or 'title' for the screen's heading; default: keep focus.
+function pbRender(focus) {
+  if (dbIsOpen()) { dbRender(focus); return; } // the desktop editor shares this file's handlers and screens
+  const el = pbScreenEl();
+  if (!el || !pbLastCosts) return;
+  const keep = focus || pbFocusTarget();
+  el.innerHTML = pbScreenHtml();
+  document.body.dataset.pb = pbState.screen === 'overview' ? 'overview' : 'item';
+  pbFocusAfter(el, keep);
+}
+
+// Called by recalcTotals with the fresh costs. The overview has no inputs, so it re-renders; an editor refreshes its live pieces.
+function renderPhoneBudget(costs) {
+  if (costs) pbLastCosts = costs;
+  if (dbIsOpen()) { dbRefresh(); return; }
+  if (!pbLastCosts || !pbActive() || !pbScreenEl()) return;
+  if (pbState.screen === 'overview') pbRender();
+  else pbRefreshLive(pbScreenEl());
+}
+
+function showPhoneBudget() {
+  closeDiningSheet(false);
+  pbState.screen = 'overview';
+  pbState.sub = '';
+  pbRender();
+}
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+function pbPush(screen, sub = '') {
+  pbState.screen = screen;
+  pbState.sub = sub;
+  if (!sub) pbState.diningTab = 'res'; // opening an editor (not a reservation's edit screen): Dining starts on Reservations
+  window.scrollTo(0, 0);
+  pbRender('title');
+}
+
+function pbBack() {
+  if (pbState.sub) {
+    const id = pbState.editId;
+    pbState.sub = '';
+    pbRender(`[data-act="dining-edit"][data-id="${id}"]`);
+    return;
+  }
+  const from = pbState.screen;
+  pbState.screen = 'overview';
+  window.scrollTo(0, 0);
+  pbRender(`[data-item="${from}"]`);
+}
+
+// ── Dining add sheet ──────────────────────────────────────────────────────────
+function pbAddView() {
+  const f = pbState.filter;
+  const open = pbPickableRestaurants(diningData);
+  const locations = [...new Set(open.map(d => d.location).filter(Boolean))].sort();
+  return {
+    heading: `${pbDayLabel(pbState.addDay)}`.toUpperCase(), filter: f, meals: PB_MEALS, locations, adults: pbPlural(budget.guests.ages10plus, 'adult'),
+    results: pbDiningSearch(diningData, f, budget.guests.ages10plus), loaded: diningData.length > 0, count: open.length,
+  };
+}
+
+function renderDiningSheet(focus) {
+  const sheet = pbSheetEl();
+  sheet.innerHTML = pbDiningAddHtml(pbAddView());
+  if (focus) sheet.querySelector(focus)?.focus();
+}
+
+function openDiningSheet(date) {
+  pbState.addDay = date;
+  pbState.filter.query = '';
+  renderDiningSheet('[data-field="add-query"]');
+  pbSheetEl().hidden = false;
+  pbEl('.pb-backdrop').hidden = false;
+  document.body.classList.add('phone-sheet-open');
+  pbSheetEl().querySelector('[data-field="add-query"]')?.focus();
+}
+
+function closeDiningSheet(restoreFocus = true) {
+  const sheet = pbSheetEl();
+  if (!sheet || sheet.hidden) return;
+  sheet.hidden = true;
+  pbEl('.pb-backdrop').hidden = true;
+  document.body.classList.remove('phone-sheet-open');
+  if (restoreFocus) pbScreenEl().querySelector(`[data-act="dining-add"][data-date="${pbState.addDay}"]`)?.focus();
+}
+
+function pbPickRestaurant(btn) {
+  const res = addDiningFor(pbState.addDay, btn.dataset.id, pbState.filter.meal);
+  closeDiningSheet(false);
+  pbRender(`[data-act="dining-edit"][data-id="${res.id}"]`);
+}
+
+function onSheetKeydown(e) {
+  if (e.key === 'Tab') trapDialogTab(e, pbSheetEl(), pbSheetEl().querySelector('.pb-sheet-title')); // dialog-focus.js
+}
+
+// ── Clicks ────────────────────────────────────────────────────────────────────
+const pbHotel = btn => budget.hotels.find(h => h.id === Number(btn.dataset.id));
+
+function pbHotelAdd() {
+  addHotel();
+  pbRender(`[data-field="resort"][data-id="${budget.hotels[budget.hotels.length - 1].id}"]`);
+}
+
+function pbDiningRemove(btn) {
+  removeDining(Number(btn.dataset.id));
+  pbState.sub = '';
+  pbRender('[data-act="dining-add"]');
+}
+
+// Dining tabs: the click, and Left / Right arrows on a tab (wired for the phone screen and the desktop editor).
+function pbDiningTab(id, focus = true) {
+  pbState.diningTab = id;
+  pbRender(focus ? `[data-act="dining-tab"][data-value="${id}"]` : undefined);
+}
+
+function onDiningTabKey(e) {
+  const tab = e.target.closest?.('[role="tab"][data-act="dining-tab"]');
+  if (!tab || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  e.preventDefault();
+  pbDiningTab(tab.dataset.value === 'res' ? 'plan' : 'res');
+}
+
+// The Dining plan: add it (focus its first price), remove it (its reservations go back to cash).
+function pbPlanAdd() {
+  addDiningPlan();
+  pbRender('[data-field="plan-adult-price"]');
+}
+
+function pbCruiseRemove() {
+  setCruiseEnabled(false);
+  setChecked('toggle-cruise', false);
+  if (dbIsOpen()) { dbRender('title'); return; } // the desktop editor stays on Cruise, now showing "Add a cruise"
+  pbState.screen = 'overview';
+  window.scrollTo(0, 0);
+  pbRender('.pb-tile');
+}
+
+function pbSetMode(btn, apply) {
+  apply(btn.dataset.value);
+  pbRender();
+}
+
+// A park-day button: the pressed state flips, then the screen re-renders (the amount, the math and the count follow) with focus kept.
+function pbParkDayClick(btn) {
+  setParkDay(btn.dataset.date, btn.getAttribute('aria-pressed') !== 'true');
+  pbRender(`[data-act="park-day"][data-date="${btn.dataset.date}"]`);
+}
+
+// Events & extras: add an event from the list of ticketed events on the trip dates (a snapshot of today's price), add a custom extra, remove one.
+function pbExtraSuggest(btn) {
+  const extra = addEventExtra(btn.dataset.date, btn.dataset.name);
+  pbRender(extra ? `[data-field="extra-amount"][data-id="${extra.id}"]` : undefined);
+}
+
+function pbExtraAddCustom() {
+  const extra = addExtra({ kind: 'custom' });
+  pbRender(`[data-field="extra-name"][data-id="${extra.id}"]`);
+}
+
+// Opens the Events & extras editor from Plan ("Open" on an event that is in the budget): the phone's Budget tab, or the desktop editor.
+function openExtrasEditor(opener) {
+  if (!phoneMode()) { openDeskBudget('extras', opener); return; } // desk-budget.js
+  setPhoneTab('budget');
+  pbPush('extras');
+}
+
+const PB_CLICKS = {
+  open: btn => (dbIsOpen() ? dbSelect(btn.dataset.item) : pbPush(btn.dataset.item)),
+  back: pbBack,
+  'go-plan': () => (dbIsOpen() ? dbClose('.dk-h1') : setPhoneTab('plan')),
+  'hotel-add': pbHotelAdd,
+  'hotel-remove': btn => { removeHotel(Number(btn.dataset.id)); pbRender('[data-act="hotel-add"]'); },
+  'hotel-mode': btn => { const hotel = pbHotel(btn); if (hotel) { setHotelRateMode(hotel, btn.dataset.value); pbRender(); } },
+  'flights-mode': btn => pbSetMode(btn, setFlightsMode),
+  'park-day': pbParkDayClick,
+  'dining-add': btn => (dbIsOpen() ? dbAddOpen(btn.dataset.date) : openDiningSheet(btn.dataset.date)),
+  'dining-edit': btn => { pbState.editId = Number(btn.dataset.id); pbPush('dining', 'dining-edit'); },
+  'dining-remove': pbDiningRemove,
+  'plan-add': pbPlanAdd,
+  'dining-tab': btn => pbDiningTab(btn.dataset.value),
+  'plan-remove': () => { removeDiningPlan(); pbRender('[data-act="plan-add"]'); },
+  'plan-step': btn => { stepDiningPlan(btn.dataset.field, Number(btn.dataset.dir)); pbRender(); },
+  'plan-type': btn => { updateDiningPlan('type', btn.dataset.value); pbRender(); },
+  'guest-step': btn => { stepGuests(btn.dataset.field, Number(btn.dataset.dir)); pbRender(); },
+  'mears-ways': btn => pbSetMode(btn, value => setMearsWays(Number(value))),
+  'cruise-remove': pbCruiseRemove,
+  'extra-suggest': pbExtraSuggest,
+  'extra-add-custom': pbExtraAddCustom,
+  'extra-remove': btn => { removeExtra(Number(btn.dataset.id)); pbRender('[data-act="extra-add-custom"]'); },
+};
+
+// The add sheet's own buttons (it lives outside the screen).
+const PB_SHEET_CLICKS = {
+  'add-close': () => closeDiningSheet(),
+  'add-meal': btn => { pbState.filter.meal = btn.dataset.value; renderDiningSheet(`[data-act="add-meal"][data-value="${btn.dataset.value}"]`); },
+  'add-chars': () => { pbState.filter.characters = !pbState.filter.characters; renderDiningSheet('[data-act="add-chars"]'); },
+  'dining-pick': pbPickRestaurant,
+};
+
+function onBudgetClick(e) {
+  const btn = e.target.closest('[data-act]');
+  if (btn && !btn.disabled) PB_CLICKS[btn.dataset.act]?.(btn);
+}
+
+function onSheetClick(e) {
+  const btn = e.target.closest('[data-act]');
+  if (btn && !btn.disabled) PB_SHEET_CLICKS[btn.dataset.act]?.(btn);
+}
+
+// ── Typing (live) and discrete changes ────────────────────────────────────────
+const pbDining = el => budget.dining.find(r => r.id === Number(el.dataset.id));
+
+// Typed fields: field name -> what it writes (the shared setters, budget-setters.js).
+const PB_TYPED = {
+  rate: el => { const hotel = pbHotel(el); if (hotel) setHotelRate(hotel, el.value); },
+  'ticket-price': el => setTicketPrice(el.value),
+  'ticket-child-price': el => setChildTicketPrice(el.value),
+  fare: el => setFlights(el.value),
+  'transport-amount': el => setOtherTransport(el.value),
+  adults: el => setDiningField(pbDining(el), 'adults', el.value),
+  children: el => setDiningField(pbDining(el), 'children', el.value),
+  cost: el => setDiningField(pbDining(el), 'cost', el.value),
+  'child-cost': el => setDiningField(pbDining(el), 'childCost', el.value),
+  'plan-adult-price': el => updateDiningPlan('adultPerNight', el.value),
+  'plan-child-price': el => updateDiningPlan('childPerNight', el.value),
+  'extra-name': el => updateExtra(Number(el.dataset.id), 'name', el.value),
+  'extra-amount': el => updateExtra(Number(el.dataset.id), 'amount', el.value),
+  'cruise-nights': el => setCruiseField('nights', el.value),
+  'cruise-cabin': el => setCruiseField('cabinCost', el.value),
+  'cruise-fees': el => setCruiseField('portFees', el.value),
+  'cruise-onboard': el => setCruiseField('onboard', el.value),
+};
+
+// Discrete fields: written on `change`, then the screen re-renders (the field may change what else shows).
+const PB_CHANGED = {
+  resort: el => { const hotel = pbHotel(el); if (hotel) setHotelResort(hotel, el.options[el.selectedIndex].text); },
+  checkin: el => { const hotel = pbHotel(el); if (hotel) setHotelDate(hotel, 'checkIn', el.value); },
+  checkout: el => { const hotel = pbHotel(el); if (hotel) setHotelDate(hotel, 'checkOut', el.value); },
+  'annual-pass': el => setAnnualPass(el.checked),
+  arrive: el => setFlightTime('arriveAt', el.value),
+  depart: el => setFlightTime('departAt', el.value),
+  'mears-on': el => setMearsEnabled(el.checked),
+  restaurant: el => { selectDiningRestaurant(pbDining(el), el.value); refreshDining(); },
+  meal: el => { if (changeDiningMeal(pbDining(el), el.value)) refreshDining(); else budgetChanged(); },
+  date: el => setDiningField(pbDining(el), 'date', el.value),
+  'res-pay': el => { const res = pbDining(el); setReservationPlan(res, { credit: el.value, twoCredits: res.twoCredits }); },
+  'res-two': el => { const res = pbDining(el); setReservationPlan(res, { credit: res.credit, twoCredits: el.checked }); },
+  'extra-date': el => updateExtra(Number(el.dataset.id), 'date', el.value),
+  'cruise-ship': el => setCruiseField('ship', el.value),
+  'cruise-sail': el => setCruiseField('sailDate', el.value),
+};
+
+function onBudgetInput(e) {
+  const write = PB_TYPED[e.target.dataset.field];
+  if (!write) return;
+  write(e.target); // the setter's recalcTotals refreshes the live pieces (renderPhoneBudget)
+}
+
+function onBudgetChange(e) {
+  const write = PB_CHANGED[e.target.dataset.field];
+  if (!write) return;
+  write(e.target);
+  pbRender();
+}
+
+function onSheetInput(e) {
+  if (e.target.dataset.field !== 'add-query') return;
+  pbState.filter.query = e.target.value;
+  const out = pbSheetEl().querySelector('[data-live="results"]');
+  out.innerHTML = pbDiningResultsHtml(pbDiningSearch(diningData, pbState.filter, budget.guests.ages10plus), diningData.length > 0);
+}
+
+function onSheetChange(e) {
+  if (e.target.dataset.field !== 'add-where') return;
+  pbState.filter.where = e.target.value;
+  renderDiningSheet('[data-field="add-where"]');
+}
+
+// ── Wiring ────────────────────────────────────────────────────────────────────
+// Escape: the add sheet, then back one screen, then (from the overview) back to Plan, as the old panel's Escape did.
+function onBudgetEscape(e) {
+  if (e.key !== 'Escape' || !pbActive()) return;
+  if (!pbSheetEl().hidden) closeDiningSheet();
+  else if (pbState.screen !== 'overview') pbBack();
+  else setPhoneTab('plan');
+}
+
+function wirePhoneBudget() {
+  const screen = pbScreenEl();
+  if (!screen) return;
+  screen.addEventListener('click', onBudgetClick);
+  screen.addEventListener('input', onBudgetInput);
+  screen.addEventListener('change', onBudgetChange);
+  screen.addEventListener('keydown', onDiningTabKey);
+  const sheet = pbSheetEl();
+  sheet.addEventListener('click', onSheetClick);
+  sheet.addEventListener('input', onSheetInput);
+  sheet.addEventListener('change', onSheetChange);
+  sheet.addEventListener('keydown', onSheetKeydown);
+  pbEl('.pb-backdrop').addEventListener('click', () => closeDiningSheet());
+  document.addEventListener('keydown', onBudgetEscape);
+  // Crossing the breakpoint: to desktop, the old panel's controls are re-mirrored from the state the phone editors wrote; to phone, redraw.
+  window.matchMedia(PHONE_QUERY).addEventListener('change', () => {
+    if (!phoneMode()) { closeDiningSheet(false); syncBudgetPanelFromState(); } else if (pbActive()) pbRender();
+  });
+}
+
+wirePhoneBudget();

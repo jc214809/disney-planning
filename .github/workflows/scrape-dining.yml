@@ -1,0 +1,91 @@
+name: Check Dining Data
+
+on:
+  schedule:
+    - cron: '30 8 * * 1'  # Every Monday at 8:30am UTC (after the events scrape)
+  workflow_dispatch:        # Allow manual trigger
+
+permissions:
+  contents: write
+  issues: write   # the one open `dining-review` issue
+
+# Shared with scrape-events.yml: both commit to the `data` branch, so they take turns (never cancel the other's run).
+concurrency:
+  group: publish-data
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - name: Test the checker
+        run: python3 -B -m unittest discover -s tests
+
+      - name: Save previously published data (dates only move when a restaurant changed)
+        run: git show origin/data:dining-data.json > old-dining-data.json || echo "No published dining data yet"
+
+      # data/dining-data.json (the curated copy) is never written; the checked copy goes to dining-data.json.
+      # Exits 1 without writing it when a guardrail trips (too many failures, too few restaurants, missing fields).
+      - name: Check against Disney
+        id: check
+        run: >-
+          python3 scraper/dining/check_dining_data.py data/dining-data.json
+          --out dining-data.json --previous old-dining-data.json
+          --report dining-report.md --review dining-review.md
+
+      - name: Publish to the data branch
+        run: scraper/publish-data.sh dining-data.json "Update dining-data.json"
+
+      - name: Report in run summary
+        if: always() && hashFiles('dining-report.md') != ''
+        run: cat dining-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      # One open issue labelled dining-review, rewritten each run while something needs a person; closed once nothing does.
+      - name: Update the dining-review issue
+        if: always() && steps.check.outcome != 'skipped' && hashFiles('dining-report.md') != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create dining-review --color FBCA04 --description "Dining data needs a person" 2>/dev/null || true
+          issue=$(gh issue list --label dining-review --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -f dining-review.md ]; then
+            printf '\n[Run %s](%s)\n' "$(date -u +%F)" "$RUN_URL" >> dining-review.md
+            if [ -n "$issue" ]; then
+              gh issue edit "$issue" --title "Dining data needs a person" --body-file dining-review.md
+            else
+              gh issue create --title "Dining data needs a person" --label dining-review --body-file dining-review.md
+            fi
+          elif [ -n "$issue" ]; then
+            gh issue close "$issue" --comment "Nothing needs a person as of the $(date -u +%F) run: $RUN_URL"
+          fi
+
+      # Optional: needs repo secrets PUSHOVER_APP_TOKEN and PUSHOVER_USER_KEY; silently skipped if unset.
+      - name: Notify on failure (Pushover)
+        if: failure()
+        env:
+          PUSHOVER_APP_TOKEN: ${{ secrets.PUSHOVER_APP_TOKEN }}
+          PUSHOVER_USER_KEY: ${{ secrets.PUSHOVER_USER_KEY }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$PUSHOVER_APP_TOKEN" ] || [ -z "$PUSHOVER_USER_KEY" ]; then
+            echo "Pushover secrets not set; skipping notification"; exit 0
+          fi
+          curl -sS --max-time 15 \
+            --form-string "token=$PUSHOVER_APP_TOKEN" \
+            --form-string "user=$PUSHOVER_USER_KEY" \
+            --form-string "title=Disney dining check failed" \
+            --form-string "message=The weekly dining check failed. Dining data was NOT updated." \
+            --form-string "url=$RUN_URL" \
+            https://api.pushover.net/1/messages.json

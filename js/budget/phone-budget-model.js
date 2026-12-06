@@ -1,0 +1,389 @@
+/**
+ * Pure model for the phone Budget screens (overview + one editor per budget item): rows, bar, headers, hotel nights, Lightning
+ * Lane picks, dining days and search, Mears rows. No DOM, no fetch, so it is Node-testable (`npm test`). It reuses budget-costs.js for
+ * every amount (computeCosts' result comes in as `costs`; per-pick amounts call llspCost / llmpCost on one entry), so nothing here
+ * recomputes a total. Loaded before phone-budget-render.js. Every top-level name starts with `pb`: the scripts share one global scope.
+ */
+
+// budget-costs.js is a classic script in the browser (its functions are globals) and a module under Node.
+const pbCosts = () => (typeof require === 'function'
+  ? require('./budget-costs.js')
+  : { payingGuests, steppedGuests, ticketsMath, llspCost, llmpCost, llppCost, splitLlKey, nightsBetween, overlappingHotelIds, hotelEffectiveRate, diningMealPrice, diningSubtotal, diningCashCost, eventExtraAmount, findEventExtra });
+
+// dining-plan-model.js (loaded earlier) is a browser global too: the badge a plan-paid reservation shows and the Dining header's meals + plan line.
+const pbPlanFns = () => (typeof require === 'function' ? require('./dining-plan-model.js') : { dpReservationBadge, dpDiningMath });
+
+// agenda-model.js (loaded earlier) is a browser global too: `priceText` words an event's prices.
+const pbPriceText = ev => (typeof require === 'function' ? require('../planner/agenda-model.js').priceText : priceText)(ev);
+
+const pbMoney = n => `$${Math.round(n || 0).toLocaleString('en-US')}`;
+const pbPlural = (n, word, plural = `${word}s`) => `${n} ${n === 1 ? word : plural}`;
+
+const PB_WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const PB_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// 'YYYY-MM-DD' -> a UTC date, so the time zone never shifts the day.
+const pbUtc = date => { const [y, m, d] = date.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const pbIso = utc => utc.toISOString().slice(0, 10);
+
+// The dates start..end inclusive; [] for a missing or backwards range.
+function pbDatesBetween(start, end) {
+  if (!start || !end || start > end) return [];
+  const out = [];
+  const day = pbUtc(start);
+  while (pbIso(day) <= end && out.length < 400) { out.push(pbIso(day)); day.setUTCDate(day.getUTCDate() + 1); }
+  return out;
+}
+
+// "Tue, Dec 22"
+function pbDayLabel(date) {
+  const u = pbUtc(date);
+  return `${PB_WEEKDAYS[u.getUTCDay()]}, ${PB_MONTHS[u.getUTCMonth()]} ${u.getUTCDate()}`;
+}
+
+// "TUE 22"
+function pbNightLabel(date) {
+  const u = pbUtc(date);
+  return `${PB_WEEKDAYS[u.getUTCDay()].toUpperCase()} ${u.getUTCDate()}`;
+}
+
+// "Thu 24" for one date, "Thu 24 – Sat 26" for a run.
+const pbShortDay = date => { const u = pbUtc(date); return `${PB_WEEKDAYS[u.getUTCDay()]} ${u.getUTCDate()}`; };
+
+// The consecutive runs in a sorted date list: [[first, last], ...].
+function pbRuns(dates) {
+  const runs = [];
+  for (const date of dates) {
+    const last = runs[runs.length - 1];
+    const next = last && pbIso(new Date(pbUtc(last[1]).getTime() + 86400000));
+    if (last && next === date) last[1] = date;
+    else runs.push([date, date]);
+  }
+  return runs;
+}
+
+const pbRunText = ([a, b]) => (a === b ? pbShortDay(a) : `${pbShortDay(a)} – ${pbShortDay(b)}`);
+
+// ── Overview ──────────────────────────────────────────────────────────────────
+// How many Lightning Lane picks the trip holds: Single Pass rides with riders, Multi Pass days and (while Premier is on: pass an empty Map when off) Premier days.
+const pbPickCount = (riders, included, premier = new Map()) => [...riders.values()].filter(n => n > 0).length
+  + [...included.values()].filter(Boolean).length + [...premier.values()].filter(Boolean).length;
+
+/**
+ * The overview tiles from the shared budget lines (deskBudgetLines in desk-model.js: key, name, sub, amount); the Lightning Lane
+ * tile says how many picks there are. Returns [{ key, name, sub, amount }].
+ */
+function pbOverviewRows(lines, picks) {
+  return lines.map(line => ({
+    key: line.key, name: line.name, amount: line.amount, logo: Boolean(line.logo),
+    sub: line.key === 'll' ? `Set on Plan · ${pbPlural(picks, 'pick')}` : line.sub,
+  }));
+}
+
+// The breakdown bar: one segment per item that costs something, weighted by amount.
+function pbBarSegments(rows) {
+  return rows.filter(r => r.amount > 0).map(r => ({ key: r.key, flex: Math.round(r.amount * 100) }));
+}
+
+// "Hotels 37%, tickets 35%": the bar's text alternative.
+function pbBarLabel(rows) {
+  const total = rows.reduce((sum, r) => sum + r.amount, 0);
+  if (total <= 0) return 'Nothing in the budget yet';
+  return rows.filter(r => r.amount > 0).map(r => `${r.name} ${Math.round((r.amount / total) * 100)}%`).join(', ');
+}
+
+// ── Headers: the amount and the one-line math under each editor's title ───────
+function pbHotelsMath(hotels) {
+  const { nightsBetween, hotelEffectiveRate } = pbCosts();
+  const nights = hotels.reduce((sum, h) => sum + nightsBetween(h.checkIn, h.checkOut), 0);
+  if (!hotels.length) return 'No stays added';
+  if (hotels.length === 1 && nights > 0) return `${pbPlural(nights, 'night')} × ${pbMoney(hotelEffectiveRate(hotels[0]))}`;
+  return `${pbPlural(nights, 'night')} across ${pbPlural(hotels.length, 'stay')}`;
+}
+
+function pbTicketsMath(b, days) {
+  if (b.annualPass) return 'Annual Pass · $0 for this trip';
+  return pbCosts().ticketsMath(b, days, pbMoney);
+}
+
+// ── Tickets: park days ────────────────────────────────────────────────────────
+/**
+ * One button per trip day for the Tickets editor: { days: [{ date, weekday, number, label, on }], text } where `text` is "4 of 5 trip days".
+ * `skipped` is the saved list of days that are not park days (dates outside start..end do not count).
+ */
+function pbParkDays(start, end, skipped) {
+  const off = new Set(skipped || []);
+  const days = pbDatesBetween(start, end).map(date => {
+    const u = pbUtc(date);
+    return { date, weekday: PB_WEEKDAYS[u.getUTCDay()].toUpperCase(), number: u.getUTCDate(), label: pbDayLabel(date), on: !off.has(date) };
+  });
+  return { days, text: `${days.filter(d => d.on).length} of ${pbPlural(days.length, 'trip day')}` };
+}
+
+function pbFlightsMath(b) {
+  return b.flightsMode === 'total' ? 'Price for the whole party' : `${pbMoney(b.flights)} per person × ${pbPlural(b.travelers, 'seat')}`;
+}
+
+function pbTransportMath(b) {
+  const parts = [];
+  if (b.mears.enabled) parts.push(`Mears · ${b.mears.ways === 1 ? 'one way' : 'round trip'}`);
+  if (b.otherTransport) parts.push('other transport');
+  if (!parts.length) return 'Not added';
+  const text = parts.join(' + ');
+  return text[0].toUpperCase() + text.slice(1);
+}
+
+function pbCruiseMath(c) {
+  return c.ship ? `${c.ship} · cabin + port fees + onboard` : 'Cabin + port fees + onboard';
+}
+
+function pbDiningMath(dining) {
+  return dining.length ? `${pbPlural(dining.length, 'reservation')} · grouped by day` : 'No reservations yet';
+}
+
+/**
+ * Title, amount and math for one editor. `costs` is computeCosts' result; `days` the number of park days.
+ * Returns { title, amount, math }. `desktop` (the desktop editor) shortens the Dining line to "$36 meals + $580 plan".
+ */
+function pbHeader(key, budget, costs, days, desktop = false) {
+  const maths = {
+    hotels: () => ['Hotels', costs.hotels, pbHotelsMath(budget.hotels)],
+    tickets: () => ['Tickets', costs.tickets, pbTicketsMath(budget, days), budget.annualPass],
+    flights: () => ['Flights', costs.flights, pbFlightsMath(budget)],
+    ll: () => ['Lightning Lane', costs.llsp + costs.llmp + (costs.llpp || 0), pbLlMath(costs)],
+    dining: () => ['Dining', costs.dining, pbPlanFns().dpDiningMath(costs, budget.diningPlan, pbDiningMath(budget.dining), desktop)],
+    transport: () => ['Getting around', costs.transport, pbTransportMath(budget)],
+    extras: () => ['Events & extras', costs.extras || 0, pbExtrasMath(budget.extras)],
+    cruise: () => ['Cruise', costs.cruise, pbCruiseMath(budget.cruise)],
+    guests: () => ["Who's going", null, 'Set once for the trip. Every cost below uses it.'],
+  };
+  const [title, amount, math, logo] = maths[key]();
+  return { title, amount, math, logo: Boolean(logo) };
+}
+
+// ── Hotels ────────────────────────────────────────────────────────────────────
+/**
+ * The nights of the trip (every date but the last: you check out that day) and how many stays cover each: 0 = gap, 1 = ok, 2+ = overlap.
+ * Returns { nights: [{ date, label, count, first, last }], text, tone } where tone is 'ok' | 'gap' | 'overlap'.
+ */
+function pbNightCoverage(start, end, hotels) {
+  const dates = pbDatesBetween(start, end).slice(0, -1);
+  const nights = dates.map(date => ({
+    date, label: pbNightLabel(date),
+    count: hotels.filter(h => h.checkIn && h.checkOut && date >= h.checkIn && date < h.checkOut).length,
+  }));
+  const gaps = nights.filter(n => n.count === 0).length;
+  const overlaps = nights.filter(n => n.count > 1).length;
+  if (!nights.length) return { nights, text: '', tone: 'ok' };
+  if (overlaps) return { nights, text: `${pbPlural(overlaps, 'night')} counted twice`, tone: 'overlap' };
+  if (gaps) return { nights, text: `${nights.length - gaps} of ${nights.length} covered`, tone: 'gap' };
+  return { nights, text: `All ${nights.length} covered`, tone: 'ok' };
+}
+
+// ── Lightning Lane ────────────────────────────────────────────────────────────
+// costs.llpp is 0 while Premier is off, and then the Premier part is left out.
+const pbLlMath = costs => `Picked on Plan · Multi Pass ${pbMoney(costs.llmp)} · Single Pass ${pbMoney(costs.llsp)}${costs.llpp ? ` · Premier Pass ${pbMoney(costs.llpp)}` : ''}`;
+
+// One list entry per picked park day of a per-park pass ("Multi Pass" / "Premier Pass"), priced by `cost` on that one pick.
+function pbParkPassItems(label, picks, date, travelers, cost) {
+  const { splitLlKey } = pbCosts();
+  return [...picks].filter(([key, on]) => on && splitLlKey(key).date === date).map(([key]) => {
+    const amount = cost(new Map([[key, true]]));
+    return { title: `${label} · ${splitLlKey(key).name}`, detail: `${pbPlural(travelers, 'rider')} × ${pbMoney(amount / travelers)}`, amount };
+  });
+}
+
+function pbLlPicks(date, data, ll) {
+  const { llspCost, llmpCost, llppCost, splitLlKey } = pbCosts();
+  const one = { [date]: data[date] };
+  const items = [
+    ...pbParkPassItems('Multi Pass', ll.included, date, ll.travelers, picked => llmpCost(picked, one, ll.travelers)),
+    ...pbParkPassItems('Premier Pass', ll.premier ?? [], date, ll.travelers, picked => llppCost(picked, one, ll.travelers)),
+  ];
+  for (const [key, riders] of ll.riders) {
+    if (!(riders > 0) || splitLlKey(key).date !== date) continue;
+    const amount = llspCost(new Map([[key, riders]]), one);
+    items.push({ title: splitLlKey(key).name, detail: `Single Pass · ${pbPlural(riders, 'rider')} × ${pbMoney(amount / riders)}`, amount });
+  }
+  return items;
+}
+
+/**
+ * The trip's Lightning Lane picks by day, priced by the budget's own functions. `data` is the loaded planner data (null: not loaded),
+ * `ll` is { riders, included, premier (a Map, empty while Premier is off), travelers }. Returns { loaded, days: [{ date, heading, total, items }], idle } where `idle` says which
+ * days have no picks ("Thu 24 – Sat 26").
+ */
+function pbLlGroups(data, ll) {
+  if (!data) return { loaded: false, days: [], idle: '' };
+  const dates = Object.keys(data).sort();
+  const days = [];
+  const idle = [];
+  for (const date of dates) {
+    const items = pbLlPicks(date, data, ll);
+    if (items.length) days.push({ date, heading: pbDayLabel(date), total: items.reduce((sum, i) => sum + i.amount, 0), items });
+    else idle.push(date);
+  }
+  return { loaded: true, days, idle: pbRuns(idle).map(pbRunText).join(', ') };
+}
+
+// ── Dining ────────────────────────────────────────────────────────────────────
+// 'T18:00' -> "6:00 PM"; '' when the reservation has no time.
+function pbTimeText(dateTime) {
+  const m = /T(\d{2}):(\d{2})/.exec(dateTime || '');
+  if (!m) return '';
+  const h = Number(m[1]);
+  return `${h % 12 || 12}:${m[2]} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
+function pbPartyText(res, travelers) {
+  const adults = res.adults ?? res.partySize ?? travelers;
+  const kids = res.children || 0;
+  const adultText = `${pbPlural(adults, 'adult')} × ${pbMoney(res.costPerPerson)}`;
+  return kids ? `${adultText} + ${pbPlural(kids, 'child', 'children')} × ${pbMoney(res.childCostPerPerson)}` : adultText;
+}
+
+// `plan` is budget.diningPlan (or null): a plan-paid reservation shows its plan badge and costs no cash (the plan's cost covers it).
+function pbReservation(res, restaurant, travelers, plan) {
+  const { diningCashCost } = pbCosts();
+  const sub = [restaurant?.location, res.meal, pbTimeText(res.date)].filter(Boolean).join(' · ');
+  const badges = [];
+  if (restaurant?.reservations) badges.push('Reservation');
+  const planBadge = pbPlanFns().dpReservationBadge(res, plan);
+  if (planBadge) badges.push(planBadge);
+  return {
+    id: res.id, name: restaurant?.name || res._nameInput || 'Choose a restaurant', sub, amount: diningCashCost(res, plan),
+    party: pbPartyText(res, travelers), badges, characters: Boolean(restaurant?.characters), chosen: Boolean(restaurant),
+  };
+}
+
+/**
+ * Reservations grouped by trip day, one group per day (empty days included, so each has its "+ Add"), plus an `other` list of
+ * reservations dated outside the trip or without a date. Returns { days: [{ date, heading, items }], other: [item] }.
+ */
+function pbDiningDays(dates, dining, restaurants, travelers, plan = null) {
+  const known = new Map(restaurants.map(r => [r.id, r]));
+  const rows = dining.map(res => ({ day: (res.date || '').slice(0, 10), item: pbReservation(res, known.get(res.restaurantId), travelers, plan) }));
+  return {
+    days: dates.map(date => ({ date, heading: pbDayLabel(date), items: rows.filter(r => r.day === date).map(r => r.item) })),
+    other: rows.filter(r => !dates.includes(r.day)).map(r => r.item),
+  };
+}
+
+const PB_MEALS = ['Breakfast', 'Lunch', 'Dinner'];
+const PB_SEARCH_LIMIT = 40;
+
+/**
+ * Restaurants for the add sheet. `filter` is { query, meal, characters, where }; `adults` prices each result.
+ * Returns [{ id, name, sub, estimate }] (estimate = adult price for `meal` × adults), name order, at most PB_SEARCH_LIMIT.
+ */
+// The restaurants a picker offers, by name: the open ones, plus any closed one (`closed: true` in dining-data.json) named in keepIds,
+// so a reservation already booked there still shows it.
+function pbPickableRestaurants(restaurants, keepIds = []) {
+  return restaurants.filter(r => !r.closed || keepIds.includes(r.id)).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function pbDiningSearch(restaurants, filter, adults) {
+  const { diningMealPrice } = pbCosts();
+  const q = (filter.query || '').trim().toLowerCase();
+  const matches = pbPickableRestaurants(restaurants).filter(r => {
+    if (filter.characters && !r.characters) return false;
+    if (filter.where && r.location !== filter.where) return false;
+    return !q || [r.name, r.location, r.cuisine, r.type].some(t => (t || '').toLowerCase().includes(q));
+  });
+  return matches.slice(0, PB_SEARCH_LIMIT).map(r => {
+    const price = diningMealPrice(r, filter.meal).adult;
+    return { id: r.id, name: r.name, characters: Boolean(r.characters), sub: [r.location, r.type, price ? `${pbMoney(price)} adult` : 'No price yet'].filter(Boolean).join(' · '), estimate: price * adults };
+  });
+}
+
+// ── Transport ─────────────────────────────────────────────────────────────────
+const PB_MEARS_AGES = [
+  { field: 'ages10plus', label: 'Ages 10+', price: 16 },
+  { field: 'ages3to9', label: 'Ages 3–9', price: 13 },
+  { field: 'under3', label: 'Under 3', price: 0 },
+];
+
+// One row per Mears age group: { field, label, count, price, perWay }; `perWay` is the group's cost for one way.
+const pbMearsRows = mears => PB_MEARS_AGES.map(a => ({ ...a, count: mears[a.field] || 0, perWay: (mears[a.field] || 0) * a.price }));
+
+// ── Events & extras ───────────────────────────────────────────────────────────
+// "2 events · 1 extra"; the header's one-line math.
+function pbExtrasMath(extras) {
+  const events = extras.filter(x => x.kind === 'event').length;
+  const customs = extras.length - events;
+  if (!extras.length) return 'Nothing added yet';
+  return [events ? pbPlural(events, 'event') : '', customs ? pbPlural(customs, 'extra') : ''].filter(Boolean).join(' · ');
+}
+
+// "2 adults" / "2 adults, 1 child": who an event amount is for (under 3 are free).
+function pbEventParty(guests) {
+  const kids = guests.ages3to9 || 0;
+  return [pbPlural(guests.ages10plus || 0, 'adult'), kids ? `${kids} ${kids === 1 ? 'child' : 'children'}` : ''].filter(Boolean).join(', ');
+}
+
+// "TUE DEC 22 · MAGIC KINGDOM"
+function pbEventKicker(date, park) {
+  const u = pbUtc(date);
+  return `${PB_WEEKDAYS[u.getUTCDay()]} ${PB_MONTHS[u.getUTCMonth()]} ${u.getUTCDate()}${park ? ` · ${park}` : ''}`.toUpperCase();
+}
+
+/**
+ * The ticketed events on the trip's dates that are not in the budget yet ("From your plan, not in budget"): [{ date, kicker, name, price, amount }].
+ * `amount` is what adding it would snapshot (adult price x ages 10+ + child price x ages 3-9); null while the event has no adult price (listed,
+ * with its note, but there is nothing to add). `eventsFor(date)` is getEventsForDate.
+ */
+function pbExtraSuggestions(dates, eventsFor, extras, guests) {
+  const { eventExtraAmount, findEventExtra } = pbCosts();
+  const out = [];
+  for (const date of dates) {
+    for (const ev of eventsFor(date)) {
+      if (!ev.requiresTicket || findEventExtra(extras, ev.name, date)) continue;
+      out.push({ date, kicker: pbEventKicker(date, ev.park), name: ev.name, price: pbPriceText(ev), amount: eventExtraAmount({ adult: ev.priceAdult, child: ev.priceChild }, guests) });
+    }
+  }
+  return out;
+}
+
+/** The saved extras split for the editor: { events, custom }, events by date then name, custom in the order added. */
+function pbExtraGroups(extras) {
+  const byDate = (a, b) => (a.date || '').localeCompare(b.date || '') || a.name.localeCompare(b.name);
+  return { events: extras.filter(x => x.kind === 'event').sort(byDate), custom: extras.filter(x => x.kind !== 'event') };
+}
+
+// ── Who's going ───────────────────────────────────────────────────────────────
+const PB_GUEST_AGES = [
+  { field: 'ages10plus', label: 'Ages 10+', sub: 'Adult prices everywhere' },
+  { field: 'ages3to9', label: 'Ages 3–9', sub: 'Child tickets, dining, events' },
+  { field: 'under3', label: 'Under 3', sub: 'Free: tickets, Lightning Lane, Mears' },
+];
+
+const pbGuestsText = guests => pbPlural(guests.ages10plus + guests.ages3to9 + guests.under3, 'guest');
+
+// One stepper row per age group: { field, label, sub, count, canLess, canMore }, using budget-costs.js' limits (`steppedGuests`).
+function pbGuestRows(guests) {
+  const stepped = pbCosts().steppedGuests;
+  return PB_GUEST_AGES.map(a => ({ ...a, count: guests[a.field], canLess: Boolean(stepped(guests, a.field, -1)), canMore: Boolean(stepped(guests, a.field, 1)) }));
+}
+
+// "Used by": what the party changes, as [label, value] pairs.
+function pbGuestUses(b) {
+  const g = b.guests;
+  const total = g.ages10plus + g.ages3to9 + g.under3;
+  const paying = pbCosts().payingGuests(b);
+  const mears = pbMearsRows(g).reduce((sum, row) => sum + row.perWay, 0);
+  const diners = [pbPlural(g.ages10plus, 'adult'), g.ages3to9 ? pbPlural(g.ages3to9, 'child', 'children') : ''].filter(Boolean).join(', ');
+  return [
+    ['Flights', `× ${pbPlural(total, 'seat')}`], ['Tickets', `${pbPlural(paying, 'guest')} pay (under 3 free)`],
+    ['Lightning Lane', pbPlural(paying, 'rider')], ['Mears Connect', `${pbMoney(mears)} / way`],
+    ['Dining defaults', diners], ['Per-person total', `÷ ${total}`],
+  ];
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    pbParkDays, pbTicketsMath, pbGuestsText, pbGuestRows, pbGuestUses,
+    pbMoney, pbPlural, pbDatesBetween, pbDayLabel, pbNightLabel, pbRuns, pbRunText, pbPickCount, pbOverviewRows, pbBarSegments, pbBarLabel,
+    pbExtrasMath, pbEventParty, pbExtraSuggestions, pbExtraGroups,
+    pbHeader, pbNightCoverage, pbLlGroups, pbTimeText, pbPartyText, pbDiningDays, pbPickableRestaurants, pbDiningSearch, pbMearsRows, PB_MEALS, PB_SEARCH_LIMIT,
+  };
+}

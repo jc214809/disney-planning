@@ -1,0 +1,165 @@
+/* Phone trip settings sheet (opened from the summary card) and the theme picker on the Trips tab. Phone only (under 1000px);
+   colours come only from var(--c-*). See docs/dev/redesign.md. */
+
+.phone-sheet, .phone-sheet-backdrop { display: none; }
+
+@media (max-width: 999px) {
+  body.phone-sheet-open { overflow: hidden; }
+
+  .phone-sheet-backdrop:not([hidden]) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 650;
+    background: color-mix(in srgb, var(--c-ink) 45%, transparent);
+  }
+
+  .phone-sheet:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: 40px;
+    z-index: 700; /* above the tab bar (600) and backdrop (650), below the modals (1000) */
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
+    background: var(--c-surface);
+    color: var(--c-ink);
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -8px 24px color-mix(in srgb, var(--c-ink) 22%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .phone-sheet:not([hidden]) { animation: pst-up 0.22s ease-out; }
+    @keyframes pst-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  }
+
+  .pst-grab { align-self: center; flex: none; width: 40px; height: 5px; border-radius: 3px; background: var(--c-border); }
+  .pst-head { display: flex; align-items: center; flex: none; }
+  .pst-title { margin: 0; font-size: 22px; font-weight: 800; }
+  .pst-title:focus { outline: none; }
+  .pst-title:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 4px; border-radius: 6px; }
+
+  .pst-done {
+    margin-left: auto;
+    height: 40px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--c-primary);
+    color: var(--c-on-primary);
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .pst-body { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; min-height: 0; padding-bottom: 8px; }
+
+  .pst-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .pst-lab { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: var(--c-muted); }
+  .pst-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+  .pst-in {
+    box-sizing: border-box;
+    width: 100%;
+    height: 46px;
+    padding: 0 12px;
+    border: 1px solid var(--c-border);
+    border-radius: 12px;
+    background: var(--c-surface);
+    color: var(--c-ink);
+    font: inherit;
+    font-size: 16px; /* 16px stops iOS zooming into the field */
+  }
+
+  .pst-in[aria-invalid="true"] { border: 2px solid var(--c-accent); }
+  .pst-error { margin: -6px 0 0; font-size: 13px; font-weight: 700; color: var(--c-accent); }
+  .pst-hint { margin: -4px 0 0; font-size: 12px; color: var(--c-muted); }
+  .pst-hint:empty { display: none; }
+  .pst-hint.is-error { color: var(--c-accent); font-weight: 700; }
+  .pst-foot { margin: 0; padding-top: 12px; border-top: 1px solid var(--c-border); }
+
+  .pst-rows { display: flex; flex-direction: column; }
+  .pst-row { display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid var(--c-border); }
+  .pst-row:first-child { border-top: 0; }
+  .pst-row-col { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 0; }
+  .pst-row-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .pst-row-text b { font-weight: 700; }
+  .pst-row small { font-size: 12px; font-weight: 500; color: var(--c-muted); }
+  /* The Premier Pass / Cruise switches are in css/switch.css, shared with the desktop panel. */
+
+  .pst-go { margin-left: auto; display: flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 8px 0 12px; border: 1px solid var(--c-border); border-radius: 12px; background: var(--c-raised); color: var(--c-ink); font: inherit; font-weight: 800; cursor: pointer; }
+  .pst-go svg { color: var(--c-muted); }
+  .pst-go:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+  .pst-step { margin-left: auto; display: flex; align-items: center; border: 1px solid var(--c-border); border-radius: 12px; overflow: hidden; }
+  .pst-step button { width: 42px; height: 42px; border: 0; background: var(--c-raised); color: var(--c-ink); font: inherit; font-size: 19px; cursor: pointer; }
+  .pst-step span { width: 34px; text-align: center; font-weight: 800; }
+
+  .pst-chips { display: flex; gap: 6px; width: 100%; } /* the four parks stay on one line: icon + short label (MK / EPCOT / HS / AK) */
+  .pk {
+    flex: 1 1 0;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 38px;
+    padding: 0 6px;
+    border: 1px solid var(--c-border);
+    border-radius: 19px;
+    background: var(--c-surface);
+    color: var(--c-muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .pk img { flex: none; width: 18px; height: 18px; opacity: 0.45; }
+  .pk[aria-pressed="true"] img { opacity: 1; }
+  .pk[aria-pressed="true"] { border-color: var(--c-primary); background: color-mix(in srgb, var(--c-primary) 12%, var(--c-surface)); color: var(--c-ink); }
+
+  .phone-sheet button:focus-visible, .phone-sheet input:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+
+  /* ── Theme picker: the Theme card at the bottom of the Trips tab (css/phone-trips.css) ── */
+  .phone-theme {
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: var(--c-surface);
+    color: var(--c-ink);
+  }
+
+  .pt-title { margin: 0 0 10px; font-size: 14px; font-weight: 800; }
+  .pt-note { margin: 10px 0 0; font-size: 12px; color: var(--c-muted); }
+  .phone-theme-options { display: flex; gap: 8px; }
+
+  .pt-card {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid var(--c-border);
+    border-radius: 14px;
+    background: var(--c-surface);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .pt-card input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .pt-card.is-current { border: 2px solid var(--c-primary); padding: 7px; background: color-mix(in srgb, var(--c-primary) 12%, var(--c-surface)); }
+  .pt-card:has(input:focus-visible) { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+  .pt-swatch { display: flex; gap: 3px; }
+  .pt-swatch i { width: 16px; height: 16px; border-radius: 5px; }
+  .pt-swatch i:nth-child(1) { background: var(--c-head); }
+  .pt-swatch i:nth-child(2) { background: var(--c-primary); }
+  .pt-swatch i:nth-child(3) { background: var(--c-countdown); }
+}

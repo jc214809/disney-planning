@@ -1,0 +1,38 @@
+/* Dining plan inside the Dining editor: the Reservations | Dining plan tabs, the credit chips, the plan card and a reservation's "Pay with" control.
+   Shared by the phone Budget tab and the desktop budget editor (same markup). Colours are --c-* roles only. */
+
+.dp-panel { display: flex; flex-direction: column; gap: 14px; }
+
+/* The segmented control: a soft track, the selected tab raised (surface, ink, small shadow). */
+.dp-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--c-border); }
+.dp-tab {
+  flex: 1; min-height: 44px; padding: 0 10px; border: 0; border-radius: 11px; background: transparent; color: var(--c-muted);
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.dp-tab[aria-selected="true"] { background: var(--c-surface); color: var(--c-ink); box-shadow: 0 1px 2px color-mix(in srgb, var(--c-ink) 14%, transparent); }
+.dp-tab:focus-visible { outline: 3px solid var(--c-primary); outline-offset: 2px; }
+
+/* Credits left per kind: ok = plenty, low = 25% or less, out = none left or overdrawn. The number is in the text too, so it is not colour-only. */
+.dp-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dp-chip { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; border: 1px solid transparent; border-radius: 12px; }
+.dp-chip-lab { font-size: 11px; font-weight: 700; }
+.dp-chip b { font-size: 16px; font-weight: 800; white-space: nowrap; }
+/* Full colour, no opacity: at 11px the chip's role pair is the contrast tests/theme.test.js checks (85% opacity fell below 4.5:1). */
+.dp-chip small { font-size: 11px; }
+.dp-chip.is-ok { background: var(--c-good-soft); color: var(--c-good); }
+.dp-chip.is-low { background: var(--c-sel); color: var(--c-ink); border-color: var(--c-countdown); }
+.dp-chip.is-out { background: var(--c-accent-soft); color: var(--c-accent); }
+
+/* The plan card: 44px steppers on the phone. */
+.pb-plan { gap: 10px; padding: 14px; border-radius: 16px; }
+.pb-plan .pb-step button { width: 44px; height: 44px; }
+.pb-over { color: var(--c-accent); font-weight: 800; }
+
+/* A reservation's "Pay with": the credit kind, the 2-credit toggle and what it uses / leaves. */
+.pb-plan-pay { display: grid; gap: 10px; padding-top: 10px; border-top: 1px solid var(--c-border); }
+.pb-check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: var(--c-ink); }
+.pb-check input { width: 20px; height: 20px; accent-color: var(--c-primary); }
+
+@media (min-width: 1000px) {
+  .desk-budget .dp-panel { gap: 16px; }
+}
