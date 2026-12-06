@@ -48,14 +48,16 @@
 .pb-day-add { height: 36px; padding: 0 10px; border-radius: 10px; }
 .pb-res { gap: 6px; cursor: pointer; }
 /* The compact card: line 1 = name + price; line 2 = when, Annual Pass, minis, chevron. The name wraps, never truncates. */
-.pb-res-l1 { display: flex; align-items: flex-start; gap: 10px; }
+.pb-res-l1 { display: flex; align-items: baseline; gap: 10px; }
 .pb-res-name { flex: 1; min-width: 0; font-size: 16px; font-weight: 800; }
 .pb-nowrap { white-space: nowrap; }
 .pb-res-amt { flex: none; margin-left: auto; font-size: 18px; font-weight: 800; white-space: nowrap; }
-.pb-res-l2 { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
-.pb-res-l2 small { font-size: 13px; color: var(--c-muted); }
-.pb-chev { flex: none; order: 2; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: -6px -6px -6px auto; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--c-muted); cursor: pointer; }
+.pb-res-l2 { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+.pb-res-l2 small { font-size: 12px; color: var(--c-muted); }
+.pb-chev { flex: none; order: 2; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: -4px -6px -4px auto; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--c-muted); cursor: pointer; }
 .pb-chev[aria-expanded="true"] svg { transform: rotate(90deg); }
+/* A plan-paid card's price slot: the credits, smaller and in the "good" colour, so a long name keeps its room (as in the mockup). */
+.pb-res-l1 .pb-res-amt.is-credits { font-size: 13px; color: var(--c-good); }
 .pb-chip:has(.pb-char-chip) { padding: 0 6px; }
 .pb-chip .pb-char-chip { display: block; height: 18px; margin: 0 3px; color: inherit; } /* the Characters filter chip: the mark alone */
 .pb-char { display: inline-block; height: 0.8em; width: auto; margin-left: 6px; vertical-align: -0.02em; color: var(--c-accent); }
