@@ -63,7 +63,7 @@
   }
 
   .db-nav b { margin-left: auto; font-size: 13px; }
-  .db-nav .ap-logo { height: 22px; } /* rail only (other .ap-logo places keep 1.15em); the 46px row has room */
+  .db-nav .ap-logo { height: 33px; } /* rail only (other .ap-logo places keep 1.15em); fits inside the 46px row */
   .db-nav:hover { background: color-mix(in srgb, var(--c-primary) 6%, transparent); }
   .db-nav[aria-current="true"] { background: color-mix(in srgb, var(--c-primary) 12%, var(--c-surface)); color: var(--c-head); font-weight: 800; }
 
