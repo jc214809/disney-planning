@@ -97,7 +97,7 @@ function tripOptionsHtml(names) {
   return groups.join('') + undated.map(opt).join('');
 }
 
-const isoDate = iso => {
+const tripIsoDate = iso => {
   const d = iso ? new Date(iso + 'T12:00:00') : null;
   return d && !isNaN(d) ? d : null;
 };
@@ -105,9 +105,9 @@ const isoDate = iso => {
 // A trip's saved dates for the trip lists' date column, no year (the year heading has it): "May 22–26", "Dec 29 – Jan 2",
 // "May 22" with no usable end date (or one not after the start); '' when the tab has no saved start date.
 function tripDatesText(name) {
-  const start = isoDate(tripStartDates.get(name));
+  const start = tripIsoDate(tripStartDates.get(name));
   if (!start) return '';
-  const end = isoDate(tripEndDates.get(name));
+  const end = tripIsoDate(tripEndDates.get(name));
   const md = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   if (!end || end <= start) return md(start);
   const sameMonth = end.getMonth() === start.getMonth() && end.getFullYear() === start.getFullYear();
