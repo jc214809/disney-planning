@@ -50,7 +50,8 @@ test('Lightning Lane header and groups include Premier picks', () => {
   const costs = { llsp: 36, llmp: 106, llpp: 378, dining: 0, transport: 0, cruise: 0 };
   const ll = m.pbHeader('ll', b, costs, 5);
   assert.equal(ll.amount, 520);
-  assert.equal(ll.math, 'Picked on Plan · Multi Pass $106 · Single Pass $36 · Premier Pass $378');
+  assert.equal(ll.math, 'Multi Pass $106 · Single Pass $36 · Premier Pass $378');
+  assert.deepEqual(ll.passes, [{ kind: 'multi', label: 'Multi', amount: 106 }, { kind: 'single', label: 'Single', amount: 36 }, { kind: 'premier', label: 'Premier', amount: 378 }]);
   const premier = new Map([['EPCOT|2026-12-23', true], ['Magic Kingdom|2026-12-22', false]]);
   const g = m.pbLlGroups(data, { riders: new Map(), included: new Map(), premier, travelers: 2 });
   assert.equal(g.days.length, 1);
@@ -85,7 +86,7 @@ test('headers give the amount and the one-line math for each item', () => {
   assert.equal(m.pbHeader('flights', { ...b, flightsMode: 'total' }, costs, 5).math, 'Price for the whole party');
   const ll = m.pbHeader('ll', b, costs, 5);
   assert.equal(ll.amount, 142);
-  assert.equal(ll.math, 'Picked on Plan · Multi Pass $106 · Single Pass $36');
+  assert.equal(ll.math, 'Multi Pass $106 · Single Pass $36');
   assert.equal(m.pbHeader('dining', b, costs, 5).math, 'No reservations yet');
   assert.equal(m.pbHeader('transport', b, costs, 5).math, 'Not added');
   assert.equal(m.pbHeader('transport', { ...b, otherTransport: 50 }, costs, 5).math, 'Other transport');
@@ -279,4 +280,13 @@ test('compact card fields: guests only when the party differs, shortName from th
   assert.deepEqual(card({ credit: 'table' }, plan, 2).credits, { n: 2, kind: 'table' });
   assert.deepEqual(card({ credit: 'quick', adults: 3 }, plan, 3).credits, { n: 3, kind: 'quick' });
   assert.equal(card({}, plan, 2).credits, null, 'cash');
+});
+
+test('Lightning Lane passes: only passes with a cost, Multi then Single then Premier; nothing picked says so', () => {
+  assert.deepEqual(m.pbLlPasses({ llmp: 0, llsp: 36, llpp: 0 }), [{ kind: 'single', label: 'Single', amount: 36 }]);
+  assert.deepEqual(m.pbLlPasses({ llmp: 10, llsp: 0, llpp: 5 }).map(p => p.kind), ['multi', 'premier']);
+  assert.deepEqual(m.pbLlPasses({ llmp: 0, llsp: 0 }), []); // llpp missing while Premier is off
+  const b = { hotels: [], guests: { ages10plus: 1, ages3to9: 0, under3: 0 } };
+  assert.equal(m.pbHeader('ll', b, { llmp: 0, llsp: 0, llpp: 0 }, 3).math, 'Nothing picked yet');
+  assert.equal(m.pbHeader('hotels', b, { hotels: 0 }, 3).passes, undefined);
 });

@@ -161,7 +161,7 @@ function pbHeader(key, budget, costs, days, desktop = false) {
     guests: () => ["Who's going", null, 'Set once for the trip. Every cost below uses it.'],
   };
   const [title, amount, math, logo] = maths[key]();
-  return { title, amount, math, logo: Boolean(logo) };
+  return { title, amount, math, logo: Boolean(logo), ...(key === 'll' ? { passes: pbLlPasses(costs) } : {}) };
 }
 
 // ── Hotels ────────────────────────────────────────────────────────────────────
@@ -184,8 +184,15 @@ function pbNightCoverage(start, end, hotels) {
 }
 
 // ── Lightning Lane ────────────────────────────────────────────────────────────
-// costs.llpp is 0 while Premier is off, and then the Premier part is left out.
-const pbLlMath = costs => `Picked on Plan · Multi Pass ${pbMoney(costs.llmp)} · Single Pass ${pbMoney(costs.llsp)}${costs.llpp ? ` · Premier Pass ${pbMoney(costs.llpp)}` : ''}`;
+// The Lightning Lane header's pills: one per pass with a cost, in Multi, Single, Premier order ({ kind, label, amount }). costs.llpp is 0
+// while Premier is off. The picks are made on Plan; the editor's "Pick more on Plan" button says so, so the header doesn't.
+function pbLlPasses(costs) {
+  return [['multi', 'Multi', costs.llmp], ['single', 'Single', costs.llsp], ['premier', 'Premier', costs.llpp]]
+    .filter(([, , amount]) => amount > 0).map(([kind, label, amount]) => ({ kind, label, amount }));
+}
+
+// The same as text (the header shows it when nothing is picked): "Multi Pass $140 · Single Pass $200", or "Nothing picked yet".
+const pbLlMath = costs => pbLlPasses(costs).map(p => `${p.label} Pass ${pbMoney(p.amount)}`).join(' · ') || 'Nothing picked yet';
 
 // One list entry per picked park day of a per-park pass ("Multi Pass" / "Premier Pass"), priced by `cost` on that one pick.
 function pbParkPassItems(label, picks, date, travelers, cost) {
@@ -428,6 +435,6 @@ if (typeof module !== 'undefined') {
     pbParkDays, pbTicketsMath, pbGuestsText, pbGuestRows, pbGuestUses,
     pbMoney, pbPlural, pbDatesBetween, pbDayLabel, pbNightLabel, pbRuns, pbRunText, pbPickCount, pbOverviewRows, pbBarSegments, pbBarLabel,
     pbExtrasMath, pbEventParty, pbExtraSuggestions, pbExtraGroups,
-    pbHeader, pbNightCoverage, pbLlGroups, pbTimeText, pbReservationWhen, pbPartyText, pbReservationParty, pbDiningDays, pbPickableRestaurants, pbDiningSearch, pbMearsRows, PB_MEALS, PB_SEARCH_LIMIT,
+    pbHeader, pbLlPasses, pbNightCoverage, pbLlGroups, pbTimeText, pbReservationWhen, pbPartyText, pbReservationParty, pbDiningDays, pbPickableRestaurants, pbDiningSearch, pbMearsRows, PB_MEALS, PB_SEARCH_LIMIT,
   };
 }

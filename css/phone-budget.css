@@ -90,6 +90,12 @@
 .pb-title:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 4px; border-radius: 6px; }
 .pb-amount { margin-left: auto; font-size: 24px; font-weight: 800; }
 .pb-math { font-size: 13px; font-weight: 600; color: var(--c-muted); }
+/* Lightning Lane header: a tinted pill per pass (prPassPills); --pass is the pass's theme colour role */
+.pb-passes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pb-pass { --pass: var(--c-ll-multi); display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px 0 5px; border-radius: 999px; background: color-mix(in srgb, var(--pass) 12%, var(--c-surface)); color: var(--pass); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.pb-pass.is-single { --pass: var(--c-ll-single); }
+.pb-pass.is-premier { --pass: var(--c-ll-premier); }
+.pb-pass img { width: 15px; height: 15px; }
 .pb-body { display: flex; flex-direction: column; gap: 14px; }
 
 /* ── Shared controls ── */
