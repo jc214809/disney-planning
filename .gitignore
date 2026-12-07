@@ -3,6 +3,7 @@ config.js
 node_modules/
 *.png
 !icons/characters/*.png
+!icons/ll-*.png
 .claude/worktrees/
 scrape-report.md
 scrape-notable.flag

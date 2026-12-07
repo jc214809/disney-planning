@@ -82,6 +82,7 @@ Read before changing that area.
 - Tests: `npm test` (Node tests for the pure `*-model.js` / `*-render.js` / `planner-data.js` / `budget-costs.js` / `trip-sort.js` files + Python unittests for the scraper); the scrape and deploy workflows run them. Front-end changes: open `index.html` and check the browser console; the `blank-trip`, `state-roundtrip`, `sheets:load-missing-keys`, `stale-load` and `trips:*` screenshot states assert behaviour (`docs/dev/screenshot-harness.md`). Scraper changes: also run it against the live page and diff the JSON (macOS python.org builds can fail SSL verification locally — fetch via curl and patch `fetch_html`).
 - The scraper takes each section's year from the page text (`section_year`), not from today's date; it exits non-zero if fewer than `MIN_EVENTS` events are found, so the workflow fails (and the `data` branch keeps the last good file) when the page layout changes.
 - Stylesheets are separate `<link>`s in `index.html` in cascade order. A new CSS file needs a `<link>` (`tests/stylesheets.test.js` checks), and moving rules between files can change the cascade; the `@import` for Inter must stay first in `css/base.css`.
+- `.gitignore` ignores `*.png` (exceptions: `icons/characters/*.png`, `icons/ll-*.png`): a new PNG icon needs its own `!` line (or `git add -f`), or it works locally and is missing on the live site; `tests/icon-files.test.js` checks every `icons/…` path the app uses is tracked.
 - `config.js` must never be committed; only `config.example.js` is tracked.
 
 ## Lint and structure checks
