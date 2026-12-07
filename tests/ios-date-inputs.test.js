@@ -16,3 +16,14 @@ test('phone budget date inputs drop the iOS intrinsic width and left-align their
   }
   assert.match(block[1], /-webkit-appearance: none/);
 });
+
+// Regression: with appearance: none, iOS drew the "Date and time" value at the top of the box. line-height follows the box height.
+test('phone budget date inputs centre their value vertically on iOS', () => {
+  const block = css.match(/@supports \(-webkit-touch-callout: none\) \{([\s\S]*?)\n\}/);
+  assert.match(block[1], /\.pb-in\[type="datetime-local"\][^{]*\{[^}]*line-height: calc\(var\(--pb-in-h\) - 2px\)/);
+  assert.match(block[1], /\.pb-in\[type="datetime-local"\] \{[^}]*display: flex; align-items: center/);
+  assert.match(block[1], /::-webkit-date-and-time-value \{[^}]*margin: 0; line-height: inherit/);
+  assert.match(css, /\.pb-in \{[^}]*--pb-in-h: 48px;[^}]*height: var\(--pb-in-h\)/);
+  const desk = fs.readFileSync(path.resolve(__dirname, '..', 'css/desk-budget.css'), 'utf8');
+  assert.doesNotMatch(desk, /\.pb-in \{[^}]*[^-]height:/, 'desk sizes set --pb-in-h, not height, so the iOS line-height matches');
+});
