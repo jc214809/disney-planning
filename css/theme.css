@@ -20,6 +20,9 @@
   --c-countdown: #f2c14e;
   --c-head-btn: color-mix(in srgb, var(--c-head-ink) 12%, transparent);
   --c-char-ring: #9fb3d6; /* a character face's ring when its costume is the plain one (a costume match uses --c-accent) */
+  --c-ll-multi: #00694f; /* Lightning Lane pass colours (Multi green, Single blue, Premier gold), darkened to pass as text on their tint */
+  --c-ll-single: #1f5fa3;
+  --c-ll-premier: #735a1f;
 }
 
 [data-theme="main-street"] {
@@ -41,6 +44,9 @@
   --c-countdown: #f6d58e;
   --c-head-btn: color-mix(in srgb, var(--c-head-ink) 12%, transparent);
   --c-char-ring: #cdb98f; /* not blue: the accent is blue here */
+  --c-ll-multi: #00694f; /* Lightning Lane pass colours (Multi green, Single blue, Premier gold), darkened to pass as text on their tint */
+  --c-ll-single: #1f5fa3;
+  --c-ll-premier: #735a1f;
 }
 
 [data-theme="park-day"] {
@@ -64,4 +70,7 @@
   /* Solid, not see-through, on the desktop header buttons. */
   --c-head-btn: #1a5354;
   --c-char-ring: #9cc4c4;
+  --c-ll-multi: #00694f; /* Lightning Lane pass colours (Multi green, Single blue, Premier gold), darkened to pass as text on their tint */
+  --c-ll-single: #1f5fa3;
+  --c-ll-premier: #735a1f;
 }
