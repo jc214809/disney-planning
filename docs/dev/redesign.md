@@ -529,7 +529,7 @@ and, signed in, the Google token `sheets_access_token` (`docs/dev/sheets.md` "Go
 **Phone Trips tab (1A)**: header "Trips" + "+ New trip"; account card (initials avatar, email, "Google · trips sync to Sheets", Sign out); one flat list grouped by start year
 (`tripGroups` in `trip-sort.js`, the same grouping the hidden select used; oldest year first, by Joel's choice), the open trip highlighted (`.is-open`, `aria-current`); the open trip has a ⋯ button (menu
 Rename / Delete trip; other trips have none: Rename and Delete act on the open trip, so open it first); tapping a trip goes through `onTripSelectChange`, so unsaved changes get the 4c
-sheet first. The Theme card (the step 4b picker) is the last block. The trips list is read from the options of the hidden `#header-trip-select`, so every place that already
+sheet first; once the trip has loaded (or when the tapped trip is already open) the phone switches to Plan (`showPlanAfterTripOpen`, sheets-ui.js; a failed load stays on Trips; `tests/trip-open-plan.test.js`). The Theme card (the step 4b picker) is the last block. The trips list is read from the options of the hidden `#header-trip-select`, so every place that already
 adds, renames or removes a trip there (`resortTripSelects`, `appendTripOption`, delete) updates the UI through `refreshTripsUi`.
 
 **Trip rows and year headings (phone list and desktop switcher)**: each year heading (`.tr-year`, `.dk-menu-h.dk-year`) is a larger `--c-primary` label (names are ink, dates muted) with a divider above every year but the

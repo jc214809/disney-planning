@@ -17,15 +17,23 @@ function setOpenTrip(name) {
   if (name) showTripName(name);
 }
 
+// On the phone, a trip opened from the Trips tab shows its Plan (the desktop keeps the trips UI in the top bar, so nothing moves).
+function showPlanAfterTripOpen() {
+  if (phoneMode() && document.body.dataset.phoneTab === 'trips') setPhoneTab('plan'); // js/planner/phone.js
+}
+
 // Switches to another trip tab: selects it in the trip list, shows its name, drops the dirty flag and loads it. If the load fails the
 // previous trip's data is still on screen, so everything goes back to that trip (and its dirty state): never point at a tab whose
-// data is not what is shown (a later Save would overwrite that tab with the other trip).
+// data is not what is shown (a later Save would overwrite that tab with the other trip). A failed load stays on the Trips tab.
 async function doTripSwitch(value) {
   const previous = currentSheetName;
   const wasDirty = stateDirty;
   setOpenTrip(value);
   clearDirty();
-  if (await loadFromSheet()) return;
+  if (await loadFromSheet()) {
+    showPlanAfterTripOpen();
+    return;
+  }
   setOpenTrip(previous);
   stateDirty = wasDirty;
   refreshTripsUi();
@@ -45,9 +53,13 @@ function promptUnsavedSwitch(value) {
   else showUnsavedBanner(onSave, onDiscard);
 }
 
-// Opens trip `value` (the trips UI calls this for a tap on a trip): straight away when nothing is unsaved, else after asking.
+// Opens trip `value` (the trips UI calls this for a tap on a trip): straight away when nothing is unsaved, else after asking. Tapping the
+// trip that is already open just shows its Plan on the phone.
 function onTripSelectChange(value) {
-  if (value === currentSheetName) return;
+  if (value === currentSheetName) {
+    showPlanAfterTripOpen();
+    return;
+  }
   if (!stateDirty) {
     doTripSwitch(value);
     return;
