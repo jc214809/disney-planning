@@ -177,3 +177,13 @@ test('a park row shows its decorative icon, or the colour dot when the park has 
   assert.ok(!withIcon.includes('ph-dot'));
   assert.ok(agendaHtml([day()], ctx()).includes('<span class="ph-dot"></span>'));
 });
+
+test('a day lists its events above the parks: featured, ticketed, then notes like "Christmas Eve"', () => {
+  const html = agendaHtml([day({
+    featured: { name: 'Very Merriest After Hours', park: 'Magic Kingdom' },
+    ticketed: [{ name: 'Candlelight Dinner', park: 'EPCOT' }],
+    notes: [{ name: 'Christmas Eve' }],
+  })], ctx());
+  const at = (needle) => html.indexOf(needle);
+  assert.ok(at('ph-feature') < at('ph-event') && at('ph-event') < at('Christmas Eve') && at('Christmas Eve') < at('ph-parks'), html);
+});
