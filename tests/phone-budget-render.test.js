@@ -80,6 +80,16 @@ test('flights: mode buttons, the fare label follows the mode, seats link to the 
   assert.match(html, /data-field="arrive" value="2026-12-22T10:30"/);
 });
 
+test('money boxes keep cents: two decimals when there are cents, whole dollars stay whole, cents are allowed', () => {
+  const fare = (value) => r.pbFlightsHtml({ head: head({ title: 'Flights' }), mode: 'total', fare: value, travelers: 2, arriveAt: '', departAt: '' });
+  assert.match(fare(412.5), /value="412\.50"[^>]*data-field="fare"/);
+  assert.match(fare(412.05), /value="412\.05"/);
+  assert.match(fare(840), /value="840"[^>]*data-field="fare"/);
+  assert.match(fare(0), /value=""[^>]*data-field="fare"/);
+  assert.match(fare(840), /step="0\.01"[^>]*data-field="fare"/);
+  assert.match(r.prMoneyIn('data-field="x"', '99.9', 'X'), /value="99\.90"/);
+});
+
 test('Lightning Lane lists picks by day with a link to Plan, and says so when nothing is loaded or picked', () => {
   const days = [{ date: '2026-12-22', heading: 'Tue, Dec 22', total: 88, items: [{ title: 'Multi Pass · MK', detail: '2 riders × $26', amount: 52 }, { title: 'TRON', detail: 'Single Pass · 2 riders × $18', amount: 36 }] }];
   const html = r.pbLlHtml({ head: head({ title: 'Lightning Lane' }), groups: { loaded: true, days, idle: 'Thu 24 – Sat 26' } });

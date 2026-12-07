@@ -79,7 +79,9 @@ const prEditor = (key, head, body, back = 'Budget') => `<div class="pb-editor" d
 
 const prCard = (html, extra = '') => `<section class="pb-card${extra}">${html}</section>`;
 const prField = (label, control) => `<label class="pb-field"><span class="pb-lab">${prEsc(label)}</span>${control}</label>`;
-const prMoneyIn = (attrs, value, label, step = '1') => `<span class="pb-money"><span aria-hidden="true">$</span><input class="pb-in" type="number" inputmode="decimal" min="0" step="${step}" placeholder="0" value="${prNum(value)}" aria-label="${prEsc(label)}" ${attrs}></span>`;
+// A money box's value: whole dollars stay whole ("412"), anything with cents shows both digits ("412.50", not "412.5").
+const prMoneyNum = n => (Number(n) ? (Number.isInteger(Number(n)) ? String(Number(n)) : Number(n).toFixed(2)) : '');
+const prMoneyIn = (attrs, value, label, step = '0.01') => `<span class="pb-money"><span aria-hidden="true">$</span><input class="pb-in" type="number" inputmode="decimal" min="0" step="${step}" placeholder="0" value="${prMoneyNum(value)}" aria-label="${prEsc(label)}" ${attrs}></span>`;
 
 function prSeg(label, options, current, act, attrs = '') {
   const buttons = options.map(([value, text]) => `<button type="button" data-act="${act}" data-value="${value}" ${attrs} aria-pressed="${String(value) === String(current)}">${prEsc(text)}</button>`).join('');
