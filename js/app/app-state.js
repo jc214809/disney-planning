@@ -117,6 +117,8 @@ function applyHotels(hotels) {
   budget.hotels = hotels.map(h => ({
     rateMode: 'night',
     rateValue: h.rateValue ?? h.ratePerNight ?? 0,
+    custom: false,
+    earlyEntry: false,
     ...h,
   }));
   nextHotelId = (budget.hotels.reduce((m, h) => Math.max(m, h.id ?? 0), 0)) + 1;

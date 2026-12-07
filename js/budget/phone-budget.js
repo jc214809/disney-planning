@@ -14,6 +14,7 @@ const pbState = {
   filter: { query: '', meal: 'Dinner', characters: false, where: '' },
 };
 let pbLastCosts = null;   // last computeCosts result, passed in by recalcTotals
+let pbFocusNext = null;   // a selector a PB_CHANGED handler wants focused after the re-render (else focus stays put)
 
 const pbEl = selector => document.querySelector(selector);
 const pbScreenEl = () => pbEl('.phone-budget .pb-screen');
@@ -37,7 +38,8 @@ function pbHotelsScreen() {
   const overlaps = overlappingHotelIds(budget.hotels);
   const hotels = budget.hotels.map(h => ({
     id: h.id, checkIn: h.checkIn, checkOut: h.checkOut, min: start, max: end, rateMode: h.rateMode || 'night', rateValue: h.rateValue,
-    overlap: overlaps.has(h.id), resortGuest: resortTier(h.resort || '') !== '', resortOptionsHtml: resortSelectHtml(h.resort || ''),
+    overlap: overlaps.has(h.id), tier: hotelTier(h, resortTier), custom: Boolean(h.custom), name: h.custom ? h.resort || '' : '',
+    earlyEntry: Boolean(h.earlyEntry), resortOptionsHtml: resortSelectHtml(h.resort || '', Boolean(h.custom)),
   }));
   return pbHotelsHtml({ head: pbHead('hotels'), coverage: pbNightCoverage(start, end, budget.hotels), hotels });
 }
@@ -371,6 +373,7 @@ const PB_TYPED = {
   'child-cost': el => setDiningField(pbDining(el), 'childCost', el.value),
   'plan-adult-price': el => updateDiningPlan('adultPerNight', el.value),
   'plan-child-price': el => updateDiningPlan('childPerNight', el.value),
+  'hotel-name': el => { const hotel = pbHotel(el); if (hotel) setHotelName(hotel, el.value); },
   'extra-name': el => updateExtra(Number(el.dataset.id), 'name', el.value),
   'extra-amount': el => updateExtra(Number(el.dataset.id), 'amount', el.value),
   'cruise-nights': el => setCruiseField('nights', el.value),
@@ -381,7 +384,14 @@ const PB_TYPED = {
 
 // Discrete fields: written on `change`, then the screen re-renders (the field may change what else shows).
 const PB_CHANGED = {
-  resort: el => { const hotel = pbHotel(el); if (hotel) setHotelResort(hotel, el.options[el.selectedIndex].text); },
+  resort: el => {
+    const hotel = pbHotel(el);
+    if (!hotel) return;
+    if (el.value !== 'other') { setHotelResort(hotel, el.options[el.selectedIndex].text); return; }
+    setHotelCustom(hotel);
+    pbFocusNext = `[data-field="hotel-name"][data-id="${hotel.id}"]`; // the name box that just appeared
+  },
+  'hotel-early': el => { const hotel = pbHotel(el); if (hotel) setHotelEarlyEntry(hotel, el.checked); },
   checkin: el => { const hotel = pbHotel(el); if (hotel) setHotelDate(hotel, 'checkIn', el.value); },
   checkout: el => { const hotel = pbHotel(el); if (hotel) setHotelDate(hotel, 'checkOut', el.value); },
   'annual-pass': el => setAnnualPass(el.checked),
@@ -408,7 +418,9 @@ function onBudgetChange(e) {
   const write = PB_CHANGED[e.target.dataset.field];
   if (!write) return;
   write(e.target);
-  pbRender();
+  const next = pbFocusNext;
+  pbFocusNext = null;
+  pbRender(next); // default (null): focus stays on the control used
 }
 
 function onSheetInput(e) {

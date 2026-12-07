@@ -31,7 +31,7 @@ test('every editor has a Back button, a heading to focus and live amount/math', 
 test('hotels: a card per stay with wired fields, the overlap warning, and the nights block', () => {
   const html = r.pbHotelsHtml({
     head: head(), coverage: { nights: [{ label: 'TUE 22', count: 1 }, { label: 'WED 23', count: 3 }], text: '1 night counted twice', tone: 'overlap' },
-    hotels: [{ id: 7, checkIn: '2026-12-22', checkOut: '2026-12-26', min: '2026-12-22', max: '2026-12-26', rateMode: 'total', rateValue: 1560, overlap: true, resortGuest: true, resortOptionsHtml: '<option>X</option>' }],
+    hotels: [{ id: 7, checkIn: '2026-12-22', checkOut: '2026-12-26', min: '2026-12-22', max: '2026-12-26', rateMode: 'total', rateValue: 1560, overlap: true, tier: 'deluxe', custom: false, name: '', earlyEntry: false, resortOptionsHtml: '<option>X</option>' }],
   });
   assert.match(html, /data-field="resort" data-id="7"/);
   assert.match(html, /data-field="checkin" data-id="7" value="2026-12-22" min="2026-12-22" max="2026-12-26"/);
@@ -39,11 +39,25 @@ test('hotels: a card per stay with wired fields, the overlap warning, and the ni
   assert.match(html, /data-act="hotel-mode" data-value="night" data-id="7" aria-pressed="false"/);
   assert.match(html, /aria-label="Rate for the whole stay"/);
   assert.match(html, /role="alert">This stay overlaps/);
-  assert.match(html, /Early Entry/);
+  assert.match(html, /Disney resort: Early Entry shows on Plan/);
+  assert.doesNotMatch(html, /data-field="hotel-name"|data-field="hotel-early"/, 'a listed resort has no name box');
   assert.match(html, /data-act="hotel-remove" data-id="7"/);
   assert.match(html, /data-act="hotel-add"/);
   assert.match(html, /data-tone="overlap">1 night counted twice/);
   assert.match(html, /data-count="2"/, 'three stays on a night show as an overlap');
+});
+
+test('hotels: "Other hotel…" shows the typed name (escaped) and the Early Entry box; the note follows the box', () => {
+  const stay = over => ({ id: 3, checkIn: '', checkOut: '', min: '', max: '', rateMode: 'night', rateValue: 0, overlap: false, custom: true, resortOptionsHtml: '', ...over });
+  const cov = { nights: [], text: '', tone: 'ok' };
+  const on = r.pbHotelsHtml({ head: head(), coverage: cov, hotels: [stay({ name: 'Joe\'s <b>"Inn"</b>', earlyEntry: true, tier: 'early' })] });
+  assert.match(on, /data-field="hotel-name" data-id="3" value="Joe&#39;s &lt;b&gt;&quot;Inn&quot;&lt;\/b&gt;"/);
+  assert.doesNotMatch(on, /<b>"Inn"/);
+  assert.match(on, /data-field="hotel-early" data-id="3" checked/);
+  assert.match(on, /<div class="pb-note">Early Entry shows on Plan<\/div>/);
+  const off = r.pbHotelsHtml({ head: head(), coverage: cov, hotels: [stay({ name: '', earlyEntry: false, tier: '' })] });
+  assert.match(off, /data-field="hotel-early" data-id="3">/);
+  assert.doesNotMatch(off, /Early Entry shows on Plan/);
 });
 
 test('tickets: Annual Pass disables the price (the park days stay editable)', () => {

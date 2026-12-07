@@ -79,13 +79,13 @@ test('sheetsErrorMessage prefers the gapi error message, then Error.message', ()
 
 const ONE_ADULT = { ages10plus: 1, ages3to9: 0, under3: 0 };
 
-test('migrateState upgrades v1 trips (no stateVersion) to v5 and keeps their fields', () => {
-  assert.deepEqual(m.migrateState({}), { stateVersion: 5, llppIncluded: [], guests: ONE_ADULT, otherTransport: 0, diningPlan: null });
-  assert.deepEqual(m.migrateState({ travelers: 3 }), { travelers: 3, stateVersion: 5, llppIncluded: [], guests: { ages10plus: 3, ages3to9: 0, under3: 0 }, otherTransport: 0, diningPlan: null });
+test('migrateState upgrades v1 trips (no stateVersion) to v6 and keeps their fields', () => {
+  assert.deepEqual(m.migrateState({}), { stateVersion: 6, llppIncluded: [], guests: ONE_ADULT, otherTransport: 0, diningPlan: null });
+  assert.deepEqual(m.migrateState({ travelers: 3 }), { travelers: 3, stateVersion: 6, llppIncluded: [], guests: { ages10plus: 3, ages3to9: 0, under3: 0 }, otherTransport: 0, diningPlan: null });
   const withMears = { travelers: 4, transport: 0, mears: { enabled: true, under3: 0, ages3to9: 1, ages10plus: 3, ways: 2 } };
-  assert.deepEqual(m.migrateState(withMears), { ...withMears, stateVersion: 5, llppIncluded: [], guests: { ages10plus: 3, ages3to9: 1, under3: 0 }, otherTransport: 0, diningPlan: null });
+  assert.deepEqual(m.migrateState(withMears), { ...withMears, stateVersion: 6, llppIncluded: [], guests: { ages10plus: 3, ages3to9: 1, under3: 0 }, otherTransport: 0, diningPlan: null });
   const mearsOff = { travelers: 2, transport: 80, mears: { enabled: false, under3: 0, ages3to9: 0, ages10plus: 0, ways: 2 } };
-  assert.deepEqual(m.migrateState(mearsOff), { ...mearsOff, stateVersion: 5, llppIncluded: [], guests: { ages10plus: 2, ages3to9: 0, under3: 0 }, otherTransport: 80, diningPlan: null });
+  assert.deepEqual(m.migrateState(mearsOff), { ...mearsOff, stateVersion: 6, llppIncluded: [], guests: { ages10plus: 2, ages3to9: 0, under3: 0 }, otherTransport: 80, diningPlan: null });
 });
 
 test('a v1 trip gets empty Premier picks; picks already saved are kept', () => {
@@ -99,14 +99,14 @@ test('migrateState does not mutate its input and is idempotent on the current ve
   const v2 = m.migrateState(v1);
   assert.deepEqual(v1, snapshot);
   assert.deepEqual(m.migrateState(v2), v2);
-  const saved = { stateVersion: 5, travelers: 2, guests: { ages10plus: 1, ages3to9: 1, under3: 0 }, otherTransport: 25 };
+  const saved = { stateVersion: 6, travelers: 2, guests: { ages10plus: 1, ages3to9: 1, under3: 0 }, otherTransport: 25 };
   assert.deepEqual(m.migrateState(saved), saved);
   assert.deepEqual(m.migrateState(m.migrateState(saved)), saved);
 });
 
 test('migrateState survives a stateVersion round trip through the sheet rows', () => {
   const rows = m.stateToRows({ stateVersion: m.STATE_VERSION, travelers: 2 });
-  assert.deepEqual(m.migrateState(m.rowsToState(rows)), { stateVersion: 5, travelers: 2 }); // already v5: nothing is added
+  assert.deepEqual(m.migrateState(m.rowsToState(rows)), { stateVersion: 6, travelers: 2 }); // already current: nothing is added
 });
 
 test('v2 trips (saved by the beta since #23, no guests) get guests: Mears ages when Mears is on, else every traveler as ages 10+', () => {
@@ -119,7 +119,7 @@ test('v2 trips (saved by the beta since #23, no guests) get guests: Mears ages w
   assert.deepEqual(m.migrateState(v2({})).guests, { ages10plus: 4, ages3to9: 0, under3: 0 }, 'travelers only');
   assert.deepEqual(m.migrateState(v2({ travelers: undefined })).guests, ONE_ADULT, 'empty');
   assert.deepEqual(m.migrateState(v2(mears(true, { under3: 1, ages3to9: 2, ages10plus: 0 }))).guests, { ages10plus: 1, ages3to9: 2, under3: 1 }, 'Mears ages with no one 10+: at least one 10+');
-  assert.equal(m.migrateState(v2({})).stateVersion, 5);
+  assert.equal(m.migrateState(v2({})).stateVersion, 6);
 });
 
 test('a trip that already has guests keeps them through migration', () => {
@@ -129,8 +129,8 @@ test('a trip that already has guests keeps them through migration', () => {
 
 test('extras round-trip through the sheet rows, and a current trip saved without them loads with none (no migration step)', () => {
   const extras = [{ id: 1, kind: 'event', name: "Mickey's Very Merry Christmas Party", date: '2026-12-22', amount: 487.78 }, { id: 2, kind: 'custom', name: 'Spa', amount: 90 }];
-  assert.deepEqual(m.rowsToState(m.stateToRows({ stateVersion: 5, extras })).extras, extras);
-  const old = { stateVersion: 5, travelers: 2 };
+  assert.deepEqual(m.rowsToState(m.stateToRows({ stateVersion: 6, extras })).extras, extras);
+  const old = { stateVersion: 6, travelers: 2 };
   assert.deepEqual(m.migrateState(old), old, 'a default of [] comes from blankAppState, so nothing is added here');
 });
 
@@ -144,7 +144,7 @@ test('v3 trips (one `transport` amount) get otherTransport: 0 when Mears was on 
   assert.equal(m.migrateState(v3({ ...mears(false) })).otherTransport, 0, 'no transport saved');
   assert.equal(m.migrateState(v3({ transport: 'abc', ...mears(false) })).otherTransport, 0, 'not a number');
   assert.equal(m.migrateState(v3({ transport: 40 })).otherTransport, 40, 'no mears block at all');
-  assert.equal(m.migrateState(v3({ transport: 40, ...mears(false) })).stateVersion, 5);
+  assert.equal(m.migrateState(v3({ transport: 40, ...mears(false) })).stateVersion, 6);
 });
 
 test('the v3 -> v4 step is idempotent and keeps an otherTransport already saved; v1 and v2 chain through to it', () => {
@@ -169,7 +169,7 @@ test('v4 -> v5 folds two plans into one: people add up, the most nights, the fir
   assert.deepEqual(out.diningPlan, { type: 'standard', adults: 3, children: 3, nights: 6, adultPerNight: 62.5, childPerNight: 21.25 });
   assert.equal('diningPlans' in out, false);
   assert.deepEqual(out.dining, [{ id: 1, credit: 'table', twoCredits: true }, { id: 2, credit: 'snack' }, { id: 3 }, { id: 4 }, { id: 5 }], 'plan-paid keep credit; the rest go back to cash');
-  assert.equal(out.stateVersion, 5);
+  assert.equal(out.stateVersion, 6);
 });
 
 test('v4 -> v5: a folded party is clamped like a saved plan', () => {
@@ -200,11 +200,24 @@ test('v4 -> v5: a malformed reservation or plan entry is left alone or skipped, 
   assert.equal(out.diningPlan.adults, 2);
 });
 
-test('v5 is left alone: migrating twice equals migrating once, and a v5 plan survives', () => {
-  const saved = { stateVersion: 5, guests: ONE_ADULT, diningPlan: { type: 'quick', adults: 2, children: 0, nights: 3, adultPerNight: 55, childPerNight: 0 }, dining: [{ id: 1, credit: 'quick' }] };
+test('the current version is left alone: migrating twice equals migrating once, and a v5 plan survives', () => {
+  const saved = { stateVersion: 6, guests: ONE_ADULT, diningPlan: { type: 'quick', adults: 2, children: 0, nights: 3, adultPerNight: 55, childPerNight: 0 }, dining: [{ id: 1, credit: 'quick' }] };
   assert.deepEqual(m.migrateState(saved), saved);
   const once = m.migrateState(v4({ diningPlans: [plan()], dining: [{ id: 1, planId: 1, credit: 'table' }] }));
   assert.deepEqual(m.migrateState(once), once);
+});
+
+// ── v5 -> v6: a stay may be a typed-in hotel ("Other hotel…") ──
+test('v5 -> v6: every saved stay is a listed resort (custom and earlyEntry false); other fields and odd entries are kept', () => {
+  const hotels = [{ id: 1, resort: 'Pop Century Resort', checkIn: '2026-12-22', rateValue: 120 }, null, { id: 2, resort: '' }];
+  const out = m.migrateState({ stateVersion: 5, hotels });
+  assert.deepEqual(out.hotels, [{ id: 1, resort: 'Pop Century Resort', checkIn: '2026-12-22', rateValue: 120, custom: false, earlyEntry: false }, null, { id: 2, resort: '', custom: false, earlyEntry: false }]);
+  assert.equal(out.stateVersion, 6);
+  assert.equal(hotels[0].custom, undefined, 'the input is not mutated');
+  assert.equal('hotels' in m.migrateState({ stateVersion: 5 }), false, 'no hotels list: none is invented');
+  const custom = { stateVersion: 6, hotels: [{ id: 1, resort: 'Four Seasons', custom: true, earlyEntry: true }] };
+  assert.deepEqual(m.migrateState(custom), custom, 'a v6 typed-in hotel is left alone');
+  assert.deepEqual(m.rowsToState(m.stateToRows(custom)).hotels, custom.hotels, 'and round-trips through the sheet rows');
 });
 
 test('savedAllEdits: an edit made while the save was writing keeps the trip unsaved (regression: it was marked saved)', () => {
