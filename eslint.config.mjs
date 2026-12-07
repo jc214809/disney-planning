@@ -134,7 +134,7 @@ export default [
   }),
   scriptFile('js/sheets/sheets-ui.js', {
     ...readonly('clearDirty', 'closeDeleteTripModal', 'deleteCurrentTab', 'loadFromSheet', 'phoneMode', 'showPhoneUnsavedSheet', 'saveToSheet', 'showTripName',
-      'showUnsavedBanner', 'refreshTripsUi', 'tripSelects'),
+      'showUnsavedBanner', 'refreshTripsUi', 'tripSelects', 'setPhoneTab'),
     currentSheetName: 'writable', stateDirty: 'writable',
   }),
   // trips-model.js and trips-render.js (the trips and account UI, step 14) are pure and also run under Node's require (tests), hence `module` / `require`.

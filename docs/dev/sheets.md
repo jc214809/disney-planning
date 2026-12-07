@@ -10,7 +10,7 @@ Read before changing Google Sheets sync, trips or saved-trip state.
 | `js/sheets/sheets-auth.js` | Google OAuth (gapi + GIS) sign-in/out, reconnect, workbook lookup, shared Sheets state (`signedIn`, `accountInfo`, `reconnectPending`); redraws the account UI through `refreshTripsUi`; `endStartupLoading` takes down the page-load "Opening your trip" screen once the reconnect finishes either way (`docs/dev/redesign.md` step 4c); keeps the access token on the device (see "Google token on the device") |
 | `js/sheets/sheets-data.js` | Dirty flag (`markDirty` / `clearDirty`, `saveInFlight`) + unsaved banner, Save, Load, Rename (saves first); every dirty / saving change calls `refreshTripsUi` |
 | `js/sheets/sheets-trips.js` | The hidden trip list (`#header-trip-select`, read by the trips UI), tab list on sign-in, name display, Delete (in-page confirm) |
-| `js/sheets/sheets-ui.js` | Trip switching (`onTripSelectChange`, the 4c unsaved prompt, `doTripSwitch`) and the Delete modal wiring (runs on `DOMContentLoaded`) |
+| `js/sheets/sheets-ui.js` | Trip switching (`onTripSelectChange`, the 4c unsaved prompt, `doTripSwitch`; on the phone a trip opened from the Trips tab then shows Plan, `showPlanAfterTripOpen`) and the Delete modal wiring (runs on `DOMContentLoaded`) |
 | `js/sheets/trips-model.js`, `trips-render.js`, `trips-ui.js`, `new-trip.js` | The trips and account UI (step 14, `docs/dev/redesign.md` "Trips and account"): it only calls the flows above; `new-trip.js` is the New Trip sheet (`createNewTab`, `starterState` with `guests`) |
 
 ## Google token on the device
