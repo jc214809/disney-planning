@@ -60,12 +60,12 @@ function pbOverviewHtml(o) {
 }
 
 // ── Editor shell and shared pieces ────────────────────────────────────────────
-// The Lightning Lane header: a tinted pill per pass with a cost ("Multi $140"), or the "Nothing picked yet" text. The pills wrap on a
-// narrow phone. The pass icons are decoration: the pill text names the pass.
-function prPassPills(head) {
+// The Lightning Lane header: a tinted tile per pass with a cost (logo, then "Multi" over "$140"), side by side in equal columns that fill
+// the row, or the "Nothing picked yet" text. The pass logos are decoration: the tile text names the pass.
+function prPassTiles(head) {
   if (!head.passes.length) return prEsc(head.math);
-  const pills = head.passes.map(p => `<span class="pb-pass is-${p.kind}"><img src="icons/ll-${p.kind}-source.png" alt="">${prEsc(p.label)} ${prMoney(p.amount)}</span>`).join('');
-  return pills;
+  return head.passes.map(p => `<span class="pb-pass is-${p.kind}"><img src="icons/ll-${p.kind}-source.png" alt="">`
+    + `<span class="pb-pass-text"><span class="pb-pass-lab">${prEsc(p.label)}</span><b>${prMoney(p.amount)}</b></span></span>`).join('');
 }
 
 /**
@@ -74,7 +74,7 @@ function prPassPills(head) {
  */
 function prHeadHtml(head, back) {
   const amount = head.amount == null ? '' : `<span class="pb-amount" data-live="amount">${prAmount(head.amount, head.logo)}</span>`; // Who's going has no amount
-  const math = `<span class="pb-math${head.passes ? ' pb-passes' : ''}" data-live="math">${head.passes ? prPassPills(head) : prEsc(head.math)}</span>`;
+  const math = `<span class="pb-math${head.passes ? ' pb-passes' : ''}" data-live="math">${head.passes ? prPassTiles(head) : prEsc(head.math)}</span>`;
   if (back === null) {
     return `<header class="pb-head"><div class="pb-title-row"><h2 class="pb-title" tabindex="-1">${prEsc(head.title)}</h2>${math}${amount}`
       + `<button type="button" class="pb-x" data-act="close" aria-label="Close budget editor">${PR_CLOSE}</button></div></header>`;
