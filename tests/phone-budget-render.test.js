@@ -91,10 +91,12 @@ test('money boxes keep cents: two decimals when there are cents, whole dollars s
 });
 
 test('Lightning Lane lists picks by day with a link to Plan, and says so when nothing is loaded or picked', () => {
-  const days = [{ date: '2026-12-22', heading: 'Tue, Dec 22', total: 88, items: [{ title: 'Multi Pass · MK', detail: '2 riders × $26', amount: 52 }, { title: 'TRON', detail: 'Single Pass · 2 riders × $18', amount: 36 }] }];
+  const days = [{ date: '2026-12-22', heading: 'Tue, Dec 22', total: 88, items: [{ kind: 'multi', title: 'MK', detail: 'Multi Pass · 2 riders × $26', amount: 52 }, { kind: 'single', title: 'TRON', detail: 'Single Pass · 2 riders × $18', amount: 36 }] }];
   const html = r.pbLlHtml({ head: head({ title: 'Lightning Lane' }), groups: { loaded: true, days, idle: 'Thu 24 – Sat 26' } });
   assert.match(html, /Tue, Dec 22<span>\$88<\/span>/);
   assert.match(html, /Single Pass · 2 riders × \$18/);
+  assert.match(html, /<div class="pb-li is-first"><img class="pb-li-logo" src="icons\/ll-multi-source\.png" alt=""><span>MK<small>Multi Pass · 2 riders × \$26<\/small>/);
+  assert.match(html, /<img class="pb-li-logo" src="icons\/ll-single-source\.png" alt=""><span>TRON<small>Single Pass/);
   assert.match(html, /Thu 24 – Sat 26<span>\$0<\/span>/);
   assert.match(html, /data-act="go-plan"/);
   assert.match(r.pbLlHtml({ head: head(), groups: { loaded: false, days: [], idle: '' } }), /load with your trip dates/);

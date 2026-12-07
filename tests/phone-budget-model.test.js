@@ -55,8 +55,9 @@ test('Lightning Lane header and groups include Premier picks', () => {
   const premier = new Map([['EPCOT|2026-12-23', true], ['Magic Kingdom|2026-12-22', false]]);
   const g = m.pbLlGroups(data, { riders: new Map(), included: new Map(), premier, travelers: 2 });
   assert.equal(g.days.length, 1);
-  assert.equal(g.days[0].items[0].title, 'Premier Pass · EPCOT');
-  assert.equal(g.days[0].items[0].detail, '2 riders × $189');
+  assert.equal(g.days[0].items[0].title, 'EPCOT');
+  assert.equal(g.days[0].items[0].detail, 'Premier Pass · 2 riders × $189');
+  assert.equal(g.days[0].items[0].kind, 'premier');
   assert.equal(g.days[0].items[0].amount, 378);
   assert.equal(g.days[0].total, 378);
   assert.equal(m.pbLlGroups(data, { riders: new Map(), included: new Map(), travelers: 2 }).days.length, 0);
@@ -118,9 +119,13 @@ test('Lightning Lane groups price each pick with the budget functions and total 
   const g = m.pbLlGroups(data, { riders, included, travelers: 2 });
   assert.equal(g.loaded, true);
   assert.deepEqual(g.days.map(d => d.heading), ['Tue, Dec 22', 'Wed, Dec 23']);
-  assert.equal(g.days[0].items[0].title, 'Multi Pass · Magic Kingdom');
-  assert.equal(g.days[0].items[0].detail, '2 riders × $26');
+  // One shape for every pick: what was picked, then "<pass> · riders × price", with the pass kind for its logo (regression: Multi Pass put
+  // the pass in the title and Single Pass put it in the detail)
+  assert.equal(g.days[0].items[0].title, 'Magic Kingdom');
+  assert.equal(g.days[0].items[0].detail, 'Multi Pass · 2 riders × $26');
+  assert.equal(g.days[0].items[0].kind, 'multi');
   assert.equal(g.days[0].items[1].detail, 'Single Pass · 2 riders × $18');
+  assert.equal(g.days[0].items[1].kind, 'single');
   assert.equal(g.days[0].total, 52 + 36);
   assert.equal(g.idle, 'Thu 24 – Fri 25');
   const costs = computeCosts(baseBudget(), 4, { riders, included, plannerData: data });

@@ -33,6 +33,7 @@
 .pb-li.is-first { border-top: 0; }
 .pb-li small { display: block; font-size: 12px; color: var(--c-muted); }
 .pb-li b { margin-left: auto; }
+.pb-li-logo { flex: none; width: 20px; height: 20px; } /* Lightning Lane pass logo (prLlItem) */
 
 /* ── Dining ── */
 .pb-day-add {
