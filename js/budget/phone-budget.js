@@ -11,6 +11,7 @@
 
 const pbState = {
   screen: 'overview', sub: '', editId: null, addDay: '', diningTab: 'res', // diningTab: 'res' | 'plan', the Dining editor's view (back to Reservations each time Dining opens)
+  transportOpen: null, // the id of the open Getting around card (one at a time), or null
   filter: { query: '', meal: 'Dinner', characters: false, where: '' },
 };
 let pbLastCosts = null;   // last computeCosts result, passed in by recalcTotals
@@ -82,8 +83,15 @@ function pbDiningEditScreen() {
   });
 }
 
-const pbTransportScreen = () => pbTransportHtml({
-  head: pbHead('transport'), mears: budget.mears.enabled, ways: budget.mears.ways, rows: pbMearsRows(budget.mears), total: calcMearsTotal(), other: budget.otherTransport,
+// Getting around (transport-model.js / transport-render.js): the items as cards, and the parking a car in the list brings.
+function pbTransportSuggestions() {
+  const [start, end] = pbTripDates();
+  const parkDates = isoDatesBetween(start, end).filter(d => !budget.skippedParkDays.includes(d));
+  return tmParkingSuggestions({ items: budget.transportItems, hotels: budget.hotels, parkDates, tierOf: resortTier, annualPass: budget.annualPass });
+}
+
+const pbTransportScreen = () => txTransportHtml({
+  head: pbHead('transport'), cards: tmCards(budget.transportItems, budget.guests, pbState.transportOpen), mearsRows: pbMearsRows(budget.guests), suggestions: pbTransportSuggestions(),
 });
 
 // The ship options are the old panel's own list, with the saved ship marked.
@@ -306,6 +314,39 @@ function pbExtraAddCustom() {
   pbRender(`[data-field="extra-name"][data-id="${extra.id}"]`);
 }
 
+// Getting around: add an item of a kind (it opens, focus on its first field), add a suggested parking item, open / close a card, remove one.
+const PB_TX_FIRST = '.tx-card.is-open :is([data-field], [data-act="tx-ways"])';
+
+function pbTransportAdd(btn) {
+  const item = addTransportItem(tmNewItem(btn.dataset.value, isoDatesBetween(...pbTripDates()).length));
+  pbState.transportOpen = item.id;
+  pbRender(PB_TX_FIRST);
+}
+
+// A suggestion with a known price is added closed; one whose rate is still unknown opens on its rate.
+function pbTransportSuggest(btn) {
+  const x = pbTransportSuggestions().find(s => s.name === btn.dataset.name);
+  if (!x) return;
+  const item = addTransportItem({ kind: 'parking', name: x.name, rate: x.rate, count: x.count, unit: x.unit });
+  if (x.amount != null) { pbRender(`.pb-chev[data-act="tx-toggle"][data-id="${item.id}"]`); return; }
+  pbState.transportOpen = item.id;
+  pbRender(`[data-field="tx-rate"][data-id="${item.id}"]`);
+}
+
+function pbTransportToggle(btn) {
+  const id = Number(btn.dataset.id);
+  pbState.transportOpen = dbNextOpen(pbState.transportOpen, id); // desk-budget-model.js
+  pbRender(`.pb-chev[data-act="tx-toggle"][data-id="${id}"]`);
+}
+
+function pbTransportRemove(btn) {
+  removeTransportItem(Number(btn.dataset.id));
+  pbState.transportOpen = null;
+  pbRender('[data-act="tx-add"]');
+}
+
+const pbTransportSet = field => el => updateTransportItem(Number(el.dataset.id), field, el.dataset.value ?? el.value);
+
 // Opens the Events & extras editor from Plan ("Open" on an event that is in the budget): the phone's Budget tab, or the desktop editor.
 function openExtrasEditor(opener) {
   if (!phoneMode()) { openDeskBudget('extras', opener); return; } // desk-budget.js
@@ -331,7 +372,12 @@ const PB_CLICKS = {
   'plan-step': btn => { stepDiningPlan(btn.dataset.field, Number(btn.dataset.dir)); pbRender(); },
   'plan-type': btn => { updateDiningPlan('type', btn.dataset.value); pbRender(); },
   'guest-step': btn => { stepGuests(btn.dataset.field, Number(btn.dataset.dir)); pbRender(); },
-  'mears-ways': btn => pbSetMode(btn, value => setMearsWays(Number(value))),
+  'tx-add': pbTransportAdd,
+  'tx-suggest': pbTransportSuggest,
+  'tx-toggle': pbTransportToggle,
+  'tx-remove': pbTransportRemove,
+  'tx-ways': btn => { pbTransportSet('ways')(btn); pbRender(); },
+  'tx-unit': btn => { pbTransportSet('unit')(btn); pbRender(); },
   'cruise-remove': pbCruiseRemove,
   'extra-suggest': pbExtraSuggest,
   'extra-add-custom': pbExtraAddCustom,
@@ -366,7 +412,10 @@ const PB_TYPED = {
   'ticket-price': el => setTicketPrice(el.value),
   'ticket-child-price': el => setChildTicketPrice(el.value),
   fare: el => setFlights(el.value),
-  'transport-amount': el => setOtherTransport(el.value),
+  'tx-name': pbTransportSet('name'),
+  'tx-rate': pbTransportSet('rate'),
+  'tx-count': pbTransportSet('count'),
+  'tx-amount': pbTransportSet('amount'),
   adults: el => setDiningField(pbDining(el), 'adults', el.value),
   children: el => setDiningField(pbDining(el), 'children', el.value),
   cost: el => setDiningField(pbDining(el), 'cost', el.value),
@@ -397,7 +446,6 @@ const PB_CHANGED = {
   'annual-pass': el => setAnnualPass(el.checked),
   arrive: el => setFlightTime('arriveAt', el.value),
   depart: el => setFlightTime('departAt', el.value),
-  'mears-on': el => setMearsEnabled(el.checked),
   restaurant: el => { selectDiningRestaurant(pbDining(el), el.value); refreshDining(); },
   meal: el => { if (changeDiningMeal(pbDining(el), el.value)) refreshDining(); else budgetChanged(); },
   date: el => setDiningField(pbDining(el), 'date', el.value),

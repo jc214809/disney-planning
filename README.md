@@ -186,7 +186,7 @@ let budget = {
   hotels: [],           // array of hotel objects with check-in/out dates and rate
   flights: 0,
   flightsMode: 'person', // 'person' (per person) or 'total' (flat total)
-  otherTransport: 0,    // rental car, rideshare, parking; Mears is computed from `mears`
+  transportItems: [],   // Getting around: Mears, Uber / Lyft, rental car, own car, parking, other (docs/dev/redesign.md)
   ticketPerPersonPerDay: 0,
   ticketChildPerDay: 0,     // ages 3-9; 0 = the adult price
   skippedParkDays: [],      // trip days that are not park days
@@ -372,7 +372,7 @@ The budget panel has three sections:
 ### Travel
 - **Travelers** — How many people. Affects flights total (if per-person mode), tickets total, and LLMP total.
 - **Flights** — Can be entered per person OR as a flat total (toggle buttons). Automatically multiplied by travelers if per-person.
-- **Transportation** — Mears Connect (priced from the guests' ages) and, on top of it, a flat "other transport" number for parking, Uber, rental car, etc.
+- **Getting around** — a list of items (Mears Connect priced from the guests' ages, Uber / Lyft, rental car, own car, parking, other); parking is suggested from the hotels when a car is in the list. Edited in the phone and desktop budget editors.
 
 ### Hotels
 You can add multiple hotels (useful if you're splitting your trip between resorts or doing a split stay). Each hotel has:

@@ -298,24 +298,6 @@ function pbDiningAddHtml(v) {
     + `<div class="pb-results" data-live="results">${pbDiningResultsHtml(v.results, v.loaded)}</div>`;
 }
 
-// ── Transport ─────────────────────────────────────────────────────────────────
-// The Mears ages are Who's going: the rows only show them.
-function prMearsRow(row) {
-  const price = row.price ? `${prMoney(row.price)} / way` : 'free';
-  return `<div class="pb-rr"><span>${prEsc(row.label)}<small>${price}</small></span><output class="pb-count">${row.count}</output><b>${prMoney(row.perWay)}</b></div>`;
-}
-
-/** v: { head, mears: bool, ways, rows, total, other }. Mears (a switch, priced from Who's going) and the other-transport amount both count. */
-function pbTransportHtml(v) {
-  const mearsSwitch = prSwitchRow('Mears Connect', "Airport transfer, priced for you from Who's going", 'data-field="mears-on"', v.mears);
-  const mears = prCard(prSeg('Trips', [[1, 'One way'], [2, 'Round trip']], v.ways, 'mears-ways')
-    + `<div class="pb-rrs" data-live="mears">${v.rows.map(prMearsRow).join('')}<div class="pb-rr is-total"><span>${v.ways === 1 ? 'One way' : 'Round trip'}</span><b>${prMoney(v.total)}</b></div></div>`
-    + `<button type="button" class="pb-link-row" data-act="open" data-item="guests"><span>Change who's going</span>${PR_CHEVRON}</button>`);
-  const other = prCard(prField('Other transport (optional)', prMoneyIn('data-field="transport-amount"', v.other, 'Other transport amount'))
-    + '<span class="pb-hint">Adds to Mears: a rental car, rideshare or parking.</span>');
-  return prEditor('transport', v.head, mearsSwitch + (v.mears ? mears : '') + other);
-}
-
 // ── Events & extras ───────────────────────────────────────────────────────────
 // fmtCentsText is a browser global from phone-render.js, and a require() under Node.
 const prCents = n => (typeof require === 'function' ? require('../planner/phone-render.js').fmtCentsText : fmtCentsText)(n);
@@ -380,8 +362,8 @@ function pbCruiseHtml(v) {
 if (typeof module !== 'undefined') {
   module.exports = {
     pbOverviewHtml, pbHotelsHtml, pbTicketsHtml, pbFlightsHtml, pbLlHtml, pbDiningHtml, pbDiningEditHtml, pbDiningAddHtml,
-    pbDiningResultsHtml, pbTransportHtml, pbCruiseHtml, pbGuestsHtml, pbExtrasHtml,
+    pbDiningResultsHtml, pbCruiseHtml, pbGuestsHtml, pbExtrasHtml,
     // the pieces the desktop editor's own markup (desk-budget-render.js) is built from
-    prEsc, prMoney, prAmount, prRestaurantName, prBadges, prApHtml, prChars, prNameHtml, prResAmountText, prReservationHtml, prChevronButton, prResLine1Html, prResLine2Html, prEditor, prCard, prField, prMoneyIn, prChip, prOption, prSeg, PR_CLOSE,
+    prEsc, prMoney, prAmount, prRestaurantName, prBadges, prApHtml, prChars, prNameHtml, prResAmountText, prReservationHtml, prChevronButton, prResLine1Html, prResLine2Html, prEditor, prCard, prField, prMoneyIn, prChip, prOption, prSeg, PR_CLOSE, PR_CHEVRON,
   };
 }

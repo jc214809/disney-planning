@@ -90,7 +90,7 @@ test("a day's LL total uses the budget's own rules and sums to the budget's LL l
   const days = buildAgenda(data, baseCtx({ riders, included }));
   assert.equal(days[0].llTotal, 17 * 2 + 26 * 2);
   assert.equal(days[1].llTotal, 18 + 24 * 2);
-  const costs = computeCosts({ travelers: 2, hotels: [], flights: 0, flightsMode: 'person', otherTransport: 0, ticketPerPersonPerDay: 0, annualPass: false, dining: [], cruise: {} }, 0, { riders, included, plannerData: data });
+  const costs = computeCosts({ travelers: 2, hotels: [], flights: 0, flightsMode: 'person', transportItems: [], ticketPerPersonPerDay: 0, annualPass: false, dining: [], cruise: {} }, 0, { riders, included, plannerData: data });
   assert.equal(days[0].llTotal + days[1].llTotal, costs.llsp + costs.llmp);
   assert.equal(llspCost(riders, data) + llmpCost(included, data, 2), days[0].llTotal + days[1].llTotal);
 });

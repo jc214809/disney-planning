@@ -162,37 +162,6 @@ document.getElementById('b-flights-mode').addEventListener('click', e => {
   applyFlightsMode(budget.flightsMode);
 });
 
-document.getElementById('b-transport').addEventListener('input', e => setOtherTransport(e.target.value));
-
-// ── Mears Connect ─────────────────────────────────────────────────────────────
-function syncMearsWayBtns() {
-  document.querySelectorAll('.mears-way-btn').forEach(b => {
-    b.classList.toggle('active', Number(b.dataset.ways) === budget.mears.ways);
-  });
-}
-
-document.getElementById('b-mears-toggle').addEventListener('change', e => {
-  setMearsEnabled(e.target.checked);
-  syncMearsPanel();
-  if (!e.target.checked) syncMearsWayBtns(); // the counters were reset
-});
-
-// Stepper buttons for Mears age counts
-document.getElementById('b-mears-fields').addEventListener('click', e => {
-  const btn = e.target.closest('.mears-step-btn');
-  if (btn) {
-    stepMears(btn.dataset.field, Number(btn.dataset.dir));
-    syncMearsPanel();
-    return;
-  }
-  const wayBtn = e.target.closest('.mears-way-btn');
-  if (wayBtn) {
-    setMearsWays(Number(wayBtn.dataset.ways));
-    syncMearsPanel();
-    syncMearsWayBtns();
-  }
-});
-
 // Arrival / departure listeners
 document.getElementById('b-arrive').addEventListener('change', e => setFlightTime('arriveAt', e.target.value));
 document.getElementById('b-depart').addEventListener('change', e => setFlightTime('departAt', e.target.value));

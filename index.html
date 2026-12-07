@@ -130,66 +130,6 @@
         </div>
       </div>
 
-      <!-- Section: Transportation -->
-      <div class="budget-section" id="bs-transport">
-        <button class="budget-section-title section-collapse-btn" data-section="bs-transport" aria-expanded="true">
-          <span class="section-chevron">▾</span> Transportation
-          <label class="mears-toggle-label section-inline-toggle" onclick="event.stopPropagation()"><input type="checkbox" id="b-mears-toggle"> Mears Connect</label>
-        </button>
-        <div class="budget-section-body">
-          <div class="budget-section-fields">
-            <div class="budget-field">
-              <div class="budget-dollar-wrap"><span>$</span><input type="number" id="b-transport" min="0" step="1" placeholder="0"></div>
-            </div>
-          </div>
-          <div id="b-mears-fields" hidden>
-            <div class="mears-grid">
-              <div class="mears-ways-row">
-                <div class="mears-ways-toggle">
-                  <button class="mears-way-btn active" data-ways="1">1-way</button>
-                  <button class="mears-way-btn" data-ways="2">Round trip</button>
-                </div>
-              </div>
-              <div class="mears-ages-row">
-                <div class="mears-age-col">
-                  <div class="mears-age-label-group">
-                    <span class="mears-age-label">Under 3</span>
-                    <span class="mears-age-price">FREE</span>
-                  </div>
-                  <div class="mears-stepper">
-                    <button class="mears-step-btn" data-field="under3" data-dir="-1">−</button>
-                    <span class="mears-step-val" id="mv-u3">0</span>
-                    <button class="mears-step-btn" data-field="under3" data-dir="1">+</button>
-                  </div>
-                </div>
-                <div class="mears-age-col">
-                  <div class="mears-age-label-group">
-                    <span class="mears-age-label">Ages 3–9</span>
-                    <span class="mears-age-price">$13/way</span>
-                  </div>
-                  <div class="mears-stepper">
-                    <button class="mears-step-btn" data-field="ages3to9" data-dir="-1">−</button>
-                    <span class="mears-step-val" id="mv-3to9">0</span>
-                    <button class="mears-step-btn" data-field="ages3to9" data-dir="1">+</button>
-                  </div>
-                </div>
-                <div class="mears-age-col">
-                  <div class="mears-age-label-group">
-                    <span class="mears-age-label">Ages 10+</span>
-                    <span class="mears-age-price">$16/way</span>
-                  </div>
-                  <div class="mears-stepper">
-                    <button class="mears-step-btn" data-field="ages10plus" data-dir="-1">−</button>
-                    <span class="mears-step-val" id="mv-10plus">0</span>
-                    <button class="mears-step-btn" data-field="ages10plus" data-dir="1">+</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <!-- Section: Hotels -->
       <div class="budget-section" id="bs-hotels">
         <button class="budget-section-title section-collapse-btn" data-section="bs-hotels" aria-expanded="true">
@@ -713,6 +653,8 @@
 <script src="js/budget/dining-plan-render.js"></script>
 <script src="js/budget/character-dining-model.js"></script>
 <script src="js/budget/character-dining-render.js"></script>
+<script src="js/budget/transport-model.js"></script>
+<script src="js/budget/transport-render.js"></script>
 <script src="js/budget/phone-budget.js"></script>
 <script src="js/budget/desk-budget-model.js"></script>
 <script src="js/budget/desk-budget-render.js"></script>

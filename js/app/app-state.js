@@ -11,15 +11,14 @@ function getAppState() {
     flightsMode:           budget.flightsMode,
     arriveAt:              budget.arriveAt,
     departAt:              budget.departAt,
-    transport:             transportCost(budget), // Mears + other: what an older app version reads as its one amount
-    otherTransport:        budget.otherTransport,
+    transport:             transportCost(budget), // the Getting around total: what an older app version reads as its one amount
+    transportItems:        budget.transportItems.map(t => ({ ...t })),
     annualPass:            budget.annualPass,
     ticketPerPersonPerDay: budget.ticketPerPersonPerDay,
     ticketChildPerDay:     budget.ticketChildPerDay,
     skippedParkDays:       [...budget.skippedParkDays],
     activeParkFilters:     [...activeParkFilters],
     hotels:                budget.hotels,
-    mears:                 budget.mears,
     cruise:                budget.cruise,
     dining:                budget.dining,
     diningPlan:            budget.diningPlan && { ...budget.diningPlan },
@@ -43,10 +42,9 @@ function blankAppState() {
     startDate: ymd(start), endDate: ymd(end),
     travelers: 1, guests: { ages10plus: 1, ages3to9: 0, under3: 0 },
     flights: 0, flightsMode: 'person', arriveAt: '', departAt: '',
-    transport: 0, otherTransport: 0, annualPass: false, ticketPerPersonPerDay: 0, ticketChildPerDay: 0, skippedParkDays: [],
+    transport: 0, transportItems: [], annualPass: false, ticketPerPersonPerDay: 0, ticketChildPerDay: 0, skippedParkDays: [],
     activeParkFilters: ['Magic Kingdom', 'EPCOT', 'Hollywood Studios', 'Animal Kingdom'],
     hotels: [],
-    mears:  { enabled: false, under3: 0, ages3to9: 0, ages10plus: 1, ways: 2 }, // the Mears ages mirror `guests`
     cruise: { enabled: false, ship: '', sailDate: '', nights: 0, cabinCost: 0, portFees: 0, onboard: 0 },
     dining: [], diningPlan: null, extras: [],
     showPremierPass: false,
@@ -55,8 +53,8 @@ function blankAppState() {
 }
 
 // ── applyAppState ────────────────────────────────────────────────────────────
-// One small function per saved-state section, run in APP_STATE_SECTIONS order (the order matters: the Mears
-// section reads the ages Who's going set, and hotels/dining render from `budget` and the date inputs set before them).
+// One small function per saved-state section, run in APP_STATE_SECTIONS order (the order matters: hotels/dining render from `budget`
+// and the date inputs set before them).
 // Each element lookup is guarded so a missing control is skipped.
 function setInputValue(id, value) {
   const el = document.getElementById(id);
@@ -130,19 +128,6 @@ function applyGuests(guests) {
   budget.guests = normalizeGuests(guests);
   budget.travelers = guestTotal(budget.guests);
   setInputValue('b-travelers', budget.travelers);
-  syncMearsAges();
-}
-
-function applyMears(mears) {
-  budget.mears = { ...budget.mears, ...mears };
-  syncMearsAges(); // the ages come from Who's going, whatever an older save holds
-  const m = budget.mears;
-  setChecked('b-mears-toggle', m.enabled);
-  setHidden('b-mears-fields', !m.enabled);
-  syncMearsWayBtns();
-  setText('mv-u3',     m.under3     || 0);
-  setText('mv-3to9',   m.ages3to9   || 0);
-  setText('mv-10plus', m.ages10plus || 0);
 }
 
 // Cruise budget inputs: [input id, budget.cruise key].
@@ -196,7 +181,6 @@ const APP_STATE_SECTIONS = [
   ['guests',                isSet,    applyGuests],
   ['flights',               isSet,    numberSection('flights', 'b-flights', 0)],
   ['flightsMode',           isTruthy, applyFlightsMode],
-  ['otherTransport',        isSet,    numberSection('otherTransport', 'b-transport', 0)],
   ['annualPass',            isSet,    applyAnnualPass],
   ['ticketPerPersonPerDay', isSet,    numberSection('ticketPerPersonPerDay', 'b-tickets', 0)],
   ['ticketChildPerDay',     isSet,    value => { budget.ticketChildPerDay = Number(value) || 0; }],
@@ -205,12 +189,12 @@ const APP_STATE_SECTIONS = [
   ['hotels',                isArray,  applyHotels],
   ['arriveAt',              isSet,    textSection('arriveAt', 'b-arrive')],
   ['departAt',              isSet,    textSection('departAt', 'b-depart')],
-  ['mears',                 isSet,    applyMears],
   ['cruise',                isSet,    applyCruise],
   ['showPremierPass',       isSet,    applyPremierPass],
   ['dining',                isArray,  applyDining],
   ['diningPlan',            () => true, applyDiningPlan],
   ['extras',                isArray,  applyExtras],
+  ['transportItems',        isArray,  items => { budget.transportItems = normalizeTransportItems(items); }],
   ['llspRiders',            isArray,  entries => replaceMapEntries(llspRiders, entries)],
   ['llmpIncluded',          isArray,  entries => replaceMapEntries(llmpIncluded, entries)],
   ['llppIncluded',          isArray,  entries => replaceMapEntries(llppIncluded, entries)],

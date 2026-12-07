@@ -127,14 +127,8 @@ function pbFlightsMath(b) {
   return b.flightsMode === 'total' ? 'Price for the whole party' : `${pbMoney(b.flights)} per person × ${pbPlural(b.travelers, 'seat')}`;
 }
 
-function pbTransportMath(b) {
-  const parts = [];
-  if (b.mears.enabled) parts.push(`Mears · ${b.mears.ways === 1 ? 'one way' : 'round trip'}`);
-  if (b.otherTransport) parts.push('other transport');
-  if (!parts.length) return 'Not added';
-  const text = parts.join(' + ');
-  return text[0].toUpperCase() + text.slice(1);
-}
+// The Getting around header: "Nothing added yet", "2 items" (transport-model.js, a browser global loaded later; called at render time).
+const pbTransportMath = b => (typeof require === 'function' ? require('./transport-model.js') : { tmHeaderMath }).tmHeaderMath(b.transportItems || []);
 
 function pbCruiseMath(c) {
   return c.ship ? `${c.ship} · cabin + port fees + onboard` : 'Cabin + port fees + onboard';

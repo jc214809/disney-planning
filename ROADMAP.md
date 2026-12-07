@@ -12,10 +12,6 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 7. **Desktop budget editor header: two lines.** Today title, math line, amount and close share one row (`.pb-title-row`, `css/desk-budget.css`), so a long math line (Lightning Lane: "Picked on Plan · Multi Pass $140 · Single Pass $200") wraps in the middle. Line 1: title left, amount pinned right, close button in the corner; line 2: the math line, full width, muted. Annual Pass on Tickets: the amount shows "$0" (always a number), the AP logo moves beside the title as a badge, and the math line reads "Annual Pass · nothing to buy for this trip". Phone can follow if it reads better there.
 
-### Budget: new options
-
-11. **More ways to get around (Transport).** Today: Mears Connect plus one "other" amount. Split it into (1) airport transfer, pick one: Mears Connect (as now), Uber/Lyft (cost per ride × one way / round trip), rental car (daily rate × trip days + gas), own car (no transfer); and (2) getting around: Disney buses / Skyliner / monorail (free note), hotel parking when there's a car (per night by the hotel's Disney tier × nights), theme park parking for off-site guests only (daily fee × park days; Disney resort guests park free). Keep the "other" amount for one-offs. Rates are editable defaults; look up Disney's current parking prices when building, don't guess. Saved-trip change: `STATE_VERSION` + `migrateState` defaults, existing Mears/other values carry over.
-
 ### Logos and icons
 
 14. **Bring back the logo.** It was dropped with the old header bar in the redesign. Desktop: a small mark (`icons/logo.svg`, not the wide banner) in the top bar's upper left, before the trip name, with no new row. Phone: not decided. Before building, mock up the phone top with the logo on the left and with it centered, side by side on one page, and pick from that (keep it to no extra row if possible; the fallback is a small header on the Trips tab).
@@ -34,6 +30,7 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 ## Done recently
 
+- Getting around is a list: add Mears, Uber / Lyft, a rental car, your own car, parking or anything else, as many as the trip needs; each card opens in place. With a car in the list, parking shows as a suggestion priced from your hotels and park days (Disney's prices: $35 a day at the parks, $40 a night at the Swan and Dolphin, free at Disney resorts). Saved trips keep their Mears and other amount.
 - Type in your own hotel: the Resort picker ends with "Other hotel…", which shows a name box and a "Gets Early Entry" box (Plan shows Early Entry on those nights when ticked). Older saved trips load unchanged.
 - Money boxes keep cents: $412.50 stays "412.50" (it showed "412.5"), whole dollars stay whole, and cents no longer mark the box invalid (every budget money box, phone and desktop).
 - Reopening the app on iPhone no longer asks to allow a pop-up while the Google sign-in from the last visit is still good (about an hour): the app keeps that sign-in on the device and reuses it.

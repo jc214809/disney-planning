@@ -12,18 +12,11 @@ function budgetChanged() {
 }
 
 // ── Who's going ───────────────────────────────────────────────────────────────
-// The Mears ages are the guests' ages (kept in the saved `mears` block so an older app version reads the same numbers); the Mears
-// cost is computed from them (computeCosts), so it follows.
-function syncMearsAges() {
-  Object.assign(budget.mears, budget.guests);
-}
-
 // The one write path for the party: `partial` is any of { ages10plus, ages3to9, under3 }. `travelers` stays the guest total. Plan is
 // re-rendered because the riders' caps and the pass prices follow the paying guests (ages 3+).
 function setGuests(partial) {
   budget.guests = normalizeGuests({ ...budget.guests, ...partial });
   budget.travelers = guestTotal(budget.guests);
-  syncMearsAges();
   setInputValue('b-travelers', budget.travelers); // the old panel's input mirrors the total
   if (lastPlannerData) renderPlanner(lastPlannerData);
   budgetChanged();
@@ -35,7 +28,7 @@ function stepGuests(field, dir) {
   if (next) setGuests(next);
 }
 
-// ── Air, tickets, transport ───────────────────────────────────────────────────
+// ── Air and tickets ───────────────────────────────────────────────────────────
 function setFlights(value) {
   budget.flights = parseFloat(value) || 0;
   budgetChanged();
@@ -74,32 +67,6 @@ function setParkDay(date, on) {
 function setAnnualPass(on) {
   budget.annualPass = Boolean(on);
   if (!budget.annualPass) { budget.ticketPerPersonPerDay = 0; budget.ticketChildPerDay = 0; }
-  budgetChanged();
-}
-
-// Other transport (rental car, rideshare, parking): a hand-entered amount that counts on top of Mears, which stays as it is.
-function setOtherTransport(value) {
-  budget.otherTransport = parseFloat(value) || 0;
-  budgetChanged();
-}
-
-// ── Mears Connect ─────────────────────────────────────────────────────────────
-const calcMearsTotal = () => mearsTotal(budget.mears);
-
-function setMearsEnabled(on) {
-  const m = budget.mears;
-  m.enabled = Boolean(on);
-  if (!m.enabled) m.ways = 1; // back to one-way (the ages stay: they are Who's going)
-  budgetChanged();
-}
-
-// The old panel's Mears steppers change the guests: there is one set of ages.
-function stepMears(field, dir) {
-  stepGuests(field, dir);
-}
-
-function setMearsWays(ways) {
-  budget.mears.ways = ways;
   budgetChanged();
 }
 
@@ -345,19 +312,40 @@ function removeExtra(id) {
   extrasChanged(extra);
 }
 
-// ── Old budget panel ──────────────────────────────────────────────────────────
-// Writes the Mears controls from `budget.mears` / `budget.otherTransport` (no recalculation). The one-way / round-trip buttons are
-// syncMearsWayBtns, called only where the panel always called it.
-function syncMearsPanel() {
-  const m = budget.mears;
-  setChecked('b-mears-toggle', m.enabled);
-  setHidden('b-mears-fields', !m.enabled);
-  setText('mv-u3', m.under3 || 0);
-  setText('mv-3to9', m.ages3to9 || 0);
-  setText('mv-10plus', m.ages10plus || 0);
-  setInputValue('b-transport', budget.otherTransport || '');
+// ── Getting around ────────────────────────────────────────────────────────────
+// The one write path for budget.transportItems (kinds and costs: budget-costs.js). Nothing on Plan shows them, so only the totals follow.
+// Adds `fields` ({ kind, ...any item field }); returns the new item.
+function addTransportItem(fields) {
+  const item = normalizeTransportItem({ ...fields, id: nextTransportId(budget.transportItems) });
+  budget.transportItems.push(item);
+  budgetChanged();
+  return item;
 }
 
+const TRANSPORT_FIELD_PARSERS = {
+  name: v => String(v).slice(0, TRANSPORT_NAME_MAX),
+  ways: v => (Number(v) === 1 ? 1 : 2),
+  unit: v => (v === 'night' ? 'night' : 'day'),
+  rate: v => Math.max(0, parseFloat(v) || 0),
+  amount: v => Math.max(0, parseFloat(v) || 0),
+  count: v => normalizeTransportItem({ count: v }).count,
+};
+
+function updateTransportItem(id, field, value) {
+  const item = budget.transportItems.find(t => t.id === id);
+  if (!item || !TRANSPORT_FIELD_PARSERS[field]) return null;
+  item[field] = TRANSPORT_FIELD_PARSERS[field](value);
+  budgetChanged();
+  return item;
+}
+
+function removeTransportItem(id) {
+  if (!budget.transportItems.some(t => t.id === id)) return;
+  budget.transportItems = budget.transportItems.filter(t => t.id !== id);
+  budgetChanged();
+}
+
+// ── Old budget panel ──────────────────────────────────────────────────────────
 // Re-mirrors every control of the old panel from `budget`, after the phone Budget editors (which write state only) changed it.
 function syncBudgetPanelFromState() {
   setInputValue('b-travelers', budget.travelers);
@@ -367,8 +355,6 @@ function syncBudgetPanelFromState() {
   applyAnnualPass(budget.annualPass);
   setInputValue('b-arrive', budget.arriveAt);
   setInputValue('b-depart', budget.departAt);
-  syncMearsPanel();
-  syncMearsWayBtns();
   for (const [id, key] of CRUISE_FIELDS) setInputValue(id, budget.cruise[key] || '');
   updateCruiseNote();
   renderHotels();
