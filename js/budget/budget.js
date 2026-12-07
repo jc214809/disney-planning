@@ -1,13 +1,18 @@
 // ── Hotel helpers ─────────────────────────────────────────────────────────────
 // (nightsBetween, overlappingHotelIds, hotelEffectiveRate and the other cost arithmetic live in budget-costs.js)
-function resortSelectHtml(selectedName) {
-  return RESORT_GROUPS.map(g => {
+// The Resort picker. `custom` (the phone and desktop Hotels editor only) adds "Other hotel…" at the bottom, selected for a typed-in hotel;
+// its value is 'other' (the listed options' values are their tiers, and the handlers read the option text).
+const OTHER_HOTEL_OPTION = 'Other hotel…';
+
+function resortSelectHtml(selectedName, custom) {
+  const groups = RESORT_GROUPS.map(g => {
     const opts = g.options.map(o => {
-      const sel = o.name === selectedName ? ' selected' : '';
+      const sel = !custom && o.name === selectedName ? ' selected' : '';
       return `<option value="${o.tier}"${sel}>${o.name}</option>`;
     }).join('');
     return g.label ? `<optgroup label="${g.label}">${opts}</optgroup>` : opts;
   }).join('');
+  return custom === undefined ? groups : `${groups}<option value="other"${custom ? ' selected' : ''}>${OTHER_HOTEL_OPTION}</option>`;
 }
 
 function renderHotels() {
@@ -64,7 +69,7 @@ function updateHotelNoteInPlace(hotel, rowEl) {
 }
 
 function addHotel() {
-  budget.hotels.push({ id: nextHotelId++, resort: '', checkIn: '', checkOut: '', ratePerNight: 0, rateMode: 'night', rateValue: 0 });
+  budget.hotels.push({ id: nextHotelId++, resort: '', custom: false, earlyEntry: false, checkIn: '', checkOut: '', ratePerNight: 0, rateMode: 'night', rateValue: 0 });
   renderHotels();
   recalcTotals();
   if (typeof markDirty === 'function') markDirty();

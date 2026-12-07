@@ -108,21 +108,31 @@ function prNightsHtml(cov) {
 
 function prHotelNotes(h) {
   return (h.overlap ? '<div class="pb-note is-warn" role="alert">This stay overlaps another, so its nights are not counted twice.</div>' : '')
-    + (h.resortGuest ? '<div class="pb-note">Disney resort: Early Entry shows on Plan</div>' : '');
+    + (h.tier ? `<div class="pb-note">${h.custom ? '' : 'Disney resort: '}Early Entry shows on Plan</div>` : '');
+}
+
+// "Other hotel…": the typed name and the Early Entry box (Early Entry is otherwise known from the Disney resort list).
+function prCustomHotelHtml(h, id) {
+  if (!h.custom) return '';
+  return prField('Hotel name', `<input class="pb-in" type="text" data-field="hotel-name" ${id} value="${prEsc(h.name)}" maxlength="80" autocomplete="off" placeholder="e.g. Four Seasons">`)
+    + `<label class="pb-check"><input type="checkbox" data-field="hotel-early" ${id}${h.earlyEntry ? ' checked' : ''}> Gets Early Entry</label>`;
 }
 
 function prHotelHtml(h) {
   const id = `data-id="${h.id}"`;
   const dates = `<div class="pb-two">${prField('Check-in', `<input class="pb-in" type="date" data-field="checkin" ${id} value="${prEsc(h.checkIn)}" min="${prEsc(h.min)}" max="${prEsc(h.max)}">`)}`
     + `${prField('Check-out', `<input class="pb-in" type="date" data-field="checkout" ${id} value="${prEsc(h.checkOut)}" min="${prEsc(h.min)}" max="${prEsc(h.max)}">`)}</div>`;
-  return prCard(prField('Resort', `<select class="pb-in" data-field="resort" ${id}>${h.resortOptionsHtml}</select>`) + dates
+  return prCard(prField('Resort', `<select class="pb-in" data-field="resort" ${id}>${h.resortOptionsHtml}</select>`) + prCustomHotelHtml(h, id) + dates
     + prSeg('Rate is', [['night', 'Per night'], ['total', 'Whole stay']], h.rateMode, 'hotel-mode', id)
     + prMoneyIn(`data-field="rate" ${id}`, h.rateValue, h.rateMode === 'total' ? 'Rate for the whole stay' : 'Rate per night')
     + `<div data-live="note-${h.id}">${prHotelNotes(h)}</div>`
     + `<button type="button" class="pb-danger" data-act="hotel-remove" ${id}>Remove stay</button>`);
 }
 
-/** v: { head, coverage, hotels: [{ id, checkIn, checkOut, min, max, rateMode, rateValue, overlap, resortGuest, resortOptionsHtml }] }. */
+/**
+ * v: { head, coverage, hotels: [{ id, checkIn, checkOut, min, max, rateMode, rateValue, overlap, tier ('' none, 'early', or a Disney tier),
+ * custom (a typed-in hotel), name (its typed name), earlyEntry, resortOptionsHtml }] }.
+ */
 function pbHotelsHtml(v) {
   const body = prCard(`<div data-live="nights">${prNightsHtml(v.coverage)}</div>`, ' pb-tight')
     + v.hotels.map(prHotelHtml).join('')

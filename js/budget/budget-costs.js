@@ -46,6 +46,14 @@ function hotelsCost(hotels) {
   }, 0);
 }
 
+// A stay's tier, which decides Early Entry (any tier) and Extended Evening Hours (deluxe) on Plan. A typed-in hotel ("Other hotel…",
+// `custom`) has no Disney tier: 'early' when its "Gets Early Entry" box is ticked, else none. A listed resort's tier comes from
+// `tierOf(name)` (resortTier, app-core.js; RESORT_GROUPS is a browser global, so it is passed in).
+function hotelTier(h, tierOf) {
+  if (h.custom) return h.earlyEntry ? 'early' : '';
+  return tierOf(h.resort || '');
+}
+
 // ── Dining ────────────────────────────────────────────────────────────────────
 const PRICE_RANGE_MIDPOINT = { '$': 12, '$$': 25, '$$$': 48, '$$$$': 80 };
 
@@ -410,7 +418,7 @@ function computeCosts(budget, days, ll) {
 
 if (typeof module !== 'undefined') {
   module.exports = {
-    nightsBetween, overlappingHotelIds, hotelEffectiveRate, hotelsCost, diningMealPrice, diningSubtotal, diningCost, diningCashCost,
+    nightsBetween, overlappingHotelIds, hotelEffectiveRate, hotelsCost, hotelTier, diningMealPrice, diningSubtotal, diningCost, diningCashCost,
     reservationRestaurant, restaurantPlanData, restaurantCredit, reservationCredit,
     DINING_PLAN_TYPES, CREDIT_KINDS, DINING_PLAN_CREDITS, DINING_PLAN_PEOPLE_MAX, DINING_PLAN_NIGHTS_MAX, normalizeDiningPlan,
     diningPlanCost, diningPlanCredits, isPlanPaid, reservationParty, reservationCredits, diningPlanUsed, diningPlanBalance,

@@ -24,7 +24,7 @@ function rowsToState(rows) {
 }
 
 // Saved-trip format version. A tab saved without `stateVersion` is v1.
-const STATE_VERSION = 5;
+const STATE_VERSION = 6;
 
 // Who's going for a trip saved before `guests` existed (v2): the Mears ages when Mears is on and has any (they were the only age data),
 // else every traveler as ages 10+. (budget-costs.js has the browser-side helpers; this file stays standalone for Node.)
@@ -69,6 +69,11 @@ function migrateDiningPlans(state) {
   return { ...rest, diningPlan, ...(dining === undefined ? {} : { dining }) };
 }
 
+function migrateHotelV6(h) {
+  if (!h || typeof h !== 'object') return h;
+  return { ...h, custom: Boolean(h.custom), earlyEntry: Boolean(h.earlyEntry) };
+}
+
 // One step per version: MIGRATIONS[n] upgrades a vN state to v(N+1). A later PR adds a field + default here.
 const MIGRATIONS = {
   1: state => ({ ...state, llppIncluded: state.llppIncluded ?? [] }),
@@ -77,6 +82,8 @@ const MIGRATIONS = {
   // hand-entered amount as `otherTransport`.
   3: state => ({ ...state, otherTransport: state.otherTransport ?? (state.mears?.enabled ? 0 : Number(state.transport) || 0) }),
   4: migrateDiningPlans,
+  // v6 lets a stay be a typed-in hotel ("Other hotel…"): `custom` and `earlyEntry` on each hotel; every older stay is a listed resort.
+  5: state => ({ ...state, ...(Array.isArray(state.hotels) ? { hotels: state.hotels.map(migrateHotelV6) } : {}) }),
 };
 
 // Upgrade a loaded state to STATE_VERSION. Pure; never mutates its input; a current-version state comes back equal.

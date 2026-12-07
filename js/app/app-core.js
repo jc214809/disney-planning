@@ -99,11 +99,12 @@ const llppIncluded = new Map(); // "parkName|date" -> boolean (Premier Pass pick
 let lastPlannerData = null;
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
-const TIER_RANK = { '': 0, value: 1, moderate: 2, deluxe: 3 };
+// 'early': a typed-in hotel with Early Entry (hotelTier, budget-costs.js): Early Entry, no Extended Evening Hours.
+const TIER_RANK = { '': 0, early: 1, value: 2, moderate: 3, deluxe: 4 };
 
 const resortTier = resortName => RESORT_GROUPS.flatMap(g => g.options).find(o => o.name === resortName)?.tier || '';
 const higherTier = (a, b) => ((TIER_RANK[b] ?? 0) > (TIER_RANK[a] ?? 0) ? b : a);
-const highestTier = hotels => hotels.reduce((highest, h) => higherTier(highest, resortTier(h.resort)), '');
+const highestTier = hotels => hotels.reduce((highest, h) => higherTier(highest, hotelTier(h, resortTier)), '');
 
 // A stay covers the nights from check-in up to (not including) check-out.
 const hotelCoversDate = (h, date) => Boolean(h.checkIn && h.checkOut && date) && date >= h.checkIn && date < h.checkOut;

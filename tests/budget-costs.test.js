@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  nightsBetween, overlappingHotelIds, hotelEffectiveRate, hotelsCost, diningMealPrice, diningSubtotal, diningCost,
+  nightsBetween, overlappingHotelIds, hotelEffectiveRate, hotelsCost, hotelTier, diningMealPrice, diningSubtotal, diningCost,
   isoDatesBetween, parkDayCount, toggledParkDays, ticketsMath,
   flightsCost, ticketsCost, cruiseCost, splitLlKey, llspCost, llmpCost, llppCost, computeCosts, mearsTotal, transportCost,
   guestTotal, normalizeGuests, guestsFromTravelers, payingGuests, steppedGuests, GUESTS_MAX,
@@ -34,6 +34,16 @@ test('hotelEffectiveRate converts a total rate to per night', () => {
   assert.equal(hotelEffectiveRate(hotel(1, '2026-09-05', '2026-09-07', 500)), 500);
   assert.equal(hotelEffectiveRate(hotel(1, '2026-09-05', '2026-09-07', 1000, 'total')), 500);
   assert.equal(hotelEffectiveRate(hotel(1, '2026-09-05', '2026-09-05', 1000, 'total')), 0);
+});
+
+test('hotelTier: a listed resort uses its Disney tier; a typed-in hotel is "early" only with its Early Entry box ticked', () => {
+  const tierOf = name => ({ 'Pop Century Resort': 'value', 'Contemporary Resort': 'deluxe' })[name] || '';
+  assert.equal(hotelTier({ resort: 'Contemporary Resort' }, tierOf), 'deluxe');
+  assert.equal(hotelTier({ resort: 'Off-site / Day Guest' }, tierOf), '');
+  assert.equal(hotelTier({}, tierOf), '', 'no resort picked yet');
+  assert.equal(hotelTier({ resort: 'Four Seasons', custom: true, earlyEntry: true }, tierOf), 'early');
+  assert.equal(hotelTier({ resort: 'Four Seasons', custom: true, earlyEntry: false }, tierOf), '');
+  assert.equal(hotelTier({ resort: 'Contemporary Resort', custom: true, earlyEntry: false }, tierOf), '', 'a typed name matching a Disney resort is still typed in');
 });
 
 test('hotelsCost skips overlapping stays', () => {

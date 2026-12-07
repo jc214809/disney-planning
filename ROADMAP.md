@@ -14,7 +14,6 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 ### Budget: new options
 
-10. **Type in your own hotel.** The Resort picker only offers the built-in Disney list (`RESORT_GROUPS`, `js/app/app-constants.js`) plus "Off-site / Day Guest", so a Disney Springs hotel, Four Seasons, Shades of Green, a Universal hotel or an Airbnb can't be named. Add "Other hotel…" at the bottom: a name field plus a "Gets Early Entry" checkbox (some non-Disney hotels do; today Early Entry is inferred from the Disney tier), with rate per night / whole stay as now. Saved-trip change: new hotel fields need `STATE_VERSION` + `migrateState` defaults (`docs/dev/sheets.md`) and the `sheets:load-missing-keys` check; escape the typed name everywhere it shows. Phone and desktop share the Hotels editor.
 11. **More ways to get around (Transport).** Today: Mears Connect plus one "other" amount. Split it into (1) airport transfer, pick one: Mears Connect (as now), Uber/Lyft (cost per ride × one way / round trip), rental car (daily rate × trip days + gas), own car (no transfer); and (2) getting around: Disney buses / Skyliner / monorail (free note), hotel parking when there's a car (per night by the hotel's Disney tier × nights), theme park parking for off-site guests only (daily fee × park days; Disney resort guests park free). Keep the "other" amount for one-offs. Rates are editable defaults; look up Disney's current parking prices when building, don't guess. Saved-trip change: `STATE_VERSION` + `migrateState` defaults, existing Mears/other values carry over.
 
 ### Logos and icons
@@ -35,6 +34,7 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 ## Done recently
 
+- Type in your own hotel: the Resort picker ends with "Other hotel…", which shows a name box and a "Gets Early Entry" box (Plan shows Early Entry on those nights when ticked). Older saved trips load unchanged.
 - Money boxes keep cents: $412.50 stays "412.50" (it showed "412.5"), whole dollars stay whole, and cents no longer mark the box invalid (every budget money box, phone and desktop).
 - Reopening the app on iPhone no longer asks to allow a pop-up while the Google sign-in from the last visit is still good (about an hour): the app keeps that sign-in on the device and reuses it.
 - Compact reservation cards: two lines on the phone list and the collapsed desktop card (name, mark, price; then time, meal · park, guests, Annual Pass, character minis, chevron), plan credits in the price slot, the form opens in place on desktop (one at a time, Done to close), and a `shortName` for long restaurant names on the phone.

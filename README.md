@@ -383,7 +383,7 @@ You can add multiple hotels (useful if you're splitting your trip between resort
 
 The app calculates nights automatically and shows the subtotal inline. If two hotels have overlapping dates, both are highlighted red and excluded from the total — you need to fix the dates before they count.
 
-Hotel tier (Value / Moderate / Deluxe) is detected automatically from the resort name and affects calendar behavior (Early Entry, Extended Hours).
+Hotel tier (Value / Moderate / Deluxe) is detected automatically from the resort name and affects calendar behavior (Early Entry, Extended Hours). A hotel not on the list (a Disney Springs hotel, Shades of Green, an Airbnb) can be typed in with "Other hotel…"; tick "Gets Early Entry" if it does, and Plan shows Early Entry for those nights (no Extended Hours).
 
 ### Tickets
 - **Tickets / person / day** — Your average ticket cost (ages 10+). Multiplied by the paying guests and the park days for the total; under 3 are free.

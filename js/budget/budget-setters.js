@@ -121,8 +121,34 @@ function setCruiseField(key, value) {
 }
 
 // ── Hotels ────────────────────────────────────────────────────────────────────
+// Picking a listed resort (or Off-site) ends a typed-in hotel; picking "Other hotel…" starts one with a blank name and no Early Entry.
 function setHotelResort(hotel, name) {
   hotel.resort = name;
+  hotel.custom = false;
+  hotel.earlyEntry = false;
+  hotelTierChanged();
+}
+
+function setHotelCustom(hotel) {
+  if (!hotel.custom) Object.assign(hotel, { resort: '', earlyEntry: false });
+  hotel.custom = true;
+  hotelTierChanged();
+}
+
+// Typing the hotel's name: the trip name and totals follow; nothing re-renders (the field being typed in stays).
+function setHotelName(hotel, name) {
+  hotel.resort = name;
+  if (typeof refreshSheetsTabName === 'function') refreshSheetsTabName();
+  budgetChanged();
+}
+
+function setHotelEarlyEntry(hotel, on) {
+  hotel.earlyEntry = Boolean(on);
+  hotelTierChanged();
+}
+
+// A stay's tier may have changed: Early Entry / Extended Evening Hours on Plan, the hotel rows, totals and the trip name follow.
+function hotelTierChanged() {
   updateResortTier();
   if (lastPlannerData) renderPlanner(lastPlannerData);
   renderHotels();
