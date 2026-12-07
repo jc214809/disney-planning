@@ -124,7 +124,8 @@
 .pb-in {
   box-sizing: border-box;
   width: 100%;
-  height: 48px;
+  --pb-in-h: 48px; /* the height; desk-budget.css sets smaller ones, and the iOS date fix below centres the value with it */
+  height: var(--pb-in-h);
   padding: 0 12px;
   border: 1px solid var(--c-border);
   border-radius: 12px;
@@ -136,12 +137,14 @@
 .pb-in:disabled { opacity: 0.5; }
 
 /* iOS Safari gives date / datetime inputs an intrinsic minimum width (wider than a phone card) and centres the value, ignoring width: 100%.
+   With appearance: none it also draws the value at the top of the box: flex centring, the line-height (the height less the 2px border) and
+   no margin on the value box centre it.
    iOS only (-webkit-touch-callout), so desktop browsers keep their picker icon. */
 @supports (-webkit-touch-callout: none) {
   .pb-in[type="date"],
-  .pb-in[type="datetime-local"] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; }
+  .pb-in[type="datetime-local"] { -webkit-appearance: none; appearance: none; display: flex; align-items: center; min-width: 0; max-width: 100%; line-height: calc(var(--pb-in-h) - 2px); }
   .pb-in[type="date"]::-webkit-date-and-time-value,
-  .pb-in[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; }
+  .pb-in[type="datetime-local"]::-webkit-date-and-time-value { margin: 0; line-height: inherit; text-align: left; }
 }
 
 .pb-money { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 15px; font-weight: 700; color: var(--c-muted); }
