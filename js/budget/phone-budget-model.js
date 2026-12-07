@@ -194,26 +194,27 @@ function pbLlPasses(costs) {
 // The same as text (the header shows it when nothing is picked): "Multi Pass $140 · Single Pass $200", or "Nothing picked yet".
 const pbLlMath = costs => pbLlPasses(costs).map(p => `${p.label} Pass ${pbMoney(p.amount)}`).join(' · ') || 'Nothing picked yet';
 
-// One list entry per picked park day of a per-park pass ("Multi Pass" / "Premier Pass"), priced by `cost` on that one pick.
-function pbParkPassItems(label, picks, date, travelers, cost) {
+// Every pick is one list entry in the same shape: { kind ('multi' | 'premier' | 'single': the pass, for its logo), title (what was picked: the
+// park for a per-park pass, the ride for Single Pass), detail ("Multi Pass · 4 riders × $35"), amount }.
+const pbLlItem = (kind, title, pass, riders, amount) => ({ kind, title, detail: `${pass} · ${pbPlural(riders, 'rider')} × ${pbMoney(amount / riders)}`, amount });
+
+// One list entry per picked park day of a per-park pass (Multi Pass / Premier Pass), priced by `cost` on that one pick.
+function pbParkPassItems(kind, label, picks, date, travelers, cost) {
   const { splitLlKey } = pbCosts();
-  return [...picks].filter(([key, on]) => on && splitLlKey(key).date === date).map(([key]) => {
-    const amount = cost(new Map([[key, true]]));
-    return { title: `${label} · ${splitLlKey(key).name}`, detail: `${pbPlural(travelers, 'rider')} × ${pbMoney(amount / travelers)}`, amount };
-  });
+  return [...picks].filter(([key, on]) => on && splitLlKey(key).date === date)
+    .map(([key]) => pbLlItem(kind, splitLlKey(key).name, label, travelers, cost(new Map([[key, true]]))));
 }
 
 function pbLlPicks(date, data, ll) {
   const { llspCost, llmpCost, llppCost, splitLlKey } = pbCosts();
   const one = { [date]: data[date] };
   const items = [
-    ...pbParkPassItems('Multi Pass', ll.included, date, ll.travelers, picked => llmpCost(picked, one, ll.travelers)),
-    ...pbParkPassItems('Premier Pass', ll.premier ?? [], date, ll.travelers, picked => llppCost(picked, one, ll.travelers)),
+    ...pbParkPassItems('multi', 'Multi Pass', ll.included, date, ll.travelers, picked => llmpCost(picked, one, ll.travelers)),
+    ...pbParkPassItems('premier', 'Premier Pass', ll.premier ?? [], date, ll.travelers, picked => llppCost(picked, one, ll.travelers)),
   ];
   for (const [key, riders] of ll.riders) {
     if (!(riders > 0) || splitLlKey(key).date !== date) continue;
-    const amount = llspCost(new Map([[key, riders]]), one);
-    items.push({ title: splitLlKey(key).name, detail: `Single Pass · ${pbPlural(riders, 'rider')} × ${pbMoney(amount / riders)}`, amount });
+    items.push(pbLlItem('single', splitLlKey(key).name, 'Single Pass', riders, llspCost(new Map([[key, riders]]), one)));
   }
   return items;
 }

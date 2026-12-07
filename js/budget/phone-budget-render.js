@@ -165,7 +165,9 @@ function pbFlightsHtml(v) {
 }
 
 // ── Lightning Lane ────────────────────────────────────────────────────────────
-const prLlItem = (i, first) => `<div class="pb-li${first ? ' is-first' : ''}"><span>${prEsc(i.title)}<small>${prEsc(i.detail)}</small></span><b>${prMoney(i.amount)}</b></div>`;
+// A pick: the pass logo (same icons as the header pills), what was picked, "Multi Pass · 4 riders × $35", the amount.
+const prLlLogo = kind => (kind ? `<img class="pb-li-logo" src="icons/ll-${prEsc(kind)}-source.png" alt="">` : '');
+const prLlItem = (i, first) => `<div class="pb-li${first ? ' is-first' : ''}">${prLlLogo(i.kind)}<span>${prEsc(i.title)}<small>${prEsc(i.detail)}</small></span><b>${prMoney(i.amount)}</b></div>`;
 
 function prLlDay(day) {
   return `<h2 class="pb-dh">${prEsc(day.heading)}<span>${prMoney(day.total)}</span></h2>`
