@@ -16,3 +16,9 @@ test('card Annual Pass note is positioned from line 2 and spans it', () => {
 test('desktop card note stays narrow at the right edge', () => {
   assert.match(css, /\.db-res-top \.pb-res-l2 \.pb-ap-note \{[^}]*right: 0; width: max-content; max-width: 280px/);
 });
+
+// Regression: iPhone keeps :hover on a tapped element, so with a bare :hover rule the note stayed open after a second tap closed the <details>.
+test('the note opens on hover only for a real pointer', () => {
+  assert.doesNotMatch(css.replace(/@media \(hover: hover\) \{[\s\S]*?\n\}/g, ''), /\.pb-ap:hover/);
+  assert.match(css, /@media \(hover: hover\) \{\s*\.pb-ap:hover \.pb-ap-note \{ display: block; \}/);
+});

@@ -71,7 +71,11 @@
   color: var(--c-ink); font-size: 12px; font-weight: 500; line-height: 1.4; white-space: normal; text-align: left; cursor: default;
 }
 .pb-ap-note b { font-weight: 800; }
-.pb-ap[open] .pb-ap-note, .pb-ap:hover .pb-ap-note { display: block; }
+.pb-ap[open] .pb-ap-note { display: block; }
+/* Hover only with a real pointer: a tap on iPhone leaves :hover stuck on the icon, so the note stayed up after a second tap closed it. */
+@media (hover: hover) {
+  .pb-ap:hover .pb-ap-note { display: block; }
+}
 /* On a card the note hangs from line 2, not the icon, and spans it, so it stays on screen wherever the icon sits (from the icon it ran off
    the phone's right edge). */
 .pb-res-l2 { position: relative; }
