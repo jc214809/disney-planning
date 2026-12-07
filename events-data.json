@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-06T19:42:27Z",
+  "scrapedAt": "2026-12-07T21:34:46Z",
   "source": "https://www.mousesavers.com/walt-disney-world-vacation-discounts-and-deals/disney-world-special-events-festivals-and-parties/",
   "byDate": {
     "2026-10-08": [
@@ -3376,24 +3376,6 @@
         "priceNote": "Included with Epcot admission"
       }
     ],
-    "2026-10-07": [
-      {
-        "name": "Epcot International Food & Wine Festival",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      },
-      {
-        "name": "Eat to the Beat: Tiffany",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      }
-    ],
     "2026-10-10": [
       {
         "name": "Epcot International Food & Wine Festival",
@@ -4848,9 +4830,6 @@
       "priceNote": "Included with Epcot admission",
       "dates": [
         {
-          "date": "2026-10-07"
-        },
-        {
           "date": "2026-10-08"
         },
         {
@@ -5393,10 +5372,6 @@
       "perDatePricing": false,
       "priceNote": "Included with Epcot admission",
       "dates": [
-        {
-          "date": "2026-10-07",
-          "act": "Tiffany"
-        },
         {
           "date": "2026-10-08",
           "act": "Tiffany"
