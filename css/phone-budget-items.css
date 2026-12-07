@@ -29,11 +29,12 @@
 .pb-dh.is-quiet { color: var(--c-muted); font-weight: 700; }
 .pb-empty { margin: 0; padding: 0 4px 4px; font-size: 13px; color: var(--c-muted); }
 
-.pb-li { display: flex; align-items: center; gap: 10px; min-height: 52px; border-top: 1px solid var(--c-border); font-size: 14px; }
+.pb-li { display: flex; align-items: center; gap: 8px; min-height: 52px; border-top: 1px solid var(--c-border); font-size: 14px; }
 .pb-li.is-first { border-top: 0; }
+.pb-li > span { min-width: 0; font-size: 13px; } /* the name: 13px so a long ride name fits on one line from 375px up (tests/ll-row-fit.test.js) */
 .pb-li small { display: block; font-size: 12px; color: var(--c-muted); }
 .pb-li b { margin-left: auto; }
-.pb-li-logo { flex: none; width: 20px; height: 20px; } /* Lightning Lane pass logo (prLlItem) */
+.pb-li-logo { flex: none; width: 16px; height: 16px; margin-right: -2px; } /* Lightning Lane pass logo (prLlItem): 6px to the name */
 
 /* ── Dining ── */
 .pb-day-add {

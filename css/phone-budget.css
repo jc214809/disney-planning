@@ -90,12 +90,15 @@
 .pb-title:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 4px; border-radius: 6px; }
 .pb-amount { margin-left: auto; font-size: 24px; font-weight: 800; }
 .pb-math { font-size: 13px; font-weight: 600; color: var(--c-muted); }
-/* Lightning Lane header: a tinted pill per pass (prPassPills); --pass is the pass's theme colour role */
-.pb-passes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.pb-pass { --pass: var(--c-ll-multi); display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px 0 5px; border-radius: 999px; background: color-mix(in srgb, var(--pass) 12%, var(--c-surface)); color: var(--pass); font-size: 12px; font-weight: 700; white-space: nowrap; }
+/* Lightning Lane header: a tile per pass (prPassTiles), one equal column each so they fill the row; --pass is the pass's theme colour role */
+.pb-passes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 4px; }
+.pb-pass { --pass: var(--c-ll-multi); display: flex; align-items: center; gap: 8px; min-width: 0; padding: 7px 10px; border-radius: 12px; background: color-mix(in srgb, var(--pass) 12%, var(--c-surface)); }
 .pb-pass.is-single { --pass: var(--c-ll-single); }
 .pb-pass.is-premier { --pass: var(--c-ll-premier); }
-.pb-pass img { width: 15px; height: 15px; }
+.pb-pass img { flex: none; width: 20px; height: 20px; }
+.pb-pass-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.pb-pass-lab { font-size: 11px; font-weight: 700; color: var(--pass); }
+.pb-pass b { font-size: 16px; font-weight: 800; color: var(--c-ink); white-space: nowrap; }
 .pb-body { display: flex; flex-direction: column; gap: 14px; }
 
 /* ── Shared controls ── */
@@ -110,7 +113,7 @@
 }
 
 .pb-card.pb-tight { gap: 10px; }
-.pb-card.pb-list { gap: 0; padding: 0 14px; }
+.pb-card.pb-list { gap: 0; padding: 0 10px; }
 
 .pb-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .pb-lab { font-size: 12px; font-weight: 700; color: var(--c-muted); }

@@ -271,13 +271,13 @@ test('the phone compact card: two lines, the short name, "8 credits", guests onl
   assert.equal(r.prResAmountText({ credits: { n: 2, kind: 'snack' } }, false), '2 snack credits');
 });
 
-test('Lightning Lane header: a pill per pass with its icon, no "Picked on Plan", text when nothing is picked', () => {
+test('Lightning Lane header: a tile per pass with its logo, label and amount, no "Picked on Plan", text when nothing is picked', () => {
   const passes = [{ kind: 'multi', label: 'Multi', amount: 140 }, { kind: 'single', label: 'Single', amount: 200 }, { kind: 'premier', label: 'Premier', amount: 1240 }];
   const html = r.pbLlHtml({ head: head({ title: 'Lightning Lane', amount: 1580, math: 'Multi Pass $140 · Single Pass $200 · Premier Pass $1,240', passes }), groups: { loaded: true, days: [], idle: '' } });
   assert.match(html, /<span class="pb-math pb-passes" data-live="math">/);
-  assert.match(html, /<span class="pb-pass is-multi"><img src="icons\/ll-multi-source\.png" alt="">Multi \$140<\/span>/);
-  assert.match(html, /is-single"><img src="icons\/ll-single-source\.png" alt="">Single \$200/);
-  assert.match(html, /is-premier"><img src="icons\/ll-premier-source\.png" alt="">Premier \$1,240/);
+  assert.match(html, /<span class="pb-pass is-multi"><img src="icons\/ll-multi-source\.png" alt=""><span class="pb-pass-text"><span class="pb-pass-lab">Multi<\/span><b>\$140<\/b><\/span><\/span>/);
+  assert.match(html, /is-single"><img src="icons\/ll-single-source\.png" alt=""><span class="pb-pass-text"><span class="pb-pass-lab">Single<\/span><b>\$200<\/b>/);
+  assert.match(html, /is-premier"><img src="icons\/ll-premier-source\.png" alt=""><span class="pb-pass-text"><span class="pb-pass-lab">Premier<\/span><b>\$1,240<\/b>/);
   assert.doesNotMatch(html, /Picked on Plan/);
 
   const none = r.pbLlHtml({ head: head({ title: 'Lightning Lane', amount: 0, math: 'Nothing picked yet', passes: [] }), groups: { loaded: true, days: [], idle: '' } });
