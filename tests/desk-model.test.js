@@ -97,8 +97,8 @@ test('the day header names the day, its position and the LL total', () => {
 
 const BUDGET = () => ({
   travelers: 2, hotels: [{ id: 1, resort: 'Yacht Club Resort', checkIn: '2026-12-22', checkOut: '2026-12-26', rateMode: 'night', rateValue: 600 }],
-  flights: 420, flightsMode: 'person', otherTransport: 0, ticketPerPersonPerDay: 150, annualPass: false,
-  mears: { enabled: true }, cruise: { enabled: false, ship: '' }, dining: [{ id: 1, restaurantId: null, meal: 'Dinner', adults: 2, children: 0, costPerPerson: 40 }],
+  flights: 420, flightsMode: 'person', ticketPerPersonPerDay: 150, annualPass: false, guests: { ages10plus: 2, ages3to9: 0, under3: 0 },
+  transportItems: [{ id: 1, kind: 'mears', ways: 2 }], cruise: { enabled: false, ship: '' }, dining: [{ id: 1, restaurantId: null, meal: 'Dinner', adults: 2, children: 0, costPerPerson: 40 }],
 });
 const plannerWithDays = () => ({ '2026-12-22': {} });
 
@@ -115,8 +115,12 @@ test('budget lines carry the cost bar\'s numbers and a target in the budget pane
   assert.equal(lines.find(l => l.key === 'flights').sub, '$420 × 2 seats');
   assert.equal(lines.find(l => l.key === 'transport').sub, 'Mears Connect');
   assert.equal(lines.find(l => l.key === 'dining').sub, '1 reservation');
-  assert.equal(m.deskBudgetLines(costs, { ...b, otherTransport: 30 }, 5).find(l => l.key === 'transport').sub, 'Mears Connect + other transport');
-  assert.equal(m.deskBudgetLines(costs, { ...b, mears: { ...b.mears, enabled: false }, otherTransport: 30 }, 5).find(l => l.key === 'transport').sub, 'Other transport');
+  const sub = items => m.deskBudgetLines(costs, { ...b, transportItems: items }, 5).find(l => l.key === 'transport').sub;
+  const items = [{ id: 1, kind: 'mears' }, { id: 2, kind: 'rental' }, { id: 3, kind: 'parking', name: 'Swan Hotel' }, { id: 4, kind: 'other', name: 'Taxi' }];
+  assert.equal(sub(items.slice(0, 2)), 'Mears Connect + Rental car');
+  assert.equal(sub(items), 'Mears Connect + Rental car + 2 more');
+  assert.equal(sub([items[3]]), 'Taxi');
+  assert.equal(sub(undefined), 'Not added', 'no list');
   assert.equal(lines.find(l => l.key === 'hotels').sub, 'Yacht Club Resort');
 });
 
@@ -142,7 +146,7 @@ test('the Lightning Lane line includes Premier picks, so the lines still add up 
 });
 
 test('the cruise line appears only when the cruise is on; empty lines say so', () => {
-  const b = { ...BUDGET(), hotels: [], flights: 0, dining: [], mears: { enabled: false }, ticketPerPersonPerDay: 0 };
+  const b = { ...BUDGET(), hotels: [], flights: 0, dining: [], transportItems: [], ticketPerPersonPerDay: 0 };
   const costs = computeCosts(b, 0, { riders: new Map(), included: new Map(), plannerData: {} });
   const lines = m.deskBudgetLines(costs, b, 0);
   assert.ok(!lines.some(l => l.key === 'cruise'));

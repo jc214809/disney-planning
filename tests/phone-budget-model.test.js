@@ -6,8 +6,8 @@ const { deskBudgetLines } = require('../js/planner/desk-model.js');
 
 const hotel = (id, checkIn, checkOut, rateValue, extra = {}) => ({ id, resort: 'Yacht Club Resort', checkIn, checkOut, rateValue, rateMode: 'night', ...extra });
 const baseBudget = (over = {}) => ({
-  travelers: 2, hotels: [], flights: 0, flightsMode: 'person', otherTransport: 0, ticketPerPersonPerDay: 0, annualPass: false,
-  mears: { enabled: false, under3: 0, ages3to9: 0, ages10plus: 0, ways: 2 }, dining: [],
+  travelers: 2, hotels: [], flights: 0, flightsMode: 'person', transportItems: [], ticketPerPersonPerDay: 0, annualPass: false,
+  dining: [],
   cruise: { enabled: false, ship: '', sailDate: '', nights: 0, cabinCost: 0, portFees: 0, onboard: 0 }, ...over,
 });
 const parkDay = ({ llsp = [], llmp = [], llpp = [] } = {}) => ({ llsp, llmp, llpp });
@@ -89,10 +89,9 @@ test('headers give the amount and the one-line math for each item', () => {
   assert.equal(ll.amount, 142);
   assert.equal(ll.math, 'Multi Pass $106 · Single Pass $36');
   assert.equal(m.pbHeader('dining', b, costs, 5).math, 'No reservations yet');
-  assert.equal(m.pbHeader('transport', b, costs, 5).math, 'Not added');
-  assert.equal(m.pbHeader('transport', { ...b, otherTransport: 50 }, costs, 5).math, 'Other transport');
-  assert.equal(m.pbHeader('transport', { ...b, mears: { ...b.mears, enabled: true, ways: 1 } }, costs, 5).math, 'Mears · one way');
-  assert.equal(m.pbHeader('transport', { ...b, otherTransport: 50, mears: { ...b.mears, enabled: true, ways: 2 } }, costs, 5).math, 'Mears · round trip + other transport');
+  assert.equal(m.pbHeader('transport', b, costs, 5).math, 'Nothing added yet');
+  assert.equal(m.pbHeader('transport', { ...b, transportItems: [{ id: 1, kind: 'other' }] }, costs, 5).math, '1 item');
+  assert.equal(m.pbHeader('transport', { ...b, transportItems: [{ id: 1, kind: 'mears' }, { id: 2, kind: 'car' }] }, costs, 5).math, '2 items');
   assert.equal(m.pbHeader('cruise', { ...b, cruise: { ...b.cruise, ship: 'Disney Wish' } }, costs, 5).math, 'Disney Wish · cabin + port fees + onboard');
   assert.equal(m.pbHeader('hotels', baseBudget(), costs, 5).math, 'No stays added');
   assert.equal(m.pbHeader('hotels', baseBudget({ hotels: [hotel(1, '2026-12-22', '2026-12-24', 100), hotel(2, '2026-12-24', '2026-12-26', 100)] }), costs, 5).math, '4 nights across 2 stays');
@@ -263,7 +262,7 @@ test('extras header math, party text and the event / custom split', () => {
 });
 
 test('the Tickets header and overview row carry the Annual Pass logo flag only while the pass is on', () => {
-  const base = { hotels: [], mears: { enabled: false }, travelers: 2, guests: { ages10plus: 2, ages3to9: 0, under3: 0 }, ticketPerPersonPerDay: 0, ticketChildPerDay: 0, skippedParkDays: [] };
+  const base = { hotels: [], travelers: 2, guests: { ages10plus: 2, ages3to9: 0, under3: 0 }, ticketPerPersonPerDay: 0, ticketChildPerDay: 0, skippedParkDays: [] };
   const b = { ...base, annualPass: true };
   assert.equal(m.pbHeader('tickets', b, { tickets: 0 }, 3).logo, true);
   assert.equal(m.pbHeader('tickets', { ...b, annualPass: false }, { tickets: 0 }, 3).logo, false);

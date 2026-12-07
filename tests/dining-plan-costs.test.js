@@ -42,7 +42,7 @@ test('the Dining line is the meals paid in cash + the plan; plan-paid reservatio
   assert.equal(dp.diningCost(dining, p), 100, 'reservations 2 and 3 are plan-paid');
   assert.equal(dp.diningCost(dining, null), 300, 'a credit with no plan is cash');
   assert.equal(dp.diningCashCost(dining[1], p), 0);
-  const budget = { travelers: 3, hotels: [], flights: 0, flightsMode: 'person', otherTransport: 0, ticketPerPersonPerDay: 0, annualPass: false, cruise: { enabled: false }, dining, diningPlan: p };
+  const budget = { travelers: 3, hotels: [], flights: 0, flightsMode: 'person', transportItems: [], ticketPerPersonPerDay: 0, annualPass: false, cruise: { enabled: false }, dining, diningPlan: p };
   const costs = dp.computeCosts(budget, 0, noLl);
   assert.equal(costs.diningMeals, 100);
   assert.equal(costs.diningPlan, 560);
@@ -127,7 +127,7 @@ test('2 credits come from the meal in diningPlan.meals; twoCredits only counts f
 
 test("computeCosts with the restaurant list: a none restaurant's meal stays in the cash, a plan-paid one leaves it", () => {
   const dining = [meal({ id: 1, restaurantId: 'a', meal: 'Dinner', credit: 'table' }), meal({ id: 2, restaurantId: 'd', credit: 'table' })];
-  const budget = { travelers: 3, hotels: [], flights: 0, flightsMode: 'person', otherTransport: 0, ticketPerPersonPerDay: 0, annualPass: false, cruise: { enabled: false }, dining, diningPlan: plan() };
+  const budget = { travelers: 3, hotels: [], flights: 0, flightsMode: 'person', transportItems: [], ticketPerPersonPerDay: 0, annualPass: false, cruise: { enabled: false }, dining, diningPlan: plan() };
   assert.equal(dp.computeCosts(budget, 0, { ...noLl, restaurants: list }).diningMeals, 100);
   assert.equal(dp.computeCosts(budget, 0, noLl).diningMeals, 0, 'without the list both are as saved');
 });

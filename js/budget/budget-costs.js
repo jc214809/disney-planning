@@ -387,11 +387,50 @@ function mearsTotal(mears) {
   return ((mears.ages3to9 || 0) * 13 + (mears.ages10plus || 0) * 16) * (mears.ways || 0);
 }
 
-// The transport line: Mears (computed from the ages and ways, only while it is on) + the hand-entered other transport. Mears is never
-// stored as an amount, so it cannot be counted twice.
+// `transportItems` is [{ id, kind, name, ways, rate, count, amount, unit }]: one item per way the party gets around. A Mears item is priced
+// from Who's going and its `ways` (never stored as an amount); every other kind is rate x count + amount: Uber / Lyft = price per ride x rides,
+// rental car = per day x days + gas, own car = gas and tolls, parking = per night or day x nights or days, other = an amount.
+const TRANSPORT_KINDS = ['mears', 'rideshare', 'rental', 'car', 'parking', 'other'];
+const TRANSPORT_NAME_MAX = 80;
+const TRANSPORT_COUNT_MAX = 99;
+
+function transportItemCost(item, guests) {
+  if (item.kind === 'mears') return mearsTotal({ ...guests, ways: item.ways });
+  return (Number(item.rate) || 0) * (Number(item.count) || 0) + (Number(item.amount) || 0);
+}
+
+// The Getting around line: every item. Older state without `guests` prices Mears for `travelers` ages 10+.
 function transportCost(budget) {
-  const mears = budget.mears?.enabled ? mearsTotal(budget.mears) : 0;
-  return mears + (Number(budget.otherTransport) || 0);
+  const guests = budget.guests || { ages10plus: budget.travelers || 0 };
+  return (budget.transportItems || []).reduce((sum, item) => sum + transportItemCost(item, guests), 0);
+}
+
+const nextTransportId = items => nextExtraId(items);
+
+// One saved item, cleaned up: a known kind ('other' when unknown), a text name, `ways` 1 or 2 (round trip unless 1), money of at least 0, a
+// whole count 0..TRANSPORT_COUNT_MAX, `unit` 'night' or 'day'. null for a non-object.
+const moneyAtLeastZero = value => Math.max(0, Number(value) || 0);
+
+function normalizeTransportItem(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  return {
+    id: Number(raw.id) || 0, kind: TRANSPORT_KINDS.includes(raw.kind) ? raw.kind : 'other',
+    name: typeof raw.name === 'string' ? raw.name.slice(0, TRANSPORT_NAME_MAX) : '', ways: Number(raw.ways) === 1 ? 1 : 2,
+    rate: moneyAtLeastZero(raw.rate), count: clampWhole(raw.count, TRANSPORT_COUNT_MAX), amount: moneyAtLeastZero(raw.amount),
+    unit: raw.unit === 'night' ? 'night' : 'day',
+  };
+}
+
+// A saved list, cleaned: bad entries dropped, every id a unique positive number (as normalizeExtras).
+function normalizeTransportItems(list) {
+  const out = [];
+  for (const raw of Array.isArray(list) ? list : []) {
+    const item = normalizeTransportItem(raw);
+    if (!item) continue;
+    if (!item.id || out.some(t => t.id === item.id)) item.id = nextTransportId(out);
+    out.push(item);
+  }
+  return out;
 }
 
 // ── All cost lines ────────────────────────────────────────────────────────────
@@ -425,6 +464,7 @@ if (typeof module !== 'undefined') {
     GUEST_FIELDS, GUESTS_MAX, guestTotal, normalizeGuests, guestsFromTravelers, payingGuests, steppedGuests,
     isoDatesBetween, parkDayCount, toggledParkDays, ticketHeads, ticketPrices, ticketsMath,
     EXTRA_KINDS, eventExtraAmount, extrasCost, findEventExtra, nextExtraId, normalizeExtra, normalizeExtras,
+    TRANSPORT_KINDS, TRANSPORT_NAME_MAX, transportItemCost, nextTransportId, normalizeTransportItem, normalizeTransportItems,
     flightsCost, ticketsCost, cruiseCost, mearsTotal, transportCost, splitLlKey, llspCost, llmpCost, llppCost, llppDayCost, computeCosts,
   };
 }

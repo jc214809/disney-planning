@@ -19,7 +19,7 @@ const { deskBudgetLines } = require('../js/planner/desk-model.js');
 const plan = (over = {}) => ({ type: 'standard', adults: 2, children: 0, nights: 2, adultPerNight: 60, childPerNight: 0, ...over });
 const meal = (over = {}) => ({ id: 1, restaurantId: 'a', date: '2026-12-24T18:00', meal: 'Dinner', adults: 2, children: 0, costPerPerson: 69, childCostPerPerson: 44, ...over });
 const noLl = { riders: new Map(), included: new Map(), plannerData: null };
-const budgetWith = (over = {}) => ({ travelers: 2, hotels: [], flights: 0, flightsMode: 'person', otherTransport: 0, ticketPerPersonPerDay: 0, annualPass: false, mears: { enabled: false },
+const budgetWith = (over = {}) => ({ travelers: 2, hotels: [], flights: 0, flightsMode: 'person', transportItems: [], ticketPerPersonPerDay: 0, annualPass: false,
   cruise: { enabled: false }, dining: [], diningPlan: null, extras: [], ...over });
 
 test('dpChipState: ok above 25% left, low from 25% down to 1, out at 0 and when overdrawn', () => {

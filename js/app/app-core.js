@@ -62,18 +62,11 @@ let budget = {
   flightsMode: 'person',   // 'person' | 'total'
   arriveAt: '',            // datetime-local string
   departAt: '',            // datetime-local string
-  otherTransport: 0,        // rental car, rideshare, parking: counts on top of Mears (whose price is computed, never stored)
+  transportItems: [],       // Getting around: [{ id, kind, name, ways, rate, count, amount, unit }] (budget-costs.js); Mears is priced from `guests`
   ticketPerPersonPerDay: 0, // ages 10+ (and ages 3-9 while ticketChildPerDay is 0)
   ticketChildPerDay: 0,     // ages 3-9; 0 = same as the adult price
   skippedParkDays: [],      // ['YYYY-MM-DD']: trip days that are not park days (tickets are charged for the rest)
   annualPass: false,
-  mears: {
-    enabled: false,
-    under3: 0,         // the three ages mirror `guests` (setGuests keeps them in step)
-    ages3to9: 0,
-    ages10plus: 1,
-    ways: 2,               // 1 = one-way, 2 = round trip
-  },
   dining: [],               // [{ id, restaurantId, date, meal, adults, children, costPerPerson, childCostPerPerson, credit?, twoCredits? }]
   diningPlan: null,         // null, or { type: 'quick' | 'standard', adults, children, nights, adultPerNight, childPerNight }: one plan for the party (budget-costs.js)
   extras: [],               // [{ id, kind: 'event' | 'custom', name, date?, amount }]: paid events (amount snapshotted when added) and custom extras
