@@ -72,5 +72,10 @@
 }
 .pb-ap-note b { font-weight: 800; }
 .pb-ap[open] .pb-ap-note, .pb-ap:hover .pb-ap-note { display: block; }
-/* The desktop card puts the icon just before the amount, near the right edge: open the note leftward so the scrolling panel doesn't clip it. */
-.db-res-top .pb-ap-note { left: auto; right: 0; }
+/* On a card the note hangs from line 2, not the icon, and spans it, so it stays on screen wherever the icon sits (from the icon it ran off
+   the phone's right edge). */
+.pb-res-l2 { position: relative; }
+.pb-res-l2 .pb-ap { position: static; }
+.pb-res-l2 .pb-ap-note { left: 0; right: 0; width: auto; max-width: none; }
+/* The desktop card is wide: keep the note narrow, at line 2's right edge (the icon sits near it), so the scrolling panel doesn't clip it. */
+.db-res-top .pb-res-l2 .pb-ap-note { left: auto; right: 0; width: max-content; max-width: 280px; }
