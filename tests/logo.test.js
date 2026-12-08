@@ -45,3 +45,12 @@ test('below 1200px the desktop bar hides the wordmark, so it keeps to one row', 
   const desk = fs.readFileSync(path.join(repoRoot, 'css/desk.css'), 'utf8');
   assert.match(desk, /@media \(max-width: 1199px\) \{ \.dk-brand \.app-word \{ display: none; \} \}/);
 });
+
+test('the phone trip pill starts with the mark, hidden from screen readers (the button has its own label)', () => {
+  const pill = html.match(/<button type="button" class="ps-trip"[\s\S]*?<\/button>/);
+  assert.ok(pill, 'no .ps-trip button');
+  const mark = pill[0].indexOf('class="app-mark ps-mark"');
+  assert.ok(mark > 0, 'no .ps-mark inside .ps-trip');
+  assert.ok(mark < pill[0].indexOf('class="ps-name"'));
+  assert.match(pill[0], /class="app-mark ps-mark"[^>]*aria-hidden="true"[^>]*><use href="#app-logo-mark"\/>/);
+});
