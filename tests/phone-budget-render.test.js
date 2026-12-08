@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const r = require('../js/budget/phone-budget-render.js');
 
 const head = (over = {}) => ({ title: 'Hotels', amount: 1560, math: '4 nights × $390', ...over });
+const head0 = () => ({ title: 'Tickets', amount: 600, math: '4 park days · 1 park a day · 2 adults' });
 
 test('the overview has the bar (with its text alternative) and one tile button per item', () => {
   const html = r.pbOverviewHtml({
@@ -178,6 +179,7 @@ test('a head with back === null is the desktop editor: a dialog heading, Close i
   assert.match(html, /data-act="close" aria-label="Close budget editor"/);
   assert.match(html, /data-live="amount">\$1,560</);
   assert.match(html, /data-live="math">4 nights/);
+  assert.match(html, /<\/button><\/div><span class="pb-math" data-live="math">/, 'two lines: the math line comes after the title row (title, amount, Close)');
   assert.match(html, /data-field="ticket-price"/);
 });
 
@@ -228,11 +230,25 @@ test('with nothing to show the editor says so and still offers "Add your own ext
   assert.match(html, /data-act="extra-add-custom"/);
 });
 
-test('the overview tile and the editor header show the Annual Pass logo instead of the amount', () => {
+test('Annual Pass: the overview tile shows the logo for the amount; the editor header shows "$0" with the logo as a badge beside the title', () => {
   const tile = r.pbOverviewHtml({ rows: [{ key: 'tickets', name: 'Tickets', amount: 0, sub: 'Annual Pass', logo: true }], bar: [], barLabel: '', guests: '' });
   assert.match(tile, /<b><img src="icons\/annual-pass.png" class="ap-logo" alt="Annual Pass"><\/b>/);
-  const head = r.pbTicketsHtml({ head: { title: 'Tickets', amount: 0, math: 'x', logo: true }, annualPass: true, price: 0, childPrice: 0, hasChildren: false, parkDays: { days: [], text: '' } });
-  assert.match(head, /data-live="amount"><img src="icons\/annual-pass.png" class="ap-logo" alt="Annual Pass">/);
+  const apHead = { title: 'Tickets', amount: 0, math: 'x', logo: true };
+  const head = r.pbTicketsHtml({ head: apHead, annualPass: true, price: 0, childPrice: 0, hasChildren: false, parkDays: { days: [], text: '' } });
+  assert.match(head, /Tickets<\/h1><span class="pb-title-badge"><img src="icons\/annual-pass.png" class="ap-logo" alt="Annual Pass"><\/span><span class="pb-amount" data-live="amount">\$0<\/span>/);
+  const desk = r.pbTicketsHtml({ head: { ...apHead, back: null }, annualPass: true, price: 0, childPrice: 0, hasChildren: false, parkDays: { days: [], text: '' } });
+  assert.match(desk, /Tickets<\/h2><span class="pb-title-badge"><img [^>]+><\/span><span class="pb-amount" data-live="amount">\$0<\/span><button type="button" class="pb-x"/);
+  assert.doesNotMatch(r.pbTicketsHtml({ head: head0(), annualPass: false, price: 150, parkDays: PARK_DAYS }), /pb-title-badge/);
+});
+
+test('tickets: Park Hopper is the price card\'s first row; an Annual Pass shows it on, locked and "Included"', () => {
+  const off = r.pbTicketsHtml({ head: head0(), annualPass: false, parkHopper: false, price: 150, parkDays: PARK_DAYS });
+  assert.match(off, /<section class="pb-card"><label class="pb-row pb-hopper"><span class="pb-row-text"><b>Park Hopper<\/b><small>Visit more than one park a day<\/small><\/span><input type="checkbox" role="switch" data-field="park-hopper"><\/label><label class="pb-field">/);
+  const on = r.pbTicketsHtml({ head: head0(), annualPass: false, parkHopper: true, price: 181, parkDays: PARK_DAYS });
+  assert.match(on, /data-field="park-hopper" checked>/);
+  assert.match(on, /Price per guest per day/, 'the labels stay the same: the boxes take the Park Hopper price');
+  const ap = r.pbTicketsHtml({ head: head0(), annualPass: true, parkHopper: false, price: 0, parkDays: PARK_DAYS });
+  assert.match(ap, /class="pb-row pb-hopper is-locked">.*Included with your Annual Pass.*data-field="park-hopper" checked disabled>/);
 });
 
 test('Annual Pass discount: the icon opens a note with the discount and its terms (a <details> on a card, hover-only spans in a search result)', () => {

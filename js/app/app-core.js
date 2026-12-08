@@ -67,6 +67,7 @@ let budget = {
   ticketChildPerDay: 0,     // ages 3-9; 0 = same as the adult price
   skippedParkDays: [],      // ['YYYY-MM-DD']: trip days that are not park days (tickets are charged for the rest)
   annualPass: false,
+  parkHopper: false,        // the ticket price boxes hold the Park Hopper price; the Tickets header says so
   dining: [],               // [{ id, restaurantId, date, meal, adults, children, costPerPerson, childCostPerPerson, credit?, twoCredits? }]
   diningPlan: null,         // null, or { type: 'quick' | 'standard', adults, children, nights, adultPerNight, childPerNight }: one plan for the party (budget-costs.js)
   extras: [],               // [{ id, kind: 'event' | 'custom', name, date?, amount }]: paid events (amount snapshotted when added) and custom extras

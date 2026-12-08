@@ -7,7 +7,7 @@
 // escHtml is a browser global from phone-render.js, and a require() under Node.
 const prFns = () => (typeof require === 'function' ? require('../planner/phone-render.js') : { escHtml, apLogoHtml });
 const prEsc = s => prFns().escHtml(s);
-const prAmount = (n, logo) => (logo ? prFns().apLogoHtml() : prMoney(n)); // the Annual Pass logo stands in for the Tickets amount
+const prAmount = (n, logo) => (logo ? prFns().apLogoHtml() : prMoney(n)); // the overview tiles and the desktop rail: the Annual Pass logo stands in for the Tickets amount
 const prMoney = n => `$${Math.round(n || 0).toLocaleString('en-US')}`;
 
 // The character-dining mark (icons/character-dining.svg, a Mickey-head silhouette) shown right after a restaurant's name instead of a "Characters" chip.
@@ -69,18 +69,22 @@ function prPassTiles(head) {
 }
 
 /**
- * head: { title, amount, math, back? }; back: the label of the screen "back" returns to. `head.back === null` marks the desktop editor
- * (desk-budget.js): a dialog heading with the math beside it and a Close button instead of Back.
+ * head: { title, amount, math, logo?, back? }; back: the label of the screen "back" returns to. `head.back === null` marks the desktop
+ * editor (desk-budget.js): an <h2> and a Close button instead of Back. Both are two lines: the title (with the Annual Pass badge while
+ * `logo`), the amount pinned right (always a number: "$0" with an Annual Pass) and Close; then the math line full width.
  */
 function prHeadHtml(head, back) {
-  const amount = head.amount == null ? '' : `<span class="pb-amount" data-live="amount">${prAmount(head.amount, head.logo)}</span>`; // Who's going has no amount
+  const amount = head.amount == null ? '' : `<span class="pb-amount" data-live="amount">${prMoney(head.amount)}</span>`; // Who's going has no amount
   const math = `<span class="pb-math${head.passes ? ' pb-passes' : ''}" data-live="math">${head.passes ? prPassTiles(head) : prEsc(head.math)}</span>`;
+  const badge = head.logo ? `<span class="pb-title-badge">${prFns().apLogoHtml()}</span>` : '';
+  const tag = back === null ? 'h2' : 'h1';
+  const title = `<${tag} class="pb-title" tabindex="-1">${prEsc(head.title)}</${tag}>${badge}${amount}`;
   if (back === null) {
-    return `<header class="pb-head"><div class="pb-title-row"><h2 class="pb-title" tabindex="-1">${prEsc(head.title)}</h2>${math}${amount}`
-      + `<button type="button" class="pb-x" data-act="close" aria-label="Close budget editor">${PR_CLOSE}</button></div></header>`;
+    return `<header class="pb-head"><div class="pb-title-row">${title}`
+      + `<button type="button" class="pb-x" data-act="close" aria-label="Close budget editor">${PR_CLOSE}</button></div>${math}</header>`;
   }
   return `<header class="pb-head"><button type="button" class="pb-back" data-act="back">${PR_BACK}${prEsc(back)}</button>`
-    + `<div class="pb-title-row"><h1 class="pb-title" tabindex="-1">${prEsc(head.title)}</h1>${amount}</div>${math}</header>`;
+    + `<div class="pb-title-row">${title}</div>${math}</header>`;
 }
 
 const prEditor = (key, head, body, back = 'Budget') => `<div class="pb-editor" data-screen="${key}">${prHeadHtml(head, head.back === null ? null : back)}<div class="pb-body">${body}</div></div>`;
@@ -152,7 +156,17 @@ function prParkDaysHtml(parkDays) {
     + '<span class="pb-hint">Tap a day off for travel or pool days. Tickets are charged for the park days only.</span>';
 }
 
-/** v: { head, annualPass, price, childPrice, hasChildren, parkDays } (parkDays: pbParkDays' result). */
+// The price card's first row: the Park Hopper switch. With an Annual Pass it shows on and locked (greyed with the price boxes).
+function prHopperRow(parkHopper, annualPass) {
+  const sub = annualPass ? 'Included with your Annual Pass' : 'Visit more than one park a day';
+  return `<label class="pb-row pb-hopper${annualPass ? ' is-locked' : ''}"><span class="pb-row-text"><b>Park Hopper</b><small>${prEsc(sub)}</small></span>`
+    + `<input type="checkbox" role="switch" data-field="park-hopper"${parkHopper || annualPass ? ' checked' : ''}${annualPass ? ' disabled' : ''}></label>`;
+}
+
+/**
+ * v: { head, annualPass, parkHopper, price, childPrice, hasChildren, parkDays } (parkDays: pbParkDays' result). With Park Hopper on, the
+ * boxes take Disney's Park Hopper price per person per day: the labels and the arithmetic stay the same.
+ */
 function pbTicketsHtml(v) {
   const off = v.annualPass ? ' disabled' : '';
   const adult = prField(v.hasChildren ? 'Price per adult per day · ages 10+' : 'Price per guest per day', prMoneyIn(`data-field="ticket-price"${off}`, v.price, 'Price per guest per day'));
@@ -161,7 +175,7 @@ function pbTicketsHtml(v) {
       + '<span class="pb-hint">Leave at $0 to charge children the adult price. Under 3 is free.</span>'
     : '<span class="pb-hint">A child price (ages 3–9) appears here once Who\'s going has kids. Under 3 is free.</span>';
   return prEditor('tickets', v.head, prSwitchRow('Annual Pass', 'Tickets cost $0 for this trip', 'data-field="annual-pass"', v.annualPass)
-    + prCard(prParkDaysHtml(v.parkDays)) + prCard(adult + child));
+    + prCard(prParkDaysHtml(v.parkDays)) + prCard(prHopperRow(v.parkHopper, v.annualPass) + adult + child));
 }
 
 /** v: { head, mode, fare, travelers, arriveAt, departAt }. */

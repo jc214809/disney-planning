@@ -71,9 +71,11 @@
   .db-main { flex: 1; min-width: 0; box-sizing: border-box; padding: 18px 24px; overflow-y: auto; }
   /* The header is a <header>, which the page styles as its top bar (desk.css): undo that here. */
   .desk-budget .pb-head { display: block; margin: 0 0 14px; padding: 0; border: 0; background: none; color: inherit; }
-  .desk-budget .pb-title-row { align-items: baseline; gap: 10px; }
+  /* Two lines: title (+ Annual Pass badge), amount and Close; then the math line (or the Lightning Lane pass tiles) full width. */
+  .desk-budget .pb-title-row { align-items: center; gap: 10px; }
   .desk-budget .pb-title { font-size: 26px; }
-  .desk-budget .pb-math { font-size: 14px; }
+  .desk-budget .pb-head > .pb-math { display: block; margin-top: 4px; font-size: 14px; }
+  .desk-budget .pb-head > .pb-passes { display: grid; margin-top: 8px; }
 
   .pb-x {
     flex: none;
