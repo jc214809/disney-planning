@@ -71,21 +71,24 @@
   .db-main { flex: 1; min-width: 0; box-sizing: border-box; padding: 18px 24px; overflow-y: auto; }
   /* The header is a <header>, which the page styles as its top bar (desk.css): undo that here. */
   .desk-budget .pb-head { display: block; margin: 0 0 14px; padding: 0; border: 0; background: none; color: inherit; }
-  /* Two lines: title (+ Annual Pass badge), amount and Close; then the math line (or the Lightning Lane pass tiles) full width. */
-  .desk-budget .pb-title-row { align-items: center; gap: 10px; }
+  /* Two lines: title (+ Annual Pass badge) and amount; then the math line (or the Lightning Lane pass tiles) full width. The title row
+     stops short of the dialog's Close (.db-x) so the amount never sits under it. */
+  .desk-budget .pb-title-row { align-items: center; gap: 10px; padding-right: 48px; }
   .desk-budget .pb-title { font-size: 26px; }
   .desk-budget .pb-head > .pb-math { display: block; margin-top: 4px; font-size: 14px; }
   .desk-budget .pb-head > .pb-passes { display: grid; margin-top: 8px; }
 
-  .pb-x {
-    flex: none;
-    align-self: center;
+  /* The dialog's one Close: pinned to its top-right corner whichever item shows, level with the editor's title (index.html). */
+  .db-x {
+    position: absolute;
+    top: 14px; /* centre level with the title row (.db-main pads 18px) */
+    right: 16px;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: center;
     width: 40px;
     height: 40px;
-    margin-left: 8px;
     border: 1px solid var(--c-border);
     border-radius: 20px;
     background: var(--c-surface);

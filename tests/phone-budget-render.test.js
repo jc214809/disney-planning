@@ -181,14 +181,14 @@ test('cruise: fields for ship, dates, nights and the three amounts, the live tot
   assert.match(html, /data-act="cruise-remove"/);
 });
 
-test('a head with back === null is the desktop editor: a dialog heading, Close instead of Back, same live pieces and body', () => {
+test('a head with back === null is the desktop editor: a dialog heading, no Back and no Close (the dialog has its own), same live pieces and body', () => {
   const html = r.pbTicketsHtml({ head: head({ title: 'Tickets', back: null }), annualPass: false, price: 150, parkDays: PARK_DAYS });
   assert.ok(!/data-act="back"/.test(html));
+  assert.ok(!/data-act="close"/.test(html), 'the Close is the dialog\'s static .db-x, not part of each editor');
   assert.match(html, /<h2 class="pb-title" tabindex="-1">Tickets<\/h2>/);
-  assert.match(html, /data-act="close" aria-label="Close budget editor"/);
   assert.match(html, /data-live="amount">\$1,560</);
   assert.match(html, /data-live="math">4 nights/);
-  assert.match(html, /<\/button><\/div><span class="pb-math" data-live="math">/, 'two lines: the math line comes after the title row (title, amount, Close)');
+  assert.match(html, /<\/span><\/div><span class="pb-math" data-live="math">/, 'two lines: the math line comes after the title row (title, amount)');
   assert.match(html, /data-field="ticket-price"/);
 });
 
@@ -246,7 +246,7 @@ test('Annual Pass: the overview tile shows the logo for the amount; the editor h
   const head = r.pbTicketsHtml({ head: apHead, annualPass: true, price: 0, childPrice: 0, hasChildren: false, parkDays: { days: [], text: '' } });
   assert.match(head, /Tickets<\/h1><span class="pb-title-badge"><img src="icons\/annual-pass.png" class="ap-logo" alt="Annual Pass"><\/span><span class="pb-amount" data-live="amount">\$0<\/span>/);
   const desk = r.pbTicketsHtml({ head: { ...apHead, back: null }, annualPass: true, price: 0, childPrice: 0, hasChildren: false, parkDays: { days: [], text: '' } });
-  assert.match(desk, /Tickets<\/h2><span class="pb-title-badge"><img [^>]+><\/span><span class="pb-amount" data-live="amount">\$0<\/span><button type="button" class="pb-x"/);
+  assert.match(desk, /Tickets<\/h2><span class="pb-title-badge"><img [^>]+><\/span><span class="pb-amount" data-live="amount">\$0<\/span><\/div>/);
   assert.doesNotMatch(r.pbTicketsHtml({ head: head0(), annualPass: false, price: 150, parkDays: PARK_DAYS }), /pb-title-badge/);
 });
 
