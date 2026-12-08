@@ -64,6 +64,7 @@ Read before changing that area.
 | `icons/characters/`, `tests/character-icons.test.js` | Character faces (128px Emoji Blitz heads) for `characterDining.characters[].emoji`; the test fails on a missing or unused file. The full 622-image set in `assets/emoji-blitz/` stays out of git (`.git/info/exclude`) |
 | `docs/MOUSETOOLS.md` | Reference for the MouseTools Python library (future use) |
 | `css/theme.css`, `js/app/theme.js`, `tests/theme.test.js` | Themes: `--c-*` colour roles, `THEMES`, `resolveTheme`, `setTheme` |
+| `css/logo.css`, `fonts/waltograph.otf`, `tests/logo.test.js` | App logo: the inline `#app-logo-mark` symbol in `index.html` takes theme colours; desktop top bar before the trip name, phone summary card inside the trip pill (`docs/dev/redesign.md` "Logo") |
 | `css/*.css` | All styling, linked in `index.html` in cascade order (`theme` first); per-file list in `docs/dev/redesign.md` |
 | `pyproject.toml`, `eslint.config.mjs` | Ruff and ESLint config (tool settings only) |
 | `tests/stylesheets.test.js` | Every tracked `css/*.css` is linked exactly once in `index.html`; every linked stylesheet exists |

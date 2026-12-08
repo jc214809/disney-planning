@@ -88,6 +88,9 @@
     cursor: pointer;
   }
 
+  /* The app logo mark (css/logo.css) is the trip pill's leading icon; the pill's left padding shrinks to match the icon's own inset */
+  .ps-mark { width: 22px; height: 17px; }
+  .ps-trip:has(.ps-mark) { padding-left: 8px; }
   .ps-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ps-short, .ps-total-short { display: none; }
   .ps-slot { margin-left: auto; font-size: 12px; opacity: 0.8; }
