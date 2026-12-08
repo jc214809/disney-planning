@@ -84,7 +84,7 @@ export default [
   scriptFile('js/budget/phone-budget-model.js', { ...readonly('payingGuests', 'steppedGuests', 'ticketHeads', 'eventExtraAmount', 'findEventExtra', 'priceText'),
     module: 'writable', require: 'readonly', ...readonly('tmHeaderMath', 'llspCost', 'llmpCost', 'llppCost', 'splitLlKey', 'nightsBetween', 'overlappingHotelIds', 'hotelEffectiveRate', 'diningMealPrice', 'diningSubtotal', 'diningCashCost', 'isPlanPaid', 'reservationCredit', 'reservationCredits', 'dpDiningMath', 'dpSearchBadge', 'cdReservationView', 'cdSearchView'),
   }),
-  scriptFile('js/budget/phone-budget-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'fmtCentsText', 'apLogoHtml', 'dpResPlanHtml', 'dpDiningViewHtml', 'cdReservationHtml', 'cdCompactHtml', 'cdSearchHtml', 'kdBadgeHtml') }),
+  scriptFile('js/budget/phone-budget-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'fmtCentsText', 'apLogoHtml', 'dpResPlanHtml', 'dpDiningViewHtml', 'cdReservationHtml', 'cdCompactHtml', 'cdSearchHtml', 'kdBadgeHtml', 'kdTileHtml') }),
   // transport-model.js and transport-render.js (Getting around, ROADMAP #11) are pure and also run under Node's require (tests).
   scriptFile('js/budget/transport-model.js', { module: 'writable', require: 'readonly', ...readonly('transportItemCost', 'nightsBetween') }),
   scriptFile('js/budget/transport-render.js', { module: 'writable', require: 'readonly', ...readonly('prEsc', 'prMoney', 'prEditor', 'prCard', 'prField', 'prMoneyIn', 'prSeg', 'prChevronButton', 'PR_CHEVRON', 'TM_KINDS') }),

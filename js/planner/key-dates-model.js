@@ -153,13 +153,19 @@ function kdChipText(e) {
   return `${e.coverText}: ${e.perDay ? kdDateList(e.perDay.filter(p => p.opens >= e.date).map(p => p.opens)) : kdShort(e.date)}`;
 }
 
-/** A budget editor's badge (kind 'dining' | 'll'): { main, chips }, or null when there are no dates. */
+// The short form for a tile beside the Lightning Lane pass tiles (about 65px of text on a phone): "Opens" / "Dec 17".
+function kdTileText(first) {
+  if (first.open) return { label: 'Booking', value: 'Open' };
+  return { label: 'Opens', value: first.daysAway === 0 ? 'Today' : kdShort(first.date) };
+}
+
+/** A budget editor's badge (kind 'dining' | 'll'): { main, tile: { label, value }, chips }, or null when there are no dates. */
 function kdBadge(entries, kind) {
   const mine = entries.filter(e => e.kind === kind);
   if (!mine.length) return null;
   const [first, ...rest] = mine;
   const main = first.open ? 'Booking open now' : `Booking opens ${kdDayLabel(first.date)}, ${first.hour}am · ${kdCountdown(first.daysAway)}`;
-  return { main, chips: rest.map(kdChipText) };
+  return { main, tile: kdTileText(first), chips: rest.map(kdChipText) };
 }
 
 // ── Add to calendar (.ics) ────────────────────────────────────────────────────
@@ -173,12 +179,18 @@ const KD_TZ = [
 const kdIcsText = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 const kdIcsDate = (iso, hour, min = 0) => `${iso.replace(/-/g, '')}T${String(hour).padStart(2, '0')}${String(min).padStart(2, '0')}00`;
 
+// Reminders on each event: the day before (to plan the picks) and 15 minutes before it opens.
+const KD_ALARMS = [['-P1D', 'tomorrow'], ['-PT15M', 'in 15 minutes']];
+const kdAlarms = rule => KD_ALARMS.flatMap(([trigger, when]) => [
+  'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${kdIcsText(`${rule.title} ${when}`)}`, `TRIGGER:${trigger}`, 'END:VALARM',
+]);
+
 function kdEvent(rule, opens, what, uid, stamp) {
   return [
     'BEGIN:VEVENT', `UID:${uid}@disney-trip-planner`, `DTSTAMP:${stamp}`,
     `DTSTART;TZID=America/New_York:${kdIcsDate(opens, rule.hour)}`, `DTEND;TZID=America/New_York:${kdIcsDate(opens, rule.hour, 30)}`,
     `SUMMARY:${kdIcsText(rule.title)}`, `DESCRIPTION:${kdIcsText(`${what}. Book in My Disney Experience. Disney can change these windows.`)}`,
-    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${kdIcsText(rule.title)}`, 'TRIGGER:-PT15M', 'END:VALARM',
+    ...kdAlarms(rule),
     'END:VEVENT',
   ];
 }

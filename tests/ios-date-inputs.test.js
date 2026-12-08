@@ -37,4 +37,7 @@ test('phone Trip settings date boxes share the iOS date fix', () => {
   const settings = fs.readFileSync(path.resolve(__dirname, '..', 'css/phone-settings.css'), 'utf8');
   assert.match(settings, /\.pst-in \{[^}]*--pb-in-h: 46px;[^}]*height: var\(--pb-in-h\)/);
   assert.doesNotMatch(settings, /webkit-touch-callout/, 'no second copy of the rule');
+  // The dates are centred in the boxes, with selectors that outrank the shared left-aligning rule.
+  assert.match(settings, /\.pst-dates \.pst-in\[type="date"\] \{[^}]*text-align: center; justify-content: center/);
+  assert.match(settings, /\.pst-dates \.pst-in\[type="date"\]::-webkit-date-and-time-value \{[^}]*text-align: center/);
 });

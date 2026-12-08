@@ -47,13 +47,22 @@ function kdListHtml(entries, source, fns) {
     + '<button type="button" class="kd-done" data-act="close">Done</button></div>';
 }
 
-/** A budget editor header's booking line (Dining, Lightning Lane): the badge and smaller chips for later windows; '' for none. */
-function kdBadgeHtml(badge) {
-  if (!badge) return '';
+/**
+ * A budget editor header's booking line (Dining, Lightning Lane): the badge and smaller chips for later windows; '' for none.
+ * chipsOnly: the badge itself is a tile beside the pass tiles (kdTileHtml), so the line holds only the chips ('' when there are none).
+ */
+function kdBadgeHtml(badge, chipsOnly = false) {
+  if (!badge || (chipsOnly && !badge.chips.length)) return '';
   const chips = badge.chips.map(c => `<span class="kd-chip">${kdEsc(c)}</span>`).join('');
-  return `<div class="kd-badges"><span class="kd-badge">${KD_CAL_ICON}${kdEsc(badge.main)}</span>${chips}</div>`;
+  return `<div class="kd-badges">${chipsOnly ? '' : `<span class="kd-badge">${KD_CAL_ICON}${kdEsc(badge.main)}</span>`}${chips}</div>`;
+}
+
+/** The booking date as a tile in the Lightning Lane header's pass row (same markup as a pass tile); the label carries the full text. */
+function kdTileHtml(badge) {
+  return `<span class="pb-pass is-booking" role="group" aria-label="${kdEsc(badge.main)}">${KD_CAL_ICON}`
+    + `<span class="pb-pass-text" aria-hidden="true"><span class="pb-pass-lab">${kdEsc(badge.tile.label)}</span><b>${kdEsc(badge.tile.value)}</b></span></span>`;
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { kdBannerHtml, kdListHtml, kdBadgeHtml };
+  module.exports = { kdBannerHtml, kdListHtml, kdBadgeHtml, kdTileHtml };
 }
