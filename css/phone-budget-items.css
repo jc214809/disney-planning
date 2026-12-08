@@ -222,3 +222,12 @@
 .pb-times-pill::after { content: ''; position: absolute; inset: -7px 0; }
 .pb-times-pill svg { width: 14px; height: 14px; }
 .pb-times-pill:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+
+/* Swipe to delete (swipe-delete.js): the card slides left over its Delete button. The button is hidden (so out of the tab order and the
+   accessibility tree) until the card is being swiped or is open; pan-y leaves vertical scrolling to the page and horizontal moves to the script. */
+.pb-swipe { position: relative; overflow: hidden; border-radius: 16px; }
+.pb-swipe > .pb-res { position: relative; z-index: 1; touch-action: pan-y; transition: transform 0.2s ease; }
+.pb-swipe.is-swiping > .pb-res { transition: none; }
+.pb-swipe-del { position: absolute; top: 0; right: 0; bottom: 0; width: 88px; border: 0; background: var(--c-accent); color: var(--c-on-primary); font-size: 14px; font-weight: 800; cursor: pointer; }
+.pb-swipe:not(.is-swiping, .is-open) .pb-swipe-del { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .pb-swipe > .pb-res { transition: none; } }
