@@ -275,11 +275,13 @@ test('Annual Pass discount: the icon opens a note with the discount and its term
   assert.match(r.pbDiningResultsHtml([{ id: 'a', name: 'X', sub: 'Y', estimate: 10, badges: [], ap }], true), /<small>Y<span class="pb-ap" role="img"/);
 });
 
-test('the phone compact card: two lines, the short name, "8 credits", guests only when set, a chevron that opens the edit screen, none of the old parts', () => {
+test('the phone compact card: two lines, a Delete button behind it, the short name, "8 credits", guests only when set, a chevron that opens the edit screen, none of the old parts', () => {
   const item = { id: 3, name: 'Story Book Dining at Artist Point with Snow White', shortName: 'Story Book Dining', characters: true, time: '6:00 PM', mealPark: 'Dinner · Wilderness Lodge', guests: '3 guests',
     amount: 0, credits: { n: 8, kind: 'table' }, party: 'Cash value $276', sub: 'x', badges: ['Reservation'], warnings: ['w'], ap: null, chars: null };
   const html = r.prReservationHtml(item);
-  assert.match(html, /^<section class="pb-card pb-res" data-act="dining-edit" data-id="3">/);
+  assert.match(html, /^<div class="pb-swipe"><section class="pb-card pb-res" data-act="dining-edit" data-id="3">/);
+  assert.match(html, /<\/section><button type="button" class="pb-swipe-del" data-id="3" aria-label="Delete Story Book Dining at Artist Point with Snow White">Delete<\/button><\/div>$/,
+    'swipe to delete: the Delete button sits after the card, with no data-act (phone-budget.js leaves it to swipe-delete.js)');
   assert.match(html, /<b class="pb-res-name">Story Book <span class="pb-nowrap">Dining<svg class="pb-char"/);
   assert.ok(!html.match(/<div class="pb-res-l1">.*?<\/div>/)[0].includes('Artist Point'), 'the short name only on line 1');
   assert.match(html, /<b class="pb-res-amt is-credits">8 credits<\/b>/);

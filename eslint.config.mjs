@@ -108,6 +108,9 @@ export default [
       'txTransportHtml', 'tmCards', 'tmParkingSuggestions', 'tmNewItem', 'isoDatesBetween', 'addTransportItem', 'updateTransportItem', 'removeTransportItem', 'dbNextOpen',
       'dbIsOpen', 'dbRender', 'dbRefresh', 'dbClose', 'dbAddOpen', 'openDeskSettings'),
   }),
+  // swipe-model.js (pure, Node-tested) and swipe-delete.js (swipe to delete on the phone Dining cards, the DOM side).
+  scriptFile('js/budget/swipe-model.js', { module: 'writable' }),
+  scriptFile('js/budget/swipe-delete.js', { ...readonly('swAxis', 'swOffset', 'swSettleOpen', 'pbActive', 'pbScreenEl', 'pbRender', 'removeDining', 'budget') }),
   // desk-budget-model.js and desk-budget-render.js (the desktop budget editor, step 7b) are pure and also run under Node's require (tests), hence
   // `module` / `require`; the render's shared pieces come from phone-budget-render.js (browser globals there, a require() under Node).
   scriptFile('js/budget/desk-budget-model.js', { module: 'writable' }),

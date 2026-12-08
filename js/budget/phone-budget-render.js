@@ -254,10 +254,12 @@ function prResLine2Html(r, chevron) {
   return `<div class="pb-res-l2"><small>${prEsc(when)}</small>${prApHtml(r.ap)}${prChars().cdCompactHtml(r.chars)}${chevron}</div>`;
 }
 
-// The phone's compact card: always two rows; a tap anywhere on it (or its chevron) opens the edit screen.
+// The phone's compact card: always two rows; a tap anywhere on it (or its chevron) opens the edit screen. A left swipe uncovers the Delete
+// button behind it (swipe-delete.js; hidden, so out of the tab order, until the card is swiped open).
 function prReservationHtml(r) {
   const open = `data-act="dining-edit" data-id="${r.id}"`;
-  return `<section class="pb-card pb-res" ${open}>${prResLine1Html(r, true)}${prResLine2Html(r, prChevronButton(`Edit ${r.name}`, open))}</section>`;
+  const card = `<section class="pb-card pb-res" ${open}>${prResLine1Html(r, true)}${prResLine2Html(r, prChevronButton(`Edit ${r.name}`, open))}</section>`;
+  return `<div class="pb-swipe">${card}<button type="button" class="pb-swipe-del" data-id="${r.id}" aria-label="Delete ${prEsc(r.name)}">Delete</button></div>`;
 }
 
 function prDiningDay(day) {
