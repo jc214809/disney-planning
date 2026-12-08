@@ -30,6 +30,11 @@
     border-top: 1px solid color-mix(in srgb, var(--c-head-ink) 14%, transparent);
   }
 
+  /* The logo before the trip name (css/logo.css), divided from it like the countdown */
+  .dk-brand { display: flex; align-items: center; gap: 8px; padding-right: 16px; border-right: 1px solid color-mix(in srgb, var(--c-head-ink) 25%, transparent); }
+  /* Below 1200px the wordmark goes and only the mark stays, so the bar keeps to one row (it measured ~1016px wide at 1000px with it) */
+  @media (max-width: 1199px) { .dk-brand .app-word { display: none; } }
+
   .dk-bar-name {
     display: flex;
     align-items: center;

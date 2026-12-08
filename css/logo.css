@@ -1,0 +1,21 @@
+/* The app logo (redesign): the calendar mark from icons/logo.svg as an inline <symbol id="app-logo-mark"> in index.html, so its colours
+   follow the theme (the image file can't read var(--c-*)), and the "Disney / Trip Planner" wordmark in Waltograph (the font the logo
+   file embeds, fonts/waltograph.otf). Ears, outline and filled days take the countdown colour; the body is a darker shade of the header.
+   Desktop: the top bar's upper left (css/desk.css .dk-brand). See docs/dev/redesign.md "Logo". */
+@font-face {
+  font-family: 'Waltograph';
+  src: url('../fonts/waltograph.otf') format('opentype');
+  font-display: swap;
+}
+
+.app-mark { display: block; flex: none; }
+.lg-a { fill: var(--c-countdown); }
+.lg-l { fill: color-mix(in srgb, var(--c-countdown) 55%, #fff); }
+.lg-b { fill: color-mix(in srgb, var(--c-head) 80%, #000); }
+.lg-s { stroke: var(--c-countdown); stroke-width: 18; }
+.lg-d { fill: color-mix(in srgb, var(--c-head) 60%, #000); }
+.lg-g { fill: var(--c-countdown); opacity: 0.85; }
+
+.app-word { display: flex; flex-direction: column; font-family: 'Waltograph', cursive; line-height: 1; white-space: nowrap; }
+.app-word b { font-weight: 400; font-size: 24px; color: var(--c-countdown); }
+.app-word span { font-size: 14px; color: var(--c-head-ink); }
