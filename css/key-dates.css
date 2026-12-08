@@ -1,0 +1,203 @@
+/* Key booking dates (js/planner/key-dates.js): the phone Plan banner, the desktop top-bar pill, the Key dates dialog (a bottom sheet
+   under 1000px, a popover under the pill at 1000px and wider) and the Dining / Lightning Lane editor badge.
+   Redesign CSS: role colours only (var(--c-*)). See docs/dev/redesign.md "Key booking dates". */
+
+.phone-keydates, .kd, .kd-backdrop, .dk-kd { display: none; }
+
+body.kd-open { overflow: hidden; }
+
+/* ── Phone Plan banner: one line under the summary card ── */
+@media (max-width: 999px) {
+  body[data-phone-tab="plan"] .phone-keydates:not(:empty) {
+    display: block;
+    order: 2; /* between the summary card (1) and the agenda (3) */
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 16px 4px;
+  }
+}
+
+.kd-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 14px;
+  border: 1px solid var(--c-countdown);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--c-countdown) 22%, var(--c-surface));
+  color: var(--c-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kd-banner > svg { flex: none; color: var(--c-primary); }
+.kd-banner > svg:last-child { color: var(--c-muted); }
+.kd-banner-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.kd-banner-text b { font-size: 15px; font-weight: 700; }
+.kd-banner-text small { font-size: 13px; color: var(--c-muted); }
+.kd-banner:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+
+/* ── Desktop top-bar pill beside the countdown ── */
+@media (min-width: 1000px) {
+  .dk-kd:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    margin-left: 6px;
+    padding: 0 14px;
+    border: 1px solid color-mix(in srgb, var(--c-countdown) 60%, transparent);
+    border-radius: 20px;
+    background: var(--c-head-btn);
+    color: var(--c-head-ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .dk-kd svg { color: var(--c-countdown); }
+  .dk-kd-kind:empty { display: none; }
+  .dk-kd:focus-visible { outline: 2px solid var(--c-countdown); outline-offset: 2px; }
+}
+
+/* The top bar is full below 1280px: the pill keeps just "Mar 19 · 102 days" (its aria-label has the whole text) */
+@media (min-width: 1000px) and (max-width: 1279px) {
+  .dk-kd-kind { display: none; }
+}
+
+/* ── The Key dates dialog ── */
+.kd:not([hidden]) {
+  position: fixed;
+  z-index: 710; /* the price-by-day dialog's layer: above the tab bar (600) and the settings sheet (700), below the modals (1000) */
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  background: var(--c-surface);
+  color: var(--c-ink);
+}
+
+.kd-backdrop:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 700; background: color-mix(in srgb, var(--c-ink) 45%, transparent); }
+
+.kd-head { display: flex; align-items: flex-start; gap: 10px; flex: none; }
+.kd-titles { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kd-title { margin: 0; font-size: 20px; font-weight: 800; }
+.kd-title:focus { outline: none; }
+.kd-title:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 4px; border-radius: 6px; }
+.kd-source { font-size: 13px; color: var(--c-muted); }
+
+.kd-x {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border: 1px solid var(--c-border);
+  border-radius: 22px;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  cursor: pointer;
+}
+
+.kd-rows { flex: 1 1 auto; min-height: 0; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+
+/* Two-line rows: date block, tag + scope, detail + countdown, add-to-calendar */
+.kd-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 0; border-top: 1px solid var(--c-border); }
+.kd-date { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--c-raised); line-height: 1.05; }
+.kd-date small { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: var(--c-muted); }
+.kd-date b { font-size: 20px; font-weight: 800; }
+.kd-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.kd-line { font-size: 15px; }
+.kd-text small { font-size: 13px; color: var(--c-muted); }
+.kd-tag { font-weight: 800; }
+.kd-dining { color: var(--c-accent); }
+.kd-ll { color: var(--c-primary); }
+.kd-row.is-open .kd-date { background: var(--c-good-soft); }
+.kd-row.is-open .kd-text small { color: var(--c-good); font-weight: 700; }
+
+.kd-add {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-raised);
+  color: var(--c-primary);
+  cursor: pointer;
+}
+
+.kd button:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+
+.kd-foot { flex: none; display: flex; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid var(--c-border); }
+.kd-note { margin: 0; font-size: 12px; color: var(--c-muted); }
+.kd-done { flex: none; margin-left: auto; height: 48px; padding: 0 22px; border: 0; border-radius: 14px; background: var(--c-primary); color: var(--c-on-primary); font: inherit; font-weight: 800; cursor: pointer; }
+
+/* Phone: bottom sheet */
+@media (max-width: 999px) {
+  .kd:not([hidden]) {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: calc(100vh - 80px);
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 10px 16px calc(24px + env(safe-area-inset-bottom));
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -8px 24px color-mix(in srgb, var(--c-ink) 22%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .kd:not([hidden]) { animation: kd-up 0.22s ease-out; }
+    @keyframes kd-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  }
+
+  .kd-grab { align-self: center; flex: none; width: 40px; height: 5px; border-radius: 3px; background: var(--c-border); }
+}
+
+/* Desktop: popover under the top-bar pill */
+@media (min-width: 1000px) {
+  .kd:not([hidden]) {
+    width: 480px;
+    max-height: calc(100vh - 100px);
+    padding: 18px 20px;
+    border: 1px solid var(--c-border);
+    border-radius: 20px;
+    box-shadow: 0 24px 60px color-mix(in srgb, var(--c-ink) 28%, transparent);
+  }
+
+  .kd-backdrop:not([hidden]) { background: color-mix(in srgb, var(--c-ink) 25%, transparent); }
+  .kd-grab { display: none; }
+  .kd-x { width: 40px; height: 40px; }
+  .kd-done { height: 42px; padding: 0 18px; border-radius: 12px; }
+}
+
+/* ── Dining / Lightning Lane editor header: the booking badge, later windows as smaller chips (one wrapping line) ── */
+.kd-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+
+.kd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--c-countdown);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c-countdown) 22%, var(--c-surface));
+  color: var(--c-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.kd-badge svg { width: 15px; height: 15px; flex: none; color: var(--c-primary); }
+.kd-chip { padding: 3px 8px; border: 1px solid var(--c-border); border-radius: 999px; background: var(--c-surface); color: var(--c-muted); font-size: 12px; font-weight: 600; }

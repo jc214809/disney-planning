@@ -481,7 +481,8 @@ Three light themes, picked per device (localStorage `theme`): `castle` (default)
 | `js/planner/price-model.js` | Pure price-by-day rules: `priceByDay` (a ride's or park's Multi Pass price per trip day, cheapest day(s), no-price/closed days, trip total), `cheapestByRide`, `rideHint`, `cheapestLlDay` (Node-testable) |
 | `js/planner/price-render.js` | Pure HTML strings for the price-by-day dialog (`priceCompareHtml`); escapes all text (Node-testable) |
 | `js/planner/price-compare.js` | Price-by-day dialog DOM side (phone sheet / desktop popover): `openPriceCompare`, `closePriceCompare`; picks use `setLlspRiders` / `setLlmpIncluded` |
-| `js/planner/dialog-focus.js` | `dialogFocusable` / `trapDialogTab`: the Tab trap shared by the settings dialogs and price-by-day |
+| `js/planner/dialog-focus.js` | `dialogFocusable` / `trapDialogTab`: the Tab trap shared by the settings dialogs, price-by-day and Key dates |
+| `js/planner/key-dates-model.js`, `key-dates-render.js`, `key-dates.js`, `css/key-dates.css` | Key booking dates: pure windows and text (`keyDates`, `KD_KINDS`, `.ics`), pure markup, DOM side (phone banner, desktop pill, Key dates dialog, editor badge); Node-tested ("Key booking dates" below) |
 | `css/theme.css` | `--c-*` colour roles for the three themes (`castle` default, `main-street`, `park-day`); linked first |
 | `js/app/theme.js` | `THEMES`, `resolveTheme`, `setTheme` (Node-testable); `index.html`'s head script sets `data-theme` before paint from a copy of this list |
 | `tests/theme.test.js` | Themes define the same roles, WCAG contrast of text pairs, head-script list matches `THEMES`, `resolveTheme`/`setTheme` |
@@ -494,7 +495,7 @@ The old logo header bar went in step 14; the logo is back in the desktop top bar
 
 | File | Owns |
 |---|---|
-| `css/*.css` | All styling, linked in `index.html` in cascade order: `theme` (colour-role variables, first), `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar), `sheets` (Sheets status line), `trips` (notices bar, unsaved banner, New Trip / Rename sheets, Delete Trip modal), `dining`, `signin`, `phone` (phone shell, under 1000px), `phone-agenda` (phone Plan agenda), `switch` (settings switches, shared), `switch` (settings switches, shared), `phone-settings` (settings sheet, theme picker), `logo` (the app logo mark's theme colours and the Waltograph wordmark), `desk` (desktop Layout 2, 1000px+), `desk-settings` (desktop settings panel), `phone-feedback` (skeleton, error banners, toast, unsaved sheet), `price-compare` (price-by-day sheet / popover, linked last), `phone-budget` (phone Budget overview, editor shell, shared controls), `phone-budget-items` (per-item editor pieces, Dining add sheet; both files' editor rules are shared with the desktop editor), `dining-plan` (plan cards' credits, the over-used colour, a reservation's plan control), `character-dining` (character faces on the Dining cards, the credits-warning badge), `desk-budget` (desktop budget editor: dialog, rail, Dining rows), `phone-trips` (phone Trips tab, Save bar; also hides the legacy header controls), `desk-account` (desktop trip switcher, save pill, avatar menu), `startup` (the "Opening your trip" screen on page load, phone and desktop) |
+| `css/*.css` | All styling, linked in `index.html` in cascade order: `theme` (colour-role variables, first), `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar), `sheets` (Sheets status line), `trips` (notices bar, unsaved banner, New Trip / Rename sheets, Delete Trip modal), `dining`, `signin`, `phone` (phone shell, under 1000px), `phone-agenda` (phone Plan agenda), `switch` (settings switches, shared), `switch` (settings switches, shared), `phone-settings` (settings sheet, theme picker), `logo` (the app logo mark's theme colours and the Waltograph wordmark), `desk` (desktop Layout 2, 1000px+), `desk-settings` (desktop settings panel), `phone-feedback` (skeleton, error banners, toast, unsaved sheet), `price-compare` (price-by-day sheet / popover), `key-dates` (Key dates banner, pill, sheet / popover, editor badge), `phone-budget` (phone Budget overview, editor shell, shared controls), `phone-budget-items` (per-item editor pieces, Dining add sheet; both files' editor rules are shared with the desktop editor), `dining-plan` (plan cards' credits, the over-used colour, a reservation's plan control), `character-dining` (character faces on the Dining cards, the credits-warning badge), `desk-budget` (desktop budget editor: dialog, rail, Dining rows), `phone-trips` (phone Trips tab, Save bar; also hides the legacy header controls), `desk-account` (desktop trip switcher, save pill, avatar menu), `startup` (the "Opening your trip" screen on page load, phone and desktop) |
 
 ## Who's going (step 9)
 
@@ -734,3 +735,34 @@ unless they are at every meal ("breakfast and dinner", "breakfast only"); no nam
   them; an open lineup closes when the editor fully re-renders.
 - **Tests**: `tests/character-dining.test.js` (model, markup, the cards, every lineup's icons exist), `tests/dining-plan-model.test.js` (warnings, search badge), `tests/phone-budget-model.test.js` (AP discount), `tests/phone-budget-render.test.js` (AP icon and note).
   Harness: `characters` / `characters@phone` assert the rows, the keyboard, the badges, the warning clearing and the search (`scripts/screenshot-characters.js`); `characters:search` (also `@phone`) is a screenshot.
+
+## Key booking dates
+
+When dining reservations and Lightning Lane open for the trip, worked out from its hotel stays (owner approved the mock-up 2026-12-07). Shown
+only once a trip is loaded, and only before it starts (`keyDates` returns `[]` from the first trip day on).
+
+**Rules** (`KD_KINDS` in `js/planner/key-dates-model.js`, one row per kind; a new kind such as final payment is a new row plus its text):
+- Dining: an on-site stay books its whole stay, check-in to check-out capped at 10 nights, 60 days before check-in at 6am ET. Off-site days
+  book one day at a time, 60 days before each day (one grouped entry with `perDay`; it counts down to its next day still ahead).
+- Lightning Lane: an on-site stay books check-in to check-out, capped at 14 days, 7 days before check-in at 7am ET. Off-site days book 3 days
+  before the ticket's first day, taken as the trip's first day (so a split stay's off-site days open 3 days before the trip, as in the mock-up).
+- On-site = `hotelTier(h, resortTier)` is non-empty: every listed resort (Swan, Dolphin and Swan Reserve included: Disney counts them for the
+  60+10 dining window and the 7-day Lightning Lane window) and a typed-in hotel with "Gets Early Entry" ticked. Split stays: each stay gets its
+  own window; a day two stays share goes to the earlier check-in; days past a cap and days with no on-site stay fall back to the off-site rule.
+- Past dates show "Open now" (no add-to-calendar button).
+
+**Where**
+- Phone Plan: `.phone-keydates` (static, between the summary card and the agenda, Plan tab only) holds a one-line banner button with the next
+  date ("Dining opens Fri, Mar 19" / "6:00 am · in 102 days · 3 more dates"); tapping it opens the Key dates bottom sheet.
+- Desktop: `.dk-kd`, a pill beside the top bar's countdown ("Dining opens Mar 19 · 102 days"; below 1280px the bar is full, so the
+  "Dining opens" span, `.dk-kd-kind`, is hidden and the aria-label keeps the whole text); it opens the same dialog as a popover under it.
+- The dialog (`.kd`, `role="dialog"`, one markup for both, styled like price-by-day): two-line rows (date block, kind + stay, time · days ·
+  countdown) with an add-to-calendar button that downloads a `.ics` (Eastern time with a `VTIMEZONE`, a 15-minute alert; off-site dining gets
+  one event per day). Focus: title on open, Tab trapped, Escape / Done / backdrop close, focus back to the opener.
+- Budget editors: the Dining and Lightning Lane headers (phone and desktop, via `pbHead` -> `head.booking` -> `prHeadHtml`) show a
+  "Booking opens …" badge, with later windows (off-site days, a second stay) as smaller chips.
+
+**Data in**: `renderKeyDates()` runs at the end of `renderPhoneSummary` and `renderDeskBar`, so it follows every `recalcTotals` (hotel or date
+change) and load. The three scripts load after `phone-render.js` and before `phone.js` (whose render calls it at load); the listener wiring waits
+for `DOMContentLoaded` because it needs `PHONE_QUERY`. Tests: `tests/key-dates-model.test.js`, `tests/key-dates-render.test.js`.
+

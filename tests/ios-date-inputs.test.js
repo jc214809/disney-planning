@@ -27,3 +27,14 @@ test('phone budget date inputs centre their value vertically on iOS', () => {
   const desk = fs.readFileSync(path.resolve(__dirname, '..', 'css/desk-budget.css'), 'utf8');
   assert.doesNotMatch(desk, /\.pb-in \{[^}]*[^-]height:/, 'desk sizes set --pb-in-h, not height, so the iOS line-height matches');
 });
+
+// Regression: on iPhone the phone Trip settings FIRST DAY / LAST DAY boxes overlapped and the right one ran off the edge (.pst-in had
+// no iOS date fix). They share the .pb-in rule rather than a copy of it.
+test('phone Trip settings date boxes share the iOS date fix', () => {
+  const block = css.match(/@supports \(-webkit-touch-callout: none\) \{([\s\S]*?)\n\}/);
+  assert.match(block[1], /\.pst-in\[type="date"\],[^{]*\{[^}]*-webkit-appearance: none;[^}]*min-width: 0/);
+  assert.match(block[1], /\.pst-in\[type="date"\]::-webkit-date-and-time-value,[^{]*\{[^}]*margin: 0/);
+  const settings = fs.readFileSync(path.resolve(__dirname, '..', 'css/phone-settings.css'), 'utf8');
+  assert.match(settings, /\.pst-in \{[^}]*--pb-in-h: 46px;[^}]*height: var\(--pb-in-h\)/);
+  assert.doesNotMatch(settings, /webkit-touch-callout/, 'no second copy of the rule');
+});

@@ -23,7 +23,11 @@ const pbSheetEl = () => pbEl('.pb-sheet');
 const pbActive = () => phoneMode() && document.body.dataset.phoneTab === 'budget';
 const pbTripDates = () => [document.getElementById('start-date').value, document.getElementById('end-date').value];
 // `back: null` marks the desktop editor (desk-budget.js), which shares these screens: its header has Close instead of Back.
-const pbHead = key => ({ ...pbHeader(key, budget, pbLastCosts, getParkDays(), dbIsOpen()), ...(dbIsOpen() ? { back: null } : {}) });
+// Dining and Lightning Lane also carry the key booking date badge (`booking`, key-dates.js).
+const pbHead = key => ({
+  ...pbHeader(key, budget, pbLastCosts, getParkDays(), dbIsOpen()), ...(dbIsOpen() ? { back: null } : {}),
+  ...(key === 'dining' || key === 'll' ? { booking: keyDatesBadge(key) } : {}),
+});
 
 // The Premier picks count (and list) only while the trip's Premier switch is on; they stay saved either way.
 const pbPremierPicks = () => (showPremierPass ? llppIncluded : new Map());
