@@ -203,6 +203,7 @@ function signOut() {
       flightsMode: 'person',
       transportItems: [],
       annualPass: false,
+      parkHopper: false,
       ticketPerPersonPerDay: 0,
       ticketChildPerDay: 0,
       skippedParkDays: [],

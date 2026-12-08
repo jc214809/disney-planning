@@ -17,13 +17,13 @@ function sandbox({ phone = true, tab = 'trips', loads = true, dirty = false } = 
     phoneMode: () => phone,
     setPhoneTab: (t) => { tabs.push(t); ctx.document.body.dataset.phoneTab = t; },
     loadFromSheet: async () => loads,
-    clearDirty() {}, refreshTripsUi() {}, showTripName() {}, tripSelects: () => [],
+    clearDirty() { vm.runInContext("savedFingerprint = 'cleared'; stateDirty = false", ctx); }, refreshTripsUi() {}, showTripName() {}, tripSelects: () => [],
     saveToSheet: async () => true,
     showPhoneUnsavedSheet: (from, to, onSave, onDiscard) => prompts.push({ onSave, onDiscard }),
     showUnsavedBanner() {},
   };
   vm.createContext(ctx);
-  vm.runInContext(`var currentSheetName = 'Spring Break', stateDirty = ${dirty};`, ctx);
+  vm.runInContext(`var currentSheetName = 'Spring Break', stateDirty = ${dirty}, savedFingerprint = 'spring-break-as-loaded';`, ctx);
   vm.runInContext(source, ctx);
   return { ctx, tabs, prompts, current: () => vm.runInContext('currentSheetName', ctx) };
 }
@@ -56,6 +56,7 @@ test('phone: a trip that fails to load stays on Trips', async () => {
   await settle();
   assert.deepEqual(s.tabs, []);
   assert.equal(s.current(), 'Spring Break');
+  assert.equal(vm.runInContext('savedFingerprint', s.ctx), 'spring-break-as-loaded', 'edits are still compared with the open trip as last loaded');
 });
 
 test('phone: tapping the trip that is already open shows its Plan', async () => {

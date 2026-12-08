@@ -70,6 +70,12 @@ function setAnnualPass(on) {
   budgetChanged();
 }
 
+// Park Hopper is a label on the ticket (the header line says it); the price boxes take its price, so the cost is unchanged.
+function setParkHopper(on) {
+  budget.parkHopper = Boolean(on);
+  budgetChanged();
+}
+
 // ── Cruise ────────────────────────────────────────────────────────────────────
 // Cruise budget fields: [input id, budget.cruise key, how the value is stored].
 const toText = value => value;

@@ -256,6 +256,28 @@ test('savedAllEdits: an edit made while the save was writing keeps the trip unsa
   assert.equal(m.savedAllEdits(3, 4), false);
 });
 
+test('stateFingerprint: changing a value and changing it back is no change (regression: the trip stayed unsaved)', () => {
+  const base = {
+    startDate: '2027-01-10', flights: 300, hotels: [{ id: 1, resort: 'Pop' }],
+    activeParkFilters: ['Magic Kingdom', 'EPCOT'], skippedParkDays: ['2027-01-11', '2027-01-12'],
+    llspRiders: [['a|2027-01-10', 2]], llmpIncluded: [['b|2027-01-10', true]], llppIncluded: [],
+  };
+  const same = {
+    ...base,
+    activeParkFilters: ['EPCOT', 'Magic Kingdom'], // a park toggled off and back on comes back at the end
+    skippedParkDays: ['2027-01-12', '2027-01-11'],
+    llspRiders: [['z|2027-01-11', 0], ['a|2027-01-10', 2]], // a rider count stepped up and back down to 0
+    llmpIncluded: [['c|2027-01-10', false], ['b|2027-01-10', true]], // a pick ticked then unticked
+    llppIncluded: [['d|2027-01-10', false]],
+  };
+  assert.equal(m.stateFingerprint(same), m.stateFingerprint(base));
+  assert.notEqual(m.stateFingerprint({ ...base, flights: 301 }), m.stateFingerprint(base));
+  assert.notEqual(m.stateFingerprint({ ...base, activeParkFilters: ['EPCOT'] }), m.stateFingerprint(base));
+  assert.notEqual(m.stateFingerprint({ ...base, llspRiders: [['a|2027-01-10', 3]] }), m.stateFingerprint(base));
+  assert.notEqual(m.stateFingerprint({ ...base, hotels: [{ id: 1, resort: 'Art' }] }), m.stateFingerprint(base));
+  assert.equal(m.stateFingerprint({ startDate: 'x' }), m.stateFingerprint({ startDate: 'x' }), 'missing lists are left alone');
+});
+
 test('tokenCacheEntry: stores the token with its expiry; nothing for a missing token or expiry', () => {
   assert.deepEqual(m.tokenCacheEntry('tok', 3599, 1000), { token: 'tok', expiresAt: 1000 + 3599 * 1000 });
   assert.deepEqual(m.tokenCacheEntry('tok', '3599', 0), { token: 'tok', expiresAt: 3599 * 1000 }); // Google may send it as a string

@@ -8,7 +8,7 @@
 // budget-costs.js is a classic script in the browser (its functions are globals) and a module under Node.
 const pbCosts = () => (typeof require === 'function'
   ? require('./budget-costs.js')
-  : { payingGuests, steppedGuests, ticketsMath, llspCost, llmpCost, llppCost, splitLlKey, nightsBetween, overlappingHotelIds, hotelEffectiveRate, diningMealPrice, diningSubtotal, diningCashCost, isPlanPaid, reservationCredit, reservationCredits, eventExtraAmount, findEventExtra });
+  : { payingGuests, steppedGuests, ticketHeads, llspCost, llmpCost, llppCost, splitLlKey, nightsBetween, overlappingHotelIds, hotelEffectiveRate, diningMealPrice, diningSubtotal, diningCashCost, isPlanPaid, reservationCredit, reservationCredits, eventExtraAmount, findEventExtra });
 
 // dining-plan-model.js (loaded earlier) is a browser global too: the Dining header's meals + plan line and a search result's plan badge.
 const pbPlanFns = () => (typeof require === 'function' ? require('./dining-plan-model.js') : { dpDiningMath, dpSearchBadge });
@@ -104,9 +104,13 @@ function pbHotelsMath(hotels) {
   return `${pbPlural(nights, 'night')} across ${pbPlural(hotels.length, 'stay')}`;
 }
 
+// The Tickets header's short line: "4 park days · 1 park a day · 2 adults, 1 child" ("· Park Hopper ·" while it is on). The prices are in
+// the boxes below, so they are not repeated. Ages 10+ are adults and ages 3–9 children (ticket prices); under 3 is free, so not counted.
 function pbTicketsMath(b, days) {
-  if (b.annualPass) return 'Annual Pass · $0 for this trip';
-  return pbCosts().ticketsMath(b, days, pbMoney);
+  if (b.annualPass) return 'Annual Pass · nothing to buy for this trip';
+  const { adults, children } = pbCosts().ticketHeads(b);
+  const party = [pbPlural(adults, 'adult'), children ? pbPlural(children, 'child', 'children') : ''].filter(Boolean).join(', ');
+  return `${pbPlural(days, 'park day')} · ${b.parkHopper ? 'Park Hopper' : '1 park a day'} · ${party}`;
 }
 
 // ── Tickets: park days ────────────────────────────────────────────────────────
@@ -140,7 +144,7 @@ function pbDiningMath(dining) {
 
 /**
  * Title, amount and math for one editor. `costs` is computeCosts' result; `days` the number of park days.
- * Returns { title, amount, math }. `desktop` (the desktop editor) shortens the Dining line to "$36 meals + $580 plan".
+ * Returns { title, amount, math, logo } (`logo`: the Annual Pass badge beside the Tickets title; the amount still shows, "$0"). `desktop` (the desktop editor) shortens the Dining line to "$36 meals + $580 plan".
  */
 function pbHeader(key, budget, costs, days, desktop = false) {
   const maths = {

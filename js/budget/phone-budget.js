@@ -46,7 +46,7 @@ function pbHotelsScreen() {
 }
 
 const pbTicketsScreen = () => pbTicketsHtml({
-  head: pbHead('tickets'), annualPass: budget.annualPass, price: budget.ticketPerPersonPerDay, childPrice: budget.ticketChildPerDay,
+  head: pbHead('tickets'), annualPass: budget.annualPass, parkHopper: budget.parkHopper, price: budget.ticketPerPersonPerDay, childPrice: budget.ticketChildPerDay,
   hasChildren: budget.guests.ages3to9 > 0, parkDays: pbParkDays(...pbTripDates(), budget.skippedParkDays),
 });
 
@@ -444,6 +444,7 @@ const PB_CHANGED = {
   checkin: el => { const hotel = pbHotel(el); if (hotel) setHotelDate(hotel, 'checkIn', el.value); },
   checkout: el => { const hotel = pbHotel(el); if (hotel) setHotelDate(hotel, 'checkOut', el.value); },
   'annual-pass': el => setAnnualPass(el.checked),
+  'park-hopper': el => setParkHopper(el.checked),
   arrive: el => setFlightTime('arriveAt', el.value),
   depart: el => setFlightTime('departAt', el.value),
   restaurant: el => { selectDiningRestaurant(pbDining(el), el.value); refreshDining(); },

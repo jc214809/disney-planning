@@ -8,10 +8,6 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 6. **Find new restaurants.** The weekly dining check only covers restaurants already in `data/dining-data.json`; nothing finds ones Disney adds. Add `scraper/dining/find_new_restaurants.py` (approach in `docs/dev/dining-menu-api.md` "Finding restaurants we don't have"): one themeparks.wiki `children` call, match each `RESTAURANT` entity's facility id against our `disneyId`s, and describe the unmatched ones via the menu API (`searchTerm` = facility id). About 150 are missing today, mostly lounges, kiosks, pool bars and to-go windows, so keep a curated ignore list (like the events scraper's `IGNORED_HEADINGS`) and only report ids not on it or in the data. Run it in `scrape-dining.yml` and put new finds in the review report for a person to add; never write the curated file. API calls per run: 1 list call + 1 menu call per new id.
 
-### Desktop budget editor
-
-7. **Desktop budget editor header: two lines.** Today title, math line, amount and close share one row (`.pb-title-row`, `css/desk-budget.css`), so a long math line (Lightning Lane: "Picked on Plan · Multi Pass $140 · Single Pass $200") wraps in the middle. Line 1: title left, amount pinned right, close button in the corner; line 2: the math line, full width, muted. Annual Pass on Tickets: the amount shows "$0" (always a number), the AP logo moves beside the title as a badge, and the math line reads "Annual Pass · nothing to buy for this trip". Phone can follow if it reads better there.
-
 ### Logos and icons
 
 14. **Bring back the logo.** It was dropped with the old header bar in the redesign. Desktop: a small mark (`icons/logo.svg`, not the wide banner) in the top bar's upper left, before the trip name, with no new row. Phone: not decided. Before building, mock up the phone top with the logo on the left and with it centered, side by side on one page, and pick from that (keep it to no extra row if possible; the fallback is a small header on the Trips tab).
@@ -30,6 +26,8 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 ## Done recently
 
+- Budget editor headers on desktop are two lines, like the phone: the title, amount and close button on top, the math (or Lightning Lane's pass tiles) below at full width, so a long line no longer wraps mid-row (#7). With an Annual Pass, Tickets shows "$0" with the pass logo beside the title and "Annual Pass · nothing to buy for this trip". The Tickets line is shorter: "4 park days · 1 park a day · 2 adults, 1 child" (the prices are in the boxes below).
+- Park Hopper switch at the top of the Tickets price card: turn it on and type the Park Hopper price per person per day in the price boxes; the Tickets line then says "Park Hopper". With an Annual Pass it shows on and locked ("Included with your Annual Pass"). Saved with the trip; older trips load with it off.
 - Getting around is a list: add Mears, Uber / Lyft, a rental car, your own car, parking or anything else, as many as the trip needs; each card opens in place. With a car in the list, parking shows as a suggestion priced from your hotels and park days (Disney's prices: $35 a day at the parks, $40 a night at the Swan and Dolphin, free at Disney resorts). Saved trips keep their Mears and other amount.
 - Type in your own hotel: the Resort picker ends with "Other hotel…", which shows a name box and a "Gets Early Entry" box (Plan shows Early Entry on those nights when ticked). Older saved trips load unchanged.
 - Money boxes keep cents: $412.50 stays "412.50" (it showed "412.5"), whole dollars stay whole, and cents no longer mark the box invalid (every budget money box, phone and desktop).
