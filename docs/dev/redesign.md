@@ -757,10 +757,13 @@ only once a trip is loaded, and only before it starts (`keyDates` returns `[]` f
 - Desktop: `.dk-kd`, a pill beside the top bar's countdown ("Dining opens Mar 19 · 102 days"; below 1280px the bar is full, so the
   "Dining opens" span, `.dk-kd-kind`, is hidden and the aria-label keeps the whole text); it opens the same dialog as a popover under it.
 - The dialog (`.kd`, `role="dialog"`, one markup for both, styled like price-by-day): two-line rows (date block, kind + stay, time · days ·
-  countdown) with an add-to-calendar button that downloads a `.ics` (Eastern time with a `VTIMEZONE`, a 15-minute alert; off-site dining gets
+  countdown) with an add-to-calendar button that downloads a `.ics` (Eastern time with a `VTIMEZONE`, alerts the day before and 15 minutes before (`KD_ALARMS`); off-site dining gets
   one event per day). Focus: title on open, Tab trapped, Escape / Done / backdrop close, focus back to the opener.
 - Budget editors: the Dining and Lightning Lane headers (phone and desktop, via `pbHead` -> `head.booking` -> `prHeadHtml`) show a
-  "Booking opens …" badge, with later windows (off-site days, a second stay) as smaller chips.
+  "Booking opens …" badge, with later windows (off-site days, a second stay) as smaller chips. In Lightning Lane with one or two pass tiles
+  the date is the next tile in that row instead (`kdTileHtml`, `.pb-pass.is-booking`, owner's call): "Opens" / "Dec 17" (a third tile on a
+  phone has room for about that; the full sentence is its aria-label); the chips, if any, stay on a line below. With no picks or with all three
+  passes (Premier on) it stays the full-width badge.
 
 **Data in**: `renderKeyDates()` runs at the end of `renderPhoneSummary` and `renderDeskBar`, so it follows every `recalcTotals` (hotel or date
 change) and load. The three scripts load after `phone-render.js` and before `phone.js` (whose render calls it at load); the listener wiring waits

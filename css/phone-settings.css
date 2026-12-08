@@ -78,6 +78,10 @@
   }
 
   .pst-in[aria-invalid="true"] { border: 2px solid var(--c-accent); }
+  /* The FIRST DAY / LAST DAY dates sit centred in their boxes. `.pst-dates` outranks the shared iOS rule in css/phone-budget.css
+     (which left-aligns the value and flex-centres it vertically). */
+  .pst-dates .pst-in[type="date"] { text-align: center; justify-content: center; }
+  .pst-dates .pst-in[type="date"]::-webkit-date-and-time-value { text-align: center; }
   .pst-error { margin: -6px 0 0; font-size: 13px; font-weight: 700; color: var(--c-accent); }
   .pst-hint { margin: -4px 0 0; font-size: 12px; color: var(--c-muted); }
   .pst-hint:empty { display: none; }

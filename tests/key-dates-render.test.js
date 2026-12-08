@@ -39,10 +39,30 @@ test('text is escaped', () => {
 });
 
 test('budget badge: main badge and smaller chips; the editor header shows it under the math line', () => {
-  const badge = { main: 'Booking opens Tue, May 11, 7am · 155 days', chips: ['May 22–23: May 15'] };
+  const badge = { main: 'Booking opens Tue, May 11, 7am · 155 days', tile: { label: 'Opens', value: 'May 11' }, chips: ['May 22–23: May 15'] };
   assert.match(r.kdBadgeHtml(badge), /<span class="kd-badge"><svg[^>]*>.*<\/svg>Booking opens Tue, May 11, 7am · 155 days<\/span><span class="kd-chip">May 22–23: May 15<\/span>/);
   assert.equal(r.kdBadgeHtml(null), '');
   const head = { title: 'Lightning Lane', amount: 0, math: 'No picks yet', booking: badge };
   assert.match(pbLlHtml({ head, groups: { loaded: false, days: [] } }), /data-live="math">No picks yet<\/span><div class="kd-badges">/);
   assert.doesNotMatch(pbLlHtml({ head: { ...head, booking: null }, groups: { loaded: false, days: [] } }), /kd-badges/);
 });
+
+test('Lightning Lane: with one or two pass tiles the booking date is the next tile; none or three (Premier): the full line below', () => {
+  const badge = { main: 'Booking opens Thu, Dec 17, 7am · 10 days', tile: { label: 'Opens', value: 'Dec 17' }, chips: [] };
+  const pass = (kind, label) => ({ kind, label, amount: 100 });
+  const head = passes => ({ title: 'Lightning Lane', amount: 380, math: 'No picks yet', passes, booking: badge });
+  const two = pbLlHtml({ head: head([pass('multi', 'Multi'), pass('single', 'Single')]), groups: { loaded: false, days: [] } });
+  assert.match(two, /<span class="pb-pass is-single">[\s\S]*?<\/span><\/span><span class="pb-pass is-booking" role="group" aria-label="Booking opens Thu, Dec 17, 7am · 10 days"><svg/);
+  assert.match(two, /<span class="pb-pass-lab">Opens<\/span><b>Dec 17<\/b>/);
+  assert.doesNotMatch(two, /kd-badges/, 'no second line without chips');
+  const three = pbLlHtml({ head: head([pass('multi', 'Multi'), pass('single', 'Single'), pass('premier', 'Premier')]), groups: { loaded: false, days: [] } });
+  assert.doesNotMatch(three, /is-booking/);
+  assert.match(three, /<div class="kd-badges"><span class="kd-badge">/);
+  const none = pbLlHtml({ head: head([]), groups: { loaded: false, days: [] } });
+  assert.match(none, /No picks yet<\/span><div class="kd-badges"><span class="kd-badge">/);
+  // A later window (off-site days) keeps its chip on a line under the tiles.
+  const chips = pbLlHtml({ head: { ...head([pass('multi', 'Multi')]), booking: { ...badge, chips: ['May 22–23: May 15'] } }, groups: { loaded: false, days: [] } });
+  assert.match(chips, /is-booking[\s\S]*<div class="kd-badges"><span class="kd-chip">May 22–23: May 15<\/span><\/div>/);
+  assert.equal(r.kdBadgeHtml(badge, true), '');
+});
+

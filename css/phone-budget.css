@@ -97,6 +97,8 @@
 .pb-pass { --pass: var(--c-ll-multi); display: flex; align-items: center; gap: 8px; min-width: 0; padding: 7px 10px; border-radius: 12px; background: color-mix(in srgb, var(--pass) 12%, var(--c-surface)); }
 .pb-pass.is-single { --pass: var(--c-ll-single); }
 .pb-pass.is-premier { --pass: var(--c-ll-premier); }
+.pb-pass.is-booking { --pass: var(--c-primary); } /* the key booking date tile (key-dates-render.js kdTileHtml) */
+.pb-pass.is-booking svg { flex: none; width: 20px; height: 20px; color: var(--pass); }
 .pb-pass img { flex: none; width: 20px; height: 20px; }
 .pb-pass-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
 .pb-pass-lab { font-size: 11px; font-weight: 700; color: var(--pass); }

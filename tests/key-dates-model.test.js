@@ -88,10 +88,11 @@ test('desktop pill text', () => {
 
 test('budget editor badges: the first window, later ones as chips', () => {
   const e = m.keyDates(MOCK);
-  assert.deepEqual(m.kdBadge(e, 'dining'), { main: 'Booking opens Fri, Mar 19, 6am · 102 days', chips: ['May 22–23: Mar 23, 24'] });
-  assert.deepEqual(m.kdBadge(e, 'll'), { main: 'Booking opens Tue, May 11, 7am · 155 days', chips: ['May 22–23: May 15'] });
-  assert.deepEqual(m.kdBadge(m.keyDates({ ...MOCK, today: '2027-05-12' }), 'll'), { main: 'Booking open now', chips: ['May 22–23: May 15'] });
-  assert.deepEqual(m.kdBadge(m.keyDates({ ...MOCK, today: '2027-05-16' }), 'll'), { main: 'Booking open now', chips: ['May 22–23: open'] });
+  assert.deepEqual(m.kdBadge(e, 'dining'), { main: 'Booking opens Fri, Mar 19, 6am · 102 days', tile: { label: 'Opens', value: 'Mar 19' }, chips: ['May 22–23: Mar 23, 24'] });
+  assert.deepEqual(m.kdBadge(e, 'll'), { main: 'Booking opens Tue, May 11, 7am · 155 days', tile: { label: 'Opens', value: 'May 11' }, chips: ['May 22–23: May 15'] });
+  assert.deepEqual(m.kdBadge(m.keyDates({ ...MOCK, today: '2027-05-12' }), 'll'), { main: 'Booking open now', tile: { label: 'Booking', value: 'Open' }, chips: ['May 22–23: May 15'] });
+  assert.deepEqual(m.kdBadge(m.keyDates({ ...MOCK, today: '2027-05-16' }), 'll'), { main: 'Booking open now', tile: { label: 'Booking', value: 'Open' }, chips: ['May 22–23: open'] });
+  assert.deepEqual(m.kdBadge(m.keyDates({ ...MOCK, today: '2027-05-11' }), 'll').tile, { label: 'Opens', value: 'Today' });
   assert.equal(m.kdBadge([], 'dining'), null);
 });
 
@@ -123,6 +124,10 @@ test('.ics: one event per window (per day for off-site dining), Eastern time, CR
   assert.match(one.text, /DTSTART;TZID=America\/New_York:20270319T060000/);
   assert.match(one.text, /TZID:America\/New_York/);
   assert.match(one.text, /DESCRIPTION:Dining for Polynesian Village stay\\, May 18–21\. Book/);
+  // Two reminders per event: the day before and 15 minutes before.
+  assert.equal(one.text.match(/BEGIN:VALARM/g).length, 2);
+  assert.match(one.text, /BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Disney dining reservations open tomorrow\r\nTRIGGER:-P1D\r\nEND:VALARM/);
+  assert.match(one.text, /DESCRIPTION:Disney dining reservations open in 15 minutes\r\nTRIGGER:-PT15M\r\nEND:VALARM/);
   const daily = m.kdIcs(offsite, '20261207T120000Z');
   assert.equal(daily.text.match(/BEGIN:VEVENT/g).length, 2);
   assert.match(daily.text, /DTSTART;TZID=America\/New_York:20270324T060000/);

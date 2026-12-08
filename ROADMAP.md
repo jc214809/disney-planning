@@ -26,6 +26,9 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 ## Done recently
 
+- Lightning Lane editor: the booking date is a third tile beside Multi and Single ("Opens Dec 17"); with Premier on it stays the line below.
+- Phone Trip settings: the first and last day are centred in their date boxes.
+- Key dates calendar events now remind you the day before as well as 15 minutes before booking opens.
 - Key booking dates: the app works out when dining reservations and Lightning Lane open from your hotels (Disney resorts, Swan / Dolphin, or a typed-in hotel with Early Entry: dining 60 days before check-in for the stay, Lightning Lane 7 days before; off-site days: dining 60 days before each day, Lightning Lane 3 days before the trip). Phone: a one-line banner on Plan with the next date opens the full list; desktop: a pill beside the countdown. Each date has an add-to-calendar button, and the Dining and Lightning Lane editors show a "Booking opens …" badge.
 - Phone Trip settings: the FIRST DAY / LAST DAY boxes no longer overlap or run off the screen on iPhone.
 - Budget editor headers on desktop are two lines, like the phone: the title, amount and close button on top, the math (or Lightning Lane's pass tiles) below at full width, so a long line no longer wraps mid-row (#7). With an Annual Pass, Tickets shows "$0" with the pass logo beside the title and "Annual Pass · nothing to buy for this trip". The Tickets line is shorter: "4 park days · 1 park a day · 2 adults, 1 child" (the prices are in the boxes below).
