@@ -273,6 +273,19 @@ function pbResGuestsText(res, travelers) {
   return guests === travelers ? '' : pbPlural(guests, 'guest');
 }
 
+// Disney's booking page for a reservation, party size and date filled in (the "Check times" link). The slug is the menu link's, which Disney's
+// dine-res pages share (every reservable restaurant checked 2026-12-07). '' when the restaurant takes no reservations, is closed, has no menu
+// link, or the reservation has no date. Signed out, the page asks for a Disney sign-in first and keeps the party and date.
+const pbBookingSlug = restaurant => (restaurant?.reservations && !restaurant.closed ? /\/([^/]+)\/menus\/?$/.exec(restaurant.menuUrl || '')?.[1] : '') || '';
+
+function pbCheckTimesUrl(res, restaurant, travelers) {
+  const slug = pbBookingSlug(restaurant);
+  const date = (res.date || '').slice(0, 10);
+  if (!slug || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return '';
+  const party = Math.max(1, (res.adults ?? res.partySize ?? travelers) + (res.children || 0));
+  return `https://disneyworld.disney.go.com/dine-res/restaurant/${slug}/${party}/${date}/`;
+}
+
 // What a plan-paid reservation uses, for the card's price slot: { n, kind } ('table' | 'quick' | 'snack'); null for a cash reservation.
 function pbCardCredits(res, plan, restaurant) {
   const { reservationCredit, reservationCredits } = pbCosts();
@@ -294,7 +307,7 @@ function pbReservation(res, restaurant, travelers, plan, annualPass = false) {
     time: pbTimeText(res.date), mealPark: [res.meal, restaurant?.location].filter(Boolean).join(' · '), guests: pbResGuestsText(res, travelers),
     amount: diningCashCost(res, plan, restaurant), credits: pbCardCredits(res, plan, restaurant),
     party: pbReservationParty(res, travelers, plan, restaurant), ap: pbApDiscount(restaurant, annualPass), characters: Boolean(restaurant?.characters),
-    chars: pbCharFns().cdReservationView(restaurant, res.meal), chosen: Boolean(restaurant),
+    chars: pbCharFns().cdReservationView(restaurant, res.meal), chosen: Boolean(restaurant), checkTimes: pbCheckTimesUrl(res, restaurant, travelers),
   };
 }
 
@@ -434,6 +447,6 @@ if (typeof module !== 'undefined') {
     pbParkDays, pbTicketsMath, pbGuestsText, pbGuestRows, pbGuestUses,
     pbMoney, pbPlural, pbDatesBetween, pbDayLabel, pbNightLabel, pbRuns, pbRunText, pbPickCount, pbOverviewRows, pbBarSegments, pbBarLabel,
     pbExtrasMath, pbEventParty, pbExtraSuggestions, pbExtraGroups,
-    pbHeader, pbLlPasses, pbNightCoverage, pbLlGroups, pbTimeText, pbReservationWhen, pbPartyText, pbReservationParty, pbDiningDays, pbPickableRestaurants, pbDiningSearch, pbMearsRows, PB_MEALS, PB_SEARCH_LIMIT,
+    pbHeader, pbLlPasses, pbNightCoverage, pbLlGroups, pbTimeText, pbReservationWhen, pbPartyText, pbReservationParty, pbCheckTimesUrl, pbDiningDays, pbPickableRestaurants, pbDiningSearch, pbMearsRows, PB_MEALS, PB_SEARCH_LIMIT,
   };
 }

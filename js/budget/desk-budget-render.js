@@ -9,7 +9,7 @@
 // Helpers shared with the phone editors: browser globals from phone-budget-render.js, and a require() under Node.
 const dbShared = () => (typeof require === 'function'
   ? require('./phone-budget-render.js')
-  : { prEsc, prMoney, prAmount, prRestaurantName, prBadges, prApHtml, prChars, prChevronButton, prResLine1Html, prResLine2Html, prEditor, prCard, prField, prMoneyIn, prChip, prOption, pbDiningResultsHtml });
+  : { prEsc, prMoney, prAmount, prRestaurantName, prBadges, prApHtml, prChars, prChevronButton, prResLine1Html, prResLine2Html, prEditor, prCard, prField, prMoneyIn, prChip, prOption, prCheckTimesHtml, pbDiningResultsHtml });
 const dbEsc = s => dbShared().prEsc(s);
 const dbMoney = n => dbShared().prMoney(n);
 const dbAmount = r => dbShared().prAmount(r.amount, r.logo);
@@ -39,12 +39,13 @@ const dbToggleButton = (r, open) => dbShared().prChevronButton(`${r.name} detail
 
 /**
  * The header, in both states: line 1 the name (+ mark) and the price slot ("$138", or "8 table credits" while a plan pays), line 2 the toggle at
- * its end. Collapsed, line 2 is the compact one (time · meal · park, guests, Annual Pass, minis); open, the time-first line and the Annual Pass icon.
+ * its end. Collapsed, line 2 is the compact one (time · meal · park, guests, Annual Pass, minis); open, the time-first line, the Annual Pass icon
+ * and the "Check times" pill.
  */
 function dbHeaderHtml(r, open) {
-  const { prEsc, prApHtml, prResLine1Html, prResLine2Html } = dbShared();
+  const { prEsc, prApHtml, prResLine1Html, prResLine2Html, prCheckTimesHtml } = dbShared();
   const toggle = dbToggleButton(r, open);
-  const line2 = open ? `<div class="pb-res-l2"><small>${prEsc(r.deskSub ?? r.sub)}</small>${prApHtml(r.ap)}${toggle}</div>` : prResLine2Html(r, toggle);
+  const line2 = open ? `<div class="pb-res-l2"><small>${prEsc(r.deskSub ?? r.sub)}</small>${prApHtml(r.ap)}${prCheckTimesHtml(r.id, r.checkTimes)}${toggle}</div>` : prResLine2Html(r, toggle);
   return `<div class="db-res-top">${prResLine1Html(r, false, `res-${r.id}`)}${line2}</div>`;
 }
 

@@ -103,7 +103,7 @@ export default [
       'setCruiseEnabled', 'setChecked', 'setHotelRateMode', 'setHotelRate', 'setHotelResort', 'setHotelCustom', 'setHotelName', 'setHotelEarlyEntry', 'setHotelDate', 'setTicketPrice', 'setChildTicketPrice', 'setParkDay', 'pbParkDays', 'setFlights', 'setFlightsMode', 'setFlightTime',
       'setAnnualPass', 'setParkHopper', 'setDiningField', 'addDiningPlan', 'updateDiningPlan', 'stepDiningPlan', 'removeDiningPlan', 'setReservationPlan', 'dpReservationView', 'dpPlanView', 'dpTabs', 'dpCreditChips', 'diningCashCost', 'setCruiseField', 'selectDiningRestaurant', 'changeDiningMeal',
       'refreshDining', 'addDiningFor', 'budgetChanged', 'syncBudgetPanelFromState', 'pbHeader', 'pbOverviewRows', 'pbPickCount', 'pbBarSegments', 'pbBarLabel', 'pbNightCoverage',
-      'pbLlGroups', 'pbDiningDays', 'pbDatesBetween', 'pbDiningSearch', 'pbPickableRestaurants', 'pbMearsRows', 'pbDayLabel', 'pbTimeText', 'pbReservationWhen', 'pbPartyText', 'pbReservationParty', 'pbPlural', 'PB_MEALS', 'pbOverviewHtml', 'pbHotelsHtml',
+      'pbLlGroups', 'pbDiningDays', 'pbDatesBetween', 'pbDiningSearch', 'pbPickableRestaurants', 'pbMearsRows', 'pbDayLabel', 'pbTimeText', 'pbReservationWhen', 'pbPartyText', 'pbReservationParty', 'pbCheckTimesUrl', 'pbPlural', 'PB_MEALS', 'pbOverviewHtml', 'pbHotelsHtml',
       'pbTicketsHtml', 'pbFlightsHtml', 'pbLlHtml', 'pbDiningHtml', 'pbDiningEditHtml', 'pbDiningAddHtml', 'pbDiningResultsHtml', 'pbCruiseHtml',
       'txTransportHtml', 'tmCards', 'tmParkingSuggestions', 'tmNewItem', 'isoDatesBetween', 'addTransportItem', 'updateTransportItem', 'removeTransportItem', 'dbNextOpen',
       'dbIsOpen', 'dbRender', 'dbRefresh', 'dbClose', 'dbAddOpen', 'openDeskSettings'),
@@ -112,7 +112,7 @@ export default [
   // `module` / `require`; the render's shared pieces come from phone-budget-render.js (browser globals there, a require() under Node).
   scriptFile('js/budget/desk-budget-model.js', { module: 'writable' }),
   scriptFile('js/budget/desk-budget-render.js', {
-    module: 'writable', require: 'readonly', ...readonly('prEsc', 'prMoney', 'prAmount', 'prRestaurantName', 'prBadges', 'prApHtml', 'prChars', 'prChevronButton', 'prResLine1Html', 'prResLine2Html', 'prEditor', 'prCard', 'prField', 'prMoneyIn', 'prChip', 'prOption', 'pbDiningResultsHtml', 'dpResPlanHtml', 'dpDiningViewHtml'),
+    module: 'writable', require: 'readonly', ...readonly('prEsc', 'prMoney', 'prAmount', 'prRestaurantName', 'prBadges', 'prApHtml', 'prChars', 'prChevronButton', 'prResLine1Html', 'prResLine2Html', 'prEditor', 'prCard', 'prField', 'prMoneyIn', 'prChip', 'prOption', 'prCheckTimesHtml', 'pbDiningResultsHtml', 'dpResPlanHtml', 'dpDiningViewHtml'),
   }),
   // desk-budget.js: the desktop budget editor's DOM side. It reuses the phone Budget screens and handlers (phone-budget.js) and the pure files above.
   scriptFile('js/budget/desk-budget.js', {

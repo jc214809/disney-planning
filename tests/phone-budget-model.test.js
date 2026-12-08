@@ -296,3 +296,18 @@ test('Lightning Lane passes: only passes with a cost, Multi then Single then Pre
   assert.equal(m.pbHeader('ll', b, { llmp: 0, llsp: 0, llpp: 0 }, 3).math, 'Nothing picked yet');
   assert.equal(m.pbHeader('hotels', b, { hotels: 0 }, 3).passes, undefined);
 });
+
+test('Check times: Disney booking page with the menu link slug, the party (adults + children) and the date', () => {
+  const place = { id: 'a', reservations: true, menuUrl: 'https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/1900-park-fare/menus/' };
+  const res = { id: 1, restaurantId: 'a', date: '2026-12-24T18:00', adults: 2, children: 1 };
+  assert.equal(m.pbCheckTimesUrl(res, place, 4), 'https://disneyworld.disney.go.com/dine-res/restaurant/1900-park-fare/3/2026-12-24/');
+  assert.match(m.pbCheckTimesUrl({ ...res, adults: undefined, children: 0 }, place, 4), /\/1900-park-fare\/4\//, 'no adults saved: the trip party');
+  assert.match(m.pbCheckTimesUrl({ ...res, adults: 0, children: 0 }, place, 4), /\/1\//, 'never a party of 0');
+  assert.match(m.pbCheckTimesUrl(res, { ...place, menuUrl: place.menuUrl.slice(0, -1) }, 4), /\/1900-park-fare\//, 'no trailing slash on the menu link');
+  for (const [why, r, p] of [
+    ['no reservations', res, { ...place, reservations: false }], ['closed', res, { ...place, closed: true }], ['no menu link', res, { ...place, menuUrl: '' }],
+    ['not a menus link', res, { ...place, menuUrl: 'https://disneyworld.disney.go.com/dining/' }], ['no restaurant', res, undefined],
+    ['no date', { ...res, date: '' }, place], ['bad date', { ...res, date: 'soon' }, place],
+  ]) assert.equal(m.pbCheckTimesUrl(r, p, 2), '', why);
+  assert.equal(m.pbDiningDays(['2026-12-24'], [res], [place], 2).days[0].items[0].checkTimes, m.pbCheckTimesUrl(res, place, 2), 'on the card view for the desktop form');
+});

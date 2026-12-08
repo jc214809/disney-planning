@@ -68,6 +68,11 @@ test('an open card keeps the two-line header and shows every field inline, Done 
   assert.match(html, /data-live="res-5">\$138</);
   assert.match(html, /aria-expanded="true"/);
   assert.match(html, /<button type="button" class="db-done" data-act="db-res-toggle" data-id="5">Done<\/button>/);
+  assert.match(html, /<span class="pb-times" data-live="times-5"><\/span><button type="button" class="pb-chev"/, 'no link: an empty slot before the chevron');
+  const linked = r.dbReservationHtml(res({ checkTimes: 'https://x.test/a/2/2026-12-24/' }), restaurants, MEALS, true);
+  assert.match(linked, /<div class="pb-res-l2"><small>6:00 PM · Dinner · Grand Floridian<\/small><span class="pb-times" data-live="times-5"><a class="pb-times-pill" href="https:\/\/x.test\/a\/2\/2026-12-24\/"[^>]*><svg[^]*?<\/svg>Check times<\/a><\/span><button type="button" class="pb-chev"/, 'header line 2: the pill, then the chevron');
+  assert.equal((linked.match(/pb-times-pill/g) || []).length, 1, 'not in the form too');
+  assert.doesNotMatch(r.dbReservationHtml(res({ checkTimes: 'https://x.test/' }), restaurants, MEALS), /Check times/, 'not on the collapsed card');
   assert.match(html, /data-act="dining-remove" data-id="5"/);
   assert.match(html, /<small>6:00 PM · Dinner · Grand Floridian<\/small>/, 'the header line 2 is the time-first line');
   assert.ok(html.includes('1900 &lt;Park&gt; <span'), 'text is escaped');

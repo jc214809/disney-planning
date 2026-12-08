@@ -196,3 +196,29 @@
 .pb-add-ev { margin-left: auto; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--c-accent); color: var(--c-on-primary); font-size: 14px; font-weight: 800; cursor: pointer; }
 .pb-add-ev:focus-visible { outline: 3px solid var(--c-primary); outline-offset: 2px; }
 .pb-card .pb-badge { align-self: flex-start; }
+
+/* A reservation's "Check times" pill (prCheckTimesHtml) at the end of header line 2: the phone edit screen's math line, the open desktop
+   card. The slot is empty without a link. The 30px pill gets a 44px tap height from ::after. */
+.pb-math-row { display: flex; align-items: center; gap: 8px; }
+.pb-math-row .pb-math { min-width: 0; }
+.pb-times { flex: none; margin-left: auto; }
+.pb-times:empty { display: none; }
+.pb-res-l2 .pb-times ~ .pb-chev { margin-left: 0; } /* the pill takes the free space, so the chevron sits right after it */
+.pb-times-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--c-primary) 12%, var(--c-surface));
+  color: var(--c-primary);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pb-times-pill::after { content: ''; position: absolute; inset: -7px 0; }
+.pb-times-pill svg { width: 14px; height: 14px; }
+.pb-times-pill:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
