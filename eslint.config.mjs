@@ -25,7 +25,7 @@ const deskGlobals = { renderDesktop: 'readonly', renderDeskBudget: 'readonly' };
 const sheetsGlobals = { markDirty: 'readonly', refreshSheetsTabName: 'readonly' };
 const sheetsModelGlobals = {
   stateToRows: 'readonly', rowsToState: 'readonly', staleRowsRange: 'readonly', sheetRange: 'readonly',
-  starterState: 'readonly', canSaveTo: 'readonly', savedAllEdits: 'readonly', sheetsErrorMessage: 'readonly', migrateState: 'readonly',
+  starterState: 'readonly', canSaveTo: 'readonly', savedAllEdits: 'readonly', stateFingerprint: 'readonly', sheetsErrorMessage: 'readonly', migrateState: 'readonly',
 };
 const tripSortGlobals = {
   tripStartDate: 'readonly', startDateFromRows: 'readonly', endDateFromRows: 'readonly', START_DATE_ROWS: 'readonly', tripStartDates: 'readonly',
@@ -139,7 +139,7 @@ export default [
   scriptFile('js/sheets/sheets-ui.js', {
     ...readonly('clearDirty', 'closeDeleteTripModal', 'deleteCurrentTab', 'loadFromSheet', 'phoneMode', 'showPhoneUnsavedSheet', 'saveToSheet', 'showTripName',
       'showUnsavedBanner', 'refreshTripsUi', 'tripSelects', 'setPhoneTab'),
-    currentSheetName: 'writable', stateDirty: 'writable',
+    currentSheetName: 'writable', stateDirty: 'writable', savedFingerprint: 'writable',
   }),
   // trips-model.js and trips-render.js (the trips and account UI, step 14) are pure and also run under Node's require (tests), hence `module` / `require`.
   scriptFile('js/sheets/trips-model.js', { module: 'writable' }),

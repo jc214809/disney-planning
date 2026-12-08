@@ -143,6 +143,22 @@ function savedAllEdits(editsAtStart, editsNow) {
   return editsAtStart === editsNow;
 }
 
+// A comparable string for an app state (getAppState()), so an edit that puts every value back reads as no change. Lists that are sets
+// (park filters, skipped park days) are sorted, and the Lightning Lane pick maps drop their "not picked" entries (0 riders / false) and are
+// sorted by key: unticking a pick leaves `[key, false]` where there was no entry, and re-adding a park appends it at the end.
+const FINGERPRINT_SET_KEYS = ['activeParkFilters', 'skippedParkDays'];
+const FINGERPRINT_PICK_KEYS = ['llspRiders', 'llmpIncluded', 'llppIncluded'];
+function stateFingerprint(state) {
+  const canon = { ...state };
+  for (const k of FINGERPRINT_SET_KEYS) {
+    if (Array.isArray(canon[k])) canon[k] = [...canon[k]].sort();
+  }
+  for (const k of FINGERPRINT_PICK_KEYS) {
+    if (Array.isArray(canon[k])) canon[k] = canon[k].filter(([, v]) => v).sort(([a], [b]) => String(a).localeCompare(String(b)));
+  }
+  return JSON.stringify(canon);
+}
+
 // Message to show for a failed gapi call (gapi rejects with { result: { error } }) or a plain Error.
 function sheetsErrorMessage(e) {
   return e.result?.error?.message || e.message;
@@ -178,7 +194,7 @@ function tokenExpired(expiresAt, nowMs) {
 
 if (typeof module !== 'undefined') {
   module.exports = {
-    stateToRows, rowsToState, staleRowsRange, sheetRange, canSaveTo, savedAllEdits, starterState, sheetsErrorMessage, STATE_VERSION, migrateState,
+    stateToRows, rowsToState, staleRowsRange, sheetRange, canSaveTo, savedAllEdits, stateFingerprint, starterState, sheetsErrorMessage, STATE_VERSION, migrateState,
     tokenCacheEntry, tokenFromCache, tokenExpired, TOKEN_REUSE_MARGIN_MS,
   };
 }

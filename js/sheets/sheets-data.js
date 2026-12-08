@@ -8,16 +8,20 @@
 // stateDirty and saveInFlight drive the save indicators (the phone Save bar, the desktop pill): refreshTripsUi redraws them.
 let saveInFlight = false;
 let editCount = 0; // bumped by every edit; saveToSheet compares it before and after the write (savedAllEdits)
+let savedFingerprint = null; // stateFingerprint of the screen when the trip was last loaded or saved (null: unknown, every edit is a change)
 
+// An edit makes the trip unsaved only if the screen now differs from the last load/save: changing a value and changing it back is no change.
 function markDirty() {
   if (!signedIn || !currentSheetName) return;
   editCount++;
-  stateDirty = true;
+  stateDirty = savedFingerprint === null || stateFingerprint(getAppState()) !== savedFingerprint;
   refreshTripsUi(); // js/sheets/trips-ui.js
 }
 
+// The screen now matches the open tab (just loaded or saved): it becomes the state later edits are compared with.
 function clearDirty() {
   stateDirty = false;
+  savedFingerprint = stateFingerprint(getAppState());
   dismissUnsavedBanner();
   hideSaveFailedToast(); // phone: the save-failed toast has nothing left to say
   refreshTripsUi();

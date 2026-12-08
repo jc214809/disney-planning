@@ -28,6 +28,7 @@ function showPlanAfterTripOpen() {
 async function doTripSwitch(value) {
   const previous = currentSheetName;
   const wasDirty = stateDirty;
+  const wasSaved = savedFingerprint;
   setOpenTrip(value);
   clearDirty();
   if (await loadFromSheet()) {
@@ -36,6 +37,7 @@ async function doTripSwitch(value) {
   }
   setOpenTrip(previous);
   stateDirty = wasDirty;
+  savedFingerprint = wasSaved; // the previous trip's edits are still compared with its last load/save
   refreshTripsUi();
 }
 
