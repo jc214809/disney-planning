@@ -84,7 +84,7 @@ export default [
   scriptFile('js/budget/phone-budget-model.js', { ...readonly('payingGuests', 'steppedGuests', 'ticketHeads', 'eventExtraAmount', 'findEventExtra', 'priceText'),
     module: 'writable', require: 'readonly', ...readonly('tmHeaderMath', 'llspCost', 'llmpCost', 'llppCost', 'splitLlKey', 'nightsBetween', 'overlappingHotelIds', 'hotelEffectiveRate', 'diningMealPrice', 'diningSubtotal', 'diningCashCost', 'isPlanPaid', 'reservationCredit', 'reservationCredits', 'dpDiningMath', 'dpSearchBadge', 'cdReservationView', 'cdSearchView'),
   }),
-  scriptFile('js/budget/phone-budget-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'fmtCentsText', 'apLogoHtml', 'dpResPlanHtml', 'dpDiningViewHtml', 'cdReservationHtml', 'cdCompactHtml', 'cdSearchHtml') }),
+  scriptFile('js/budget/phone-budget-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'fmtCentsText', 'apLogoHtml', 'dpResPlanHtml', 'dpDiningViewHtml', 'cdReservationHtml', 'cdCompactHtml', 'cdSearchHtml', 'kdBadgeHtml') }),
   // transport-model.js and transport-render.js (Getting around, ROADMAP #11) are pure and also run under Node's require (tests).
   scriptFile('js/budget/transport-model.js', { module: 'writable', require: 'readonly', ...readonly('transportItemCost', 'nightsBetween') }),
   scriptFile('js/budget/transport-render.js', { module: 'writable', require: 'readonly', ...readonly('prEsc', 'prMoney', 'prEditor', 'prCard', 'prField', 'prMoneyIn', 'prSeg', 'prChevronButton', 'PR_CHEVRON', 'TM_KINDS') }),
@@ -96,7 +96,7 @@ export default [
   scriptFile('js/budget/dining-plan-model.js', { module: 'writable', require: 'readonly', ...readonly('diningPlanBalance', 'diningPlanCost', 'diningSubtotal', 'isPlanPaid', 'reservationCredit', 'reservationCredits', 'reservationRestaurant', 'restaurantPlanData', 'DINING_PLAN_PEOPLE_MAX', 'DINING_PLAN_NIGHTS_MAX') }),
   scriptFile('js/budget/dining-plan-render.js', { module: 'writable', require: 'readonly', ...readonly('prEsc', 'prMoney', 'prCard', 'prField', 'prMoneyIn', 'prOption', 'prSeg') }),
   // phone-budget.js: the phone Budget tab's DOM side; it calls the pure model/render files and the shared setters.
-  scriptFile('js/budget/phone-budget.js', { ...readonly('dbSelect', 'pbGuestsText', 'pbGuestsHtml', 'pbGuestRows', 'pbGuestUses', 'payingGuests', 'stepGuests'),
+  scriptFile('js/budget/phone-budget.js', { ...readonly('keyDatesBadge', 'dbSelect', 'pbGuestsText', 'pbGuestsHtml', 'pbGuestRows', 'pbGuestUses', 'payingGuests', 'stepGuests'),
     ...readonly('addExtra', 'addEventExtra', 'updateExtra', 'removeExtra', 'getEventsForDate', 'openDeskBudget', 'pbExtrasHtml', 'pbEventParty', 'pbExtraGroups', 'pbExtraSuggestions'),
     ...readonly('trapDialogTab', 'phoneMode', 'PHONE_QUERY', 'setPhoneTab', 'openTripSettings', 'getParkDays', 'deskBudgetLines', 'budget', 'lastPlannerData', 'llspRiders', 'llmpIncluded', 'llppIncluded', 'showPremierPass',
       'diningData', 'overlappingHotelIds', 'diningSubtotal', 'resortTier', 'hotelTier', 'resortSelectHtml', 'toDateTimeInputValue', 'addHotel', 'removeHotel', 'removeDining',
@@ -167,7 +167,7 @@ export default [
     ...apiGlobals, ...readonly('phoneMode', 'recalcTotals', 'renderPhoneAgenda', 'renderPlanner', 'lastPlannerData', 'datesInRange', 'formatDayHeading', 'skeletonHtml', 'loadErrorHtml', 'eventsNoteHtml',
       'loadErrorCopy', 'LOADING_COPY', 'EVENTS_FAILED_COPY'),
   }),
-  scriptFile('js/planner/phone.js', { ...readonly('payingGuests'),
+  scriptFile('js/planner/phone.js', { ...readonly('payingGuests', 'renderKeyDates'),
     ...apiGlobals, ...readonly('openTripSettings', 'phoneLoad', 'loadingHtml', 'phoneNoticesHtml', 'retryEvents', 'load'), ...readonly('buildAgenda', 'countdownInfo', 'formatTripRange', 'agendaHtml', 'emptyAgendaHtml', 'noDataHtml', 'openBudgetPanel', 'closeBudgetPanel', 'showPhoneBudget',
       'setLlspRiders', 'setLlmpIncluded', 'setLlppIncluded', 'renderPlanner', 'budget', 'llspRiders', 'llmpIncluded', 'llppIncluded', 'showPremierPass', 'activeParkFilters', 'lastPlannerData', 'hotelTierOnDate',
       'addEventExtra', 'removeExtra', 'openExtrasEditor',
@@ -188,7 +188,7 @@ export default [
   // desk-model.js and desk-render.js are pure and also run under Node's require (tests), hence `module` (render also `require`s phone-render).
   scriptFile('js/planner/desk-model.js', { module: 'writable', require: 'readonly', ...readonly('ticketsMath', 'tmSummary') }),
   scriptFile('js/planner/desk-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'fmtMoneyText', 'eventBudgetHtml', 'apLogoHtml', 'shortHours') }),
-  scriptFile('js/planner/desk.js', { ...readonly('payingGuests', 'addEventExtra', 'removeExtra', 'openExtrasEditor', 'focusEventControl'),
+  scriptFile('js/planner/desk.js', { ...readonly('renderKeyDates', 'payingGuests', 'addEventExtra', 'removeExtra', 'openExtrasEditor', 'focusEventControl'),
     ...readonly('agendaContext', 'buildAgenda', 'countdownInfo', 'formatTripRange', 'localDate', 'getParkDays', 'budget', 'lastPlannerData', 'llspRiders', 'showPremierPass',
       'setLlspRiders', 'setLlmpIncluded', 'setLlppIncluded', 'renderPlanner', 'openDeskBudget', 'openDeskSettings', 'openPriceCompare', 'cheapestByRide', 'cheapestLlDay', 'rideHint',
       'DESK_WEEK_SIZE', 'keepSelectedDate', 'weekOffsetFor', 'pagedOffset', 'adjacentDate', 'deskDayCard', 'deskDayHeader', 'deskDayChips', 'deskParkChips', 'deskBudgetLines',
@@ -203,6 +203,12 @@ export default [
   scriptFile('js/planner/price-model.js', { module: 'writable', require: 'readonly', ...readonly('formatDayHeading') }),
   scriptFile('js/planner/price-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'pbdMoney') }),
   scriptFile('js/planner/dialog-focus.js', { module: 'writable' }),
+  // Key booking dates: key-dates-model.js / key-dates-render.js are pure (Node tests; the render's escHtml is a browser global from
+  // phone-render.js there, a require() under Node); key-dates.js is the DOM side (banner, pill, dialog, the editor badge).
+  scriptFile('js/planner/key-dates-model.js', { module: 'writable' }),
+  scriptFile('js/planner/key-dates-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml') }),
+  scriptFile('js/planner/key-dates.js', { ...readonly('keyDates', 'kdBanner', 'kdPillText', 'kdBadge', 'kdSourceText', 'kdIcs', 'kdCountdown', 'kdShort', 'kdDayLabel',
+    'kdBannerHtml', 'kdListHtml', 'budget', 'lastPlannerData', 'hotelTier', 'resortTier', 'localDate', 'phoneMode', 'PHONE_QUERY', 'trapDialogTab') }),
   // price-compare.js: the price-by-day dialog (DOM side); picks go through the same setters as every other control.
   scriptFile('js/planner/price-compare.js', { ...readonly('payingGuests'),
     ...readonly('priceByDay', 'priceCompareHtml', 'trapDialogTab', 'deskGoToDay', 'AGENDA_PARKS', 'getEventsForDate', 'phoneLoad', 'phoneMode', 'PHONE_QUERY', 'budget', 'llspRiders', 'llmpIncluded', 'llppIncluded',

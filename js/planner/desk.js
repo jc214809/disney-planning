@@ -51,6 +51,7 @@ function renderDeskBar() {
   const count = deskEl('.desk-bar [data-bar="count"]');
   if (loaded) renderDeskCount(count, start, end);
   else count.replaceChildren();
+  renderKeyDates(); // the Key dates pill beside the countdown (key-dates.js)
 }
 
 // ── Budget column ─────────────────────────────────────────────────────────────

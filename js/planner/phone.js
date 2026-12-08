@@ -87,6 +87,7 @@ function renderPhoneSummary(costs) {
   const root = phoneEl('.phone-summary');
   if (!root) return;
   for (const [name, text] of Object.entries(summaryTexts())) summaryText(root, name, text);
+  renderKeyDates(); // the Key dates banner under the card (key-dates.js)
 }
 
 function updateSummaryCollapse() {

@@ -6,6 +6,8 @@
 
 // escHtml is a browser global from phone-render.js, and a require() under Node.
 const prFns = () => (typeof require === 'function' ? require('../planner/phone-render.js') : { escHtml, apLogoHtml });
+// The key booking date badge (Dining, Lightning Lane headers): a browser global from key-dates-render.js, a require() under Node.
+const prKdBadge = badge => (badge ? (typeof require === 'function' ? require('../planner/key-dates-render.js') : { kdBadgeHtml }).kdBadgeHtml(badge) : '');
 const prEsc = s => prFns().escHtml(s);
 const prAmount = (n, logo) => (logo ? prFns().apLogoHtml() : prMoney(n)); // the overview tiles and the desktop rail: the Annual Pass logo stands in for the Tickets amount
 const prMoney = n => `$${Math.round(n || 0).toLocaleString('en-US')}`;
@@ -84,7 +86,7 @@ const prCheckTimesHtml = (id, url, text = 'Check times') => `<span class="pb-tim
 function prHeadHtml(head, back) {
   const amount = head.amount == null ? '' : `<span class="pb-amount" data-live="amount">${prMoney(head.amount)}</span>`; // Who's going has no amount
   const mathLine = `<span class="pb-math${head.passes ? ' pb-passes' : ''}" data-live="math">${head.passes ? prPassTiles(head) : prEsc(head.math)}</span>`;
-  const math = head.times ? `<div class="pb-math-row">${mathLine}${prCheckTimesHtml(head.times.id, head.times.url, 'Times')}</div>` : mathLine;
+  const math = (head.times ? `<div class="pb-math-row">${mathLine}${prCheckTimesHtml(head.times.id, head.times.url, 'Times')}</div>` : mathLine) + prKdBadge(head.booking);
   const badge = head.logo ? `<span class="pb-title-badge">${prFns().apLogoHtml()}</span>` : '';
   const tag = back === null ? 'h2' : 'h1';
   const title = `<${tag} class="pb-title" tabindex="-1">${prEsc(head.title)}</${tag}>${badge}${amount}`;

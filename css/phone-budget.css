@@ -141,11 +141,15 @@
 /* iOS Safari gives date / datetime inputs an intrinsic minimum width (wider than a phone card) and centres the value, ignoring width: 100%.
    With appearance: none it also draws the value at the top of the box: flex centring, the line-height (the height less the 2px border) and
    no margin on the value box centre it.
-   iOS only (-webkit-touch-callout), so desktop browsers keep their picker icon. */
+   iOS only (-webkit-touch-callout), so desktop browsers keep their picker icon.
+   The phone Trip settings FIRST DAY / LAST DAY boxes (.pst-in, css/phone-settings.css) share it: without it they overlapped and the
+   right one ran off the screen. Each box sets its height through --pb-in-h. */
 @supports (-webkit-touch-callout: none) {
   .pb-in[type="date"],
+  .pst-in[type="date"],
   .pb-in[type="datetime-local"] { -webkit-appearance: none; appearance: none; display: flex; align-items: center; min-width: 0; max-width: 100%; line-height: calc(var(--pb-in-h) - 2px); }
   .pb-in[type="date"]::-webkit-date-and-time-value,
+  .pst-in[type="date"]::-webkit-date-and-time-value,
   .pb-in[type="datetime-local"]::-webkit-date-and-time-value { margin: 0; line-height: inherit; text-align: left; }
 }
 
