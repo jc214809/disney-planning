@@ -121,7 +121,7 @@ test('dining: a heading row per day with + Add, Nothing booked, the open add pan
   assert.match(html, /Nothing booked/);
   assert.ok(html.indexOf('db-add">A') > html.indexOf('Wed, Dec 23') && html.indexOf('db-add">A') < html.indexOf('Thu, Dec 24'));
   assert.match(html, /Other dates<\/b><\/div><section class="db-res">O/);
-  assert.match(html, /data-act="close"/);
+  assert.ok(!/data-act="close"/.test(html), 'the Close is the dialog\'s static .db-x, not part of the editor');
   const closed = r.dbDiningHtml({ head, ...CHROME, days, other: [], adding: { open: false, date: '', html: '' } });
   assert.ok(!/db-add"/.test(closed) && !/Other dates/.test(closed));
 });
@@ -129,4 +129,11 @@ test('dining: a heading row per day with + Add, Nothing booked, the open add pan
 test('the rail shows the Annual Pass logo for a Tickets row that asks for it', () => {
   const html = r.dbRailHtml({ total: 0, perPerson: 0, travelers: 2, rows: [{ key: 'tickets', name: 'Tickets', amount: 0, logo: true }], current: 'tickets' });
   assert.match(html, /data-rail="amt-tickets"><img src="icons\/annual-pass.png" class="ap-logo" alt="Annual Pass"><\/b>/);
+});
+
+test('the dialog has exactly one Close, its own static button (index.html), not one per editor', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  const dialog = /<section class="desk-budget"[^>]*>([\s\S]*?)<\/section>/.exec(html)[1];
+  assert.equal((dialog.match(/data-act="close"/g) || []).length, 1);
+  assert.match(dialog, /<button type="button" class="db-x" data-act="close" aria-label="Close budget editor">/);
 });

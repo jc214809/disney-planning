@@ -22,7 +22,7 @@ const pbScreenEl = () => pbEl('.phone-budget .pb-screen');
 const pbSheetEl = () => pbEl('.pb-sheet');
 const pbActive = () => phoneMode() && document.body.dataset.phoneTab === 'budget';
 const pbTripDates = () => [document.getElementById('start-date').value, document.getElementById('end-date').value];
-// `back: null` marks the desktop editor (desk-budget.js), which shares these screens: its header has Close instead of Back.
+// `back: null` marks the desktop editor (desk-budget.js), which shares these screens: its header has no Back (the dialog has its own Close).
 // Dining and Lightning Lane also carry the key booking date badge (`booking`, key-dates.js).
 const pbHead = key => ({
   ...pbHeader(key, budget, pbLastCosts, getParkDays(), dbIsOpen()), ...(dbIsOpen() ? { back: null } : {}),

@@ -94,7 +94,7 @@ async function openCloseCheck(page) {
   await page.click('.dk-line[data-line="hotels"]'); // the header Budget button is gone (step 14): the budget column's first line opens the first item
   await page.waitForSelector(`${EDITOR} [data-screen="hotels"]`);
   out.headerOpened = await dialogState(page);
-  await page.click('.desk-budget .pb-x');
+  await page.click('.desk-budget .db-x');
   out.xClosed = !(await isOpen(page));
   out.xFocus = await focusInfo(page);
   await page.evaluate(() => document.getElementById('cs-dining').click());

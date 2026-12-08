@@ -77,8 +77,8 @@ function prPassTiles(head) {
 
 /**
  * head: { title, amount, math, logo?, back? }; back: the label of the screen "back" returns to. `head.back === null` marks the desktop
- * editor (desk-budget.js): an <h2> and a Close button instead of Back. Both are two lines: the title (with the Annual Pass badge while
- * `logo`), the amount pinned right (always a number: "$0" with an Annual Pass) and Close; then the math line full width.
+ * editor (desk-budget.js): an <h2> and no Back (its one Close button is the dialog's own, `.db-x` in index.html). Both are two lines: the
+ * title (with the Annual Pass badge while `logo`), the amount pinned right (always a number: "$0" with an Annual Pass); then the math line.
  */
 const PR_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 
@@ -95,10 +95,7 @@ function prHeadHtml(head, back) {
   const badge = head.logo ? `<span class="pb-title-badge">${prFns().apLogoHtml()}</span>` : '';
   const tag = back === null ? 'h2' : 'h1';
   const title = `<${tag} class="pb-title" tabindex="-1">${prEsc(head.title)}</${tag}>${badge}${amount}`;
-  if (back === null) {
-    return `<header class="pb-head"><div class="pb-title-row">${title}`
-      + `<button type="button" class="pb-x" data-act="close" aria-label="Close budget editor">${PR_CLOSE}</button></div>${math}</header>`;
-  }
+  if (back === null) return `<header class="pb-head"><div class="pb-title-row">${title}</div>${math}</header>`;
   return `<header class="pb-head"><button type="button" class="pb-back" data-act="back">${PR_BACK}${prEsc(back)}</button>`
     + `<div class="pb-title-row">${title}</div>${math}</header>`;
 }

@@ -2,7 +2,8 @@
  * Desktop budget editor (viewport 1000px and wider): a right-hand dialog over the day view. Left rail = trip total + one button per budget
  * item; right = that item's editor. See docs/dev/redesign.md ("Desktop budget editor, step 7b").
  * The editors are the phone Budget screens (PB_SCREENS in phone-budget.js: same models, same markup, same data-field / data-act names)
- * with a Close button in the header (`head.back === null`, set by pbHead while this is open), and every edit goes through the same
+ * with no Back in the header (`head.back === null`, set by pbHead while this is open; the one Close, `.db-x`, is the dialog's own static
+ * button in index.html, pinned top right whichever item shows), and every edit goes through the same
  * handlers (PB_TYPED / PB_CHANGED / PB_CLICKS), so it writes the same `budget` through budget-setters.js. phone-budget.js hands its
  * render / refresh to dbRender / dbRefresh while this is open. What is specific to the desktop is here: the rail, the open / close and
  * focus rules, and the Dining editor (a heading row per day, reservations with their fields inline, the add-a-meal search under the day).

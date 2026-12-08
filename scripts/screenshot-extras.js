@@ -97,7 +97,7 @@ async function openEditor(page) {
 
 async function closeEditor(page) {
   if (await isPhone(page)) await page.click('.phone-tab[data-tab="plan"]');
-  else await page.click('.desk-budget .pb-x');
+  else await page.click('.desk-budget .db-x');
 }
 
 const editorField = (field, id) => `.pb-editor[data-screen="extras"] [data-field="${field}"][data-id="${id}"]`;

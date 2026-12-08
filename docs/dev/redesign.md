@@ -230,7 +230,7 @@ time only). Every name in them starts with `db` / `DB_`.
 
 **One set of editors, two shells**: Hotels, Tickets, Flights, Lightning Lane, Getting around and Cruise are the phone's screens (`PB_SCREENS` in
 `phone-budget.js`, the models in `phone-budget-model.js`, the markup in `phone-budget-render.js`) with no copies. While the editor is open `pbHead` adds
-`back: null` to the header, which `prHeadHtml` renders as a dialog heading (`h2.pb-title`) with a Close button instead of Back, in two lines like the phone (ROADMAP #7): line 1 title (+ Annual Pass badge), amount pinned right, Close; line 2 the math, or Lightning Lane's pass tiles, full width (`css/desk-budget.css`, `.pb-head > .pb-math`); the
+`back: null` to the header, which `prHeadHtml` renders as a dialog heading (`h2.pb-title`) with no Back, in two lines like the phone (ROADMAP #7): line 1 title (+ Annual Pass badge), amount pinned right; line 2 the math, or Lightning Lane's pass tiles, full width (`css/desk-budget.css`, `.pb-head > .pb-math`); the
 same `data-field` / `data-act` names are handled by the same `PB_TYPED` / `PB_CHANGED` / `PB_CLICKS` tables, so every edit goes through `budget-setters.js`
 (the one write path) exactly as on the phone. `pbRender` / `renderPhoneBudget` hand over to `dbRender` / `dbRefresh` while the editor is open (typing
 refreshes only the `[data-live]` pieces and the rail's figures, so a field keeps its caret; a discrete edit re-renders the editor and restores focus).
@@ -245,7 +245,7 @@ under "Other dates". The day annotations ("Christmas Eve") stay unbuilt, as on t
 
 **Dialog rules**: `role="dialog"`, `aria-modal`; opening focuses the heading; Tab stays inside (`trapDialogTab`, which does not count `select`s as stops);
 Escape closes the add panel first, then the editor, and focus returns to the clicked line (found again by `data-line`: the budget column is re-created on every
-recalculation) or the header button; the scrim and the Close button close; the rail buttons switch item and keep focus. The panel sits below the top bar
+recalculation) or the header button; the scrim and the Close button close. There is one Close, the dialog's own static `.db-x` in `index.html` (last in the Tab order), pinned to its top-right corner whichever item shows; the editors' headers have none, and their title row keeps 48px clear of it. The rail buttons switch item and keep focus. The panel sits below the top bar
 (`desk-budget.js` sets `top` from the bar's position).
 
 **CSS**: the `.pb-*` rules of `css/phone-budget.css` / `phone-budget-items.css` are no longer wrapped in `max-width: 999px` (only the page-level phone rules

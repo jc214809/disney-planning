@@ -1,7 +1,7 @@
 /**
  * HTML for the desktop budget editor's own pieces: the left rail (trip total + one button per budget item) and the
  * Dining editor, laid out for width (a heading row per day, reservations with their fields inline, the add-a-meal search spanning the
- * day). Every other editor is the phone's markup (phone-budget-render.js) with a Close button in its header (`head.back === null`).
+ * day). Every other editor is the phone's markup (phone-budget-render.js) with no Back in its header (`head.back === null`; the dialog's own `.db-x` closes it).
  * Pure strings (no DOM), so Node-testable. Colours come only from role variables in css/desk-budget.css. Every top-level name starts
  * with `db`: one global scope.
  */
