@@ -77,7 +77,7 @@ function pbDiningEditScreen() {
   const subtotal = diningCashCost(res, budget.diningPlan, restaurant); // 0 while the dining plan pays for it
   const when = pbReservationWhen(res, restaurant);
   return pbDiningEditHtml({
-    head: { title: restaurant?.name || 'Reservation', amount: subtotal, math: when }, res: { ...res, date: toDateTimeInputValue(res.date || '', '18:00') },
+    head: { title: restaurant?.name || 'Reservation', amount: subtotal, math: when, times: { id: res.id, url: pbCheckTimesUrl(res, restaurant, budget.travelers) } }, res: { ...res, date: toDateTimeInputValue(res.date || '', '18:00') },
     restaurants: pbPickableRestaurants(diningData, [res.restaurantId]), meals: PB_MEALS, subtotal, party: pbReservationParty(res, budget.travelers, budget.diningPlan, restaurant), note: restaurant?.notes || '', plan: pbResPlanView(res),
     min: toDateTimeInputValue(start, '00:00'), max: toDateTimeInputValue(end, '23:59'),
   });

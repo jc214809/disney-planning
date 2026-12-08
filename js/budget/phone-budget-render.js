@@ -73,9 +73,18 @@ function prPassTiles(head) {
  * editor (desk-budget.js): an <h2> and a Close button instead of Back. Both are two lines: the title (with the Annual Pass badge while
  * `logo`), the amount pinned right (always a number: "$0" with an Annual Pass) and Close; then the math line full width.
  */
+const PR_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+
+// "Check times": a pill on a reservation's header line 2 (phone edit screen, open desktop card) to Disney's booking page with the party and
+// date filled in (pbCheckTimesUrl). A live slot (`times-<id>`), so a new date or party updates it; empty without a link.
+const prCheckTimesHtml = (id, url, text = 'Check times') => `<span class="pb-times" data-live="times-${id}">${url
+  ? `<a class="pb-times-pill" href="${prEsc(url)}" target="_blank" rel="noopener" aria-label="Check times on Disney's booking page (opens a new tab)">${PR_CLOCK}${prEsc(text)}</a>` : ''}</span>`;
+
+/** head.times ({ id, url }, dining edit only): the "Times" pill at the end of the math line. */
 function prHeadHtml(head, back) {
   const amount = head.amount == null ? '' : `<span class="pb-amount" data-live="amount">${prMoney(head.amount)}</span>`; // Who's going has no amount
-  const math = `<span class="pb-math${head.passes ? ' pb-passes' : ''}" data-live="math">${head.passes ? prPassTiles(head) : prEsc(head.math)}</span>`;
+  const mathLine = `<span class="pb-math${head.passes ? ' pb-passes' : ''}" data-live="math">${head.passes ? prPassTiles(head) : prEsc(head.math)}</span>`;
+  const math = head.times ? `<div class="pb-math-row">${mathLine}${prCheckTimesHtml(head.times.id, head.times.url, 'Times')}</div>` : mathLine;
   const badge = head.logo ? `<span class="pb-title-badge">${prFns().apLogoHtml()}</span>` : '';
   const tag = back === null ? 'h2' : 'h1';
   const title = `<${tag} class="pb-title" tabindex="-1">${prEsc(head.title)}</${tag}>${badge}${amount}`;
@@ -378,6 +387,6 @@ if (typeof module !== 'undefined') {
     pbOverviewHtml, pbHotelsHtml, pbTicketsHtml, pbFlightsHtml, pbLlHtml, pbDiningHtml, pbDiningEditHtml, pbDiningAddHtml,
     pbDiningResultsHtml, pbCruiseHtml, pbGuestsHtml, pbExtrasHtml,
     // the pieces the desktop editor's own markup (desk-budget-render.js) is built from
-    prEsc, prMoney, prAmount, prRestaurantName, prBadges, prApHtml, prChars, prNameHtml, prResAmountText, prReservationHtml, prChevronButton, prResLine1Html, prResLine2Html, prEditor, prCard, prField, prMoneyIn, prChip, prOption, prSeg, PR_CLOSE, PR_CHEVRON,
+    prEsc, prMoney, prAmount, prRestaurantName, prBadges, prApHtml, prChars, prNameHtml, prResAmountText, prReservationHtml, prChevronButton, prResLine1Html, prResLine2Html, prEditor, prCard, prField, prCheckTimesHtml, prMoneyIn, prChip, prOption, prSeg, PR_CLOSE, PR_CHEVRON,
   };
 }

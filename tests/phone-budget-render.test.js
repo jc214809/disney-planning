@@ -144,6 +144,15 @@ test('dining edit: every field names its reservation, the restaurant list marks 
   assert.match(html, /data-live="party">2 adults × \$69 \+ 2 children × \$40</);
   assert.match(html, /data-act="dining-remove" data-id="5"/);
   assert.match(html, /<\/svg>Dining<\/button>/);
+  assert.doesNotMatch(html, /pb-times|pb-math-row/, 'no times in the head: no pill row');
+  const link = 'https://disneyworld.disney.go.com/dine-res/restaurant/chef-mickeys/2/2026-12-24/';
+  const edit = times => r.pbDiningEditHtml({ head: head({ title: 'x', math: 'Contemporary · Dinner · 6:00 PM', times }), res, restaurants: [], meals: ['Dinner'], subtotal: 0, party: '', note: '', min: '', max: '' });
+  const withLink = edit({ id: 5, url: link });
+  assert.match(withLink, /<div class="pb-math-row"><span class="pb-math" data-live="math">Contemporary · Dinner · 6:00 PM<\/span><span class="pb-times" data-live="times-5"><a class="pb-times-pill" /, 'the pill ends header line 2');
+  assert.ok(withLink.includes(`href="${link}" target="_blank" rel="noopener" aria-label="Check times on Disney's booking page (opens a new tab)"><svg`));
+  assert.match(withLink, /<\/svg>Times<\/a><\/span><\/div>/, 'the phone says "Times"');
+  assert.equal((withLink.match(/pb-times-pill/g) || []).length, 1, 'only in the header, not the form');
+  assert.match(edit({ id: 5, url: '' }), /<span class="pb-times" data-live="times-5"><\/span>/, 'no link yet: an empty live slot, so a date picked later fills it');
 });
 
 test('dining add sheet: search, meal chips (one pressed), Characters chip, Where select, priced-for line and results', () => {
