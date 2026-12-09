@@ -140,8 +140,8 @@ function prHotelHtml(h) {
   const dates = `<div class="pb-two">${prField('Check-in', `<input class="pb-in" type="date" data-field="checkin" ${id} value="${prEsc(h.checkIn)}" min="${prEsc(h.min)}" max="${prEsc(h.max)}">`)}`
     + `${prField('Check-out', `<input class="pb-in" type="date" data-field="checkout" ${id} value="${prEsc(h.checkOut)}" min="${prEsc(h.min)}" max="${prEsc(h.max)}">`)}</div>`;
   return prCard(prField('Resort', `<select class="pb-in" data-field="resort" ${id}>${h.resortOptionsHtml}</select>`) + prCustomHotelHtml(h, id) + dates
-    + prSeg('Rate is', [['night', 'Per night'], ['total', 'Whole stay']], h.rateMode, 'hotel-mode', id)
-    + prMoneyIn(`data-field="rate" ${id}`, h.rateValue, h.rateMode === 'total' ? 'Rate for the whole stay' : 'Rate per night')
+    + `<div class="pb-rate">${prMoneyIn(`data-field="rate" ${id}`, h.rateValue, h.rateMode === 'total' ? 'Rate for the whole stay' : 'Rate per night')}`
+    + `${prSeg('Rate is', [['night', 'Per night'], ['total', 'Whole stay']], h.rateMode, 'hotel-mode', id)}</div>`
     + `<div data-live="note-${h.id}">${prHotelNotes(h)}</div>`
     + `<button type="button" class="pb-danger" data-act="hotel-remove" ${id}>Remove stay</button>`);
 }
@@ -284,7 +284,7 @@ function pbDiningEditHtml(v) {
   const r = v.res;
   const id = `data-id="${r.id}"`;
   const restaurant = prField('Restaurant', `<select class="pb-in" data-field="restaurant" ${id}>${prOption('', '— Select restaurant —', !r.restaurantId)}`
-    + `${v.restaurants.map(x => prOption(x.id, x.name, x.id === r.restaurantId)).join('')}</select>`);
+    + `${prRestaurantOptions(v.restaurants, r.restaurantId)}</select>`);
   const meal = prField('Meal', `<select class="pb-in" data-field="meal" ${id}>${v.meals.map(m => prOption(m, m, m === r.meal)).join('')}</select>`);
   const when = prField('Date and time', `<input class="pb-in" type="datetime-local" data-field="date" ${id} value="${prEsc(r.date)}" min="${prEsc(v.min)}" max="${prEsc(v.max)}">`);
   const num = (label, field, value) => prField(label, `<input class="pb-in" type="number" inputmode="numeric" min="0" max="20" step="1" data-field="${field}" ${id} value="${value}">`);
@@ -310,20 +310,48 @@ function prResultHtml(r) {
 /** The add sheet's result list (replaced in place as the search changes). */
 function pbDiningResultsHtml(results, loaded) {
   if (!loaded) return '<p class="pb-empty-card">The restaurant list could not be loaded.</p>';
-  return results.length ? results.map(prResultHtml).join('') : '<p class="pb-empty-card">No restaurants match.</p>';
+  return results.length ? results.map(prResultHtml).join('') : '<p class="pb-empty-card">No restaurants match. Try fewer filters.</p>';
 }
 
-/** v: { heading, filter: { query, meal, characters, where }, meals, locations, adults, results, loaded, count }. */
-function pbDiningAddHtml(v) {
+// The Filters button, pills and view (dining-filter-render.js): browser globals there, a require() under Node.
+const prFilters = () => (typeof require === 'function' ? require('./dining-filter-render.js') : { dfButtonHtml, dfPillsHtml, dfFiltersHtml });
+
+/** The Filters view (dining-filter-render.js), for the desktop add panel too. */
+const prFiltersHtml = v => prFilters().dfFiltersHtml(v);
+
+/** "12 places · Priced for 2 adults" over the results; replaced in place with them as the search is typed. */
+const prPricedHtml = (shown, party) => `<span data-live="shown">${shown} ${shown === 1 ? 'place' : 'places'} · Priced for ${prEsc(party)}</span><span>Before tax and tip</span>`;
+
+/** The search controls under the search box: meal chips, the Characters chip and the Filters button, then the set filters' pills. */
+function prAddFiltersHtml(v) {
   const f = v.filter;
   const chips = v.meals.map(m => prChip('add-meal', m, m, f.meal === m)).join('') + prChip('add-chars', 'characters', 'Character dining', f.characters, true);
-  const where = `<select class="pb-chip pb-where" data-field="add-where" aria-label="Where">${prOption('', 'Anywhere', !f.where)}${v.locations.map(l => prOption(l, l, l === f.where)).join('')}</select>`;
+  return `<div class="pb-chips">${chips}${prFilters().dfButtonHtml(v.pills.length)}</div>${prFilters().dfPillsHtml(v.pills)}`;
+}
+
+const prMinor = r => (typeof require === 'function' ? require('./phone-budget-model.js').pbIsMinorStop : pbIsMinorStop)(r);
+
+/** The restaurant dropdown's options: the restaurants, then the lounges, snacks and bars (pbIsMinorStop) in their own group. */
+function prRestaurantOptions(restaurants, selected) {
+  const opt = x => prOption(x.id, x.name, x.id === selected);
+  const minor = restaurants.filter(prMinor);
+  const group = minor.length ? `<optgroup label="Lounges, snacks &amp; bars">${minor.map(opt).join('')}</optgroup>` : '';
+  return restaurants.filter(x => !prMinor(x)).map(opt).join('') + group;
+}
+
+/**
+ * v: { heading, filter (pbState.filter), meals, party, results, loaded, count, shown, pills (dfPills), filtersOpen, filters (dfFiltersHtml's view) }.
+ * With the Filters view open the sheet shows it instead of the search.
+ */
+function pbDiningAddHtml(v) {
+  const f = v.filter;
+  if (v.filtersOpen) return `<div class="pb-sheet-grab" aria-hidden="true"></div>${prFiltersHtml(v.filters)}`;
   return `<div class="pb-sheet-grab" aria-hidden="true"></div>`
     + `<div class="pb-sheet-head"><span><span class="pb-kicker">${prEsc(v.heading)}</span><h2 class="pb-sheet-title" tabindex="-1">Add a meal</h2></span>`
     + `<button type="button" class="pb-close" data-act="add-close" aria-label="Close">${PR_CLOSE}</button></div>`
     + `<label class="pb-search"><input type="search" data-field="add-query" placeholder="Search ${v.count} restaurants" aria-label="Search restaurants" value="${prEsc(f.query)}"></label>`
-    + `<div class="pb-chips">${chips}${where}</div>`
-    + `<div class="pb-priced"><span>Priced for ${prEsc(v.party)}</span><span>Estimate before tax and tip</span></div>`
+    + prAddFiltersHtml(v)
+    + `<div class="pb-priced">${prPricedHtml(v.shown, v.party)}</div>`
     + `<div class="pb-results" data-live="results">${pbDiningResultsHtml(v.results, v.loaded)}</div>`;
 }
 
@@ -393,6 +421,6 @@ if (typeof module !== 'undefined') {
     pbOverviewHtml, pbHotelsHtml, pbTicketsHtml, pbFlightsHtml, pbLlHtml, pbDiningHtml, pbDiningEditHtml, pbDiningAddHtml,
     pbDiningResultsHtml, pbCruiseHtml, pbGuestsHtml, pbExtrasHtml,
     // the pieces the desktop editor's own markup (desk-budget-render.js) is built from
-    prEsc, prMoney, prAmount, prRestaurantName, prBadges, prApHtml, prChars, prNameHtml, prResAmountText, prReservationHtml, prChevronButton, prResLine1Html, prResLine2Html, prEditor, prCard, prField, prCheckTimesHtml, prMoneyIn, prChip, prOption, prSeg, PR_CLOSE, PR_CHEVRON,
+    prEsc, prMoney, prAmount, prRestaurantName, prBadges, prApHtml, prChars, prNameHtml, prResAmountText, prReservationHtml, prChevronButton, prResLine1Html, prResLine2Html, prEditor, prCard, prField, prCheckTimesHtml, prMoneyIn, prChip, prOption, prRestaurantOptions, prAddFiltersHtml, prPricedHtml, prFiltersHtml, prSeg, PR_CLOSE, PR_CHEVRON,
   };
 }

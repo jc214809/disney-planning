@@ -23,8 +23,12 @@ GET https://disneyworld.disney.go.com/dining/dinemenu/api/menu?searchTerm=<slug>
 - No API key, no cookies, no login. The scripts send a desktop browser `User-Agent` and `Accept: application/json`.
 - It is **undocumented**. Disney can rename fields or move it without notice; both scripts report that as an error or "not found" rather
   than guessing.
-- `check_dining_data.py` makes two calls per restaurant (menu, then details) and waits 0.5 s between restaurants: about 270 calls,
-  roughly three minutes a run.
+- `check_dining_data.py` makes two calls per restaurant (menu, then details) and waits 0.5 s between restaurants: about 570 calls for
+  the ~285 restaurants since December 2026, roughly six minutes a run.
+- **Disney answers 500 now and then**, for a page that loads on the next try (45 of 290 details calls on 2026-12-08), and for some slug
+  and date pairs every time (Belle Vue Lounge's details page failed for 2026-12-08 and loaded for 2027-01-15). So every call goes
+  through `fetch_retrying` (`check_dining_urls.py`: up to 3 tries, 2 s apart, on a 5xx or no answer; a 404 is an answer), and a details
+  page that still fails is asked for the next day (`fetch_details` in `check_dining_data.py`). That left none failing on 2026-12-08.
 
 ### See a raw response
 
@@ -323,7 +327,34 @@ The menu API has no list call. themeparks.wiki (already used for park hours) doe
 `GET https://api.themeparks.wiki/v1/entity/e957da41-3552-4cf6-b636-5babc5cbc4e5/children` returns every Walt Disney World entity, 285 of
 them `RESTAURANT`, each with `externalId` `"<facility id>;entityType=restaurant"`. Matching those ids against our `disneyId`s gives the
 restaurants we lack (151 on 2026-12-06, mostly lounges, kiosks, pool bars and to-go windows), and the menu API accepts each facility id as
-`searchTerm` to describe it. No script does this yet.
+`searchTerm` to describe it. No script did this until December 2026.
+
+`scraper/dining/find_new_restaurants.py` does it. It imported 146 on 2026-12-08 (mostly lounges, kiosks, pool bars and to-go windows;
+the app hides lounges and snacks that take no reservations until asked, see `docs/dev/redesign.md` "Lounges, snacks and bars").
+
+```sh
+python3 scraper/dining/find_new_restaurants.py                  # report only
+python3 scraper/dining/find_new_restaurants.py --add            # also append them to data/dining-data.json: review the diff, commit
+```
+
+- A listed id is new when no restaurant (closed ones included) has it as `disneyId` and it is not in `IGNORED_IDS` (a breakfast offer
+  or dining package of a restaurant we have; add an id there with the reason when a person decides to skip one).
+- Each new one costs 2 calls (menu API by facility id, then the details page by the slug of Disney's menu URL), 0.5 s apart, read with
+  the same functions the checker uses (`disney_profile`, `type_for`, `details_facts`). The row is thin: `id` (slug of the name), `name`
+  (Disney's, without a trailing "— Now Open!" / "—New!"), `location` (ours for the same place, matched on the whole Disney location,
+  then its first part, else `short_location`: "Walt Disney World Swan and Dolphin Hotels" → "Swan and Dolphin"), `type` (`type_for`,
+  except a name ending "To Go" is Quick Service: Disney files mobile-order windows under the restaurant's own style), `cuisine`,
+  `characters`, `reservations` (false when the page is silent), `priceRange`, `menuUrl`, `pricing` (`sharedAverage`), `disneyId`, the
+  `disney` block, `lastUpdated`, and `diningPlan` / `annualPassDiscount` only when Disney states them. No `notes`, `shortName`,
+  character lineup or child prices.
+- 18 of them (to-go windows, some candy shops) have no menu URL in Disney's response (`hasMenu.url` is `"nullmenus/..."`), so no
+  `menuUrl` and no details page: no plan or reservation data.
+- The report groups them by type and marks **plan unknown** (no `diningPlan`: the app offers every Pay with choice) and **long name**
+  (over 30 characters: may wrap on the phone's compact card; consider a `shortName`). A restaurant Disney cannot describe (404, still
+  500, no name/location/cuisine/price band) stays out and is listed, as is one whose name matches one of ours (Karamell-Küche was
+  closed with no `disneyId`; it got 19624456 and stays closed). Exits 1 when anything could not be described or the list failed.
+- **Weekly**: `scrape-dining.yml` runs the report form after publishing (never `--add`, never blocking the publish) and appends new
+  finds to the `dining-review` issue and the run summary. 1 list call a week when nothing is new.
 
 ## Running the checks
 
@@ -357,7 +388,7 @@ python3 scraper/dining/check_dining_data.py data/dining-data.json --out dining-d
   restaurant differs from it (then today); `characterDining.disneyTextChanged` stays the published one while Disney's wording is the
   one already published. A restaurant not in the previous file keeps what the checker gave it.
 - **Guardrails** (`publish_dining.py`): nothing is written, and the run exits 1, when more than 10% of the checked restaurants are
-  `missing`/`error` (Disney's API down or changed), fewer than 100 are open (134 today), or any restaurant lacks `id`, `name`,
+  `missing`/`error` (Disney's API down or changed), fewer than 200 are open (281 since the December 2026 import), or any restaurant lacks `id`, `name`,
   `location`, `type`, `cuisine`, `priceRange` or `pricing`. The `data` branch then keeps last week's file.
 - **Needs a person** (a "needs a person" line, `unpriced`, `missing`, `error`, character lineups to re-verify) does **not** block
   publishing. `--review` is written only then, and the workflow keeps **one** open issue labelled `dining-review`, rewriting its body each

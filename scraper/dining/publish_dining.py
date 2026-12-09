@@ -10,7 +10,7 @@ import copy
 import json
 
 REQUIRED = ('id', 'name', 'location', 'type', 'cuisine', 'priceRange', 'pricing')
-MIN_OPEN = 100  # 134 open restaurants today; fewer than this means the data went wrong
+MIN_OPEN = 200  # 281 open restaurants since the December 2026 import (134 before); fewer than this means the data went wrong
 MAX_FAILED_SHARE = 0.10  # more than this share missing/error means Disney's API is down or changed
 FAILED = ('missing', 'error')
 NEEDS_PERSON = ('review', 'unpriced', 'missing', 'error')

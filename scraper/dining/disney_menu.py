@@ -121,6 +121,7 @@ def type_for(profile):
 
 
 def short_location(location):
-    """ "Disney's Riviera Resort" -> "Riviera"; "Magic Kingdom Park, Fantasyland" -> "Magic Kingdom"."""
-    first = re.sub(r"^Disney's\s+", '', (location or '').split(',')[0].strip())
-    return re.sub(r'\s+(Theme Park|Water Park|Park|Resort(?: & Spa)?|Resorts)$', '', first) or None
+    """ "Disney's Riviera Resort" -> "Riviera"; "Magic Kingdom Park, Fantasyland" -> "Magic Kingdom";
+    "Walt Disney World Swan and Dolphin Hotels" -> "Swan and Dolphin"."""
+    first = re.sub(r"^(?:Disney's|Walt Disney World)\s+", '', (location or '').split(',')[0].strip())
+    return re.sub(r'\s+(Theme Park|Water Park|Park|Resort(?: & Spa)?|Resorts|Hotels?)$', '', first) or None

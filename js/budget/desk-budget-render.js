@@ -9,7 +9,7 @@
 // Helpers shared with the phone editors: browser globals from phone-budget-render.js, and a require() under Node.
 const dbShared = () => (typeof require === 'function'
   ? require('./phone-budget-render.js')
-  : { prEsc, prMoney, prAmount, prRestaurantName, prBadges, prApHtml, prChars, prChevronButton, prResLine1Html, prResLine2Html, prEditor, prCard, prField, prMoneyIn, prChip, prOption, prCheckTimesHtml, pbDiningResultsHtml });
+  : { prEsc, prMoney, prAmount, prRestaurantName, prBadges, prApHtml, prChars, prChevronButton, prResLine1Html, prResLine2Html, prEditor, prCard, prField, prMoneyIn, prChip, prOption, prRestaurantOptions, prAddFiltersHtml, prPricedHtml, prFiltersHtml, prCheckTimesHtml, pbDiningResultsHtml });
 const dbEsc = s => dbShared().prEsc(s);
 const dbMoney = n => dbShared().prMoney(n);
 const dbAmount = r => dbShared().prAmount(r.amount, r.logo);
@@ -51,12 +51,12 @@ function dbHeaderHtml(r, open) {
 
 /** The open form: the character lineup, every field, the "Pay with" control, then the party line with Done and Remove. */
 function dbFormHtml(r, restaurants, meals) {
-  const { prField, prMoneyIn, prOption, prChars } = dbShared();
+  const { prField, prMoneyIn, prOption, prRestaurantOptions, prChars } = dbShared();
   const id = `data-id="${r.id}"`;
   const e = r.edit;
   const num = (label, field, value) => prField(label, `<input class="pb-in" type="number" inputmode="numeric" min="0" max="20" step="1" data-field="${field}" ${id} value="${value}">`);
   const restaurant = prField('Restaurant', `<select class="pb-in" data-field="restaurant" ${id}>${prOption('', '— Select restaurant —', !e.restaurantId)}`
-    + `${restaurants.map(x => prOption(x.id, x.name, x.id === e.restaurantId)).join('')}</select>`);
+    + `${prRestaurantOptions(restaurants, e.restaurantId)}</select>`);
   const meal = prField('Meal', `<select class="pb-in" data-field="meal" ${id}>${meals.map(m => prOption(m, m, m === e.meal)).join('')}</select>`);
   const when = prField('Date and time', `<input class="pb-in" type="datetime-local" data-field="date" ${id} value="${dbEsc(e.date)}">`);
   const adult = prField('Adult price', prMoneyIn(`data-field="cost" ${id}`, e.cost, 'Adult price'));
@@ -76,17 +76,16 @@ function dbReservationHtml(r, restaurants, meals, open = false) {
   return `<section class="db-res${open ? ' is-open' : ''}">${dbHeaderHtml(r, open)}${open ? dbFormHtml(r, restaurants, meals) : ''}</section>`;
 }
 
-/** v: { heading, filter: { query, meal, characters, where }, meals, locations, adults, results, loaded, count } (the phone add sheet's view). */
+/** v: the phone add sheet's view (pbDiningAddHtml); with the Filters view open the panel shows it instead of the search. */
 function dbAddHtml(v) {
-  const { prChip, prOption, pbDiningResultsHtml } = dbShared();
-  const f = v.filter;
-  const chips = v.meals.map(m => prChip('add-meal', m, m, f.meal === m)).join('') + prChip('add-chars', 'characters', 'Character dining', f.characters, true);
-  const where = `<select class="pb-chip pb-where" data-field="add-where" aria-label="Where">${prOption('', 'Anywhere', !f.where)}${v.locations.map(l => prOption(l, l, l === f.where)).join('')}</select>`;
-  return `<section class="db-add" aria-label="Add a meal on ${dbEsc(v.heading)}">`
-    + `<div class="db-add-top"><input type="search" class="pb-in" data-field="add-query" placeholder="Search ${v.count} restaurants" aria-label="Search restaurants" value="${dbEsc(f.query)}">`
+  const { prAddFiltersHtml, prPricedHtml, prFiltersHtml, pbDiningResultsHtml } = dbShared();
+  const label = `aria-label="Add a meal on ${dbEsc(v.heading)}"`;
+  if (v.filtersOpen) return `<section class="db-add db-filters" ${label}>${prFiltersHtml(v.filters)}</section>`;
+  return `<section class="db-add" ${label}>`
+    + `<div class="db-add-top"><input type="search" class="pb-in" data-field="add-query" placeholder="Search ${v.count} restaurants" aria-label="Search restaurants" value="${dbEsc(v.filter.query)}">`
     + `<button type="button" class="db-add-close" data-act="add-close">Cancel</button></div>`
-    + `<div class="pb-chips">${chips}${where}</div>`
-    + `<div class="pb-priced"><span>Priced for ${dbEsc(v.party)}</span><span>Estimate before tax and tip</span></div>`
+    + prAddFiltersHtml(v)
+    + `<div class="pb-priced">${prPricedHtml(v.shown, v.party)}</div>`
     + `<div class="pb-results" data-live="results">${pbDiningResultsHtml(v.results, v.loaded)}</div></section>`;
 }
 

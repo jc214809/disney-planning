@@ -32,6 +32,7 @@ API = HOST + '/dining/dinemenu/api/menu?searchTerm='
 USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
 MENU_URL = re.compile(r'^https://disneyworld\.disney\.go\.com/dining/([^/]+)/([^/]+)/menus/')
 DELAY_SECONDS = 0.5
+RETRY_SECONDS = 2  # Disney's endpoints answer 500 now and then, for a page that loads on the next try
 DEFAULT_DATA = Path(__file__).resolve().parents[2] / 'data' / 'dining-data.json'
 
 
@@ -45,6 +46,17 @@ def fetch(url):
         return e.code, ''
     except (urllib.error.URLError, TimeoutError, OSError) as e:
         return None, str(getattr(e, 'reason', e))
+
+
+def fetch_retrying(url, tries=3, wait=RETRY_SECONDS):
+    """fetch, tried again (wait seconds apart, up to tries times) while the answer is a 5xx or no answer at all."""
+    for attempt in range(tries):
+        if attempt:
+            time.sleep(wait)
+        status, body = fetch(url)
+        if status is not None and status < 500:
+            break
+    return status, body
 
 
 def parse_menu_url(url):

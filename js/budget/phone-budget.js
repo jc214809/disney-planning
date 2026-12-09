@@ -12,7 +12,8 @@
 const pbState = {
   screen: 'overview', sub: '', editId: null, addDay: '', diningTab: 'res', // diningTab: 'res' | 'plan', the Dining editor's view (back to Reservations each time Dining opens)
   transportOpen: null, // the id of the open Getting around card (one at a time), or null
-  filter: { query: '', meal: 'Dinner', characters: false, where: '' },
+  filter: { query: '', meal: 'Dinner', characters: false, ...dfBlank() }, // the add sheet's search and filters (dining-filter-model.js); kept until reload
+  filtersOpen: false, // the add sheet (or desktop add panel) shows the Filters view
 };
 let pbLastCosts = null;   // last computeCosts result, passed in by recalcTotals
 let pbFocusNext = null;   // a selector a PB_CHANGED handler wants focused after the re-render (else focus stays put)
@@ -211,13 +212,46 @@ const pbSearchTrip = () => ({ plan: budget.diningPlan, annualPass: budget.annual
 
 function pbAddView() {
   const f = pbState.filter;
-  const open = pbPickableRestaurants(diningData);
-  const locations = [...new Set(open.map(d => d.location).filter(Boolean))].sort();
+  const trip = pbSearchTrip();
+  const shown = pbDiningMatches(diningData, f, trip).length;
   return {
-    heading: `${pbDayLabel(pbState.addDay)}`.toUpperCase(), filter: f, meals: PB_MEALS, locations, party: pbEventParty(budget.guests),
-    results: pbDiningSearch(diningData, f, budget.guests, pbSearchTrip()), loaded: diningData.length > 0, count: open.length,
+    heading: `${pbDayLabel(pbState.addDay)}`.toUpperCase(), filter: f, meals: PB_MEALS, party: pbEventParty(budget.guests),
+    results: pbDiningSearch(diningData, f, budget.guests, trip), loaded: diningData.length > 0, count: pbPickableRestaurants(diningData).length, shown,
+    pills: dfPills(f, trip), filtersOpen: pbState.filtersOpen,
+    filters: { filter: f, kindCounts: dfKindCounts(diningData), resorts: dfResorts(diningData), trip, shown },
   };
 }
+
+// Refreshes the add sheet's results and their count in place as the search is typed (focus stays in the box). Shared with the desktop editor.
+function pbRefreshResults(root) {
+  const trip = pbSearchTrip();
+  root.querySelector('[data-live="results"]').innerHTML = pbDiningResultsHtml(pbDiningSearch(diningData, pbState.filter, budget.guests, trip), diningData.length > 0);
+  root.querySelector('.pb-priced').innerHTML = prPricedHtml(pbDiningMatches(diningData, pbState.filter, trip).length, pbEventParty(budget.guests));
+}
+
+// The Filters view's buttons (phone sheet and desktop panel): each changes pbState and returns where focus goes after the redraw.
+const PB_FILTER_ACTS = {
+  'filters-open': () => { pbState.filtersOpen = true; return '.df-title'; },
+  'filters-close': () => { pbState.filtersOpen = false; return '[data-act="filters-open"]'; },
+  'filter-kind': btn => { Object.assign(pbState.filter, dfToggleKind(pbState.filter, btn.dataset.value)); return `[data-act="filter-kind"][data-value="${btn.dataset.value}"]`; },
+  'filter-area': btn => { Object.assign(pbState.filter, dfSetArea(pbState.filter, btn.dataset.value)); return `[data-act="filter-area"][data-value="${btn.dataset.value}"]`; },
+  'filter-price': btn => { Object.assign(pbState.filter, dfTogglePrice(pbState.filter, btn.dataset.value)); return `[data-act="filter-price"][data-value="${btn.dataset.value}"]`; },
+  'filter-clear': btn => {
+    Object.assign(pbState.filter, dfClear(pbState.filter, btn.dataset.value), btn.dataset.value === 'all' ? { characters: false } : {});
+    return pbState.filtersOpen ? '.df-title' : '[data-act="filters-open"]';
+  },
+};
+
+// The Filters view's fields (the Resort picker and the switches): writes pbState.filter; true when the field was one of them.
+function pbFilterField(el) {
+  if (el.dataset.field === 'filter-resort') pbState.filter.resort = el.value;
+  else if (el.dataset.field === 'filter-toggle') pbState.filter[el.dataset.value] = el.checked;
+  else return false;
+  return true;
+}
+
+// The selector that finds a filter field again after a redraw.
+const pbFieldSelector = el => `[data-field="${el.dataset.field}"]${el.dataset.value ? `[data-value="${el.dataset.value}"]` : ''}`;
 
 function renderDiningSheet(focus) {
   const sheet = pbSheetEl();
@@ -228,6 +262,7 @@ function renderDiningSheet(focus) {
 function openDiningSheet(date) {
   pbState.addDay = date;
   pbState.filter.query = '';
+  pbState.filtersOpen = false;
   renderDiningSheet('[data-field="add-query"]');
   pbSheetEl().hidden = false;
   pbEl('.pb-backdrop').hidden = false;
@@ -394,6 +429,7 @@ const PB_SHEET_CLICKS = {
   'add-meal': btn => { pbState.filter.meal = btn.dataset.value; renderDiningSheet(`[data-act="add-meal"][data-value="${btn.dataset.value}"]`); },
   'add-chars': () => { pbState.filter.characters = !pbState.filter.characters; renderDiningSheet('[data-act="add-chars"]'); },
   'dining-pick': pbPickRestaurant,
+  ...Object.fromEntries(Object.entries(PB_FILTER_ACTS).map(([act, fn]) => [act, btn => renderDiningSheet(fn(btn))])),
 };
 
 function onBudgetClick(e) {
@@ -479,21 +515,19 @@ function onBudgetChange(e) {
 function onSheetInput(e) {
   if (e.target.dataset.field !== 'add-query') return;
   pbState.filter.query = e.target.value;
-  const out = pbSheetEl().querySelector('[data-live="results"]');
-  out.innerHTML = pbDiningResultsHtml(pbDiningSearch(diningData, pbState.filter, budget.guests, pbSearchTrip()), diningData.length > 0);
+  pbRefreshResults(pbSheetEl());
 }
 
 function onSheetChange(e) {
-  if (e.target.dataset.field !== 'add-where') return;
-  pbState.filter.where = e.target.value;
-  renderDiningSheet('[data-field="add-where"]');
+  if (pbFilterField(e.target)) renderDiningSheet(pbFieldSelector(e.target));
 }
 
 // ── Wiring ────────────────────────────────────────────────────────────────────
 // Escape: the add sheet, then back one screen, then (from the overview) back to Plan, as the old panel's Escape did.
 function onBudgetEscape(e) {
   if (e.key !== 'Escape' || !pbActive()) return;
-  if (!pbSheetEl().hidden) closeDiningSheet();
+  if (!pbSheetEl().hidden && pbState.filtersOpen) renderDiningSheet(PB_FILTER_ACTS['filters-close']());
+  else if (!pbSheetEl().hidden) closeDiningSheet();
   else if (pbState.screen !== 'overview') pbBack();
   else setPhoneTab('plan');
 }

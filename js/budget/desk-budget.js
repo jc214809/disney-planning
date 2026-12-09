@@ -148,6 +148,7 @@ function dbAddOpen(date) {
   dbState.adding = !sameDay;
   pbState.addDay = date;
   pbState.filter.query = '';
+  pbState.filtersOpen = false;
   dbRender(sameDay ? `[data-act="dining-add"][data-date="${date}"]` : '[data-field="add-query"]');
   dbBodyEl().querySelector('.db-add')?.scrollIntoView({ block: 'nearest' }); // the results are under the search: bring them into view too
 }
@@ -179,6 +180,7 @@ const DB_CLICKS = {
   'add-meal': btn => { pbState.filter.meal = btn.dataset.value; dbRender(`[data-act="add-meal"][data-value="${btn.dataset.value}"]`); },
   'add-chars': () => { pbState.filter.characters = !pbState.filter.characters; dbRender('[data-act="add-chars"]'); },
   'dining-pick': dbPick,
+  ...Object.fromEntries(Object.entries(PB_FILTER_ACTS).map(([act, fn]) => [act, btn => dbRender(fn(btn))])),
   'db-res-toggle': btn => dbToggleCard(Number(btn.dataset.id)),
 };
 
@@ -193,13 +195,12 @@ function onDbClick(e) {
 function onDbInput(e) {
   if (e.target.dataset.field !== 'add-query') { onBudgetInput(e); return; }
   pbState.filter.query = e.target.value;
-  dbBodyEl().querySelector('[data-live="results"]').innerHTML = pbDiningResultsHtml(pbDiningSearch(diningData, pbState.filter, budget.guests, pbSearchTrip()), diningData.length > 0);
+  pbRefreshResults(dbBodyEl().querySelector('.db-add'));
 }
 
 function onDbChange(e) {
-  if (e.target.dataset.field !== 'add-where') { onBudgetChange(e); return; }
-  pbState.filter.where = e.target.value;
-  dbRender('[data-field="add-where"]');
+  if (pbFilterField(e.target)) dbRender(pbFieldSelector(e.target));
+  else onBudgetChange(e);
 }
 
 // Escape closes the add panel first, then the editor. The settings panel (opened from Flights' Seats row) sits above it and has its own Escape.
@@ -207,7 +208,8 @@ function onDbKeydown(e) {
   if (!dbIsOpen()) return;
   if (e.key === 'Tab') { trapDialogTab(e, dbRoot(), dbEl('.desk-budget .pb-title')); return; }
   if (e.key !== 'Escape' || dbEl('.desk-settings')?.hidden === false) return;
-  if (dbState.adding) dbAddClose();
+  if (dbState.adding && pbState.filtersOpen) dbRender(PB_FILTER_ACTS['filters-close']());
+  else if (dbState.adding) dbAddClose();
   else dbClose();
 }
 

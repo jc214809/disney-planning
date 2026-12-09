@@ -93,8 +93,9 @@ test('dbNextOpen: one card open at a time; a click on the open card closes it; a
 });
 
 const addView = (over = {}) => ({
-  heading: 'FRI, DEC 25', filter: { query: 'chef', meal: 'Dinner', characters: true, where: '' }, meals: ['Breakfast', 'Lunch', 'Dinner'], locations: ['EPCOT'],
-  party: '2 adults, 1 child', results: [{ id: 'r9', name: "Chef Mickey's", sub: 'Contemporary · $69 adult', estimate: 138 }], loaded: true, count: 136, ...over,
+  heading: 'FRI, DEC 25', filter: { query: 'chef', meal: 'Dinner', characters: true, kinds: ['sit', 'quick'], prices: [] }, meals: ['Breakfast', 'Lunch', 'Dinner'],
+  party: '2 adults, 1 child', results: [{ id: 'r9', name: "Chef Mickey's", sub: 'Contemporary · $69 adult', estimate: 138 }], loaded: true, count: 136, shown: 3, pills: [],
+  filtersOpen: false, filters: { filter: { kinds: ['sit', 'quick'], prices: [] }, kindCounts: { sit: 1, quick: 2, bars: 3 }, resorts: [], trip: {}, shown: 3 }, ...over,
 });
 
 test('the add panel searches inline: labelled, chips with one meal pressed, Characters, results that pick, and Cancel', () => {
@@ -107,6 +108,11 @@ test('the add panel searches inline: labelled, chips with one meal pressed, Char
   assert.match(html, /data-act="dining-pick" data-id="r9"/);
   assert.match(html, /data-act="add-close"/);
   assert.match(r.dbAddHtml(addView({ results: [] })), /No restaurants match/);
+  assert.match(html, /data-act="filters-open"/);
+  assert.match(html, /3 places · Priced for 2 adults, 1 child/);
+  const open = r.dbAddHtml(addView({ filtersOpen: true }));
+  assert.match(open, /^<section class="db-add db-filters" aria-label="Add a meal on FRI, DEC 25"><div class="df-head">/, 'the Filters view in place of the search');
+  assert.match(open, />Show 3 places<\/button><\/section>$/);
 });
 
 const CHROME = { chrome: { tabs: [{ id: 'res', label: 'Reservations · 2' }, { id: 'plan', label: 'Dining plan' }], tab: 'res', chips: [] }, plan: null };

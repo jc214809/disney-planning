@@ -53,7 +53,7 @@ test('the Dining line is the meals paid in cash + the plan; plan-paid reservatio
   assert.equal(dp.computeCosts({ ...budget, diningPlan: undefined }, 0, noLl).diningPlan, 0, 'a budget without the key');
 });
 
-test('diningPlanBalance: total, used and left per kind; over-use goes negative; a quick plan has no table credits', () => {
+test('diningPlanBalance: total, used and left per kind; over-use goes negative; a quick plan has no table credits, so a saved one is cash', () => {
   const p = plan({ children: 0, nights: 2 });
   const dining = [
     meal({ id: 1, credit: 'table' }), meal({ id: 2, credit: 'table', twoCredits: true }), meal({ id: 3, credit: 'quick' }), meal({ id: 5 }),
@@ -62,7 +62,11 @@ test('diningPlanBalance: total, used and left per kind; over-use goes negative; 
     { kind: 'table', total: 4, used: 6, left: -2 }, { kind: 'quick', total: 4, used: 2, left: 2 }, { kind: 'snack', total: 4, used: 0, left: 4 },
   ]);
   const quick = plan({ type: 'quick', adults: 1, children: 0, nights: 2 });
-  assert.deepEqual(dp.diningPlanBalance(quick, [meal({ id: 4, credit: 'table' })])[0], { kind: 'table', total: 0, used: 2, left: -2 });
+  assert.deepEqual(dp.diningPlanBalance(quick, [meal({ id: 4, credit: 'table' })])[0], { kind: 'table', total: 0, used: 0, left: 0 }, 'a saved table credit is cash on the Quick-Service plan');
+  assert.equal(dp.reservationCredit(meal({ credit: 'table' }), quick), '');
+  assert.equal(dp.reservationCredit(meal({ credit: 'snack' }), quick), 'snack');
+  assert.deepEqual(['table', 'quick', 'snack'].map(k => dp.planHasCredit(quick, k)), [false, true, true]);
+  assert.deepEqual(['table', 'quick', 'snack'].map(k => dp.planHasCredit(p, k)), [true, true, true]);
 });
 
 test('normalizeDiningPlan cleans a saved plan: null for junk, known type, whole counts clamped, prices of at least 0, no id / label / hotel link', () => {
