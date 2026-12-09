@@ -46,6 +46,22 @@ jobs:
       - name: Publish to the data branch
         run: scraper/publish-data.sh dining-data.json "Update dining-data.json"
 
+      # Restaurants Disney lists that data/dining-data.json lacks (themeparks.wiki's list): added to the review issue for a person to
+      # add locally with --add. Never writes the curated file. 1 list call + 2 Disney calls per new restaurant (0 most weeks).
+      # Exits 1 when the list or a restaurant could not be read; that never blocks publishing.
+      - name: Find new restaurants
+        if: always() && steps.check.outcome != 'skipped'
+        continue-on-error: true
+        run: |
+          status=0
+          python3 scraper/dining/find_new_restaurants.py data/dining-data.json --report new-restaurants.md || status=$?
+          if [ -f new-restaurants.md ]; then
+            [ -f dining-review.md ] || printf '# Dining data needs a person\n' > dining-review.md
+            { printf '\n'; cat new-restaurants.md; } >> dining-review.md
+            cat new-restaurants.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
+
       - name: Report in run summary
         if: always() && hashFiles('dining-report.md') != ''
         run: cat dining-report.md >> "$GITHUB_STEP_SUMMARY"

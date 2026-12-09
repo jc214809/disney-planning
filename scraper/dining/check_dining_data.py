@@ -313,6 +313,16 @@ def fetch_json(get, url):
     return (data, None) if isinstance(data, dict) else (None, ('error', 'response is not a JSON object'))
 
 
+def fetch_details(get, slug, today):
+    """(page, None) or (None, problem) for the details page: today's, else the next day's. Disney answers 500 for some slug and date
+    pairs (Belle Vue Lounge's page failed for one date and loaded for another), and the page is the same restaurant either way."""
+    page, problem = fetch_json(get, details.details_url(slug, today))
+    if problem and problem[0] == 'error':
+        tomorrow = (datetime.date.fromisoformat(today) + datetime.timedelta(days=1)).isoformat()
+        page, problem = fetch_json(get, details.details_url(slug, tomorrow))
+    return page, problem
+
+
 def details_slug(restaurant, data=None):
     """The slug for the details page: from Disney's current menu URL when the menu response has one, else from ours."""
     parsed = urls.parse_menu_url((disney_menu_url(data) if data else None) or restaurant.get('menuUrl'))
@@ -342,7 +352,7 @@ def check_details(restaurant, data, get, today):
     slug = details_slug(restaurant, data)
     if not slug:
         return [], None
-    page, problem = fetch_json(get, details.details_url(slug, today))
+    page, problem = fetch_details(get, slug, today)
     if problem:
         return [], f'details page {slug}: {problem[1]}'
     facts = details.details_facts(page, int(today[:4]))
@@ -487,7 +497,7 @@ def publish_main(args, restaurants, today):
 
     Exits 0 when written (needs-a-person items do not block publishing), 1 when a guardrail refused it."""
     results = []
-    tally, applied = run(restaurants, urls.fetch, DELAY_SECONDS, apply=True, today=today, collect=results)
+    tally, applied = run(restaurants, urls.fetch_retrying, DELAY_SECONDS, apply=True, today=today, collect=results)
     publish.stamp_dates(restaurants, publish.load_previous(args.previous), today)
     problems = publish.guardrail_problems(restaurants, tally)
     write_publish_reports(args, tally, applied, results, problems)
@@ -506,7 +516,7 @@ def main(argv=None):
         return 0 if print_urls(restaurants, args.url) else 1
     if args.out:
         return publish_main(args, restaurants, datetime.date.today().isoformat())
-    tally, applied = run(restaurants, urls.fetch, DELAY_SECONDS, apply=apply, today=datetime.date.today().isoformat())
+    tally, applied = run(restaurants, urls.fetch_retrying, DELAY_SECONDS, apply=apply, today=datetime.date.today().isoformat())
     if applied:
         path.write_text(json.dumps(restaurants, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
     blocking = NEEDS_PERSON if apply else tuple(s for s in tally if s not in ('same', 'skipped'))
