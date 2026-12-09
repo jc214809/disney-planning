@@ -5462,7 +5462,8 @@
       "currency": "USD",
       "averageKey": "$",
       "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/karamell-kuche/menus/"
-    }
+    },
+    "disneyId": "19624456"
   },
   {
     "id": "refreshment-outpost",
@@ -6064,6 +6065,4774 @@
     "lastUpdated": "2026-12-06",
     "diningPlan": {
       "credit": "quick"
+    }
+  },
+  {
+    "id": "belle-vue-lounge",
+    "name": "Belle Vue Lounge",
+    "location": "BoardWalk",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/boardwalk-inn/belle-vue-lounge/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/boardwalk-inn/belle-vue-lounge/menus/"
+    },
+    "disneyId": "90001278",
+    "disney": {
+      "name": "Belle Vue Lounge",
+      "location": "Disney's BoardWalk Resort, Disney's BoardWalk Inn",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "lava-lounge-at-rainforest-cafe",
+    "name": "Lava Lounge at Rainforest Café®",
+    "location": "Disney Springs",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/lava-lounge/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/lava-lounge/menus/"
+    },
+    "disneyId": "17480848",
+    "disney": {
+      "name": "Lava Lounge at Rainforest Café®",
+      "location": "Disney Springs, Marketplace",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": []
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "amare",
+    "name": "Amare",
+    "location": "Swan and Dolphin",
+    "type": "Table Service",
+    "cuisine": "Greek",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/swan-reserve/amare/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/swan-reserve/amare/menus/"
+    },
+    "disneyId": "19629076",
+    "disney": {
+      "name": "Amare",
+      "location": "Walt Disney World Swan and Dolphin Hotels",
+      "cuisine": "Greek",
+      "experiences": [
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "sanaa-lounge",
+    "name": "Sanaa Lounge",
+    "location": "Animal Kingdom Lodge",
+    "type": "Lounge",
+    "cuisine": "African",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom-villas-kidani/sanaa-lounge/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom-villas-kidani/sanaa-lounge/menus/"
+    },
+    "disneyId": "15602781",
+    "disney": {
+      "name": "Sanaa Lounge",
+      "location": "Disney's Animal Kingdom Lodge, Disney's Animal Kingdom Villas - Kidani Village",
+      "cuisine": "African",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "rix-sports-bar-and-grill",
+    "name": "Rix Sports Bar & Grill",
+    "location": "Coronado Springs",
+    "type": "Table Service",
+    "cuisine": "Mexican",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/coronado-springs-resort/rix-sports-bar/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/coronado-springs-resort/rix-sports-bar/menus/"
+    },
+    "disneyId": "248573",
+    "disney": {
+      "name": "Rix Sports Bar & Grill",
+      "location": "Disney's Coronado Springs Resort",
+      "cuisine": "Mexican",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "breakfast": 1,
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded. Day/time/holiday exclusions."
+    }
+  },
+  {
+    "id": "citricos-lounge",
+    "name": "Cítricos Lounge",
+    "location": "Grand Floridian",
+    "type": "Lounge",
+    "cuisine": "Mediterranean",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/citricos-lounge/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/citricos-lounge/menus/"
+    },
+    "disneyId": "58508",
+    "disney": {
+      "name": "Cítricos Lounge",
+      "location": "Disney's Grand Floridian Resort & Spa, Disney's Grand Floridian Resort & Spa",
+      "cuisine": "Mediterranean",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "garden-grove",
+    "name": "Garden Grove",
+    "location": "Swan and Dolphin",
+    "type": "Buffet",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/swan-hotel/garden-grove/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/swan-hotel/garden-grove/menus/"
+    },
+    "disneyId": "90001728",
+    "disney": {
+      "name": "Garden Grove",
+      "location": "Walt Disney World Swan and Dolphin Hotels",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "Buffet"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "martha-s-vineyard",
+    "name": "Martha's Vineyard",
+    "location": "Beach Club",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/yacht-club-resort/marthas-vineyard/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/yacht-club-resort/marthas-vineyard/menus/"
+    },
+    "disneyId": "90001875",
+    "disney": {
+      "name": "Martha's Vineyard",
+      "location": "Disney's Yacht and Beach Club Resorts, Disney's Beach Club Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "outer-rim",
+    "name": "Outer Rim",
+    "location": "Contemporary",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/contemporary-resort/outer-rim/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/contemporary-resort/outer-rim/menus/"
+    },
+    "disneyId": "90002010",
+    "disney": {
+      "name": "Outer Rim",
+      "location": "Disney's Contemporary Resort, Disney's Contemporary Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "scat-cat-s-club-lounge",
+    "name": "Scat Cat's Club - Lounge",
+    "location": "Port Orleans",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/port-orleans-resort-french-quarter/scat-cats-club/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/port-orleans-resort-french-quarter/scat-cats-club/menus/"
+    },
+    "disneyId": "90002112",
+    "disney": {
+      "name": "Scat Cat's Club - Lounge",
+      "location": "Disney's Port Orleans Resort, Disney's Port Orleans Resort - French Quarter",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "territory-lounge",
+    "name": "Territory Lounge",
+    "location": "Wilderness Lodge",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/wilderness-lodge-resort/territory-lounge/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/wilderness-lodge-resort/territory-lounge/menus/"
+    },
+    "disneyId": "90002217",
+    "disney": {
+      "name": "Territory Lounge",
+      "location": "Disney's Wilderness Lodge, Disney's Wilderness Lodge",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "todd-english-s-bluezoo",
+    "name": "Todd English's bluezoo",
+    "location": "Swan and Dolphin",
+    "type": "Table Service",
+    "cuisine": "Seafood",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/dolphin-hotel/todd-english-bluezoo/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/dolphin-hotel/todd-english-bluezoo/menus/"
+    },
+    "disneyId": "90002274",
+    "disney": {
+      "name": "Todd English's bluezoo",
+      "location": "Walt Disney World Swan and Dolphin Hotels",
+      "cuisine": "Seafood",
+      "experiences": [
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "geyser-point-bar-and-grill-to-go",
+    "name": "Geyser Point Bar & Grill To Go",
+    "location": "Wilderness Lodge",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$"
+    },
+    "disneyId": "19622186",
+    "disney": {
+      "name": "Geyser Point Bar & Grill To Go",
+      "location": "Disney's Wilderness Lodge, Disney's Wilderness Lodge",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "trader-sam-s-tiki-terrace",
+    "name": "Trader Sam's Tiki Terrace",
+    "location": "Polynesian",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/polynesian-resort/trader-sams-tiki-terrace/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/polynesian-resort/trader-sams-tiki-terrace/menus/"
+    },
+    "disneyId": "18120859",
+    "disney": {
+      "name": "Trader Sam's Tiki Terrace",
+      "location": "Disney's Polynesian Village Resort, Disney's Polynesian Village Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "tambu-lounge",
+    "name": "Tambu Lounge",
+    "location": "Polynesian",
+    "type": "Lounge",
+    "cuisine": "Polynesian",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/polynesian-resort/tambu-lounge/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/polynesian-resort/tambu-lounge/menus/"
+    },
+    "disneyId": "90002201",
+    "disney": {
+      "name": "Tambu Lounge",
+      "location": "Disney's Polynesian Village Resort, Disney's Polynesian Village Resort",
+      "cuisine": "Polynesian",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "bourbon-steak-lounge",
+    "name": "Bourbon Steak Lounge",
+    "location": "Swan and Dolphin",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/dolphin-hotel/bourbon-steak-lounge/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/dolphin-hotel/bourbon-steak-lounge/menus/"
+    },
+    "disneyId": "412398175",
+    "disney": {
+      "name": "Bourbon Steak Lounge",
+      "location": "Walt Disney World Swan and Dolphin Hotels",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "kimonos-lounge",
+    "name": "Kimonos Lounge",
+    "location": "Swan and Dolphin",
+    "type": "Lounge",
+    "cuisine": "Japanese",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/swan-hotel/kimonos-lounge/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/swan-hotel/kimonos-lounge/menus/"
+    },
+    "disneyId": "108856",
+    "disney": {
+      "name": "Kimonos Lounge",
+      "location": "Walt Disney World Swan and Dolphin Hotels",
+      "cuisine": "Japanese",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "cape-town-lounge-and-wine-bar",
+    "name": "Cape Town Lounge and Wine Bar",
+    "location": "Animal Kingdom Lodge",
+    "type": "Lounge",
+    "cuisine": "African",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom-lodge/cape-town-lounge-and-wine-bar/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom-lodge/cape-town-lounge-and-wine-bar/menus/"
+    },
+    "disneyId": "13219",
+    "disney": {
+      "name": "Cape Town Lounge and Wine Bar",
+      "location": "Disney's Animal Kingdom Lodge, Disney's Animal Kingdom Lodge",
+      "cuisine": "African",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "the-paddock-grill",
+    "name": "The Paddock Grill",
+    "location": "Saratoga Springs",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/saratoga-springs-resort-and-spa/paddock-grill/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/saratoga-springs-resort-and-spa/paddock-grill/menus/"
+    },
+    "disneyId": "16018746",
+    "disney": {
+      "name": "The Paddock Grill",
+      "location": "Disney's Saratoga Springs Resort & Spa, Disney's Saratoga Springs Resort & Spa",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "il-mulino-lounge",
+    "name": "Il Mulino Lounge",
+    "location": "Swan and Dolphin",
+    "type": "Lounge",
+    "cuisine": "Italian",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/swan-hotel/il-mulino-lounge/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/swan-hotel/il-mulino-lounge/menus/"
+    },
+    "disneyId": "16724469",
+    "disney": {
+      "name": "Il Mulino Lounge",
+      "location": "Walt Disney World Swan and Dolphin Hotels",
+      "cuisine": "Italian",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "oasis-bar-and-grill",
+    "name": "Oasis Bar & Grill",
+    "location": "Polynesian",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/polynesian-resort/oasis-bar-grill/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/polynesian-resort/oasis-bar-grill/menus/"
+    },
+    "disneyId": "18394219",
+    "disney": {
+      "name": "Oasis Bar & Grill",
+      "location": "Disney's Polynesian Village Resort, Disney's Polynesian Village Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "the-market-at-ale-and-compass",
+    "name": "The Market at Ale & Compass",
+    "location": "Yacht Club",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/yacht-club-resort/ale-and-compass-market/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/yacht-club-resort/ale-and-compass-market/menus/"
+    },
+    "disneyId": "18705412",
+    "disney": {
+      "name": "The Market at Ale & Compass",
+      "location": "Disney's Yacht and Beach Club Resorts, Disney's Yacht Club Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "phins",
+    "name": "Phins",
+    "location": "Swan and Dolphin",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/dolphin-hotel/phins/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/dolphin-hotel/phins/menus/"
+    },
+    "disneyId": "19263708",
+    "disney": {
+      "name": "Phins",
+      "location": "Walt Disney World Swan and Dolphin Hotels",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "olivia-s-cafe-to-go",
+    "name": "Olivia's Cafe To Go",
+    "location": "Old Key West",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$"
+    },
+    "disneyId": "19590876",
+    "disney": {
+      "name": "Olivia's Cafe To Go",
+      "location": "Disney's Old Key West Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "backstretch-pool-bar",
+    "name": "Backstretch Pool Bar",
+    "location": "Saratoga Springs",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/saratoga-springs-resort-and-spa/backstretch-pool-bar/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/saratoga-springs-resort-and-spa/backstretch-pool-bar/menus/"
+    },
+    "disneyId": "214152",
+    "disney": {
+      "name": "Backstretch Pool Bar",
+      "location": "Disney's Saratoga Springs Resort & Spa, Disney's Saratoga Springs Resort & Spa",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "kona-cafe-to-go",
+    "name": "Kona Café To Go",
+    "location": "Polynesian",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$"
+    },
+    "disneyId": "19590872",
+    "disney": {
+      "name": "Kona Café To Go",
+      "location": "Disney's Polynesian Village Resort, Disney's Polynesian Village Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "chill",
+    "name": "Chill",
+    "location": "Swan and Dolphin",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/swan-hotel/chill/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/swan-hotel/chill/menus/"
+    },
+    "disneyId": "19622206",
+    "disney": {
+      "name": "Chill",
+      "location": "Walt Disney World Swan and Dolphin Hotels",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "cove-bar",
+    "name": "Cove Bar",
+    "location": "Contemporary",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/contemporary-resort/cove-bar/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/contemporary-resort/cove-bar/menus/"
+    },
+    "disneyId": "362428",
+    "disney": {
+      "name": "Cove Bar",
+      "location": "Disney's Contemporary Resort, Disney's Contemporary Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "beach-club-marketplace",
+    "name": "Beach Club Marketplace",
+    "location": "Beach Club",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/beach-club-resort/beach-club-marketplace/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/beach-club-resort/beach-club-marketplace/menus/"
+    },
+    "disneyId": "32482",
+    "disney": {
+      "name": "Beach Club Marketplace",
+      "location": "Disney's Yacht and Beach Club Resorts, Disney's Beach Club Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "maji-pool-bar",
+    "name": "Maji Pool Bar",
+    "location": "Animal Kingdom Lodge",
+    "type": "Snack",
+    "cuisine": "African",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom-villas-kidani/maji-pool-bar/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom-villas-kidani/maji-pool-bar/menus/"
+    },
+    "disneyId": "293709",
+    "disney": {
+      "name": "Maji Pool Bar",
+      "location": "Disney's Animal Kingdom Lodge, Disney's Animal Kingdom Villas - Kidani Village",
+      "cuisine": "African",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "ale-and-compass-lounge",
+    "name": "Ale & Compass Lounge",
+    "location": "Yacht Club",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/yacht-club-resort/ale-and-compass-lounge/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/yacht-club-resort/ale-and-compass-lounge/menus/"
+    },
+    "disneyId": "90001228",
+    "disney": {
+      "name": "Ale & Compass Lounge",
+      "location": "Disney's Yacht and Beach Club Resorts, Disney's Yacht Club Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "barefoot-pool-bar",
+    "name": "Barefoot Pool Bar",
+    "location": "Polynesian",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/polynesian-resort/barefoot-pool-bar/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/polynesian-resort/barefoot-pool-bar/menus/"
+    },
+    "disneyId": "90001264",
+    "disney": {
+      "name": "Barefoot Pool Bar",
+      "location": "Disney's Polynesian Village Resort, Disney's Polynesian Village Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "beaches-pool-bar-and-grill",
+    "name": "Beaches Pool Bar & Grill",
+    "location": "Grand Floridian",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/beach-pool-bar/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/beach-pool-bar/menus/"
+    },
+    "disneyId": "90001270",
+    "disney": {
+      "name": "Beaches Pool Bar & Grill",
+      "location": "Disney's Grand Floridian Resort & Spa, Disney's Grand Floridian Resort & Spa",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "crockett-s-tavern",
+    "name": "Crockett's Tavern",
+    "location": "Fort Wilderness",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/cabins-at-fort-wilderness-resort/crockett-tavern/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/cabins-at-fort-wilderness-resort/crockett-tavern/menus/"
+    },
+    "disneyId": "90001437",
+    "disney": {
+      "name": "Crockett's Tavern",
+      "location": "Disney's Fort Wilderness Resort & Campground, The Campsites at Disney's Fort Wilderness Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "good-s-food-to-go",
+    "name": "Good's Food to Go",
+    "location": "Old Key West",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/old-key-west-resort/goods-food-to-go/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/old-key-west-resort/goods-food-to-go/menus/"
+    },
+    "disneyId": "90001718",
+    "disney": {
+      "name": "Good's Food to Go",
+      "location": "Disney's Old Key West Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "end-zone-food-court",
+    "name": "End Zone Food Court",
+    "location": "All-Star Music",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/all-star-sports-resort/end-zone-food-court/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/all-star-sports-resort/end-zone-food-court/menus/"
+    },
+    "disneyId": "90001482",
+    "disney": {
+      "name": "End Zone Food Court",
+      "location": "Disney's All-Star Resorts",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "hurricane-hanna-s-waterside-bar-and-grill",
+    "name": "Hurricane Hanna's Waterside Bar and Grill",
+    "location": "Beach Club",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/beach-club-resort/hurricane-hanna-grill/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/beach-club-resort/hurricane-hanna-grill/menus/"
+    },
+    "disneyId": "90001758",
+    "disney": {
+      "name": "Hurricane Hanna's Waterside Bar and Grill",
+      "location": "Disney's Yacht and Beach Club Resorts, Disney's Beach Club Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Pool Bars",
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "leaping-horse-libations",
+    "name": "Leaping Horse Libations",
+    "location": "BoardWalk",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/boardwalk/leaping-horse-libations/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/boardwalk/leaping-horse-libations/menus/"
+    },
+    "disneyId": "90001802",
+    "disney": {
+      "name": "Leaping Horse Libations",
+      "location": "Disney's BoardWalk Resort, Disney's BoardWalk Villas",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "on-the-rocks-pool-bar",
+    "name": "On the Rocks Pool Bar",
+    "location": "Saratoga Springs",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/saratoga-springs-resort-and-spa/on-the-rocks/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/saratoga-springs-resort-and-spa/on-the-rocks/menus/"
+    },
+    "disneyId": "90002008",
+    "disney": {
+      "name": "On the Rocks Pool Bar",
+      "location": "Disney's Saratoga Springs Resort & Spa, Disney's Saratoga Springs Resort & Spa",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "river-roost",
+    "name": "River Roost",
+    "location": "Port Orleans",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/port-orleans-resort-riverside/river-roost/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/port-orleans-resort-riverside/river-roost/menus/"
+    },
+    "disneyId": "90002073",
+    "disney": {
+      "name": "River Roost",
+      "location": "Disney's Port Orleans Resort, Disney's Port Orleans Resort - Riverside",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "riverside-mill-food-court",
+    "name": "Riverside Mill Food Court",
+    "location": "Port Orleans",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/port-orleans-resort-riverside/riverside-mill-food-court/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/port-orleans-resort-riverside/riverside-mill-food-court/menus/"
+    },
+    "disneyId": "90002077",
+    "disney": {
+      "name": "Riverside Mill Food Court",
+      "location": "Disney's Port Orleans Resort, Disney's Port Orleans Resort - Riverside",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "il-mulino",
+    "name": "Il Mulino",
+    "location": "Swan and Dolphin",
+    "type": "Table Service",
+    "cuisine": "Italian",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/swan-hotel/il-mulino-new-york-trattoria/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/swan-hotel/il-mulino-new-york-trattoria/menus/"
+    },
+    "disneyId": "90002012",
+    "disney": {
+      "name": "Il Mulino",
+      "location": "Walt Disney World Swan and Dolphin Hotels",
+      "cuisine": "Italian",
+      "experiences": [
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "petals-pool-bar",
+    "name": "Petals Pool Bar",
+    "location": "Pop Century",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/pop-century-resort/petals-pool-bar/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/pop-century-resort/petals-pool-bar/menus/"
+    },
+    "disneyId": "90002026",
+    "disney": {
+      "name": "Petals Pool Bar",
+      "location": "Disney's Pop Century Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "silver-screen-spirits-pool-bar",
+    "name": "Silver Screen Spirits Pool Bar",
+    "location": "All-Star Music",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/all-star-movies-resort/silver-screen-spirits-pool-bar/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/all-star-movies-resort/silver-screen-spirits-pool-bar/menus/"
+    },
+    "disneyId": "90002134",
+    "disney": {
+      "name": "Silver Screen Spirits Pool Bar",
+      "location": "Disney's All-Star Resorts",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "siestas-cantina",
+    "name": "Siestas Cantina",
+    "location": "Coronado Springs",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/coronado-springs-resort/siestas-cantina/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/coronado-springs-resort/siestas-cantina/menus/"
+    },
+    "disneyId": "90002130",
+    "disney": {
+      "name": "Siestas Cantina",
+      "location": "Disney's Coronado Springs Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "meadow-snack-bar",
+    "name": "Meadow Snack Bar",
+    "location": "Fort Wilderness",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/cabins-at-fort-wilderness-resort/meadow-snack-bar/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/cabins-at-fort-wilderness-resort/meadow-snack-bar/menus/"
+    },
+    "disneyId": "90002223",
+    "disney": {
+      "name": "Meadow Snack Bar",
+      "location": "Disney's Fort Wilderness Resort & Campground, The Campsites at Disney's Fort Wilderness Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "grandstand-spirits",
+    "name": "Grandstand Spirits",
+    "location": "All-Star Music",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/all-star-sports-resort/grandstand-spirits-pool-bar/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/all-star-sports-resort/grandstand-spirits-pool-bar/menus/"
+    },
+    "disneyId": "90002209",
+    "disney": {
+      "name": "Grandstand Spirits",
+      "location": "Disney's All-Star Resorts",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "turtle-shack-poolside-snacks",
+    "name": "Turtle Shack Poolside Snacks",
+    "location": "Old Key West",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/old-key-west-resort/turtle-shack-poolside-snacks/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/old-key-west-resort/turtle-shack-poolside-snacks/menus/"
+    },
+    "disneyId": "90002309",
+    "disney": {
+      "name": "Turtle Shack Poolside Snacks",
+      "location": "Disney's Old Key West Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "the-sand-bar",
+    "name": "The Sand Bar",
+    "location": "Contemporary",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/contemporary-resort/sand-bar/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/contemporary-resort/sand-bar/menus/"
+    },
+    "disneyId": "90002260",
+    "disney": {
+      "name": "The Sand Bar",
+      "location": "Disney's Contemporary Resort, Disney's Contemporary Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "the-turf-club-lounge",
+    "name": "The Turf Club Lounge",
+    "location": "Saratoga Springs",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/saratoga-springs-resort-and-spa/turf-club-lounge/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/saratoga-springs-resort-and-spa/turf-club-lounge/menus/"
+    },
+    "disneyId": "90002266",
+    "disney": {
+      "name": "The Turf Club Lounge",
+      "location": "Disney's Saratoga Springs Resort & Spa, Disney's Saratoga Springs Resort & Spa",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "victoria-falls-lounge",
+    "name": "Victoria Falls Lounge",
+    "location": "Animal Kingdom Lodge",
+    "type": "Lounge",
+    "cuisine": "African",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom-lodge/victoria-falls-lounge/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom-lodge/victoria-falls-lounge/menus/"
+    },
+    "disneyId": "90002344",
+    "disney": {
+      "name": "Victoria Falls Lounge",
+      "location": "Disney's Animal Kingdom Lodge, Disney's Animal Kingdom Lodge",
+      "cuisine": "African",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "world-premiere-food-court",
+    "name": "World Premiere Food Court",
+    "location": "All-Star Music",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/all-star-movies-resort/world-premiere-food-court/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/all-star-movies-resort/world-premiere-food-court/menus/"
+    },
+    "disneyId": "90002408",
+    "disney": {
+      "name": "World Premiere Food Court",
+      "location": "Disney's All-Star Resorts",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "the-friar-s-nook",
+    "name": "The Friar's Nook",
+    "location": "Magic Kingdom",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/friars-nook/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/friars-nook/menus/"
+    },
+    "disneyId": "114690",
+    "disney": {
+      "name": "The Friar's Nook",
+      "location": "Magic Kingdom Park, Fantasyland",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk",
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "abc-commissary",
+    "name": "ABC Commissary",
+    "location": "Hollywood Studios",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/abc-commissary/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/abc-commissary/menus/"
+    },
+    "disneyId": "90001220",
+    "disney": {
+      "name": "ABC Commissary",
+      "location": "Disney's Hollywood Studios, Commissary Lane",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "catalina-eddie-s",
+    "name": "Catalina Eddie's",
+    "location": "Hollywood Studios",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/catalina-eddies/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/catalina-eddies/menus/"
+    },
+    "disneyId": "90001365",
+    "disney": {
+      "name": "Catalina Eddie's",
+      "location": "Disney's Hollywood Studios, Sunset Boulevard",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk",
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "fairfax-fare",
+    "name": "Fairfax Fare",
+    "location": "Hollywood Studios",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/fairfax-fare/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/fairfax-fare/menus/"
+    },
+    "disneyId": "90001531",
+    "disney": {
+      "name": "Fairfax Fare",
+      "location": "Disney's Hollywood Studios, Sunset Boulevard",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk",
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "tune-in-lounge",
+    "name": "Tune-In Lounge",
+    "location": "Hollywood Studios",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/tune-in-lounge/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/tune-in-lounge/menus/"
+    },
+    "disneyId": "90002300",
+    "disney": {
+      "name": "Tune-In Lounge",
+      "location": "Disney's Hollywood Studios, Echo Lake",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "rosie-s-all-american-cafe",
+    "name": "Rosie's All-American Café",
+    "location": "Hollywood Studios",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/rosies-all-american-cafe/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/rosies-all-american-cafe/menus/"
+    },
+    "disneyId": "90002090",
+    "disney": {
+      "name": "Rosie's All-American Café",
+      "location": "Disney's Hollywood Studios, Sunset Boulevard",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk",
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "the-smiling-crocodile",
+    "name": "The Smiling Crocodile",
+    "location": "Animal Kingdom",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/smiling-crocodile/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/smiling-crocodile/menus/"
+    },
+    "disneyId": "90002646",
+    "disney": {
+      "name": "The Smiling Crocodile",
+      "location": "Disney's Animal Kingdom Theme Park, Discovery Island",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "leaning-palms",
+    "name": "Leaning Palms",
+    "location": "Typhoon Lagoon",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/typhoon-lagoon/leaning-palms/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/typhoon-lagoon/leaning-palms/menus/"
+    },
+    "disneyId": "90001800",
+    "disney": {
+      "name": "Leaning Palms",
+      "location": "Disney's Typhoon Lagoon Water Park",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "typhoon-tilly-s",
+    "name": "Typhoon Tilly's",
+    "location": "Typhoon Lagoon",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/typhoon-lagoon/typhoon-tilly/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/typhoon-lagoon/typhoon-tilly/menus/"
+    },
+    "disneyId": "90002324",
+    "disney": {
+      "name": "Typhoon Tilly's",
+      "location": "Disney's Typhoon Lagoon Water Park",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "polar-pub",
+    "name": "Polar Pub",
+    "location": "Blizzard Beach",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/blizzard-beach/polar-pub/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/blizzard-beach/polar-pub/menus/"
+    },
+    "disneyId": "90002049",
+    "disney": {
+      "name": "Polar Pub",
+      "location": "Disney's Blizzard Beach Water Park",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "bourbon-steak-a-michael-mina-restaurant",
+    "name": "Bourbon Steak - A Michael Mina Restaurant",
+    "location": "Swan and Dolphin",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/dolphin-hotel/bourbon-steak/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/dolphin-hotel/bourbon-steak/menus/"
+    },
+    "disneyId": "412398174",
+    "disney": {
+      "name": "Bourbon Steak - A Michael Mina Restaurant",
+      "location": "Walt Disney World Swan and Dolphin Hotels",
+      "cuisine": "American",
+      "experiences": [
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "wailulu-bar-and-grill-to-go",
+    "name": "Wailulu Bar & Grill To Go",
+    "location": "Polynesian",
+    "type": "Quick Service",
+    "cuisine": "Polynesian",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$"
+    },
+    "disneyId": "412243665",
+    "disney": {
+      "name": "Wailulu Bar & Grill To Go",
+      "location": "Disney's Polynesian Village Resort, Disney's Polynesian Villas & Bungalows",
+      "cuisine": "Polynesian",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "la-poutinerie",
+    "name": "La Poutinerie",
+    "location": "EPCOT",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/la-poutinerie/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/la-poutinerie/menus/"
+    },
+    "disneyId": "412635828",
+    "disney": {
+      "name": "La Poutinerie—New!",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "astrofizz",
+    "name": "Astrofizz",
+    "location": "Magic Kingdom",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/astrofizz/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/astrofizz/menus/"
+    },
+    "disneyId": "90002468",
+    "disney": {
+      "name": "Astrofizz",
+      "location": "Magic Kingdom Park, Tomorrowland",
+      "cuisine": "American",
+      "experiences": [
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "the-cake-bake-shop-restaurant-by-gwendolyn-rogers",
+    "name": "The Cake Bake Shop® Restaurant by Gwendolyn Rogers",
+    "location": "BoardWalk",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/boardwalk/cake-bake-shop-restaurant/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/boardwalk/cake-bake-shop-restaurant/menus/"
+    },
+    "disneyId": "411827623",
+    "disney": {
+      "name": "The Cake Bake Shop® Restaurant by Gwendolyn Rogers",
+      "location": "Disney's BoardWalk",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining",
+        "Dining Event"
+      ],
+      "serviceStyles": [
+        "A la Carte",
+        "Prix Fixe Menu"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "zuri-s-sweet-shop",
+    "name": "Zuri's Sweet Shop",
+    "location": "Animal Kingdom",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$"
+    },
+    "disneyId": "19624454",
+    "disney": {
+      "name": "Zuri's Sweet Shop",
+      "location": "Disney's Animal Kingdom Theme Park, Africa",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "steakhouse-71-to-go",
+    "name": "Steakhouse 71 To Go",
+    "location": "Contemporary",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$"
+    },
+    "disneyId": "19634338",
+    "disney": {
+      "name": "Steakhouse 71 To Go",
+      "location": "Disney's Contemporary Resort, Disney's Contemporary Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "trattoria-al-forno-to-go",
+    "name": "Trattoria al Forno To Go",
+    "location": "BoardWalk",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$"
+    },
+    "disneyId": "19622199",
+    "disney": {
+      "name": "Trattoria al Forno To Go",
+      "location": "Disney's BoardWalk Resort, Disney's BoardWalk Inn",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "paradiso-37-taste-of-the-americas",
+    "name": "Paradiso 37, Taste of the Americas",
+    "location": "Disney Springs",
+    "type": "Table Service",
+    "cuisine": "Latin",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/paradiso-37-taste-of-the-americas/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/paradiso-37-taste-of-the-americas/menus/"
+    },
+    "disneyId": "343233",
+    "disney": {
+      "name": "Paradiso 37, Taste of the Americas",
+      "location": "Disney Springs, The Landing",
+      "cuisine": "Latin",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "spice-road-table-bar",
+    "name": "Spice Road Table Bar",
+    "location": "EPCOT",
+    "type": "Lounge",
+    "cuisine": "Mediterranean",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/spice-road-table-bar/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/spice-road-table-bar/menus/"
+    },
+    "disneyId": "412012969",
+    "disney": {
+      "name": "Spice Road Table Bar",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "Mediterranean",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "amorette-s-patisserie",
+    "name": "Amorette's Patisserie",
+    "location": "Disney Springs",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/amorettes-patisserie/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/amorettes-patisserie/menus/"
+    },
+    "disneyId": "18415488",
+    "disney": {
+      "name": "Amorette's Patisserie",
+      "location": "Disney Springs, Town Center",
+      "cuisine": "American",
+      "experiences": [
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "city-works-eatery-and-pour-house",
+    "name": "City Works Eatery & Pour House",
+    "location": "Disney Springs",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/city-works/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/city-works/menus/"
+    },
+    "disneyId": "19124370",
+    "disney": {
+      "name": "City Works Eatery & Pour House",
+      "location": "Disney Springs, West Side",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "brunch": 1,
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded. Discount valid for up to 4 Guests."
+    }
+  },
+  {
+    "id": "steakhouse-71-lounge",
+    "name": "Steakhouse 71 Lounge",
+    "location": "Contemporary",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/contemporary-resort/steakhouse-71-lounge/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/contemporary-resort/steakhouse-71-lounge/menus/"
+    },
+    "disneyId": "19632859",
+    "disney": {
+      "name": "Steakhouse 71 Lounge",
+      "location": "Disney's Contemporary Resort, Disney's Contemporary Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "main-street-confectionery",
+    "name": "Main Street Confectionery",
+    "location": "Magic Kingdom",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$"
+    },
+    "disneyId": "19624449",
+    "disney": {
+      "name": "Main Street Confectionery",
+      "location": "Magic Kingdom Park, Main Street, U.S.A.",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "rosa-mexicano-lounge",
+    "name": "Rosa Mexicano Lounge",
+    "location": "Swan and Dolphin",
+    "type": "Lounge",
+    "cuisine": "Mexican",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/dolphin-hotel/rosa-mexicano-lounge/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/dolphin-hotel/rosa-mexicano-lounge/menus/"
+    },
+    "disneyId": "411950888",
+    "disney": {
+      "name": "Rosa Mexicano Lounge",
+      "location": "Walt Disney World Swan and Dolphin Hotels",
+      "cuisine": "Mexican",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "dockside-margaritas",
+    "name": "Dockside Margaritas",
+    "location": "Disney Springs",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/dockside-margaritas/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/dockside-margaritas/menus/"
+    },
+    "disneyId": "18061966",
+    "disney": {
+      "name": "Dockside Margaritas",
+      "location": "Disney Springs, Marketplace",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "boardwalk-joe-s-marvelous-margaritas",
+    "name": "BoardWalk Joe's Marvelous Margaritas",
+    "location": "BoardWalk",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/boardwalk/boardwalk-joes-marvelous-margaritas/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/boardwalk/boardwalk-joes-marvelous-margaritas/menus/"
+    },
+    "disneyId": "90001315",
+    "disney": {
+      "name": "BoardWalk Joe's Marvelous Margaritas",
+      "location": "Disney's BoardWalk",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "the-front-porch-at-house-of-blues",
+    "name": "The Front Porch at House of Blues",
+    "location": "Disney Springs",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/front-porch-bar-at-house-of-blues-restaurant/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/front-porch-bar-at-house-of-blues-restaurant/menus/"
+    },
+    "disneyId": "131027",
+    "disney": {
+      "name": "The Front Porch at House of Blues",
+      "location": "Disney Springs, West Side",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "macguffins",
+    "name": "MacGUFFINS",
+    "location": "Disney Springs",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/macguffins/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/macguffins/menus/"
+    },
+    "disneyId": "15775832",
+    "disney": {
+      "name": "MacGUFFINS",
+      "location": "Disney Springs, West Side",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": []
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "stargazers-bar",
+    "name": "Stargazers Bar",
+    "location": "Disney Springs",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/stargazers-bar/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/stargazers-bar/menus/"
+    },
+    "disneyId": "18687557",
+    "disney": {
+      "name": "Stargazers Bar",
+      "location": "Disney Springs, Town Center",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "chip-n-dale-s-deli-at-disney-s-palm-magnolia-and-oak-trail-golf-courses",
+    "name": "Chip 'n' Dale’s Deli at Disney's Palm, Magnolia, and Oak Trail Golf Courses",
+    "location": "Polynesian",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/polynesian-resort/chip-n-dales-deli/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/polynesian-resort/chip-n-dales-deli/menus/"
+    },
+    "disneyId": "18617840",
+    "disney": {
+      "name": "Chip 'n' Dale’s Deli at Disney's Palm, Magnolia, and Oak Trail Golf Courses",
+      "location": "Disney's Polynesian Village Resort, Disney's Polynesian Village Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "sanaa-to-go",
+    "name": "Sanaa To Go",
+    "location": "Animal Kingdom Lodge",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$"
+    },
+    "disneyId": "19582877",
+    "disney": {
+      "name": "Sanaa To Go",
+      "location": "Disney's Animal Kingdom Lodge, Disney's Animal Kingdom Villas - Kidani Village",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "dockside-diner",
+    "name": "Dockside Diner",
+    "location": "Hollywood Studios",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/dockside-diner/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/dockside-diner/menus/"
+    },
+    "disneyId": "90001951",
+    "disney": {
+      "name": "Dockside Diner",
+      "location": "Disney's Hollywood Studios, Echo Lake",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk",
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "the-artist-s-palette",
+    "name": "The Artist's Palette",
+    "location": "Saratoga Springs",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/saratoga-springs-resort-and-spa/artists-palette/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/saratoga-springs-resort-and-spa/artists-palette/menus/"
+    },
+    "disneyId": "90002219",
+    "disney": {
+      "name": "The Artist's Palette",
+      "location": "Disney's Saratoga Springs Resort & Spa, Disney's Saratoga Springs Resort & Spa",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "avalunch",
+    "name": "Avalunch",
+    "location": "Blizzard Beach",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/blizzard-beach/avalunch/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/blizzard-beach/avalunch/menus/"
+    },
+    "disneyId": "90001258",
+    "disney": {
+      "name": "Avalunch",
+      "location": "Disney's Blizzard Beach Water Park",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "mardi-grogs",
+    "name": "Mardi Grogs",
+    "location": "Port Orleans",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/port-orleans-resort-french-quarter/mardi-grogs/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/port-orleans-resort-french-quarter/mardi-grogs/menus/"
+    },
+    "disneyId": "90001869",
+    "disney": {
+      "name": "Mardi Grogs",
+      "location": "Disney's Port Orleans Resort, Disney's Port Orleans Resort - French Quarter",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "block-and-hans",
+    "name": "Block & Hans",
+    "location": "EPCOT",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/block-hans/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/block-hans/menus/"
+    },
+    "disneyId": "17561004",
+    "disney": {
+      "name": "Block & Hans",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "courtyard-pool-bar",
+    "name": "Courtyard Pool Bar",
+    "location": "Grand Floridian",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/courtyard-pool-bar/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/courtyard-pool-bar/menus/"
+    },
+    "disneyId": "90001423",
+    "disney": {
+      "name": "Courtyard Pool Bar",
+      "location": "Disney's Grand Floridian Resort & Spa, Disney's Grand Floridian Resort & Spa",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "barcelona-lounge",
+    "name": "Barcelona Lounge",
+    "location": "Coronado Springs",
+    "type": "Lounge",
+    "cuisine": "Spanish",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/coronado-springs-resort/barcelona-lounge/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/coronado-springs-resort/barcelona-lounge/menus/"
+    },
+    "disneyId": "19309018",
+    "disney": {
+      "name": "Barcelona Lounge",
+      "location": "Disney's Coronado Springs Resort",
+      "cuisine": "Spanish",
+      "experiences": [
+        "Bar/Lounge",
+        "Quick Service – Coffee"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "three-bridges-bar-and-grill-to-go",
+    "name": "Three Bridges Bar & Grill To Go",
+    "location": "Coronado Springs",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$"
+    },
+    "disneyId": "19590877",
+    "disney": {
+      "name": "Three Bridges Bar & Grill To Go",
+      "location": "Disney's Coronado Springs Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "the-smokehouse-at-house-of-blues",
+    "name": "The Smokehouse at House of Blues®",
+    "location": "Disney Springs",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/smokehouse/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/smokehouse/menus/"
+    },
+    "disneyId": "17728113",
+    "disney": {
+      "name": "The Smokehouse at House of Blues®",
+      "location": "Disney Springs, West Side",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "pizza-window",
+    "name": "Pizza Window",
+    "location": "BoardWalk",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/boardwalk/pizza-window/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/boardwalk/pizza-window/menus/"
+    },
+    "disneyId": "90002038",
+    "disney": {
+      "name": "Pizza Window",
+      "location": "Disney's BoardWalk",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "b-b-wolf-s-sausage-co",
+    "name": "B.B. Wolf's Sausage Co.",
+    "location": "Disney Springs",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/bb-wolfs-sausage-co/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/bb-wolfs-sausage-co/menus/"
+    },
+    "disneyId": "18424520",
+    "disney": {
+      "name": "B.B. Wolf's Sausage Co.",
+      "location": "Disney Springs, Marketplace",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "todd-english-s-bluezoo-lounge",
+    "name": "Todd English's bluezoo Lounge",
+    "location": "Swan and Dolphin",
+    "type": "Lounge",
+    "cuisine": "Seafood",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/dolphin-hotel/todd-english-bluezoo-lounge/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/dolphin-hotel/todd-english-bluezoo-lounge/menus/"
+    },
+    "disneyId": "109179",
+    "disney": {
+      "name": "Todd English's bluezoo Lounge",
+      "location": "Walt Disney World Swan and Dolphin Hotels",
+      "cuisine": "Seafood",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "the-drop-off-pool-bar",
+    "name": "The Drop Off Pool Bar",
+    "location": "Art of Animation",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/art-of-animation-resort/drop-off-pool-bar/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/art-of-animation-resort/drop-off-pool-bar/menus/"
+    },
+    "disneyId": "16472608",
+    "disney": {
+      "name": "The Drop Off Pool Bar",
+      "location": "Disney's Art of Animation Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "the-beak-and-barrel",
+    "name": "The Beak and Barrel",
+    "location": "Magic Kingdom",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$"
+    },
+    "disneyId": "412358722",
+    "disney": {
+      "name": "The Beak and Barrel",
+      "location": "Magic Kingdom Park, Adventureland",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "stir",
+    "name": "Stir",
+    "location": "Swan and Dolphin",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/swan-reserve/stir/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/swan-reserve/stir/menus/"
+    },
+    "disneyId": "19634347",
+    "disney": {
+      "name": "Stir",
+      "location": "Walt Disney World Swan and Dolphin Hotels",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "blue-ribbon-corn-dogs",
+    "name": "Blue Ribbon Corn Dogs",
+    "location": "BoardWalk",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$"
+    },
+    "disneyId": "412127480",
+    "disney": {
+      "name": "Blue Ribbon Corn Dogs",
+      "location": "Disney's BoardWalk",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "ale-and-compass-restaurant-to-go",
+    "name": "Ale & Compass Restaurant To Go",
+    "location": "Yacht Club",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$"
+    },
+    "disneyId": "19590878",
+    "disney": {
+      "name": "Ale & Compass Restaurant To Go",
+      "location": "Disney's Yacht and Beach Club Resorts, Disney's Yacht Club Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "the-mara",
+    "name": "The Mara",
+    "location": "Animal Kingdom Lodge",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom-lodge/mara/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom-lodge/mara/menus/"
+    },
+    "disneyId": "90002251",
+    "disney": {
+      "name": "The Mara",
+      "location": "Disney's Animal Kingdom Lodge, Disney's Animal Kingdom Lodge",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "boardwalk-deli",
+    "name": "BoardWalk Deli",
+    "location": "BoardWalk",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/boardwalk/boardwalk-deli/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/boardwalk/boardwalk-deli/menus/"
+    },
+    "disneyId": "90001311",
+    "disney": {
+      "name": "BoardWalk Deli",
+      "location": "Disney's BoardWalk Resort, Disney's BoardWalk Inn",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "rosa-mexicano",
+    "name": "Rosa Mexicano",
+    "location": "Swan and Dolphin",
+    "type": "Table Service",
+    "cuisine": "Mexican",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/dolphin-hotel/rosa-mexicano/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/dolphin-hotel/rosa-mexicano/menus/"
+    },
+    "disneyId": "411927951",
+    "disney": {
+      "name": "Rosa Mexicano",
+      "location": "Walt Disney World Swan and Dolphin Hotels",
+      "cuisine": "Mexican",
+      "experiences": [
+        "Casual Dining",
+        "Signature Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "grab-n-goof",
+    "name": "GRAB-N-GOOF",
+    "location": "EPCOT",
+    "type": "Snack",
+    "cuisine": "British",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$"
+    },
+    "disneyId": "19277840",
+    "disney": {
+      "name": "GRAB-N-GOOF",
+      "location": "EPCOT, World Celebration",
+      "cuisine": "British",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "morimoto-asia-street-food",
+    "name": "Morimoto Asia™ Street Food",
+    "location": "Disney Springs",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/morimoto-asia-street-food/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/morimoto-asia-street-food/menus/"
+    },
+    "disneyId": "18427474",
+    "disney": {
+      "name": "Morimoto Asia™ Street Food",
+      "location": "Disney Springs, The Landing",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity); not valid for sushi bar or on holidays. Special events excluded."
+    }
+  },
+  {
+    "id": "spyglass-grill",
+    "name": "Spyglass Grill",
+    "location": "Caribbean Beach",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/caribbean-beach-resort/spyglass-grill/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/caribbean-beach-resort/spyglass-grill/menus/"
+    },
+    "disneyId": "18965660",
+    "disney": {
+      "name": "Spyglass Grill",
+      "location": "Disney's Caribbean Beach Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "ale-and-compass-restaurant",
+    "name": "Ale & Compass Restaurant",
+    "location": "Yacht Club",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/yacht-club-resort/ale-and-compass/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/yacht-club-resort/ale-and-compass/menus/"
+    },
+    "disneyId": "18733814",
+    "disney": {
+      "name": "Ale & Compass Restaurant",
+      "location": "Disney's Yacht and Beach Club Resorts, Disney's Yacht Club Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "breakfast": 1,
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "dahlia-lounge",
+    "name": "Dahlia Lounge",
+    "location": "Coronado Springs",
+    "type": "Lounge",
+    "cuisine": "Spanish",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/coronado-springs-resort/dahlia-lounge/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/coronado-springs-resort/dahlia-lounge/menus/"
+    },
+    "disneyId": "19309017",
+    "disney": {
+      "name": "Dahlia Lounge",
+      "location": "Disney's Coronado Springs Resort",
+      "cuisine": "Spanish",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "laguna-bar",
+    "name": "Laguna Bar",
+    "location": "Coronado Springs",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/coronado-springs-resort/laguna-bar/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/coronado-springs-resort/laguna-bar/menus/"
+    },
+    "disneyId": "214222",
+    "disney": {
+      "name": "Laguna Bar",
+      "location": "Disney's Coronado Springs Resort",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "the-lunching-pad",
+    "name": "The Lunching Pad",
+    "location": "Magic Kingdom",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/lunching-pad/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/lunching-pad/menus/"
+    },
+    "disneyId": "90002664",
+    "disney": {
+      "name": "The Lunching Pad",
+      "location": "Magic Kingdom Park, Tomorrowland",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "the-basket-at-wine-bar-george",
+    "name": "The Basket at Wine Bar George",
+    "location": "Disney Springs",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/the-basket/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/the-basket/menus/"
+    },
+    "disneyId": "19025524",
+    "disney": {
+      "name": "The Basket at Wine Bar George",
+      "location": "Disney Springs, The Landing",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages excluding applicable tax and gratuity) during lunch hours only. Discount not valid on holidays or merchandise."
+    }
+  },
+  {
+    "id": "goofy-s-candy-company",
+    "name": "Goofy's Candy Company",
+    "location": "Disney Springs",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$"
+    },
+    "disneyId": "19630459",
+    "disney": {
+      "name": "Goofy's Candy Company",
+      "location": "Disney Springs, Marketplace",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "crepes-a-emporter-by-la-creperie-de-paris",
+    "name": "Crêpes À Emporter by La Crêperie de Paris",
+    "location": "EPCOT",
+    "type": "Snack",
+    "cuisine": "French",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/crepes-a-emporter/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/crepes-a-emporter/menus/"
+    },
+    "disneyId": "19633239",
+    "disney": {
+      "name": "Crêpes À Emporter by La Crêperie de Paris",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "French",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "geo-82",
+    "name": "GEO-82",
+    "location": "EPCOT",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/geo-82-lounge/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/geo-82-lounge/menus/"
+    },
+    "disneyId": "412297708",
+    "disney": {
+      "name": "GEO-82",
+      "location": "EPCOT, World Celebration",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "les-vins-des-chefs-de-france",
+    "name": "Les Vins des Chefs de France",
+    "location": "EPCOT",
+    "type": "Lounge",
+    "cuisine": "French",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/les-vins-des-chefs-de-france/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/les-vins-des-chefs-de-france/menus/"
+    },
+    "disneyId": "90002394",
+    "disney": {
+      "name": "Les Vins des Chefs de France",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "French",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "shiki-sai-sushi-izakaya",
+    "name": "Shiki-Sai: Sushi Izakaya",
+    "location": "EPCOT",
+    "type": "Table Service",
+    "cuisine": "Japanese",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/shiki-sai-izakaya-and-sushi/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/shiki-sai-izakaya-and-sushi/menus/"
+    },
+    "disneyId": "221626",
+    "disney": {
+      "name": "Shiki-Sai: Sushi Izakaya",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "Japanese",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity) during lunch only. Special events excluded. Enhancements excluded. Blockout dates apply. Discount is not valid New Year's Day, Easter Sunday, Thanksgiving Day, Black Friday, Christmas Eve, Christmas Day and New Year's Eve."
+    }
+  },
+  {
+    "id": "the-hollywood-brown-derby-lounge",
+    "name": "The Hollywood Brown Derby Lounge",
+    "location": "Hollywood Studios",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/hollywood-brown-derby-lounge/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/hollywood-brown-derby-lounge/menus/"
+    },
+    "disneyId": "17571157",
+    "disney": {
+      "name": "The Hollywood Brown Derby Lounge",
+      "location": "Disney's Hollywood Studios, Hollywood Boulevard",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "warming-hut",
+    "name": "Warming Hut",
+    "location": "Blizzard Beach",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/blizzard-beach/warming-hut/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/blizzard-beach/warming-hut/menus/"
+    },
+    "disneyId": "90002364",
+    "disney": {
+      "name": "Warming Hut",
+      "location": "Disney's Blizzard Beach Water Park",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "warung-outpost",
+    "name": "Warung Outpost",
+    "location": "Animal Kingdom",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/warung-outpost/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/warung-outpost/menus/"
+    },
+    "disneyId": "15921468",
+    "disney": {
+      "name": "Warung Outpost",
+      "location": "Disney's Animal Kingdom Theme Park, Asia",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "yesake-kiosk",
+    "name": "YeSake Kiosk",
+    "location": "Disney Springs",
+    "type": "Snack",
+    "cuisine": "Japanese",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/yesake/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/yesake/menus/"
+    },
+    "disneyId": "18430303",
+    "disney": {
+      "name": "YeSake Kiosk",
+      "location": "Disney Springs, West Side",
+      "cuisine": "Japanese",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "yak-and-yeti-quality-beverages",
+    "name": "Yak & Yeti™ Quality Beverages",
+    "location": "Animal Kingdom",
+    "type": "Lounge",
+    "cuisine": "Asian",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/quality-beverages/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/quality-beverages/menus/"
+    },
+    "disneyId": "247503",
+    "disney": {
+      "name": "Yak & Yeti™ Quality Beverages",
+      "location": "Disney's Animal Kingdom Theme Park, Asia",
+      "cuisine": "Asian",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "golden-oak-outpost",
+    "name": "Golden Oak Outpost",
+    "location": "Magic Kingdom",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/golden-oak-outpost/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/golden-oak-outpost/menus/"
+    },
+    "disneyId": "90002530",
+    "disney": {
+      "name": "Golden Oak Outpost",
+      "location": "Magic Kingdom Park, Frontierland",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "lottawatta-lodge",
+    "name": "Lottawatta Lodge",
+    "location": "Blizzard Beach",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/blizzard-beach/lottawatta-lodge/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/blizzard-beach/lottawatta-lodge/menus/"
+    },
+    "disneyId": "90001827",
+    "disney": {
+      "name": "Lottawatta Lodge",
+      "location": "Disney's Blizzard Beach Water Park",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "capa",
+    "name": "Capa",
+    "location": "Four Seasons",
+    "type": "Table Service",
+    "cuisine": "Spanish",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/four-seasons/capa/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/four-seasons/capa/menus/"
+    },
+    "disneyId": "17564463",
+    "disney": {
+      "name": "Capa",
+      "location": "Four Seasons Resort Orlando at Walt Disney World Resort",
+      "cuisine": "Spanish",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "wailulu-bar-and-grill",
+    "name": "Wailulu Bar & Grill",
+    "location": "Polynesian",
+    "type": "Table Service",
+    "cuisine": "Polynesian",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/polynesian-resort/wailulu-bar-grill/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/polynesian-resort/wailulu-bar-grill/menus/"
+    },
+    "disneyId": "412193973",
+    "disney": {
+      "name": "Wailulu Bar & Grill",
+      "location": "Disney's Polynesian Village Resort, Disney's Polynesian Villas & Bungalows",
+      "cuisine": "Polynesian",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    }
+  },
+  {
+    "id": "the-perch-at-disney-s-grand-floridian-resort-and-spa",
+    "name": "The Perch at Disney's Grand Floridian Resort & Spa",
+    "location": "Grand Floridian",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/the-perch/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/grand-floridian-resort-and-spa/the-perch/menus/"
+    },
+    "disneyId": "412460714",
+    "disney": {
+      "name": "The Perch at Disney's Grand Floridian Resort & Spa",
+      "location": "Disney's Grand Floridian Resort & Spa, Disney's Grand Floridian Resort & Spa",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "chip-n-dale-s-cafe-at-disney-s-lake-buena-vista-golf-course",
+    "name": "Chip 'n' Dale's Café at Disney's Lake Buena Vista Golf Course",
+    "location": "Saratoga Springs",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/saratoga-springs-resort-and-spa/chip-n-dales-cafe/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/saratoga-springs-resort-and-spa/chip-n-dales-cafe/menus/"
+    },
+    "disneyId": "18394590",
+    "disney": {
+      "name": "Chip 'n' Dale's Café at Disney's Lake Buena Vista Golf Course",
+      "location": "Disney's Saratoga Springs Resort & Spa, Disney's Saratoga Springs Resort & Spa",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "thirsty-river-bar",
+    "name": "Thirsty River Bar",
+    "location": "Animal Kingdom",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/thirsty-river-bar/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/thirsty-river-bar/menus/"
+    },
+    "disneyId": "18076996",
+    "disney": {
+      "name": "Thirsty River Bar",
+      "location": "Disney's Animal Kingdom Theme Park, Asia",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "uzima-springs-pool-bar",
+    "name": "Uzima Springs Pool Bar",
+    "location": "Animal Kingdom Lodge",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom-lodge/uzima-springs-pool-bar/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom-lodge/uzima-springs-pool-bar/menus/"
+    },
+    "disneyId": "90002332",
+    "disney": {
+      "name": "Uzima Springs Pool Bar",
+      "location": "Disney's Animal Kingdom Lodge, Disney's Animal Kingdom Lodge",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "eet-by-maneet-chauhan",
+    "name": "eet by Maneet Chauhan",
+    "location": "Disney Springs",
+    "type": "Table Service",
+    "cuisine": "Indian",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/eet-by-maneet-chauhan/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/eet-by-maneet-chauhan/menus/"
+    },
+    "disneyId": "412013553",
+    "disney": {
+      "name": "eet by Maneet Chauhan",
+      "location": "Disney Springs, Marketplace",
+      "cuisine": "Indian",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Valid on food, nonalcoholic beverages and merchandise for up to 4 Guests. Not valid on ticketed events or chef dinners. Only valid Monday through Sunday 11 AM to 5 PM."
+    }
+  },
+  {
+    "id": "lowtide-lou-s",
+    "name": "Lowtide Lou's",
+    "location": "Typhoon Lagoon",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/typhoon-lagoon/low-tide-lou/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/typhoon-lagoon/low-tide-lou/menus/"
+    },
+    "disneyId": "90001831",
+    "disney": {
+      "name": "Lowtide Lou's",
+      "location": "Disney's Typhoon Lagoon Water Park",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "swirled-showcase",
+    "name": "Swirled Showcase",
+    "location": "EPCOT",
+    "type": "Snack",
+    "cuisine": "International",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$"
+    },
+    "disneyId": "411940745",
+    "disney": {
+      "name": "Swirled Showcase",
+      "location": "EPCOT, World Celebration",
+      "cuisine": "International",
+      "experiences": [
+        "Festival Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "let-s-go-slurpin",
+    "name": "Let's Go Slurpin'",
+    "location": "Typhoon Lagoon",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/typhoon-lagoon/lets-go-slurpin/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/typhoon-lagoon/lets-go-slurpin/menus/"
+    },
+    "disneyId": "90001805",
+    "disney": {
+      "name": "Let's Go Slurpin'",
+      "location": "Disney's Typhoon Lagoon Water Park",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "gaston-s-tavern",
+    "name": "Gaston's Tavern",
+    "location": "Magic Kingdom",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/gastons-tavern/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/gastons-tavern/menus/"
+    },
+    "disneyId": "16767318",
+    "disney": {
+      "name": "Gaston's Tavern",
+      "location": "Magic Kingdom Park, Fantasyland",
+      "cuisine": "American",
+      "experiences": [
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "funnel-cake",
+    "name": "Funnel Cake",
+    "location": "EPCOT",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/funnel-cake/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/funnel-cake/menus/"
+    },
+    "disneyId": "90001577",
+    "disney": {
+      "name": "Funnel Cake",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "American",
+      "experiences": [
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "hurly-burly",
+    "name": "Hurly-Burly",
+    "location": "BoardWalk",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/boardwalk/hurly-burly-lounge/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/boardwalk/hurly-burly-lounge/menus/"
+    },
+    "disneyId": "412709390",
+    "disney": {
+      "name": "Hurly-Burly — Now Open!",
+      "location": "Disney's BoardWalk",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "frostbite-freddy-s-frozen-refreshments",
+    "name": "Frostbite Freddy's Frozen Refreshments",
+    "location": "Blizzard Beach",
+    "type": "Lounge",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/blizzard-beach/frostbite-freddy/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/blizzard-beach/frostbite-freddy/menus/"
+    },
+    "disneyId": "113666",
+    "disney": {
+      "name": "Frostbite Freddy's Frozen Refreshments",
+      "location": "Disney's Blizzard Beach Water Park",
+      "cuisine": "American",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "nomad-lounge-to-go",
+    "name": "Nomad Lounge To Go",
+    "location": "Animal Kingdom",
+    "type": "Quick Service",
+    "cuisine": "International",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$"
+    },
+    "disneyId": "412801615",
+    "disney": {
+      "name": "Nomad Lounge To Go",
+      "location": "Disney's Animal Kingdom Theme Park, Discovery Island",
+      "cuisine": "International",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08"
+  },
+  {
+    "id": "three-bridges-bar-and-grill-at-villa-del-lago",
+    "name": "Three Bridges Bar and Grill at Villa del Lago",
+    "location": "Coronado Springs",
+    "type": "Table Service",
+    "cuisine": "Spanish",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/coronado-springs-resort/three-bridges/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/coronado-springs-resort/three-bridges/menus/"
+    },
+    "disneyId": "19309016",
+    "disney": {
+      "name": "Three Bridges Bar and Grill at Villa del Lago",
+      "location": "Disney's Coronado Springs Resort",
+      "cuisine": "Spanish",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "the-turf-club-bar-and-grill",
+    "name": "The Turf Club Bar and Grill",
+    "location": "Saratoga Springs",
+    "type": "Table Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": true,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/saratoga-springs-resort-and-spa/turf-club-bar-and-grill/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/saratoga-springs-resort-and-spa/turf-club-bar-and-grill/menus/"
+    },
+    "disneyId": "98575",
+    "disney": {
+      "name": "The Turf Club Bar and Grill",
+      "location": "Disney's Saratoga Springs Resort & Spa, Disney's Saratoga Springs Resort & Spa",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "A la Carte"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "dinner": 1
+      }
+    },
+    "annualPassDiscount": {
+      "percent": 10,
+      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
+    }
+  },
+  {
+    "id": "uk-beer-cart",
+    "name": "UK Beer Cart",
+    "location": "EPCOT",
+    "type": "Lounge",
+    "cuisine": "British",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/uk-beer-cart/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/uk-beer-cart/menus/"
+    },
+    "disneyId": "90002326",
+    "disney": {
+      "name": "UK Beer Cart",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "British",
+      "experiences": [
+        "Bar/Lounge"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "singing-spirits-pool-bar",
+    "name": "Singing Spirits Pool Bar",
+    "location": "All-Star Music",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/all-star-music-resort/singing-spirits-pool-bar/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/all-star-music-resort/singing-spirits-pool-bar/menus/"
+    },
+    "disneyId": "90002136",
+    "disney": {
+      "name": "Singing Spirits Pool Bar",
+      "location": "Disney's All-Star Resorts",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "the-daily-poutine",
+    "name": "The Daily Poutine",
+    "location": "Disney Springs",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/disney-springs/daily-poutine/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/disney-springs/daily-poutine/menus/"
+    },
+    "disneyId": "18424498",
+    "disney": {
+      "name": "The Daily Poutine",
+      "location": "Disney Springs, Town Center",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "pizza-al-taglio",
+    "name": "Pizza al Taglio",
+    "location": "EPCOT",
+    "type": "Snack",
+    "cuisine": "Italian",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/pizza-taglio/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/pizza-taglio/menus/"
+    },
+    "disneyId": "18448091",
+    "disney": {
+      "name": "Pizza al Taglio",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "Italian",
+      "experiences": [
+        "Cart/Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "energy-bytes",
+    "name": "Energy Bytes",
+    "location": "Magic Kingdom",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/energy-bytes/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/energy-bytes/menus/"
+    },
+    "disneyId": "411901863",
+    "disney": {
+      "name": "Energy Bytes",
+      "location": "Magic Kingdom Park, Tomorrowland",
+      "cuisine": "American",
+      "experiences": [
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-08",
+    "diningPlan": {
+      "credit": "none"
     }
   }
 ]
