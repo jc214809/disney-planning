@@ -4,10 +4,6 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 ## Next up
 
-### Dining
-
-6. **Find new restaurants.** The weekly dining check only covers restaurants already in `data/dining-data.json`; nothing finds ones Disney adds. Add `scraper/dining/find_new_restaurants.py` (approach in `docs/dev/dining-menu-api.md` "Finding restaurants we don't have"): one themeparks.wiki `children` call, match each `RESTAURANT` entity's facility id against our `disneyId`s, and describe the unmatched ones via the menu API (`searchTerm` = facility id). About 150 are missing today, mostly lounges, kiosks, pool bars and to-go windows, so keep a curated ignore list (like the events scraper's `IGNORED_HEADINGS`) and only report ids not on it or in the data. Run it in `scrape-dining.yml` and put new finds in the review report for a person to add; never write the curated file. API calls per run: 1 list call + 1 menu call per new id.
-
 ### Logos and icons
 
 15. **Lightning Lane logo, one colour per pass.** Sources: `icons/lightning-lane-source.png` (blue-to-green; has stray speckles from background removal) and the flat 90px versions `icons/ll-multi-source.png`, `ll-single-source.png`, `ll-premier-source.png`. Redraw once as a clean `icons/lightning-lane.svg` (three simple shapes, `fill="currentColor"`) so one file serves every colour and stays sharp at 16–20px. Colours: Multi Pass #00BF91 (green), Single Pass #287BD1 (blue), Premier Pass #C6A052 (gold), as theme colour roles (`--c-ll-multi` / `-single` / `-premier` in `css/theme.css`), not hard-coded. **Started:** the roles exist (darkened for text: `#00694f`, `#1f5fa3`, `#735a1f`) and the Lightning Lane editor header shows a tile per pass with the 90px PNGs; swap them for the SVG once it is drawn. Contrast on white: blue 4.3:1 is fine; green 2.4:1 and gold 2.5:1 fall under the 3:1 an icon needs, so pick darker shades per theme (keep the hue) and check them in all three themes. Where: next to the Multi Pass and Premier Pass rows (phone and desktop park cards, price by day), and once as a heading for the Single Pass rides, not on every ride. The budget's Lightning Lane item (desktop rail, phone tile and editor header) covers all passes: use the gradient or the blue. No other budget item has an icon today, so either LL is the only one or every item gets one; mock it first.
@@ -25,6 +21,7 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 ## Done recently
 
+- Every Walt Disney World restaurant is in the dining list (#6): 146 more (lounges, pool bars, kiosks, to-go windows, the Swan and Dolphin restaurants), with Disney's price band, menu link, dining-plan credits and Annual Pass discount where Disney gives them. Add a meal has a **Filters** button (phone and desktop): kind of place (sit-down, quick service, bars & snacks), where (parks, a resort, Disney Springs, water parks), only places that take reservations, take your plan credit or give an Annual Pass discount, and price; each filter you set shows as a pill you can tap to remove. Bars and snacks stay out until you pick them or type a name; the Restaurant dropdown lists them last, in their own group. The weekly dining check now also looks for restaurants Disney adds and lists them in the review issue.
 - Desktop budget editor: one close button (×) for the whole editor, pinned to its top-right corner, instead of one in every item's header.
 - Phone Dining: swipe a reservation card left to show Delete; tap it to remove the reservation (a full swipe alone never deletes).
 - The app logo is back (#14): the theme-coloured calendar mark with the "Disney Trip Planner" wordmark before the trip name in the desktop top bar, and as the trip pill's icon on the phone.

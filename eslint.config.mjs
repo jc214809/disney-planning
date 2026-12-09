@@ -82,9 +82,12 @@ export default [
   // phone-budget-model.js and phone-budget-render.js are pure and also run under Node's require (tests), hence `module`; the model's
   // budget-costs functions are browser globals there and a require() under Node (render: escHtml from phone-render.js).
   scriptFile('js/budget/phone-budget-model.js', { ...readonly('payingGuests', 'steppedGuests', 'ticketHeads', 'eventExtraAmount', 'findEventExtra', 'priceText'),
-    module: 'writable', require: 'readonly', ...readonly('tmHeaderMath', 'llspCost', 'llmpCost', 'llppCost', 'splitLlKey', 'nightsBetween', 'overlappingHotelIds', 'hotelEffectiveRate', 'diningMealPrice', 'diningSubtotal', 'diningCashCost', 'isPlanPaid', 'reservationCredit', 'reservationCredits', 'dpDiningMath', 'dpSearchBadge', 'cdReservationView', 'cdSearchView'),
+    module: 'writable', require: 'readonly', ...readonly('tmHeaderMath', 'llspCost', 'llmpCost', 'llppCost', 'splitLlKey', 'nightsBetween', 'overlappingHotelIds', 'hotelEffectiveRate', 'diningMealPrice', 'diningSubtotal', 'diningCashCost', 'isPlanPaid', 'reservationCredit', 'reservationCredits', 'dpDiningMath', 'dpSearchBadge', 'cdReservationView', 'cdSearchView', 'dfKind', 'dfMatches', 'dfBlank'),
   }),
-  scriptFile('js/budget/phone-budget-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'fmtCentsText', 'apLogoHtml', 'dpResPlanHtml', 'dpDiningViewHtml', 'cdReservationHtml', 'cdCompactHtml', 'cdSearchHtml', 'kdBadgeHtml', 'kdTileHtml') }),
+  scriptFile('js/budget/phone-budget-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'fmtCentsText', 'apLogoHtml', 'dpResPlanHtml', 'dpDiningViewHtml', 'cdReservationHtml', 'cdCompactHtml', 'cdSearchHtml', 'kdBadgeHtml', 'kdTileHtml', 'pbIsMinorStop', 'dfButtonHtml', 'dfPillsHtml', 'dfFiltersHtml') }),
+  // dining-filter-model.js and dining-filter-render.js (the add-a-meal Filters) are pure and also run under Node's require (tests).
+  scriptFile('js/budget/dining-filter-model.js', { module: 'writable' }),
+  scriptFile('js/budget/dining-filter-render.js', { module: 'writable', require: 'readonly', ...readonly('prEsc', 'prOption', 'DF_KINDS', 'DF_AREAS', 'DF_PRICES') }),
   // transport-model.js and transport-render.js (Getting around, ROADMAP #11) are pure and also run under Node's require (tests).
   scriptFile('js/budget/transport-model.js', { module: 'writable', require: 'readonly', ...readonly('transportItemCost', 'nightsBetween') }),
   scriptFile('js/budget/transport-render.js', { module: 'writable', require: 'readonly', ...readonly('prEsc', 'prMoney', 'prEditor', 'prCard', 'prField', 'prMoneyIn', 'prSeg', 'prChevronButton', 'PR_CHEVRON', 'TM_KINDS') }),
@@ -103,7 +106,7 @@ export default [
       'setCruiseEnabled', 'setChecked', 'setHotelRateMode', 'setHotelRate', 'setHotelResort', 'setHotelCustom', 'setHotelName', 'setHotelEarlyEntry', 'setHotelDate', 'setTicketPrice', 'setChildTicketPrice', 'setParkDay', 'pbParkDays', 'setFlights', 'setFlightsMode', 'setFlightTime',
       'setAnnualPass', 'setParkHopper', 'setDiningField', 'addDiningPlan', 'updateDiningPlan', 'stepDiningPlan', 'removeDiningPlan', 'setReservationPlan', 'dpReservationView', 'dpPlanView', 'dpTabs', 'dpCreditChips', 'diningCashCost', 'setCruiseField', 'selectDiningRestaurant', 'changeDiningMeal',
       'refreshDining', 'addDiningFor', 'budgetChanged', 'syncBudgetPanelFromState', 'pbHeader', 'pbOverviewRows', 'pbPickCount', 'pbBarSegments', 'pbBarLabel', 'pbNightCoverage',
-      'pbLlGroups', 'pbDiningDays', 'pbDatesBetween', 'pbDiningSearch', 'pbPickableRestaurants', 'pbMearsRows', 'pbDayLabel', 'pbTimeText', 'pbReservationWhen', 'pbPartyText', 'pbReservationParty', 'pbCheckTimesUrl', 'pbPlural', 'PB_MEALS', 'pbOverviewHtml', 'pbHotelsHtml',
+      'pbLlGroups', 'pbDiningDays', 'pbDatesBetween', 'pbDiningSearch', 'pbDiningMatches', 'pbPickableRestaurants', 'pbMearsRows', 'dfBlank', 'dfPills', 'dfKindCounts', 'dfResorts', 'dfToggleKind', 'dfSetArea', 'dfTogglePrice', 'dfClear', 'prPricedHtml', 'pbDayLabel', 'pbTimeText', 'pbReservationWhen', 'pbPartyText', 'pbReservationParty', 'pbCheckTimesUrl', 'pbPlural', 'PB_MEALS', 'pbOverviewHtml', 'pbHotelsHtml',
       'pbTicketsHtml', 'pbFlightsHtml', 'pbLlHtml', 'pbDiningHtml', 'pbDiningEditHtml', 'pbDiningAddHtml', 'pbDiningResultsHtml', 'pbCruiseHtml',
       'txTransportHtml', 'tmCards', 'tmParkingSuggestions', 'tmNewItem', 'isoDatesBetween', 'addTransportItem', 'updateTransportItem', 'removeTransportItem', 'dbNextOpen',
       'dbIsOpen', 'dbRender', 'dbRefresh', 'dbClose', 'dbAddOpen', 'openDeskSettings'),
@@ -115,14 +118,14 @@ export default [
   // `module` / `require`; the render's shared pieces come from phone-budget-render.js (browser globals there, a require() under Node).
   scriptFile('js/budget/desk-budget-model.js', { module: 'writable' }),
   scriptFile('js/budget/desk-budget-render.js', {
-    module: 'writable', require: 'readonly', ...readonly('prEsc', 'prMoney', 'prAmount', 'prRestaurantName', 'prBadges', 'prApHtml', 'prChars', 'prChevronButton', 'prResLine1Html', 'prResLine2Html', 'prEditor', 'prCard', 'prField', 'prMoneyIn', 'prChip', 'prOption', 'prCheckTimesHtml', 'pbDiningResultsHtml', 'dpResPlanHtml', 'dpDiningViewHtml'),
+    module: 'writable', require: 'readonly', ...readonly('prEsc', 'prMoney', 'prAmount', 'prRestaurantName', 'prBadges', 'prApHtml', 'prChars', 'prChevronButton', 'prResLine1Html', 'prResLine2Html', 'prEditor', 'prCard', 'prField', 'prMoneyIn', 'prChip', 'prOption', 'prRestaurantOptions', 'prAddFiltersHtml', 'prPricedHtml', 'prFiltersHtml', 'prCheckTimesHtml', 'pbDiningResultsHtml', 'dpResPlanHtml', 'dpDiningViewHtml'),
   }),
   // desk-budget.js: the desktop budget editor's DOM side. It reuses the phone Budget screens and handlers (phone-budget.js) and the pure files above.
   scriptFile('js/budget/desk-budget.js', {
     ...readonly('PB_SCREENS', 'PB_CLICKS', 'PB_MEALS', 'pbState', 'pbLastCosts', 'pbHead', 'pbTripDates', 'pbAddView', 'pbFocusTarget', 'pbFocusAfter', 'pbRefreshLive', 'onBudgetInput', 'onBudgetChange',
       'pbDatesBetween', 'pbDiningDays', 'pbDiningSearch', 'pbPickableRestaurants', 'pbDiningResultsHtml', 'addDiningFor', 'setCruiseEnabled', 'setChecked', 'toDateTimeInputValue', 'diningData', 'budget',
       'deskBudgetLines', 'getParkDays', 'trapDialogTab', 'PHONE_QUERY', 'phoneMode', 'DB_ITEMS', 'dbRailRows', 'dbShownItem', 'dbDiningGroups', 'dbNextOpen', 'dbRailHtml', 'dbReservationHtml',
-      'dbAddHtml', 'dbDiningHtml', 'pbResPlanView', 'pbSearchTrip', 'pbDiningChrome', 'dpPlanView', 'onDiningTabKey'),
+      'dbAddHtml', 'dbDiningHtml', 'pbResPlanView', 'pbSearchTrip', 'pbRefreshResults', 'PB_FILTER_ACTS', 'pbFilterField', 'pbFieldSelector', 'pbDiningChrome', 'dpPlanView', 'onDiningTabKey'),
   }),
   scriptFile('js/app/app-state.js', { ...readonly('normalizeGuests', 'guestTotal', 'guestsFromTravelers', 'transportCost', 'normalizeTransportItems', 'normalizeExtras', 'normalizeDiningPlan'), ...apiGlobals, ...sheetsGlobals, STATE_VERSION: 'readonly', ...fromApp('activeParkFilters', 'budget', 'llmpIncluded', 'llppIncluded', 'llspRiders', 'load', 'nextDiningId', 'nextHotelId', 'recalcTotals', 'renderDining', 'renderHotels', 'showPremierPass', 'updateCruiseNote', 'updateResortTier') }),
   scriptFile('js/app/app-init.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('recalcTotals') }),

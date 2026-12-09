@@ -169,7 +169,7 @@ test('dining search filters by text, characters and place, and prices the chosen
   const chef = m.pbDiningSearch(restaurants, { meal: 'Dinner' }, { ages10plus: 2 }).find(r => r.id === 'a');
   assert.deepEqual([chef.estimate, chef.sub], [138, 'Contemporary · Buffet · $69 adult']);
   assert.deepEqual(m.pbDiningSearch(restaurants, { meal: 'Dinner', characters: true }, { ages10plus: 1 }).map(r => r.id), ['a']);
-  assert.deepEqual(m.pbDiningSearch(restaurants, { meal: 'Dinner', where: 'Beach Club' }, { ages10plus: 1 }).map(r => r.id), ['b']);
+  assert.deepEqual(m.pbDiningSearch(restaurants, { meal: 'Dinner', area: 'resorts', resort: 'Beach Club' }, { ages10plus: 1 }).map(r => r.id), ['b']);
   assert.deepEqual(m.pbDiningSearch(restaurants, { meal: 'Dinner', query: 'seaf' }, { ages10plus: 1 }).map(r => r.id), ['b']);
   assert.deepEqual(m.pbDiningSearch(restaurants, { meal: 'Dinner', query: 'nothing' }, { ages10plus: 1 }), []);
   assert.equal(m.pbDiningSearch(restaurants, { meal: 'Dinner' }, { ages10plus: 2 }).find(r => r.id === 'b').estimate, 50, 'price-range midpoint for a restaurant without flat rates');
@@ -178,6 +178,21 @@ test('dining search filters by text, characters and place, and prices the chosen
   assert.equal(family.find(r => r.id === 'a').estimate, 2 * 69 + 2 * 40, 'children at the child price, under 3 free (regression: adults only)');
   assert.equal(family.find(r => r.id === 'b').estimate, 4 * 25, 'no flat rate: children at the price-range midpoint too');
   assert.equal(m.pbDiningSearch(Array.from({ length: 60 }, (_, i) => ({ id: String(i), name: `R${i}` })), { meal: 'Dinner' }, { ages10plus: 1 }).length, m.PB_SEARCH_LIMIT);
+});
+
+test('dining search: bars and snacks without reservations only when picked or searched; the Filters fields apply; matches counts past the limit', () => {
+  const list = [...restaurants, { id: 'bar', name: 'Aaa Pool Bar', type: 'Lounge', location: 'EPCOT' }, { id: 'kiosk', name: 'Aaa Kiosk', type: 'Snack' }, { id: 'oga', name: "Aaa Oga's Cantina", type: 'Lounge', reservations: true, location: 'Hollywood Studios' }];
+  const ids = (filter, trip) => m.pbDiningSearch(list, { meal: 'Dinner', ...filter }, { ages10plus: 1 }, trip).map(r => r.id);
+  assert.deepEqual(ids({}), ['oga', 'b', 'a'], 'a lounge that takes reservations still shows');
+  assert.deepEqual(ids({ kinds: ['bars'] }), ['kiosk', 'bar']);
+  assert.deepEqual(ids({ query: 'pool' }), ['bar'], 'typing a name finds them');
+  assert.deepEqual(ids({ query: 'aaa', kinds: ['sit'] }), ['oga'], 'kinds the person picked still apply while searching');
+  assert.deepEqual(ids({ area: 'parks' }), ['oga']);
+  assert.deepEqual(ids({ bookable: true }), ['oga', 'a']);
+  assert.deepEqual(ids({ prices: ['$$'] }), ['b']);
+  assert.equal(m.pbDiningMatches(Array.from({ length: 60 }, (_, i) => ({ id: String(i), name: `R${i}` })), { meal: 'Dinner' }).length, 60, 'every match, not just the first PB_SEARCH_LIMIT');
+  assert.equal(m.pbIsMinorStop(list[2]), true);
+  assert.equal(m.pbIsMinorStop(list[4]), false, 'bookable');
 });
 
 test('Annual Pass discount: on reservations and search results only while the trip has an Annual Pass', () => {

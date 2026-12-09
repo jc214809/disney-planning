@@ -155,21 +155,42 @@ test('dining edit: every field names its reservation, the restaurant list marks 
   assert.match(edit({ id: 5, url: '' }), /<span class="pb-times" data-live="times-5"><\/span>/, 'no link yet: an empty live slot, so a date picked later fills it');
 });
 
-test('dining add sheet: search, meal chips (one pressed), Characters chip, Where select, priced-for line and results', () => {
-  const html = r.pbDiningAddHtml({
-    heading: 'FRI, DEC 25', filter: { query: 'che', meal: 'Dinner', characters: true, where: 'Beach Club' }, meals: ['Breakfast', 'Lunch', 'Dinner'],
-    locations: ['Beach Club', 'EPCOT'], party: '2 adults, 1 child', results: [{ id: 'a', name: 'Chef', sub: 'x', estimate: 138 }], loaded: true, count: 136,
-  });
+const addView = (over = {}) => ({
+  heading: 'FRI, DEC 25', filter: { query: 'che', meal: 'Dinner', characters: true, kinds: ['sit', 'quick'], area: 'resorts', resort: 'Beach Club', prices: [] },
+  meals: ['Breakfast', 'Lunch', 'Dinner'], party: '2 adults, 1 child', results: [{ id: 'a', name: 'Chef', sub: 'x', estimate: 138 }], loaded: true, count: 136, shown: 12,
+  pills: [{ key: 'resort', label: 'Beach Club' }], filtersOpen: false,
+  filters: { filter: { kinds: ['sit', 'quick'], area: 'resorts', resort: 'Beach Club', prices: [] }, kindCounts: { sit: 101, quick: 59, bars: 121 }, resorts: ['Beach Club', 'Polynesian'], trip: {}, shown: 12 },
+  ...over,
+});
+
+test('dining add sheet: search, meal chips (one pressed), Characters chip, Filters button, pills, count and priced-for line, results', () => {
+  const html = r.pbDiningAddHtml(addView());
   assert.match(html, /placeholder="Search 136 restaurants"[^>]*value="che"/);
   assert.match(html, /data-act="add-meal" data-value="Dinner" aria-pressed="true"/);
   assert.match(html, /data-act="add-meal" data-value="Lunch" aria-pressed="false"/);
   assert.match(html, /data-act="add-chars" data-value="characters" aria-pressed="true" aria-label="Character dining" title="Character dining"><svg class="pb-char pb-char-chip" aria-hidden="true"/); // the Mickey mark, labelled on the button
-  assert.match(html, /<option value="Beach Club" selected>/);
-  assert.match(html, /Priced for 2 adults, 1 child/);
+  assert.match(html, /data-act="add-chars"[^]*<\/button><button type="button" class="pb-chip df-open is-set" data-act="filters-open" aria-label="Filters, 1 set">/, 'Filters ends the chip row');
+  assert.match(html, /<span class="df-count" aria-hidden="true">1<\/span>/);
+  assert.match(html, /<div class="df-pills"><button type="button" class="df-pill" data-act="filter-clear" data-value="resort" aria-label="Remove filter: Beach Club">Beach Club/);
+  assert.match(html, /<span data-live="shown">12 places · Priced for 2 adults, 1 child<\/span>/);
+  assert.doesNotMatch(html, /add-where|df-title/, 'no Where select; the Filters view is closed');
   assert.match(html, /data-act="dining-pick" data-id="a"/);
   assert.match(html, /data-act="add-close" aria-label="Close"/);
   assert.match(r.pbDiningResultsHtml([], true), /No restaurants match/);
   assert.match(r.pbDiningResultsHtml([], false), /could not be loaded/);
+  const plain = r.pbDiningAddHtml(addView({ pills: [] }));
+  assert.match(plain, /data-act="filters-open" aria-label="Filters"><svg/, 'no count or pills with nothing set');
+  assert.doesNotMatch(plain, /df-count|df-pills/);
+  const open = r.pbDiningAddHtml(addView({ filtersOpen: true }));
+  assert.match(open, /^<div class="pb-sheet-grab" aria-hidden="true"><\/div><div class="df-head">/, 'the Filters view replaces the search');
+  assert.doesNotMatch(open, /add-query/);
+});
+
+test('restaurant dropdown: lounges, snacks and bars without reservations last, in their own group', () => {
+  const list = [{ id: 'bar', name: 'Pool Bar', type: 'Lounge' }, { id: 'cafe', name: 'Cafe', type: 'Quick Service' }, { id: 'oga', name: 'Oga', type: 'Lounge', reservations: true }];
+  assert.equal(r.prRestaurantOptions(list, 'bar'),
+    '<option value="cafe">Cafe</option><option value="oga">Oga</option><optgroup label="Lounges, snacks &amp; bars"><option value="bar" selected>Pool Bar</option></optgroup>');
+  assert.equal(r.prRestaurantOptions(list.slice(1), ''), '<option value="cafe">Cafe</option><option value="oga">Oga</option>', 'no empty group');
 });
 
 test('cruise: fields for ship, dates, nights and the three amounts, the live total and Remove', () => {

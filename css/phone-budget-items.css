@@ -108,7 +108,7 @@
 
 .pb-search { display: flex; align-items: center; flex: none; height: 48px; padding: 0 12px; border: 1px solid var(--c-border); border-radius: 14px; background: var(--c-bg); }
 .pb-search input { flex: 1; min-width: 0; border: 0; background: none; color: var(--c-ink); font-size: 15px; outline: none; }
-.pb-chips { display: flex; flex: none; flex-wrap: nowrap; gap: 4px; } /* one line: the Where select shrinks (below) instead of wrapping */
+.pb-chips { display: flex; flex: none; flex-wrap: nowrap; gap: 4px; } /* one line: meals, Characters, then Filters pinned right */
 
 .pb-chip {
   flex: none;
@@ -124,7 +124,6 @@
 }
 
 .pb-chip[aria-pressed="true"] { background: var(--c-ink); border-color: var(--c-ink); color: var(--c-surface); }
-.pb-where { flex: 0 1 auto; min-width: 90px; max-width: 160px; padding: 0 4px; text-overflow: ellipsis; }
 .pb-priced { display: flex; flex: none; align-items: center; font-size: 12px; font-weight: 700; color: var(--c-muted); }
 .pb-priced span:last-child { margin-left: auto; }
 .pb-results { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
@@ -231,3 +230,31 @@
 .pb-swipe-del { position: absolute; top: 0; right: 0; bottom: 0; width: 88px; border: 0; background: var(--c-accent); color: var(--c-on-primary); font-size: 14px; font-weight: 800; cursor: pointer; }
 .pb-swipe:not(.is-swiping, .is-open) .pb-swipe-del { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .pb-swipe > .pb-res { transition: none; } }
+
+/* Add a meal: the Filters button, the set filters' pills and the Filters view (dining-filter-render.js; phone sheet and desktop panel). */
+.df-open { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 0 12px; }
+.df-open.is-set { border-color: var(--c-primary); color: var(--c-primary); }
+.df-icon { width: 16px; height: 16px; }
+.df-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 9px; background: var(--c-primary); color: var(--c-on-primary); font-size: 11px; }
+.df-pills { display: flex; flex: none; flex-wrap: wrap; gap: 6px; }
+.df-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; border: 0; border-radius: 16px; background: var(--c-bg); color: var(--c-ink); font-size: 12px; font-weight: 700; cursor: pointer; }
+.df-pill span { color: var(--c-muted); }
+.df-clear { min-height: 32px; padding: 0 6px; border: 0; background: none; color: var(--c-primary); font-size: 13px; font-weight: 700; cursor: pointer; }
+.df-head { display: flex; flex: none; align-items: center; gap: 10px; }
+.df-head .df-back { margin-left: 0; font-size: 22px; }
+.df-head .df-clear { margin-left: auto; min-height: 44px; }
+.df-body { display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow-y: auto; }
+.df-sec { display: flex; flex-direction: column; gap: 8px; }
+.df-h { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-muted); }
+.df-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.df-chip { height: 40px; padding: 0 12px; font-size: 14px; }
+.df-n { font-weight: 600; opacity: 0.75; }
+.df-prices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.df-resort { display: flex; flex-direction: column; gap: 4px; }
+.df-switches { display: flex; flex-direction: column; }
+.df-switch { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--c-border); font-size: 15px; font-weight: 600; cursor: pointer; }
+.df-switch span { flex: 1; }
+.df-switch small { display: block; font-size: 12px; font-weight: 500; color: var(--c-muted); }
+.df-switch input { width: 22px; height: 22px; accent-color: var(--c-primary); }
+.df-show { flex: none; min-height: 52px; border: 0; border-radius: 14px; background: var(--c-primary); color: var(--c-on-primary); font-size: 16px; font-weight: 800; cursor: pointer; }
+.db-filters { display: flex; flex-direction: column; gap: 12px; }

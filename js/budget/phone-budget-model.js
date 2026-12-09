@@ -16,6 +16,9 @@ const pbPlanFns = () => (typeof require === 'function' ? require('./dining-plan-
 // character-dining-model.js is a browser global too: the character faces a reservation or a search result shows.
 const pbCharFns = () => (typeof require === 'function' ? require('./character-dining-model.js') : { cdReservationView, cdSearchView });
 
+// dining-filter-model.js is a browser global too: the add sheet's filters (kind, where, switches, price).
+const pbFilterFns = () => (typeof require === 'function' ? require('./dining-filter-model.js') : { dfKind, dfMatches, dfBlank });
+
 // agenda-model.js (loaded earlier) is a browser global too: `priceText` words an event's prices.
 const pbPriceText = ev => (typeof require === 'function' ? require('../planner/agenda-model.js').priceText : priceText)(ev);
 
@@ -333,6 +336,10 @@ function pbPickableRestaurants(restaurants, keepIds = []) {
   return restaurants.filter(r => !r.closed || keepIds.includes(r.id)).sort((a, b) => a.name.localeCompare(b.name));
 }
 
+// Lounges, snacks and bars that take no reservations (most of Disney's list: pool bars, kiosks; dfKind 'bars'). The add sheet's default
+// kinds leave them out (dining-filter-model.js); the restaurant dropdown lists them last, in their own group (prRestaurantOptions).
+const pbIsMinorStop = r => pbFilterFns().dfKind(r) === 'bars';
+
 // One search result: { id, name, characters, sub, estimate, badges, ap, chars } (badges: the plan's credits; ap: the passholder discount, see pbDiningSearch).
 function pbSearchResult(r, filter, guests, trip) {
   const { adult: price, child } = pbCosts().diningMealPrice(r, filter.meal);
@@ -344,19 +351,26 @@ function pbSearchResult(r, filter, guests, trip) {
 }
 
 /**
- * Restaurants for the add sheet. `filter` is { query, meal, characters, where }; `guests` (budget.guests: ages10plus, ages3to9; under 3 eat free)
+ * Restaurants for the add sheet. `filter` is { query, meal, characters } plus the Filters fields (dfBlank in dining-filter-model.js: kinds,
+ * area, resort, switches, prices; bars and snacks are left out by default unless a name is typed). `guests` (budget.guests: ages10plus, ages3to9; under 3 eat free)
  * prices each result; `trip` is { plan, annualPass }
  * (budget.diningPlan and the Annual Pass switch: the "2 credits" badge and the Annual Pass discount icon). Returns pbSearchResult rows (estimate = adult
  * price for `meal` × ages 10+ plus child price × ages 3–9), name order, at most PB_SEARCH_LIMIT.
  */
 function pbDiningSearch(restaurants, filter, guests, trip = {}) {
+  return pbDiningMatches(restaurants, filter, trip).slice(0, PB_SEARCH_LIMIT).map(r => pbSearchResult(r, filter, guests, trip));
+}
+
+/** Every restaurant the add sheet's search and filters let through, by name (pbDiningSearch shows the first PB_SEARCH_LIMIT; "Show N places" counts all). */
+function pbDiningMatches(restaurants, filter, trip = {}) {
   const q = (filter.query || '').trim().toLowerCase();
-  const matches = pbPickableRestaurants(restaurants).filter(r => {
+  const f = { ...pbFilterFns().dfBlank(), ...filter };
+  const ctx = { plan: trip.plan || null, annualPass: Boolean(trip.annualPass), searching: Boolean(q) };
+  return pbPickableRestaurants(restaurants).filter(r => {
     if (filter.characters && !r.characters) return false;
-    if (filter.where && r.location !== filter.where) return false;
+    if (!pbFilterFns().dfMatches(r, f, ctx)) return false;
     return !q || [r.name, r.location, r.cuisine, r.type].some(t => (t || '').toLowerCase().includes(q));
   });
-  return matches.slice(0, PB_SEARCH_LIMIT).map(r => pbSearchResult(r, filter, guests, trip));
 }
 
 // ── Transport ─────────────────────────────────────────────────────────────────
@@ -447,6 +461,6 @@ if (typeof module !== 'undefined') {
     pbParkDays, pbTicketsMath, pbGuestsText, pbGuestRows, pbGuestUses,
     pbMoney, pbPlural, pbDatesBetween, pbDayLabel, pbNightLabel, pbRuns, pbRunText, pbPickCount, pbOverviewRows, pbBarSegments, pbBarLabel,
     pbExtrasMath, pbEventParty, pbExtraSuggestions, pbExtraGroups,
-    pbHeader, pbLlPasses, pbNightCoverage, pbLlGroups, pbTimeText, pbReservationWhen, pbPartyText, pbReservationParty, pbCheckTimesUrl, pbDiningDays, pbPickableRestaurants, pbDiningSearch, pbMearsRows, PB_MEALS, PB_SEARCH_LIMIT,
+    pbHeader, pbLlPasses, pbNightCoverage, pbLlGroups, pbTimeText, pbReservationWhen, pbPartyText, pbReservationParty, pbCheckTimesUrl, pbDiningDays, pbPickableRestaurants, pbIsMinorStop, pbDiningSearch, pbDiningMatches, pbMearsRows, PB_MEALS, PB_SEARCH_LIMIT,
   };
 }
