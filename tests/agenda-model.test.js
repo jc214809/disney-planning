@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildAgenda, countdownInfo, formatDayHeading, formatTripRange, daysBetween, datesInRange, pickChip, premierWarning, priceText } = require('../js/planner/agenda-model.js');
+const { tripWideEvents, buildAgenda, countdownInfo, formatDayHeading, formatTripRange, daysBetween, datesInRange, pickChip, premierWarning, priceText } = require('../js/planner/agenda-model.js');
 const { llspCost, llmpCost, llppCost, computeCosts } = require('../js/budget/budget-costs.js');
 const { processParkSchedules } = require('../js/planner/planner-data.js');
 
@@ -224,4 +224,28 @@ test('a ticketed event offers "Add to budget" with the amount for the party, and
 test('without guests in the context the amount is every traveler as an adult', () => {
   const days = buildAgenda(sampleData(), baseCtx({ travelers: 3 }));
   assert.equal(days[0].featured.addAmount, 731.67);
+});
+
+test('tripWideEvents hoists events on every day of the trip and leaves them out of each day', () => {
+  const marathon = { name: 'Walt Disney World Marathon Weekend', park: null, requiresTicket: true, priceAdult: null, priceChild: null, priceNote: 'Registration required' };
+  const party = { name: 'Jollywood Nights', park: 'Hollywood Studios', requiresTicket: true, priceAdult: 150, priceChild: 140 };
+  const byDate = {
+    '2027-01-06': [marathon, party], '2027-01-07': [marathon, party], '2027-01-08': [marathon, { name: 'One night only', park: '', requiresTicket: false }],
+  };
+  const eventsFor = d => byDate[d] || [];
+  const { events, eventsFor: rest } = tripWideEvents(Object.keys(byDate), eventsFor);
+  assert.deepEqual(events, [{ name: 'Walt Disney World Marathon Weekend', park: '' }]);
+  assert.deepEqual(rest('2027-01-06').map(e => e.name), ['Jollywood Nights']);
+  assert.deepEqual(rest('2027-01-08').map(e => e.name), ['One night only']);
+});
+
+test('tripWideEvents keeps priced events on their days, needs 2+ days, and needs every day', () => {
+  const priced = { name: 'Party', park: 'Magic Kingdom', requiresTicket: true, priceAdult: 200 };
+  const daily = { name: 'Festival', park: 'EPCOT', requiresTicket: false };
+  const eventsFor = d => (d === '2027-01-03' ? [daily] : [priced, daily]);
+  assert.deepEqual(tripWideEvents(['2027-01-01', '2027-01-02'], eventsFor).events.map(e => e.name), ['Festival']);
+  assert.deepEqual(tripWideEvents(['2027-01-01', '2027-01-02', '2027-01-03'], eventsFor).events.map(e => e.name), ['Festival']);
+  assert.deepEqual(tripWideEvents(['2027-01-01'], eventsFor).events, []);
+  assert.deepEqual(tripWideEvents(['2027-01-01', '2027-01-04'], d => (d === '2027-01-01' ? [daily] : [])).events, []);
+  assert.deepEqual(tripWideEvents([], eventsFor).events, []);
 });

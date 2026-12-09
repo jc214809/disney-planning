@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { escHtml, agendaHtml, emptyAgendaHtml, noDataHtml, loadErrorHtml, eventsNoteHtml, skeletonHtml } = require('../js/planner/phone-render.js');
+const { escHtml, agendaHtml, tripWideHtml, emptyAgendaHtml, noDataHtml, loadErrorHtml, eventsNoteHtml, skeletonHtml } = require('../js/planner/phone-render.js');
 
 const park = (over = {}) => ({
   name: 'Magic Kingdom', slug: 'mk', hours: '9 AM – 9 PM', notes: [], singles: [], multi: null, premier: [], chip: '', hasLl: true, picks: false, ...over,
@@ -186,4 +186,13 @@ test('a day lists its events above the parks: featured, ticketed, then notes lik
   })], ctx());
   const at = (needle) => html.indexOf(needle);
   assert.ok(at('ph-feature') < at('ph-event') && at('ph-event') < at('Christmas Eve') && at('Christmas Eve') < at('ph-parks'), html);
+});
+
+test('tripWideHtml lists every-day events once under a heading (name and park, no price or note), escaped; nothing when there are none', () => {
+  assert.equal(tripWideHtml([]), '');
+  const html = tripWideHtml([{ name: 'Marathon <Weekend>', park: '' }, { name: 'Festival', park: 'EPCOT' }]);
+  assert.match(html, /Every day of your trip/);
+  assert.match(html, /Marathon &lt;Weekend&gt;/);
+  assert.doesNotMatch(html, /ph-event-price/);
+  assert.match(html, /Festival · EPCOT/);
 });

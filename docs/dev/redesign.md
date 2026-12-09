@@ -68,6 +68,9 @@ the Trips tab (account, trips by year, Theme; step 14, "Trips and account" below
 **Agenda rules**: each day has the featured paid event (first `requiresTicket` event of the day) as a card, other ticketed events
 as rows, park-specific free events in that park's sub-line, and non-park free events (holidays) as note rows. A park row expands
 to its picks when it has any, or is the trip's first park with LL data, until the user toggles it.
+An event on every day of a 2+ day trip (by name, e.g. Marathon Weekend over Jan 6–10) is shown once above the first day under
+"Every day of your trip" as name and park only, no price or note text (`tripWideEvents` in `agenda-model.js`, `tripWideHtml` in `phone-render.js`) and left out of each day;
+an event with an adult price stays on its days, because "Add to budget" is per date. Phone only: the desktop day detail is unchanged.
 
 **Park row (owner feedback)**: the hours sit beside the park name on one line (`.ph-ptop`, `phHoursHtml` in `phone-render.js`), and the notes (park events, extended hours) are the line below,
 left out when there are none. Like the desktop `.dk-park-head`, `.ph-ptext` is a container (`phpark`) and swaps the full hours for `shortHours` ("9a–9p", now in `phone-render.js`; `desk-render.js` uses it from there) at 250px and under,
