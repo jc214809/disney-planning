@@ -21,6 +21,7 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 ## Done recently
 
+- Dining plan: a Quick-Service plan never shows a Table service count; a table-service reservation is cash on it (its Pay with hides), and switching back to the standard plan puts its table credit back.
 - Every Walt Disney World restaurant is in the dining list (#6): 146 more (lounges, pool bars, kiosks, to-go windows, the Swan and Dolphin restaurants), with Disney's price band, menu link, dining-plan credits and Annual Pass discount where Disney gives them. Add a meal has a **Filters** button (phone and desktop): kind of place (sit-down, quick service, bars & snacks), where (parks, a resort, Disney Springs, water parks), only places that take reservations, take your plan credit or give an Annual Pass discount, and price; each filter you set shows as a pill you can tap to remove. Bars and snacks stay out until you pick them or type a name; the Restaurant dropdown lists them last, in their own group. The weekly dining check now also looks for restaurants Disney adds and lists them in the review issue.
 - Desktop budget editor: one close button (×) for the whole editor, pinned to its top-right corner, instead of one in every item's header.
 - Phone Dining: swipe a reservation card left to show Delete; tap it to remove the reservation (a full swipe alone never deletes).

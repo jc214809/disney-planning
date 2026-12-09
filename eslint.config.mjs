@@ -96,7 +96,7 @@ export default [
   scriptFile('js/budget/character-dining-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml') }),
   // dining-plan-model.js and dining-plan-render.js (the Dining plan) are pure and also run under Node's require (tests), hence `module` / `require`;
   // the model's budget-costs functions and the render's shared pieces are browser globals there and a require() under Node.
-  scriptFile('js/budget/dining-plan-model.js', { module: 'writable', require: 'readonly', ...readonly('diningPlanBalance', 'diningPlanCost', 'diningSubtotal', 'isPlanPaid', 'reservationCredit', 'reservationCredits', 'reservationRestaurant', 'restaurantPlanData', 'DINING_PLAN_PEOPLE_MAX', 'DINING_PLAN_NIGHTS_MAX') }),
+  scriptFile('js/budget/dining-plan-model.js', { module: 'writable', require: 'readonly', ...readonly('diningPlanBalance', 'diningPlanCost', 'diningSubtotal', 'isPlanPaid', 'reservationCredit', 'reservationCredits', 'reservationRestaurant', 'restaurantPlanData', 'planHasCredit', 'DINING_PLAN_PEOPLE_MAX', 'DINING_PLAN_NIGHTS_MAX') }),
   scriptFile('js/budget/dining-plan-render.js', { module: 'writable', require: 'readonly', ...readonly('prEsc', 'prMoney', 'prCard', 'prField', 'prMoneyIn', 'prOption', 'prSeg') }),
   // phone-budget.js: the phone Budget tab's DOM side; it calls the pure model/render files and the shared setters.
   scriptFile('js/budget/phone-budget.js', { ...readonly('keyDatesBadge', 'dbSelect', 'pbGuestsText', 'pbGuestsHtml', 'pbGuestRows', 'pbGuestUses', 'payingGuests', 'stepGuests'),

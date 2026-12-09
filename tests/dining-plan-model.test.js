@@ -42,7 +42,7 @@ test('credit chips: one per kind the plan buys or the reservations use, with the
     ['table', 'Table service', 4, 6, -2, '−2', 'out'], ['quick', 'Quick service', 4, 2, 2, '2', 'ok'], ['snack', 'Snack', 4, 0, 4, '4', 'ok'],
   ]);
   assert.deepEqual(m.dpCreditChips(plan({ type: 'quick' }), []).map(c => c.kind), ['quick', 'snack'], 'a Quick-Service plan has no table credits');
-  assert.deepEqual(m.dpCreditChips(plan({ type: 'quick' }), [meal({ credit: 'table' })]).map(c => c.kind), ['table', 'quick', 'snack'], 'unless one is used');
+  assert.deepEqual(m.dpCreditChips(plan({ type: 'quick' }), [meal({ credit: 'table' })]).map(c => c.kind), ['quick', 'snack'], 'not even with a table credit saved (regression: "Table service 8 left" on a Quick-Service plan)');
   assert.deepEqual(m.dpCreditChips(null, [meal({ credit: 'table' })]), [], 'no plan, no chips');
 });
 
@@ -110,6 +110,18 @@ test('credit: "none" restaurant: no control, the saved credit stays but counts a
   assert.deepEqual(free.options.map(o => o[0]), ['', 'table', 'quick', 'snack']);
   assert.equal(viewOf(at('e', { credit: 'snack' })).credit, 'snack', 'no data: as saved');
   assert.equal(m.dpReservationView(meal({ restaurantId: 'zzz', credit: 'quick' }), plan(), [], places).mode, 'free', 'unknown restaurant');
+});
+
+test('Quick-Service plan: a table-service restaurant is cash with no Pay with, its saved credit kept; no table credit offered anywhere', () => {
+  const quick = plan({ type: 'quick' });
+  const res = at('b', { credit: 'table' });
+  const view = viewOf(res, quick);
+  assert.deepEqual([view.mode, view.credit, view.paying, view.over], ['none', '', false, '']);
+  assert.equal(res.credit, 'table', 'switching to the standard plan brings it back');
+  assert.equal(viewOf(res).credit, 'table');
+  assert.deepEqual(viewOf(at('c', { credit: 'quick' }), quick).options, [['', 'Cash'], ['quick', 'Quick-service credit']]);
+  assert.deepEqual(viewOf(at('e', { credit: 'table' }), quick).options.map(o => o[0]), ['', 'quick', 'snack'], 'no data: the dropdown has no table credit');
+  assert.equal(viewOf(at('e', { credit: 'table' }), quick).credit, '', 'and a saved one counts as cash');
 });
 
 test('the 2-credit count comes from the meal\'s data; the saved twoCredits only matters with no plan data', () => {
@@ -290,6 +302,8 @@ test('search badge while the trip has a plan: 2 credits for the meal searched, o
   assert.equal(m.dpSearchBadge({ diningPlan: { credit: 'table', meals: { dinner: 2 } } }, '', plan()), '2 credits');
   assert.equal(m.dpSearchBadge({ diningPlan: { credit: 'none' } }, 'Dinner', plan()), 'Not on plan');
   assert.equal(m.dpSearchBadge({ diningPlan: { credit: 'quick' } }, 'Dinner', plan()), '');
+  assert.equal(m.dpSearchBadge(sig, 'Dinner', plan({ type: 'quick' })), 'Not on plan', 'a table restaurant on the Quick-Service plan');
+  assert.equal(m.dpSearchBadge({ diningPlan: { credit: 'quick' } }, 'Dinner', plan({ type: 'quick' })), '');
   assert.equal(m.dpSearchBadge(sig, 'Dinner', null), '');
   assert.equal(m.dpSearchBadge({}, 'Dinner', plan()), '');
 });

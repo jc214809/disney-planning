@@ -136,16 +136,20 @@ function restaurantCredit(restaurant) {
   return kind === 'table' || kind === 'quick' ? kind : '';
 }
 
+// Whether the plan buys credits of this kind: the Quick-Service plan has no table-service credits.
+const planHasCredit = (plan, kind) => (DINING_PLAN_CREDITS[plan?.type] || DINING_PLAN_CREDITS.quick)[kind] > 0;
+
 /**
  * The credit a reservation really pays with ('' = cash). A restaurant with plan data decides: one that takes no credits is cash (the saved
  * value stays as it is), and any other credit saved against it counts as the restaurant's own kind (the form shows it that way too). A
- * restaurant with no plan data keeps the saved kind. Without a plan every reservation is cash.
+ * restaurant with no plan data keeps the saved kind. A kind the plan doesn't buy (a table credit on the Quick-Service plan) is cash too,
+ * the saved value untouched, so switching to the standard plan brings it back. Without a plan every reservation is cash.
  */
 function reservationCredit(res, plan, restaurant = null) {
   const saved = CREDIT_KINDS.includes(res.credit) ? res.credit : '';
-  const dp = restaurantPlanData(restaurant);
-  if (!plan || !saved || !dp) return plan ? saved : '';
-  return restaurantCredit(restaurant);
+  if (!plan || !saved) return '';
+  const kind = restaurantPlanData(restaurant) ? restaurantCredit(restaurant) : saved;
+  return kind && planHasCredit(plan, kind) ? kind : '';
 }
 
 // A reservation paid by the plan: the trip has a plan and the reservation pays with a credit (see reservationCredit).
@@ -458,7 +462,7 @@ function computeCosts(budget, days, ll) {
 if (typeof module !== 'undefined') {
   module.exports = {
     nightsBetween, overlappingHotelIds, hotelEffectiveRate, hotelsCost, hotelTier, diningMealPrice, diningSubtotal, diningCost, diningCashCost,
-    reservationRestaurant, restaurantPlanData, restaurantCredit, reservationCredit,
+    reservationRestaurant, restaurantPlanData, restaurantCredit, reservationCredit, planHasCredit,
     DINING_PLAN_TYPES, CREDIT_KINDS, DINING_PLAN_CREDITS, DINING_PLAN_PEOPLE_MAX, DINING_PLAN_NIGHTS_MAX, normalizeDiningPlan,
     diningPlanCost, diningPlanCredits, isPlanPaid, reservationParty, reservationCredits, diningPlanUsed, diningPlanBalance,
     GUEST_FIELDS, GUESTS_MAX, guestTotal, normalizeGuests, guestsFromTravelers, payingGuests, steppedGuests,

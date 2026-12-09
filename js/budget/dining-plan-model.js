@@ -8,7 +8,7 @@
 // budget-costs.js is a classic script in the browser (its functions are globals) and a module under Node.
 const dpCosts = () => (typeof require === 'function'
   ? require('./budget-costs.js')
-  : { diningPlanBalance, diningPlanCost, diningSubtotal, isPlanPaid, reservationCredit, reservationCredits, reservationRestaurant, restaurantPlanData, DINING_PLAN_PEOPLE_MAX, DINING_PLAN_NIGHTS_MAX });
+  : { diningPlanBalance, diningPlanCost, diningSubtotal, isPlanPaid, reservationCredit, reservationCredits, reservationRestaurant, restaurantPlanData, planHasCredit, DINING_PLAN_PEOPLE_MAX, DINING_PLAN_NIGHTS_MAX });
 
 const dpMoney = n => `$${Math.round(n || 0).toLocaleString('en-US')}`;
 
@@ -71,10 +71,12 @@ const dpCreditWords = (n, kind) => `${n} ${DP_KIND_WORDS[kind]} ${n === 1 ? 'cre
 const DP_PAY_LABELS = { '': 'Cash', table: 'Table-service credit', quick: 'Quick-service credit', snack: 'Snack credit' };
 const dpPayOptions = kinds => kinds.map(k => [k, DP_PAY_LABELS[k]]);
 
-// How a restaurant's plan data shapes the control: mode 'free' (no data), 'none' (takes no credits) or 'credit' (cash or its own kind), and the kinds offered.
-function dpPayMode(data) {
-  if (!data) return { mode: 'free', kinds: ['', 'table', 'quick', 'snack'] };
-  return data.credit === 'none' ? { mode: 'none', kinds: [''] } : { mode: 'credit', kinds: ['', data.credit] };
+// How a restaurant's plan data shapes the control: mode 'free' (no data), 'none' (takes no credits, or only a kind the plan doesn't buy: table
+// credits on the Quick-Service plan) or 'credit' (cash or its own kind), and the kinds offered.
+function dpPayMode(data, plan) {
+  const has = kind => dpCosts().planHasCredit(plan, kind);
+  if (!data) return { mode: 'free', kinds: ['', ...['table', 'quick', 'snack'].filter(has)] };
+  return data.credit === 'none' || !has(data.credit) ? { mode: 'none', kinds: [''] } : { mode: 'credit', kinds: ['', data.credit] };
 }
 
 /**
@@ -90,7 +92,7 @@ function dpReservationView(res, plan, dining, restaurants = []) {
   const restaurant = costs.reservationRestaurant(res, restaurants);
   const data = costs.restaurantPlanData(restaurant);
   const credit = costs.reservationCredit(res, plan, restaurant);
-  const { mode, kinds } = dpPayMode(data);
+  const { mode, kinds } = dpPayMode(data, plan);
   const view = {
     id: res.id, mode, options: dpPayOptions(kinds), credit, paying: Boolean(credit), twoCredits: mode === 'free' && Boolean(res.twoCredits),
     showTwo: mode === 'free' && credit === 'table', over: '', cashValue: costs.diningSubtotal(res),
@@ -111,7 +113,7 @@ const dpAnd = words => (words.length > 1 ? `${words.slice(0, -1).join(', ')} and
 function dpSearchBadge(restaurant, meal, plan) {
   const dp = restaurant?.diningPlan;
   if (!plan || !dp) return '';
-  if (dp.credit === 'none') return 'Not on plan';
+  if (dp.credit === 'none' || !dpCosts().planHasCredit(plan, dp.credit)) return 'Not on plan';
   return dp.credit === 'table' && dp.meals ? dpTwoCreditBadge(dp.meals, meal) : '';
 }
 
