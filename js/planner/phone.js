@@ -49,10 +49,12 @@ function renderPhoneAgenda(data = lastPlannerData) {
 // The days (or the empty state) for the loaded data; null: nothing loaded yet.
 function agendaBodyHtml(data) {
   if (!data) return emptyAgendaHtml();
-  const ctx = agendaContext();
+  const base = agendaContext();
+  const tripWide = tripWideEvents(Object.keys(data).sort(), base.eventsFor);
+  const ctx = { ...base, eventsFor: tripWide.eventsFor };
   const days = buildAgenda(data, ctx);
   defaultOpenKey = firstLlPark(days);
-  return days.length ? agendaHtml(days, ctx) : noDataHtml();
+  return days.length ? tripWideHtml(tripWide.events) + agendaHtml(days, ctx) : noDataHtml();
 }
 
 // ── Summary card ──────────────────────────────────────────────────────────────

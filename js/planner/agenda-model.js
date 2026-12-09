@@ -209,6 +209,23 @@ function buildAgenda(data, ctx) {
   });
 }
 
+/**
+ * Events on every day of a trip of 2+ days (matched by name), so the phone agenda can show them once above the first day (Marathon
+ * Weekend over a Jan 6-10 trip) instead of on each day. An event with an adult price stays on its days: "Add to budget" is per date.
+ * Returns { events: [{ name, park }] (no price or note text: just what the event is), eventsFor } where eventsFor(date) leaves the hoisted events out.
+ */
+function tripWideEvents(dates, eventsFor) {
+  if (dates.length < 2) return { events: [], eventsFor };
+  const later = dates.slice(1).map(d => new Set(eventsFor(d).map(ev => ev.name)));
+  const found = eventsFor(dates[0]).filter(ev => ev.priceAdult == null && later.every(names => names.has(ev.name)));
+  if (!found.length) return { events: [], eventsFor };
+  const hoisted = new Set(found.map(ev => ev.name));
+  return {
+    events: found.map(ev => ({ name: ev.name, park: ev.park || '' })),
+    eventsFor: date => eventsFor(date).filter(ev => !hoisted.has(ev.name)),
+  };
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = { buildAgenda, countdownInfo, formatDayHeading, formatTripRange, daysBetween, datesInRange, pickChip, premierWarning, parseFlightTime, dayFlights, priceText };
+  module.exports = { tripWideEvents, buildAgenda, countdownInfo, formatDayHeading, formatTripRange, daysBetween, datesInRange, pickChip, premierWarning, parseFlightTime, dayFlights, priceText };
 }

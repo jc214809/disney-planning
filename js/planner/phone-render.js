@@ -139,6 +139,13 @@ function dayHtml(day, ctx) {
     + `${day.notes.map(noteHtml).join('')}${parks}</section>`; // every event (featured, ticketed, notes like "Christmas Eve") sits above the parks
 }
 
+// Events on every day of the trip (tripWideEvents), shown once above the first day: name and park only.
+function tripWideHtml(events) {
+  if (!events.length) return '';
+  return '<section class="ph-trip-wide" aria-label="Every day of your trip"><h2 class="ph-dh"><b>Every day of your trip</b></h2>'
+    + `${events.map(ev => ticketedHtml(ev)).join('')}</section>`;
+}
+
 const fmtMoneyText = n => `$${Math.round(n).toLocaleString('en-US')}`;
 
 // The Tickets amount while the Annual Pass is on: the pass logo instead of a dollar figure (the old cost bar did the same).
@@ -187,5 +194,5 @@ function skeletonHtml(headings, copy) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { escHtml, fmtCentsText, eventBudgetHtml, agendaHtml, emptyAgendaHtml, noDataHtml, fmtMoneyText, apLogoHtml, loadErrorHtml, eventsNoteHtml, skeletonHtml, shortHours };
+  module.exports = { escHtml, fmtCentsText, eventBudgetHtml, agendaHtml, tripWideHtml, emptyAgendaHtml, noDataHtml, fmtMoneyText, apLogoHtml, loadErrorHtml, eventsNoteHtml, skeletonHtml, shortHours };
 }
