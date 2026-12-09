@@ -99,6 +99,7 @@
   .desk-budget .pb-body { gap: 16px; }
   .desk-budget .pb-in { --pb-in-h: 44px; }
   .desk-budget .pb-seg-ctl { width: 260px; }
+  .desk-budget .pb-rate .pb-seg-ctl { width: auto; }
   .desk-budget .pb-plan-link { margin-top: 0; }
 
   /* ── Dining: a heading row per day, reservations with their fields, the add-a-meal search under the day ── */

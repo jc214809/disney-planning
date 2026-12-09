@@ -159,6 +159,12 @@
 
 .pb-seg-ctl { display: flex; padding: 3px; border-radius: 12px; background: var(--c-border); }
 
+/* A hotel's rate: the amount box, then Per night | Whole stay on its right (one row). */
+.pb-rate { display: flex; align-items: center; gap: 8px; }
+.pb-rate .pb-money { flex: 1; }
+.pb-rate .pb-seg-ctl { flex: none; }
+.pb-rate .pb-seg-ctl button { padding: 0 10px; }
+
 .pb-seg-ctl button {
   flex: 1;
   height: 38px;

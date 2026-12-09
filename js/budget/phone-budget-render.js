@@ -140,8 +140,8 @@ function prHotelHtml(h) {
   const dates = `<div class="pb-two">${prField('Check-in', `<input class="pb-in" type="date" data-field="checkin" ${id} value="${prEsc(h.checkIn)}" min="${prEsc(h.min)}" max="${prEsc(h.max)}">`)}`
     + `${prField('Check-out', `<input class="pb-in" type="date" data-field="checkout" ${id} value="${prEsc(h.checkOut)}" min="${prEsc(h.min)}" max="${prEsc(h.max)}">`)}</div>`;
   return prCard(prField('Resort', `<select class="pb-in" data-field="resort" ${id}>${h.resortOptionsHtml}</select>`) + prCustomHotelHtml(h, id) + dates
-    + prSeg('Rate is', [['night', 'Per night'], ['total', 'Whole stay']], h.rateMode, 'hotel-mode', id)
-    + prMoneyIn(`data-field="rate" ${id}`, h.rateValue, h.rateMode === 'total' ? 'Rate for the whole stay' : 'Rate per night')
+    + `<div class="pb-rate">${prMoneyIn(`data-field="rate" ${id}`, h.rateValue, h.rateMode === 'total' ? 'Rate for the whole stay' : 'Rate per night')}`
+    + `${prSeg('Rate is', [['night', 'Per night'], ['total', 'Whole stay']], h.rateMode, 'hotel-mode', id)}</div>`
     + `<div data-live="note-${h.id}">${prHotelNotes(h)}</div>`
     + `<button type="button" class="pb-danger" data-act="hotel-remove" ${id}>Remove stay</button>`);
 }

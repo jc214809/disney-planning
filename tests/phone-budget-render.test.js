@@ -38,6 +38,7 @@ test('hotels: a card per stay with wired fields, the overlap warning, and the ni
   assert.match(html, /data-field="checkin" data-id="7" value="2026-12-22" min="2026-12-22" max="2026-12-26"/);
   assert.match(html, /data-act="hotel-mode" data-value="total" data-id="7" aria-pressed="true"/);
   assert.match(html, /data-act="hotel-mode" data-value="night" data-id="7" aria-pressed="false"/);
+  assert.match(html, /<div class="pb-rate"><span class="pb-money">[^]*data-field="rate" data-id="7"[^]*<\/span><div class="pb-seg-ctl" role="group" aria-label="Rate is">/, 'the amount, then Per night | Whole stay on its right');
   assert.match(html, /aria-label="Rate for the whole stay"/);
   assert.match(html, /role="alert">This stay overlaps/);
   assert.match(html, /Disney resort: Early Entry shows on Plan/);
