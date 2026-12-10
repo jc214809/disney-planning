@@ -94,21 +94,10 @@ function dayLlTotal(date, data, ctx) {
   return llTotalFor(date, data[date] || {}, ctx);
 }
 
-// The notes shown under a park's hours: park-specific free events, extended hours and after-hours events.
-function parkNotes(rec, events, ctx) {
-  const notes = events.filter(ev => ev.park === rec.park && !ev.requiresTicket).map(ev => ev.name);
-  for (const e of rec.specialEvents) {
-    if (e.description === 'Early Entry') continue;
-    const times = `${ctx.fmtTime(e.openTime)} – ${ctx.fmtTime(e.closeTime)}`;
-    notes.push(e.description === 'Extended Evening' ? `Extended Hours ${times}` : `After-Hours Event ${times}`);
-  }
-  return notes;
-}
-
-// The phone park panel's events, each { kind, name, detail }: 'show' (a free event at the park; no detail: it is free and in its park's panel), 'evening'
+// A park's events (phone: in its panel; desktop: on the day's events line), each { kind, name, detail }: 'show' (a free event at the park; no detail: it is free and in its park's panel), 'evening'
 // (Extended Evening, only on a night the hotel is Deluxe: it is a Deluxe and DVC perk) and 'after' (the schedule's unnamed "Special Ticketed
 // Event"; left out when the events file names a paid event at this park that day, e.g. Disney Jollywood Nights, which is the same party and is
-// already shown above the tiles with its price). Desktop keeps parkNotes.
+// already shown with its price).
 function parkEvents(rec, date, events, ctx) {
   const shows = events.filter(ev => ev.park === rec.park && !ev.requiresTicket).map(ev => ({ kind: 'show', name: ev.name, detail: '' }));
   const paidHere = events.some(ev => ev.park === rec.park && ev.requiresTicket);
@@ -162,7 +151,7 @@ function buildPark(name, rec, date, events, ctx) {
   const premier = premierItems(rec, name, date, ctx);
   return {
     name, slug: AGENDA_PARK_SLUGS[name], icon: AGENDA_PARK_ICONS[AGENDA_PARK_SLUGS[name]], hours: `${ctx.fmtTime(open)} – ${ctx.fmtTime(rec.closeTime)}`, earlyEntry,
-    notes: parkNotes(rec, events, ctx), events: parkEvents(rec, date, events, ctx), singles, multi, premier,
+    events: parkEvents(rec, date, events, ctx), singles, multi, premier,
     llTotal: llTotalFor(date, { [name]: rec }, ctx),
     chip: pickChip(multi, singles, premier), hasLl: singles.length > 0 || multi !== null || premier.length > 0,
     picks: Boolean(pickChip(multi, singles, premier)),

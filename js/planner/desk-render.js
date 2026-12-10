@@ -4,28 +4,25 @@
  * Colours come only from role variables in css/desk.css, never from here. See docs/dev/redesign.md.
  */
 
-// escHtml, fmtMoneyText and shortHours are browser globals from phone-render.js, and a require() under Node.
-const deskFns = () => (typeof require === 'function' ? require('./phone-render.js') : { escHtml, fmtMoneyText, eventBudgetHtml, apLogoHtml, shortHours });
+// The shared pieces are browser globals from phone-render.js, and a require() under Node: escaping, money, the event rows and icons, the paid pill.
+const deskFns = () => (typeof require === 'function' ? require('./phone-render.js')
+  : { escHtml, fmtMoneyText, fmtCentsText, apLogoHtml, paidPillHtml, tripWideHtml, PH_EV_ICONS, PH_CLOCK });
 const dkEsc = s => deskFns().escHtml(s);
 const dkMoney = n => deskFns().fmtMoneyText(n);
+const dkIcon = kind => deskFns().PH_EV_ICONS[kind];
 
 const DESK_ARROW_LEFT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
 const DESK_ARROW_RIGHT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 
-// Chips of ticketed events come with their budget control ("Add to budget", or "In budget · $X" with Open and Remove): phone-render.js' eventBudgetHtml.
-const dkChipHtml = c => {
-  const chip = `<span class="dk-chip dk-chip-${c.kind}">${dkEsc(c.name)}${c.price ? ` · ${dkEsc(c.price)}` : ''}</span>`;
-  return c.event ? `<span class="dk-evt">${chip}${deskFns().eventBudgetHtml(c.event, 'dk')}</span>` : chip;
-};
-
-const dkFlightHtml = text => `<span class="dk-flight">${dkEsc(text)}</span>`;
+// A day card's lines: events in the accent colour with their icon (paid: ticket, holiday: star), "Cheapest LL day" in green, "+N more" muted; flights with the plane.
+const dkCardLine = c => `<span class="dk-cev is-${c.kind}">${dkIcon(c.kind) || ''}${dkEsc(c.name)}</span>`;
+const dkCardFlight = text => `<span class="dk-cflight">${dkIcon('plane')}${dkEsc(text)}</span>`;
 
 function dkCardHtml(card) {
-  const chips = card.chips.map(c => `<span class="dk-chip dk-chip-${c.kind}">${dkEsc(c.name)}</span>`).join('')
-    + (card.more ? `<span class="dk-chip dk-chip-inc">+${card.more} more</span>` : '');
+  const lines = card.chips.map(dkCardLine).join('') + (card.more ? dkCardLine({ kind: 'more', name: `+${card.more} more` }) : '');
   return `<button type="button" class="dk-card" data-act="select-day" data-date="${dkEsc(card.date)}" aria-pressed="${card.selected}"${card.today ? ' aria-current="date"' : ''}>`
     + `<span class="dk-card-top"><span class="dk-dow">${card.weekday}</span><span class="dk-card-date">${dkEsc(card.label)}</span></span>`
-    + `${chips}${(card.flights || []).map(dkFlightHtml).join('')}<span class="dk-card-ll dk-ll-${card.ll.tone}">${dkEsc(card.ll.text)}</span></button>`;
+    + `${lines}${(card.flights || []).map(dkCardFlight).join('')}<span class="dk-card-ll dk-ll-${card.ll.tone}">${dkEsc(card.ll.text)}</span></button>`;
 }
 
 const dkPageBtn = (dir, label, glyph, disabled) =>
@@ -46,7 +43,8 @@ function dkStepperHtml(item, max) {
     + `<output>${item.riders}</output>${btn(1, 'More', '+', item.riders >= max)}</span>`;
 }
 
-// The price is a button that opens the price-by-day popover (price-compare.js). The green "cheapest" price and the hint under the ride
+// The price is a button that opens the price-by-day popover (price-compare.js): plain text in the primary colour with a chevron, like the phone.
+// The green "cheapest" price and the hint under the ride
 // ("Fri $15 cheapest") come from rideHint (price-model.js): hint = { cheapest, text }.
 function dkPriceButton(item, label, text, cls = '') {
   const kind = item.name ? 'ride' : 'multi';
@@ -78,38 +76,64 @@ function dkPremierRow(p, travelers) {
     + `<span>Premier Pass${p.available ? '' : ' <small>Sold out</small>'}</span></label><b>${dkEsc(p.price ? `${p.price} × ${travelers}` : '—')}</b></div>`;
 }
 
-// Hours beside the park name: the full text plus, when both times parse, a short form that the container query in css/desk.css swaps in before
-// the hours would wrap. The full text stays in the page (visually hidden when short shows) for screen readers; the short form is aria-hidden.
-function dkHoursHtml(hours) {
-  const [open, close] = String(hours || '').split(' – ');
-  const short = deskFns().shortHours(open, close);
-  if (!short) return `<span class="dk-hours">${dkEsc(hours)}</span>`;
-  return `<span class="dk-hours"><span class="dk-hours-full">${dkEsc(hours)}</span>`
-    + `<span class="dk-hours-short" aria-hidden="true">${dkEsc(short)}</span></span>`;
-}
+// The park's hours under its name: a clock and the hours (Early Entry is not called out on desktop; the open time is the one the stay gets).
+const dkHoursHtml = hours => `<span class="dk-hours">${deskFns().PH_CLOCK}<span>${dkEsc(hours)}</span></span>`;
 
-function dkParkPanelHtml(park, chips, travelers, hints = {}) {
+// A park column: name (one line) and hours, then its Lightning Lane rows. Its events are on the day's events line, so every column lines up.
+function dkParkPanelHtml(park, travelers, hints = {}) {
   const body = park.singles.map(s => dkSingleHtml(s, travelers, hints[s.name])).join('');
   const premier = park.premier.map(pp => dkPremierRow(pp, travelers)).join('') + (park.warning ? `<p class="dk-warn" role="status">${dkEsc(park.warning)}</p>` : '');
+  const rows = park.hasLl ? `${body}${premier}${park.multi ? dkMultiHtml(park.multi, travelers) : ''}`
+    : '<p class="dk-none">Lightning Lane prices aren\'t available yet. Check back closer to your trip.</p>';
   return `<section class="dk-park${park.picks ? ' has-picks' : ''}" data-park="${park.slug}" aria-label="${dkEsc(park.name)}">`
     + `<div class="dk-park-head"><h3 class="dk-park-name">${park.icon ? `<img class="dk-icon" src="${dkEsc(park.icon)}" alt="">` : '<span class="dk-dot" aria-hidden="true"></span>'}${dkEsc(park.name)}</h3>${dkHoursHtml(park.hours)}</div>`
-    + `<div class="dk-events">${chips.length ? chips.map(dkChipHtml).join('') : '<span class="dk-no-events">No events</span>'}</div>`
-    + `<div class="dk-park-body"><hr>${body || '<p class="dk-none">No Lightning Lane prices yet.</p>'}`
-    + `${premier}${park.multi ? dkMultiHtml(park.multi, travelers) : ''}</div></section>`;
+    + `<div class="dk-park-body"><hr>${rows}</div></section>`;
 }
 
+// Where an event is: the park's icon right beside its name, in ink and bold (the rest of the detail stays grey). '' without a park.
+const dkPlaceHtml = (park, icon) => (park
+  ? `<span class="dk-ti-park">${icon ? `<img class="dk-ti-icon" src="${dkEsc(icon)}" alt="">` : ''}${dkEsc(park)}</span>` : '');
+
+// The grey part of an item: where, a dot, then the detail (either may be missing). '' with neither.
+function dkTodaySub(park, icon, detail) {
+  const parts = [dkPlaceHtml(park, icon), detail ? dkEsc(detail) : ''].filter(Boolean);
+  return parts.length ? `<small>${parts.join('<span class="dk-ti-sep" aria-hidden="true">·</span>')}</small>` : '';
+}
+
+// One item on the day's events line: icon, the name in the accent colour, where (park) and a grey detail, and (paid events) the pill.
+const dkTodayItem = (kind, name, { park = '', icon = '', detail = '' } = {}, after = '') =>
+  `<li class="dk-ti is-${kind}">${dkIcon(kind)}<b>${dkEsc(name)}</b>${dkTodaySub(park, icon, detail)}${after}</li>`;
+
+// A paid event: its park, "$954.26 for 4 guests" (Disney's price text while it has no adult price) and the "+ Add" / "In budget" pill.
+function dkPaidItem(e) {
+  const ev = e.event;
+  const amount = ev.added ? ev.added.amount : ev.addAmount;
+  const cost = amount != null ? `${deskFns().fmtCentsText(amount)} for ${ev.guestCount} guest${ev.guestCount === 1 ? '' : 's'}` : ev.price;
+  return dkTodayItem('paid', ev.name, { park: e.park, icon: e.icon, detail: cost }, deskFns().paidPillHtml(ev));
+}
+
+/** The line under the day heading: flights, then deskDayEvents (desk-model.js). '' when the day has neither. */
+function dayEventsLineHtml(flights, events) {
+  const items = [...flights.map(f => `<li class="dk-ti is-flight">${dkIcon('plane')}<b>${dkEsc(f)}</b></li>`),
+    ...events.map(e => (e.kind === 'paid' ? dkPaidItem(e) : dkTodayItem(e.kind, e.name, e)))];
+  return items.length ? `<ul class="dk-today" aria-label="Today">${items.join('')}</ul>` : '';
+}
+
+// Events on every day of the trip, once above the week strip (the phone's row).
+const deskTripWideHtml = events => deskFns().tripWideHtml(events);
+
 /**
- * view: { header: { heading, sub }, flights: string[], dayChips, parks: [{ park, chips, hints: ride name -> rideHint result }], travelers, canPrevDay, canNextDay }
+ * view: { header: { heading, sub }, flights: string[], events (deskDayEvents), parks: [{ park, hints: ride name -> rideHint result }], travelers, canPrevDay, canNextDay }
  */
 function dayDetailHtml(view) {
   const navBtn = (dir, label, glyph, disabled) =>
     `<button type="button" class="dk-nav" data-act="day" data-dir="${dir}" aria-label="${label}"${disabled ? ' disabled' : ''}>${glyph}</button>`;
   const parks = view.parks.length
-    ? `<div class="dk-parks">${view.parks.map(p => dkParkPanelHtml(p.park, p.chips, view.travelers, p.hints)).join('')}</div>`
+    ? `<div class="dk-parks">${view.parks.map(p => dkParkPanelHtml(p.park, view.travelers, p.hints)).join('')}</div>`
     : '<p class="dk-none">No park hours for this day.</p>';
   return `<div class="dk-day-head"><h2 class="dk-h1" data-field="day-heading" tabindex="-1">${dkEsc(view.header.heading)}</h2><span class="dk-sub">${dkEsc(view.header.sub)}</span>`
     + `<span class="dk-navs">${navBtn(-1, 'Previous day', DESK_ARROW_LEFT, !view.canPrevDay)}${navBtn(1, 'Next day', DESK_ARROW_RIGHT, !view.canNextDay)}</span></div>`
-    + `${view.flights?.length ? `<div class="dk-flights">${view.flights.map(dkFlightHtml).join('')}</div>` : ''}${view.dayChips.length ? `<div class="dk-day-chips">${view.dayChips.map(dkChipHtml).join('')}</div>` : ''}${parks}`;
+    + `${dayEventsLineHtml(view.flights || [], view.events || [])}${parks}`;
 }
 
 /**
@@ -138,5 +162,5 @@ function deskNoDataHtml() {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { weekStripHtml, dayDetailHtml, budgetColumnHtml, deskEmptyHtml, deskNoDataHtml, dkCardHtml, shortHours: (open, close) => deskFns().shortHours(open, close) };
+  module.exports = { weekStripHtml, dayDetailHtml, dayEventsLineHtml, deskTripWideHtml, budgetColumnHtml, deskEmptyHtml, deskNoDataHtml, dkCardHtml };
 }

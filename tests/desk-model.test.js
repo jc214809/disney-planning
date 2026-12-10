@@ -68,10 +68,10 @@ test('a day card shows its ticketed events first, then holidays, capped with a c
   const [d1, d2] = sampleDays();
   const card = m.deskDayCard(d1, '2026-12-22', '2026-12-22');
   assert.deepEqual([card.weekday, card.label, card.selected, card.today], ['TUE', 'Dec 22', true, true]);
-  assert.deepEqual(card.chips.map(c => [c.name, c.kind]), [['Christmas Party', 'tk'], ['Springs Show', 'tk']]);
+  assert.deepEqual(card.chips.map(c => [c.name, c.kind]), [['Christmas Party', 'paid'], ['Springs Show', 'paid']]);
   assert.equal(card.more, 0);
   const card2 = m.deskDayCard(d2, '2026-12-22', '2026-12-22');
-  assert.deepEqual(card2.chips.map(c => [c.name, c.kind]), [['Christmas Eve', 'inc'], ['Extra', 'inc']]);
+  assert.deepEqual(card2.chips.map(c => [c.name, c.kind]), [['Christmas Eve', 'holiday'], ['Extra', 'holiday']]);
   assert.equal(card2.more, 1);
   assert.equal(card2.selected, false);
 });
@@ -83,10 +83,26 @@ test('the LL line is the day total, or says there are no picks / no prices yet',
   assert.deepEqual(m.deskCardLl(sampleDays()[1]), { text: 'No LL yet', tone: 'none' });
 });
 
-test('park panel chips are that park\'s ticketed events then its free notes; other events go under the heading', () => {
-  const [d1] = sampleDays();
-  assert.deepEqual(m.deskParkChips(d1, d1.parks[0]).map(c => [c.name, c.kind, c.price]), [['Christmas Party', 'tk', '$243.89 adult · $233.24 child'], ['Festival', 'inc', '']]);
-  assert.deepEqual(m.deskDayChips(d1).map(c => c.name), ['Springs Show']);
+test('the day\'s events line: paid events (with their row), then holidays, then each park\'s events with the park named first', () => {
+  const [d1, d2] = sampleDays();
+  const evs = m.deskDayEvents(d1);
+  assert.deepEqual(evs.map(e => [e.kind, e.event?.name || e.name]), [['paid', 'Christmas Party'], ['paid', 'Springs Show'], ['show', 'Festival']]);
+  assert.equal(evs[0].event.addAmount, 487.78, 'a paid event carries its eventRow, so the pill can add it');
+  assert.deepEqual([evs[2].park, evs[2].icon, evs[2].detail], ['Magic Kingdom', 'icons/magic-kingdom.svg', '']);
+  assert.deepEqual([evs[0].park, evs[0].icon], ['Magic Kingdom', 'icons/magic-kingdom.svg'], 'a paid event at a shown park gets its icon');
+  assert.deepEqual([evs[1].park, evs[1].icon], ['Disney Springs', ''], 'no icon for a place that is not a park column');
+  assert.deepEqual(m.deskDayEvents(d2).map(e => [e.kind, e.name, e.detail]), [['holiday', 'Christmas Eve', ''], ['holiday', 'Extra', ''], ['holiday', 'Third', '']]);
+});
+
+test('a park event\'s ": subtitle" moves to the grey detail, the park and its icon come separately; an event with its own detail keeps it', () => {
+  assert.deepEqual(m.deskSplitName('Candlelight Processional: Jodi Benson'), ['Candlelight Processional', 'Jodi Benson']);
+  assert.deepEqual(m.deskSplitName('Candlelight'), ['Candlelight', '']);
+  assert.deepEqual(m.deskSplitName(': x'), [': x', '']);
+  const day = { featured: null, ticketed: [], notes: [], parks: [{ name: 'EPCOT', icon: 'icons/epcot.svg', events: [
+    { kind: 'show', name: 'Candlelight Processional: Jodi Benson', detail: '' },
+    { kind: 'evening', name: 'Extended Evening', detail: 'Deluxe & DVC guests · 9:00 PM – 11:00 PM' }] }, { name: 'Magic Kingdom' }] };
+  assert.deepEqual(m.deskDayEvents(day).map(e => [e.name, e.park, e.icon, e.detail]), [
+    ['Candlelight Processional', 'EPCOT', 'icons/epcot.svg', 'Jodi Benson'], ['Extended Evening', 'EPCOT', 'icons/epcot.svg', 'Deluxe & DVC guests · 9:00 PM – 11:00 PM']]);
 });
 
 test('the day header names the day, its position and the LL total', () => {
@@ -156,12 +172,12 @@ test('the cruise line appears only when the cruise is on; empty lines say so', (
   assert.equal(withCruise.at(-1).sub, 'Disney Wish');
 });
 
-test('the trip\'s cheapest LL day gets a "Cheapest LL day" chip that survives the card\'s chip cap', () => {
+test('the trip\'s cheapest LL day gets a "Cheapest LL day" line that survives the card\'s chip cap', () => {
   const [d1, d2] = sampleDays();
   const plain = m.deskDayCard(d2, '2026-12-22', '2026-12-22');
   assert.ok(!plain.chips.some(c => c.name === 'Cheapest LL day'));
   const card = m.deskDayCard(d2, '2026-12-22', '2026-12-22', d2.date);
-  assert.deepEqual(card.chips.map(c => [c.name, c.kind]), [['Christmas Eve', 'inc'], ['Cheapest LL day', 'inc']]);
+  assert.deepEqual(card.chips.map(c => [c.name, c.kind]), [['Christmas Eve', 'holiday'], ['Cheapest LL day', 'cheap']]);
   assert.equal(card.more, 2);
   assert.ok(!m.deskDayCard(d1, '2026-12-22', '2026-12-22', d2.date).chips.some(c => c.name === 'Cheapest LL day'));
 });
