@@ -37,17 +37,14 @@ function adjacentDate(dates, date, step) {
   return dates[Math.min(dates.length - 1, Math.max(0, i + step))];
 }
 
-// A ticketed event's chip also carries the event row (date, "Add to budget" amount, `added`), which the day detail's budget control reads.
-const deskChip = (ev, kind) => ({ name: ev.name, kind, price: ev.price || '', ...(kind === 'tk' && ev.date ? { event: ev } : {}) });
-
 // Every ticketed event of the day (featured first), as { name, park, price }.
 function deskTicketed(day) {
   return [day.featured, ...day.ticketed].filter(Boolean);
 }
 
-// Chips for a day card: ticketed events ('tk') then holidays/notes ('inc'). At most `max` are shown, `more` counts the rest.
+// Event lines on a day card: paid events then holidays/notes, as { name, kind } ('paid' / 'holiday'). At most `max` show, `more` counts the rest.
 function deskCardChips(day, max = 2) {
-  const all = [...deskTicketed(day).map(ev => deskChip(ev, 'tk')), ...day.notes.map(n => deskChip(n, 'inc'))];
+  const all = [...deskTicketed(day).map(ev => ({ name: ev.name, kind: 'paid' })), ...day.notes.map(n => ({ name: n.name, kind: 'holiday' }))];
   return { chips: all.slice(0, max), more: Math.max(0, all.length - max) };
 }
 
@@ -63,25 +60,36 @@ const deskWeekday = day => day.heading.slice(0, 3).toUpperCase();
 // "Dec 22" from "Tuesday, Dec 22".
 const deskDate = day => day.heading.split(', ')[1] || day.heading;
 
-// `cheapestDate`: the trip's cheapest Lightning Lane day (cheapestLlDay in price-model.js), which gets a "Cheapest LL day" chip that is never
-// the one folded into "+N more".
+// `cheapestDate`: the trip's cheapest Lightning Lane day (cheapestLlDay in price-model.js), which gets a "Cheapest LL day" line (kind 'cheap') that
+// is never the one folded into "+N more".
 function deskDayCard(day, selected, today, cheapestDate = '') {
   const cheapest = day.date === cheapestDate;
   const { chips, more } = deskCardChips(day, cheapest ? 1 : 2);
-  if (cheapest) chips.push(deskChip({ name: 'Cheapest LL day' }, 'inc'));
+  if (cheapest) chips.push({ name: 'Cheapest LL day', kind: 'cheap' });
   return { date: day.date, weekday: deskWeekday(day), label: deskDate(day), chips, more, flights: day.flights || [], ll: deskCardLl(day), selected: day.date === selected, today: day.date === today };
 }
 
-// Ticketed events of one park, then its free notes, as chips for that park's panel.
-function deskParkChips(day, park) {
-  const ticketed = deskTicketed(day).filter(ev => ev.park === park.name).map(ev => deskChip(ev, 'tk'));
-  return [...ticketed, ...park.notes.map(name => deskChip({ name }, 'inc'))];
+// "Candlelight Processional: Jodi Benson" -> ['Candlelight Processional', 'Jodi Benson'], so the subtitle goes on the grey part; no ": " -> [name, ''].
+function deskSplitName(name) {
+  const i = name.indexOf(': ');
+  return i > 0 ? [name.slice(0, i), name.slice(i + 2)] : [name, ''];
 }
 
-// Events not tied to one of the day's park panels (resort, Disney Springs, holidays), shown under the heading.
-function deskDayChips(day) {
-  const inPanel = new Set(day.parks.map(p => p.name));
-  return [...deskTicketed(day).filter(ev => !inPanel.has(ev.park)).map(ev => deskChip(ev, 'tk')), ...day.notes.map(n => deskChip(n, 'inc'))];
+/**
+ * The day's events line, in order: paid events ({ kind: 'paid', event, park, icon }: the eventRow, with its "+ Add" / "In budget" state), holidays and events at
+ * no park ({ kind: 'holiday', name, detail }), then each park's own events ({ kind: 'show' | 'evening' | 'after', name, park, icon, detail }). `park` / `icon`
+ * are the event's park and its icon (from the day's park record; '' for a park not shown that day, e.g. Disney Springs), drawn before the grey detail;
+ * a name's ": subtitle" moves to the detail ("Candlelight Processional" / "Jodi Benson"). The park columns carry no events, so they line up.
+ * Events on every trip day are above the strip (tripWideEvents).
+ */
+function deskDayEvents(day) {
+  const iconOf = name => day.parks.find(p => p.name === name)?.icon || '';
+  const parkEvs = day.parks.flatMap(p => (p.events || []).map(e => {
+    const [name, detail] = e.detail ? [e.name, e.detail] : deskSplitName(e.name);
+    return { kind: e.kind, name, park: p.name, icon: p.icon || '', detail };
+  }));
+  return [...deskTicketed(day).map(event => ({ kind: 'paid', event, park: event.park || '', icon: iconOf(event.park) })),
+    ...day.notes.map(n => ({ kind: 'holiday', name: n.name, detail: n.detail || '' })), ...parkEvs];
 }
 
 // "Day 1 of 5 · Lightning Lane $52" and the heading, for the selected day.
@@ -142,6 +150,6 @@ function deskBudgetLines(costs, budget, days) {
 if (typeof module !== 'undefined') {
   module.exports = {
     DESK_WEEK_SIZE, defaultSelectedDate, keepSelectedDate, weekOffsetFor, pagedOffset, adjacentDate, deskTicketed, deskCardChips, deskCardLl, deskDayCard,
-    deskParkChips, deskDayChips, deskDayHeader, deskBudgetLines,
+    deskSplitName, deskDayEvents, deskDayHeader, deskBudgetLines,
   };
 }

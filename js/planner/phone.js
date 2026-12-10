@@ -54,13 +54,18 @@ function revealSelectedDay(root, scrollLeft) {
   else if (right > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = right - strip.clientWidth;
 }
 
-// The days (or the empty state) for the loaded data; null: nothing loaded yet.
-function agendaBodyHtml(data) {
-  if (!data) return emptyAgendaHtml();
+// The trip's days for both layouts, with the events on every trip day taken out of each day (tripWide.events: shown once instead).
+function agendaDays(data) {
   const base = agendaContext();
   const tripWide = tripWideEvents(Object.keys(data).sort(), base.eventsFor);
   const ctx = { ...base, eventsFor: tripWide.eventsFor };
-  const days = buildAgenda(data, ctx);
+  return { days: buildAgenda(data, ctx), tripWide, ctx };
+}
+
+// The days (or the empty state) for the loaded data; null: nothing loaded yet.
+function agendaBodyHtml(data) {
+  if (!data) return emptyAgendaHtml();
+  const { days, tripWide, ctx } = agendaDays(data);
   if (!days.length) return noDataHtml();
   phoneDates = days.map(d => d.date);
   phoneSelected = keepSelectedDate(phoneDates, phoneSelected, ctx.today); // desk-model.js (loads after this file; only reached once a trip has loaded)

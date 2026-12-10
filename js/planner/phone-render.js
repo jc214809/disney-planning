@@ -9,20 +9,6 @@ const escHtml = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;'
 const PH_ARROW_LEFT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
 const PH_ARROW_RIGHT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 
-// "9:00 AM" -> "9a", "7:30 PM" -> "7:30p" ('' when it is not a clock time).
-function shortTime(t) {
-  const m = /^\s*(\d{1,2}):(\d{2})\s*([AP])M\s*$/i.exec(String(t || ''));
-  return m ? `${Number(m[1])}${m[2] === '00' ? '' : `:${m[2]}`}${m[3].toLowerCase()}` : '';
-}
-
-// The narrow-column form of a park's hours: "9a–9p", "7:30a–11p" (12p noon, 12a midnight). '' when either time is missing or not a clock time
-// (closed, "Hours unavailable"), so the caller keeps the full text. Shared with desk-render.js.
-function shortHours(open, close) {
-  const a = shortTime(open);
-  const b = shortTime(close);
-  return a && b ? `${a}–${b}` : '';
-}
-
 function stepperHtml(item, max) {
   const n = escHtml(item.name);
   const btn = (delta, label, glyph, disabled) =>
@@ -98,7 +84,7 @@ const PH_EV_ICONS = {
   plane: phIcon('<path d="M12 21l1.5-1v-5.5l8 2.5v-2l-8-5V4.5a1.5 1.5 0 0 0-3 0V10l-8 5v2l8-2.5V20z"/>'),
 };
 
-// Every event has one shape: an icon for its kind, the name in bold, one muted line (where, when, price). `kind` picks the icon and the
+// Every event has one shape (phone and desktop): an icon for its kind, the name in bold, one muted line (where, when, price). `kind` picks the icon and the
 // is-<kind> class (holidays and paid events get a round badge); `after` is extra markup inside the row (the budget control of a paid event).
 function eventRowHtml(kind, name, detail, after = '') {
   return `<div class="ph-ev is-${kind}"><span class="ph-ev-ic">${PH_EV_ICONS[kind]}</span><span class="ph-ev-t"><b>${escHtml(name)}</b>`
@@ -136,21 +122,6 @@ function parksHtml(day, ctx) {
 
 // An amount with cents ("$487.78"): event extras are exact prices x guests, so they are shown to the cent (totals elsewhere round to dollars).
 const fmtCentsText = n => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
-// The desktop ticketed chip's budget control (cls 'dk'; the phone uses paidPillHtml): "Add to budget" (the event has a price), or "In budget · $X"
-// with Open (the Events & extras editor) and Remove.
-// Every control carries the event's date and name, so a click finds the event again whichever layout drew it.
-function eventBudgetHtml(ev, cls = 'ph') {
-  const at = `data-date="${escHtml(ev.date)}" data-name="${escHtml(ev.name)}"`;
-  if (ev.added) {
-    return `<span class="${cls}-feature-act"><span class="${cls}-in-budget">In budget · ${fmtCentsText(ev.added.amount)}</span><span class="${cls}-feature-btns">`
-      + `<button type="button" data-act="extra-open" ${at} aria-label="Open ${escHtml(ev.name)} in Events &amp; extras">Open</button>`
-      + `<button type="button" data-act="extra-remove" data-id="${ev.added.id}" ${at} aria-label="Remove ${escHtml(ev.name)} from budget">Remove</button></span></span>`;
-  }
-  if (ev.addAmount == null) return '';
-  return `<span class="${cls}-feature-act"><button type="button" class="${cls}-add" data-act="extra-add" ${at} aria-label="Add ${escHtml(ev.name)} to budget, ${fmtCentsText(ev.addAmount)}">`
-    + `Add to budget<b>${fmtCentsText(ev.addAmount)}</b></button></span>`;
-}
 
 // A paid event: ticket badge, name, then the park and what it costs the party ("$911.66 for 4 guests"; Disney's price text while the event
 // has no adult price), and a small pill: "+ Add" adds it to the budget, "✓ In budget" opens it in Events & extras (Remove is there).
@@ -267,5 +238,8 @@ function skeletonHtml(headings, copy) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { escHtml, fmtCentsText, eventBudgetHtml, agendaHtml, tripWideHtml, emptyAgendaHtml, noDataHtml, fmtMoneyText, apLogoHtml, loadErrorHtml, eventsNoteHtml, skeletonHtml, shortHours };
+  module.exports = {
+    escHtml, fmtCentsText, agendaHtml, tripWideHtml, emptyAgendaHtml, noDataHtml, fmtMoneyText, apLogoHtml, loadErrorHtml, eventsNoteHtml, skeletonHtml,
+    PH_EV_ICONS, PH_CLOCK, eventRowHtml, paidPillHtml,
+  };
 }

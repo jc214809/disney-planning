@@ -194,12 +194,12 @@ export default [
   }),
   // desk-model.js and desk-render.js are pure and also run under Node's require (tests), hence `module` (render also `require`s phone-render).
   scriptFile('js/planner/desk-model.js', { module: 'writable', require: 'readonly', ...readonly('ticketsMath', 'tmSummary') }),
-  scriptFile('js/planner/desk-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'fmtMoneyText', 'eventBudgetHtml', 'apLogoHtml', 'shortHours') }),
+  scriptFile('js/planner/desk-render.js', { module: 'writable', require: 'readonly', ...readonly('escHtml', 'fmtMoneyText', 'fmtCentsText', 'apLogoHtml', 'paidPillHtml', 'tripWideHtml', 'PH_EV_ICONS', 'PH_CLOCK') }),
   scriptFile('js/planner/desk.js', { ...readonly('renderKeyDates', 'payingGuests', 'addEventExtra', 'removeExtra', 'openExtrasEditor', 'focusEventControl'),
-    ...readonly('agendaContext', 'buildAgenda', 'countdownInfo', 'formatTripRange', 'localDate', 'getParkDays', 'budget', 'lastPlannerData', 'llspRiders', 'showPremierPass',
+    ...readonly('agendaDays', 'countdownInfo', 'formatTripRange', 'localDate', 'getParkDays', 'budget', 'lastPlannerData', 'llspRiders', 'showPremierPass',
       'setLlspRiders', 'setLlmpIncluded', 'setLlppIncluded', 'renderPlanner', 'openDeskBudget', 'openDeskSettings', 'openPriceCompare', 'cheapestByRide', 'cheapestLlDay', 'rideHint',
-      'DESK_WEEK_SIZE', 'keepSelectedDate', 'weekOffsetFor', 'pagedOffset', 'adjacentDate', 'deskDayCard', 'deskDayHeader', 'deskDayChips', 'deskParkChips', 'deskBudgetLines',
-      'weekStripHtml', 'dayDetailHtml', 'budgetColumnHtml', 'deskEmptyHtml', 'deskNoDataHtml'),
+      'DESK_WEEK_SIZE', 'keepSelectedDate', 'weekOffsetFor', 'pagedOffset', 'adjacentDate', 'deskDayCard', 'deskDayHeader', 'deskDayEvents', 'deskBudgetLines',
+      'weekStripHtml', 'dayDetailHtml', 'deskTripWideHtml', 'budgetColumnHtml', 'deskEmptyHtml', 'deskNoDataHtml'),
   }),
   // desk-settings.js: the desktop panel's scrim and the Theme menu; the fields are the shared settings controller.
   scriptFile('js/planner/desk-settings.js', { ...readonly('openDeskBudget'),

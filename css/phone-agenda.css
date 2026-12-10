@@ -1,6 +1,24 @@
 /* Phone Plan agenda (viewport under 1000px): a day strip, then the selected day's events and park tabs with Lightning Lane picks.
    Markup comes from js/planner/phone-render.js. Colours come only from var(--c-*).
-   Shown only inside the media query, so the desktop page is untouched. See docs/dev/redesign.md and css/phone.css. */
+   Everything but the shared event rows below is inside the media query, so the desktop page is untouched. See docs/dev/redesign.md and css/phone.css. */
+
+/* Event rows (eventRowHtml / paidPillHtml in phone-render.js), shared by both layouts: the phone agenda and the desktop's "Every day of your
+   trip" row above the week strip. Outside the media query on purpose; the markup only appears where a layout puts it. */
+.ph-ev { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.ph-ev-ic { flex: none; display: grid; place-items: center; width: 20px; color: var(--c-accent); }
+.ph-ev-svg { width: 18px; height: 18px; }
+.ph-ev.is-holiday .ph-ev-ic, .ph-ev.is-paid .ph-ev-ic { width: 34px; height: 34px; border-radius: 17px; }
+.ph-ev.is-holiday .ph-ev-ic { background: var(--c-accent-soft); color: var(--c-accent); }
+.ph-ev.is-paid .ph-ev-ic { background: var(--c-primary); color: var(--c-on-primary); }
+.ph-ev.is-trip .ph-ev-ic { color: var(--c-muted); }
+.ph-ev-t { flex: 1; display: flex; flex-direction: column; min-width: 0; font-size: 14px; line-height: 1.25; }
+.ph-ev-t b { font-weight: 700; color: var(--c-accent); } /* accent = events (rides are ink, prices --c-primary) */
+.ph-ev-t small { font-size: 12px; color: var(--c-muted); }
+/* A paid event's pill beside its name: "+ Add" (adds it to the budget), "✓ In budget" (opens it in Events & extras) */
+.ph-pill { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border: 1.5px solid var(--c-primary); border-radius: 18px; background: none; color: var(--c-primary); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.ph-pill .ph-ev-svg { width: 14px; height: 14px; stroke-width: 2.6; }
+.ph-pill.is-in { border-color: var(--c-good); background: var(--c-good-soft); color: var(--c-good); }
+.ph-pill:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
 
 @media (max-width: 999px) {
   .phone-agenda {
@@ -18,22 +36,7 @@
 
   /* Events: one shape for every kind (eventRowHtml): icon, bold name, one muted line. Holidays and paid events get a round badge. */
   .ph-evs { display: flex; flex-direction: column; gap: 10px; margin: 0 0 12px; padding: 0 4px; }
-  .ph-ev { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-  .ph-ev-ic { flex: none; display: grid; place-items: center; width: 20px; color: var(--c-accent); }
-  .ph-ev-svg { width: 18px; height: 18px; }
-  .ph-ev.is-holiday .ph-ev-ic, .ph-ev.is-paid .ph-ev-ic { width: 34px; height: 34px; border-radius: 17px; }
-  .ph-ev.is-holiday .ph-ev-ic { background: var(--c-accent-soft); color: var(--c-accent); }
-  .ph-ev.is-paid .ph-ev-ic { background: var(--c-primary); color: var(--c-on-primary); }
-  .ph-ev.is-trip .ph-ev-ic { color: var(--c-muted); }
-  .ph-ev-t { flex: 1; display: flex; flex-direction: column; min-width: 0; font-size: 14px; line-height: 1.25; }
-  .ph-ev-t b { font-weight: 700; color: var(--c-accent); } /* accent = events (rides are ink, prices --c-primary) */
-  .ph-ev-t small { font-size: 12px; color: var(--c-muted); }
   .ph-trip-wide { margin-top: 4px; }
-  /* A paid event's pill beside its name: "+ Add" (adds it to the budget), "✓ In budget" (opens it in Events & extras) */
-  .ph-pill { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border: 1.5px solid var(--c-primary); border-radius: 18px; background: none; color: var(--c-primary); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
-  .ph-pill .ph-ev-svg { width: 14px; height: 14px; stroke-width: 2.6; }
-  .ph-pill.is-in { border-color: var(--c-good); background: var(--c-good-soft); color: var(--c-good); }
-  .ph-pill:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
   /* Flight lines ("Lands 11:50 AM"): a plane, in the primary colour */
   .ph-flight { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 0 4px; font-size: 13px; font-weight: 700; color: var(--c-primary); }
   .ph-flight .ph-ev-svg { width: 16px; height: 16px; }

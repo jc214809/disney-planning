@@ -47,7 +47,7 @@ test('parks follow the fixed order, honour the park filter, and skip parks with 
   assert.deepEqual(buildAgenda(sampleData(), baseCtx({ parks: new Set(['EPCOT']) }))[0].parks.map(p => p.name), ['EPCOT']);
 });
 
-test('hours, Early Entry for resort guests, and notes under the park', () => {
+test('hours, Early Entry for resort guests, and the park\'s free events', () => {
   const [d1] = buildAgenda(sampleData(), baseCtx());
   assert.equal(d1.parks[0].hours, '09:00 – 21:00');
   const resort = buildAgenda(sampleData(), baseCtx({ tierOnDate: () => 'value' }))[0];
@@ -55,10 +55,11 @@ test('hours, Early Entry for resort guests, and notes under the park', () => {
   assert.equal(resort.parks[0].earlyEntry, true);
   assert.equal(d1.parks[0].earlyEntry, false, 'not staying at a resort: regular opening, no Early Entry flag');
   assert.equal(resort.parks[1].earlyEntry, false, 'no Early Entry that day at this park');
-  assert.deepEqual(d1.parks[1].notes, ['Festival of the Holidays']);
+  assert.deepEqual(d1.parks[1].events, [{ kind: 'show', name: 'Festival of the Holidays', detail: '' }]);
+  assert.equal(d1.parks[1].notes, undefined, 'the old desktop notes are gone: both layouts read events');
 });
 
-test('park events for the phone panel: free shows as a name only, Extended Evening only on a Deluxe night, Early Entry never', () => {
+test('park events (phone panel, desktop events line): free shows as a name only, Extended Evening only on a Deluxe night, Early Entry never', () => {
   const results = {};
   const extended = { type: 'EXTRA_HOURS', description: 'Extended Evening', openingTime: '2026-12-22T21:00:00-05:00', closingTime: '2026-12-22T23:00:00-05:00' };
   const early = { type: 'EXTRA_HOURS', description: 'Early Entry', openingTime: '2026-12-22T08:30:00-05:00', closingTime: '2026-12-22T09:00:00-05:00' };
@@ -72,8 +73,6 @@ test('park events for the phone panel: free shows as a name only, Extended Eveni
   assert.deepEqual(at('deluxe'), [show, { kind: 'evening', name: 'Extended Evening', detail: 'Deluxe & DVC guests · 21:00 – 23:00' }]);
   assert.deepEqual(at('moderate'), [show], 'a Moderate night does not get Extended Evening');
   assert.deepEqual(at(''), [show]);
-  // Desktop's notes are unchanged: Extended Hours for every tier.
-  assert.ok(buildAgenda(results, baseCtx({ eventsFor: d => events[d] || [] }))[0].parks[0].notes.includes('Extended Hours 21:00 – 23:00'));
 });
 
 test('the schedule\'s unnamed ticketed event is left out when the events file names a paid event at that park (Jollywood Nights), kept otherwise', () => {
