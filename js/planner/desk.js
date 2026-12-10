@@ -76,8 +76,8 @@ function deskRideHints(park, date, cheap) {
 function deskDayView(days, idx, cheap) {
   const day = days[idx];
   return {
-    header: deskDayHeader(day, days.length), flights: day.flights || [], dayChips: deskDayChips(day), travelers: payingGuests(budget),
-    parks: day.parks.map(park => ({ park, chips: deskParkChips(day, park), hints: deskRideHints(park, day.date, cheap) })),
+    header: deskDayHeader(day, days.length), flights: day.flights || [], events: deskDayEvents(day), travelers: payingGuests(budget),
+    parks: day.parks.map(park => ({ park, hints: deskRideHints(park, day.date, cheap) })),
     canPrevDay: idx > 0, canNextDay: idx < days.length - 1,
   };
 }
@@ -95,13 +95,14 @@ function paintDesktop(days, ctx, data) {
   deskEl('.dk-day').innerHTML = dayDetailHtml(deskDayView(days, idx, cheap));
 }
 
-// Rebuilds the week strip, day detail and budget column from the loaded planner data (null: nothing loaded yet).
+// Rebuilds the every-day events, week strip, day detail and budget column from the loaded planner data (null: nothing loaded yet).
 function renderDesktop(data = lastPlannerData) {
   const week = deskEl('.dk-week');
   if (!week) return;
-  const days = data ? buildAgenda(data, agendaContext()) : [];
+  const { days, tripWide, ctx } = data ? agendaDays(data) : { days: [], tripWide: { events: [] }, ctx: null }; // phone.js
+  deskEl('.dk-trip-wide').innerHTML = days.length ? deskTripWideHtml(tripWide.events) : '';
   if (days.length) {
-    paintDesktop(days, agendaContext(), data);
+    paintDesktop(days, ctx, data);
   } else {
     week.innerHTML = '';
     deskEl('.dk-day').innerHTML = data ? deskNoDataHtml() : deskEmptyHtml();
@@ -157,8 +158,8 @@ const DESK_ACTIONS = {
   riders: onDeskRiders,
 };
 
-// Buttons that open or write something outside the day view: the settings panel, price by day, the budget editor, and the events' "Add to
-// budget" control (step 10: the extras setters re-render Plan, then focus moves to the control that replaced the one used).
+// Buttons that open or write something outside the day view: the settings panel, price by day, the budget editor, and a paid event's pill
+// ("+ Add" writes it and re-renders Plan, then focus moves to the "In budget" pill that replaced it, which opens Events & extras).
 const eventAction = (write, nextAct) => btn => {
   write(btn);
   focusEventControl(deskEl('.desk'), nextAct, btn.dataset.date, btn.dataset.name); // phone.js
@@ -167,8 +168,7 @@ const DESK_OPENERS = {
   'open-settings': btn => openDeskSettings(btn),
   compare: btn => openPriceCompare(btn), // price-compare.js
   'budget-line': btn => openDeskBudget(btn.dataset.line, btn), // desk-budget.js
-  'extra-add': eventAction(btn => addEventExtra(btn.dataset.date, btn.dataset.name), 'extra-remove'),
-  'extra-remove': eventAction(btn => removeExtra(Number(btn.dataset.id)), 'extra-add'),
+  'extra-add': eventAction(btn => addEventExtra(btn.dataset.date, btn.dataset.name), 'extra-open'),
   'extra-open': btn => openExtrasEditor(btn), // phone-budget.js
 };
 

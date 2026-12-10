@@ -81,23 +81,33 @@ function pickMapForDate(map, date) {
   return new Map([...map].filter(([key]) => splitLlKey(key).date === date));
 }
 
-// What one day's Lightning Lane picks cost, by the same rules as the budget.
-function dayLlTotal(date, data, ctx) {
+// What Lightning Lane picks on `date` cost, by the same rules as the budget. dayData: that day's park -> record map (all parks, or one park
+// for that park's share: a ride is priced only at the parks listed in dayData).
+function llTotalFor(date, dayData, ctx) {
   const { llspCost: singles, llmpCost: multis, llppCost: premiers } = agendaCosts();
-  const plannerData = { [date]: data[date] || {} };
+  const plannerData = { [date]: dayData };
   const premier = ctx.showPremier && ctx.premierIncluded ? premiers(pickMapForDate(ctx.premierIncluded, date), plannerData, ctx.travelers) : 0;
   return singles(pickMapForDate(ctx.riders, date), plannerData) + multis(pickMapForDate(ctx.included, date), plannerData, ctx.travelers) + premier;
 }
 
-// The notes shown under a park's hours: park-specific free events, extended hours and after-hours events.
-function parkNotes(rec, events, ctx) {
-  const notes = events.filter(ev => ev.park === rec.park && !ev.requiresTicket).map(ev => ev.name);
-  for (const e of rec.specialEvents) {
-    if (e.description === 'Early Entry') continue;
+function dayLlTotal(date, data, ctx) {
+  return llTotalFor(date, data[date] || {}, ctx);
+}
+
+// A park's events (phone: in its panel; desktop: on the day's events line), each { kind, name, detail }: 'show' (a free event at the park; no detail: it is free and in its park's panel), 'evening'
+// (Extended Evening, only on a night the hotel is Deluxe: it is a Deluxe and DVC perk) and 'after' (the schedule's unnamed "Special Ticketed
+// Event"; left out when the events file names a paid event at this park that day, e.g. Disney Jollywood Nights, which is the same party and is
+// already shown with its price).
+function parkEvents(rec, date, events, ctx) {
+  const shows = events.filter(ev => ev.park === rec.park && !ev.requiresTicket).map(ev => ({ kind: 'show', name: ev.name, detail: '' }));
+  const paidHere = events.some(ev => ev.park === rec.park && ev.requiresTicket);
+  const extra = rec.specialEvents.flatMap(e => {
+    if (e.description === 'Early Entry') return [];
     const times = `${ctx.fmtTime(e.openTime)} – ${ctx.fmtTime(e.closeTime)}`;
-    notes.push(e.description === 'Extended Evening' ? `Extended Hours ${times}` : `After-Hours Event ${times}`);
-  }
-  return notes;
+    if (e.description !== 'Extended Evening') return paidHere ? [] : [{ kind: 'after', name: 'Special ticketed event', detail: times }];
+    return ctx.tierOnDate(date) === 'deluxe' ? [{ kind: 'evening', name: 'Extended Evening', detail: `Deluxe & DVC guests · ${times}` }] : [];
+  });
+  return shows.concat(extra);
 }
 
 const llItem = (r, key, riders, park, date) => ({ name: r.name, key, park, date, price: r.price, available: r.available, riders: riders.get(key) ?? 0 });
@@ -132,15 +142,17 @@ function premierItems(rec, name, date, ctx) {
 
 function buildPark(name, rec, date, events, ctx) {
   const early = rec.specialEvents.find(e => e.description === 'Early Entry');
-  const open = ctx.tierOnDate(date) !== '' && early ? early.openTime : rec.openTime;
+  const earlyEntry = Boolean(ctx.tierOnDate(date) !== '' && early);
+  const open = earlyEntry ? early.openTime : rec.openTime;
   const singles = rec.llsp.map(r => llItem(r, `${r.name}|${date}`, ctx.riders, name, date));
   const mp = rec.llmp[0];
   const mpKey = `${name}|${date}`;
   const multi = mp ? { key: mpKey, park: name, date, price: mp.price, available: mp.available, included: ctx.included.get(mpKey) ?? false } : null;
   const premier = premierItems(rec, name, date, ctx);
   return {
-    name, slug: AGENDA_PARK_SLUGS[name], icon: AGENDA_PARK_ICONS[AGENDA_PARK_SLUGS[name]], hours: `${ctx.fmtTime(open)} – ${ctx.fmtTime(rec.closeTime)}`,
-    notes: parkNotes(rec, events, ctx), singles, multi, premier,
+    name, slug: AGENDA_PARK_SLUGS[name], icon: AGENDA_PARK_ICONS[AGENDA_PARK_SLUGS[name]], hours: `${ctx.fmtTime(open)} – ${ctx.fmtTime(rec.closeTime)}`, earlyEntry,
+    events: parkEvents(rec, date, events, ctx), singles, multi, premier,
+    llTotal: llTotalFor(date, { [name]: rec }, ctx),
     chip: pickChip(multi, singles, premier), hasLl: singles.length > 0 || multi !== null || premier.length > 0,
     picks: Boolean(pickChip(multi, singles, premier)),
     warning: premierWarning(premier, multi, singles),
@@ -167,7 +179,7 @@ function dayFlights(date, isFirst, isLast, ctx) {
 }
 
 /**
- * A ticketed event as the agenda shows it: { name, park, price (text), date, addAmount, added }. `addAmount` is what "Add to budget" would add
+ * A ticketed event as the agenda shows it: { name, park, price (text), date, addAmount, guestCount, added }. `addAmount` is what "Add to budget" would add
  * (adult price x guests aged 10+ + child price x ages 3-9 from the event's own prices; null while the event has no adult price, so there is no
  * button), `added` is { id, amount } once the budget holds an event extra for this event on this date (ctx.extras), else null.
  */
@@ -178,6 +190,7 @@ function eventRow(ev, date, ctx) {
   return {
     name: ev.name, park: ev.park || '', price: priceText(ev), date,
     addAmount: ev.requiresTicket ? eventExtraAmount({ adult: ev.priceAdult, child: ev.priceChild }, guests) : null,
+    guestCount: (guests.ages10plus || 0) + (guests.ages3to9 || 0), // the guests addAmount pays for (under-3s are free)
     added: extra ? { id: extra.id, amount: extra.amount } : null,
   };
 }
@@ -226,6 +239,32 @@ function tripWideEvents(dates, eventsFor) {
   };
 }
 
+// ── Phone Plan: one day at a time (a five-day strip picks the day, park tabs pick the park) ──
+// The strip's pills: { date, dow ("TUE"), num, ll (that day's Lightning Lane total), event (the day has a ticketed event or a note), label, selected }.
+function phoneStrip(days, selected) {
+  return days.map(day => {
+    const p = parseAgendaDate(day.date);
+    return {
+      date: day.date, dow: AGENDA_WEEKDAYS[p.weekday].slice(0, 3).toUpperCase(), num: p.d, ll: day.llTotal, label: day.heading,
+      event: Boolean(day.featured || day.ticketed.length || day.notes.length), selected: day.date === selected,
+    };
+  });
+}
+
+// The park a day opens on: the first park with picks, else the featured event's park, else the first park ('' when the day has none).
+function defaultParkName(day) {
+  const picked = day.parks.find(p => p.picks);
+  if (picked) return picked.name;
+  const eventPark = day.featured?.park;
+  if (eventPark && day.parks.some(p => p.name === eventPark)) return eventPark;
+  return day.parks[0]?.name || '';
+}
+
+// The park already shown on a day stays (so removing its last pick does not jump to another park); otherwise the default.
+function keepParkName(day, shown) {
+  return day.parks.some(p => p.name === shown) ? shown : defaultParkName(day);
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = { tripWideEvents, buildAgenda, countdownInfo, formatDayHeading, formatTripRange, daysBetween, datesInRange, pickChip, premierWarning, parseFlightTime, dayFlights, priceText };
+  module.exports = { phoneStrip, defaultParkName, keepParkName, tripWideEvents, buildAgenda, countdownInfo, formatDayHeading, formatTripRange, daysBetween, datesInRange, pickChip, premierWarning, parseFlightTime, dayFlights, priceText };
 }

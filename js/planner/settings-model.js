@@ -1,6 +1,6 @@
 /**
  * Pure rules for the phone trip settings sheet (js/planner/phone-settings.js): date-range validation, the traveler
- * stepper's limits, a debounce helper, and the theme picker's markup. Node-testable. See docs/dev/redesign.md.
+ * stepper's limits, a debounce helper, the theme picker's markup and the pull-down-to-close maths. Node-testable. See docs/dev/redesign.md.
  */
 
 const TRAVELERS_MIN = 1;
@@ -48,6 +48,19 @@ function themeOptionsHtml(themes, current, group = 'phone-theme') {
     </label>`).join('');
 }
 
+// ── Pull down to close (the sheet's grab handle and header) ──
+// slop: px a finger moves before it counts as a drag; close: px down that closes on let-go; flick: px/ms down that closes whatever the distance.
+const SHEET_DRAG = { slop: 8, close: 120, flick: 0.5 };
+
+// How far the sheet follows a drag of dy px (positive = down): all the way down, a quarter of the way up (it cannot leave the top).
+const sheetDragOffset = dy => (dy >= 0 ? dy : dy / 4);
+
+// Whether letting go closes the sheet: a downward flick, or pulled past SHEET_DRAG.close. An upward flick always keeps it open.
+function sheetDragCloses(dy, velocity = 0) {
+  if (velocity <= -SHEET_DRAG.flick) return false;
+  return velocity >= SHEET_DRAG.flick || dy >= SHEET_DRAG.close;
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = { TRAVELERS_MIN, TRAVELERS_MAX, RELOAD_DELAY_MS, validateTripRange, steppedTravelers, debounce, themeOptionsHtml };
+  module.exports = { TRAVELERS_MIN, TRAVELERS_MAX, RELOAD_DELAY_MS, validateTripRange, steppedTravelers, debounce, themeOptionsHtml, SHEET_DRAG, sheetDragOffset, sheetDragCloses };
 }

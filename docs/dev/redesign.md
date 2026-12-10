@@ -45,10 +45,9 @@ ids**, so the desktop `--dump` (`.fields.html` lists every id) stays identical.
 **Files**
 - `index.html`: static `.phone-summary` (summary card), `.phone-agenda` (`<main>`) and `.phone-tabs` (`<nav>` of buttons with
   `aria-current="page"`); `<body data-phone-tab="plan|budget|trips">` is the current tab.
-- `css/phone.css` (shell: tab visibility, summary card, tab bar) and `css/phone-agenda.css` (agenda). Role colours only; each
-  park dot is a role colour (`data-park` slug: mk primary, epcot good, hs accent, ak head).
-- `js/planner/agenda-model.js` (pure): `buildAgenda(data, ctx)`, `countdownInfo`, `formatTripRange`. `js/planner/phone-render.js`
-  (pure): `agendaHtml`, empty states, `escHtml`. `js/planner/phone.js`: DOM side. Tests: `tests/agenda-model.test.js`,
+- `css/phone.css` (shell: tab visibility, summary card, tab bar) and `css/phone-agenda.css` (agenda: day strip, park tabs, rows). Role colours only.
+- `js/planner/agenda-model.js` (pure): `buildAgenda(data, ctx)`, `phoneStrip`, `defaultParkName` / `keepParkName`, `countdownInfo`, `formatTripRange`. `js/planner/phone-render.js`
+  (pure): `agendaHtml` (strip + the selected day), `dayStripHtml`, `parksHtml`, empty states, `escHtml`. `js/planner/phone.js`: DOM side. Tests: `tests/agenda-model.test.js`,
   `tests/phone-render.test.js`. Load order: after `calendar.js`, before `budget-events.js`.
 
 **Data in**: `renderPlanner(data)` (and its empty path) calls `renderPhoneAgenda(data)` right after setting `lastPlannerData`, so
@@ -65,18 +64,48 @@ breakpoint does the same, so neither layout shows stale picks. Focus is restored
 **Tabs**: Plan = summary + agenda. Budget = the phone Budget screens (step 7a, below; before 7a it re-hosted the old dark panel). Trips =
 the Trips tab (account, trips by year, Theme; step 14, "Trips and account" below). Plan and Trips get the light page.
 
-**Agenda rules**: each day has the featured paid event (first `requiresTicket` event of the day) as a card, other ticketed events
-as rows, park-specific free events in that park's sub-line, and non-park free events (holidays) as note rows. A park row expands
-to its picks when it has any, or is the trip's first park with LL data, until the user toggles it.
-An event on every day of a 2+ day trip (by name, e.g. Marathon Weekend over Jan 6–10) is shown once above the first day under
-"Every day of your trip" as name and park only, no price or note text (`tripWideEvents` in `agenda-model.js`, `tripWideHtml` in `phone-render.js`) and left out of each day;
-an event with an adult price stays on its days, because "Add to budget" is per date. Phone only: the desktop day detail is unchanged.
+**Phone Plan: day strip and park tabs** (December 2026, option B + strip 1 of the mock-ups https://claude.ai/artifact/4PGP9eLtKZqn8CAKor1Acd and
+https://claude.ai/artifact/UndhwRkYukJhYd672H4ajo): Plan shows one day at a time, like the desktop's week strip + day detail. Top to bottom: the
+"Every day of your trip" events (below), the **day strip** (`.ph-strip`: every trip day as a pill in a sideways-scrolling row, five visible, scroll-snap, so a
+swipe moves it; each pill has weekday, date, that day's LL total or "—", and a small drawn star `.ph-sev` (accent colour, beside the weekday: the ★ character fell back to another font and sat oddly in the corner) when the day has a ticketed event or a note; `data-act="day"`;
+arrows either side step one day, `data-act="step-day"` `data-dir`, disabled at the ends), then the selected day: heading, flights, events, and the **park tabs**
+(`.ph-tiles`: a tile per park with its icon, name and its own LL spend, `park.llTotal` from `llTotalFor` on that park's record, so the tiles add up to the
+day's total; `data-act="park"` `data-date` `data-name`), and the shown park's panel (`.ph-park`: hours, events, its Single / Multi / Premier rows; a park with no Lightning Lane data that day says "Lightning Lane prices aren't available yet. Check back closer to your trip.", or "couldn't load" after a failed load, `.ph-ll-none`).
+State lives in `phone.js`: `phoneSelected` (the day; `keepSelectedDate` / `adjacentDate` from `desk-model.js`, so it starts on today during the trip, else
+day 1, and survives picks and reloads while it is a trip day) and `phonePark` (date -> park shown). A day opens on its first park with picks, else the
+featured event's park, else the first park (`defaultParkName`); once shown, that park stays (`keepParkName`), so removing its last pick does not switch parks.
+The day body has no swipe (it would fight the strip and the steppers). Day and park clicks re-render only the agenda (`rerenderKeepingFocus(agenda, false)`),
+picks re-render everything; focus returns to the same control, a disabled arrow hands it to the selected pill. After each render `revealSelectedDay` puts
+the strip back where it was and scrolls just enough to show the selected pill. The key-dates banner stays under the summary card. Desktop unchanged.
+The screenshot scripts that clicked `toggle-park` or read every `.ph-day` (`screenshot-phone.js`, `-premier.js`, `-phone-budget.js`, `-flights.js`,
+`-extras.js`, `-phone-feedback.js`, `-phone-compare.js`) predate this and were not updated (no screenshot runs, by request).
 
-**Park row (owner feedback)**: the hours sit beside the park name on one line (`.ph-ptop`, `phHoursHtml` in `phone-render.js`), and the notes (park events, extended hours) are the line below,
-left out when there are none. Like the desktop `.dk-park-head`, `.ph-ptext` is a container (`phpark`) and swaps the full hours for `shortHours` ("9a–9p", now in `phone-render.js`; `desk-render.js` uses it from there) at 250px and under,
-which at 390px is a row with a picks chip; the hours wrap below the name only if even the short form does not fit. Nothing is truncated.
+**Agenda rules** (phone; owner-agreed December 2026, mocked on https://claude.ai/artifact/WhkiiUks5VWDZoo5JCKePA): every event has one shape,
+`eventRowHtml(kind, name, detail)` in `phone-render.js` (`.ph-ev.is-<kind>`: an icon, the name in bold `--c-accent`, one muted line; on this screen ink is rides, `--c-primary` is prices and taps, `--c-accent` is events, and nothing new gets a fourth text colour), and sits in one of three places:
+1. **Every day of your trip**: an event on every day of a 2+ day trip (by name, e.g. the Festival of the Holidays, Marathon Weekend over Jan 6–10) is a
+   row above the day strip (`trip`, calendar icon, "EPCOT · Every day of your trip"; `tripWideEvents` in `agenda-model.js`, `tripWideHtml`) and left out
+   of each day; an event with an adult price stays on its days, because "Add to budget" is per date.
+2. **Above the park tiles** (`dayEventsHtml`, `.ph-evs`): only what matters before picking a park: paid events (`paid`, round ticket badge in
+   `--c-primary`, "park · $911.66 for 4 guests" (the party total, `addAmount` / the saved amount once added, over `guestCount`: ages 3+), and a small pill
+   beside the name (`paidPillHtml`, `.ph-pill`): "+ Add" adds it, then a green "✓ In budget" opens Events & extras, where Remove is; the paid event's
+   park tile gets the sparkle too; `featured` first, then `ticketed`; option 3 on the canvas, chosen as the shortest row) and events at no park
+   (`day.notes`, `holiday`, round star badge; e.g. "Christmas Eve"). Nothing there on a day without them.
+3. **Inside the park's panel**, between the hours and the rides (`.ph-pevs`): `park.events` from `parkEvents` (`agenda-model.js`): free events at
+   that park (`show`, sparkle, name only: free and inside its park, so no muted line; e.g. Candlelight), Extended Evening **only on a night the hotel is Deluxe**
+   (`tierOnDate(date) === 'deluxe'`; it is a Deluxe and DVC perk, so other tiers do not see it; "Deluxe & DVC guests · 9:00 PM – 11:00 PM"), and
+   the schedule's unnamed "Special Ticketed Event" (`after`, ticket icon, "Special ticketed event" + times), left out when the events file names a
+   paid event at that park that day (Disney Jollywood Nights: the same party, already above the tiles with its price). The park's tile gets a sparkle (`.ph-tile-ev`, "has events" in its label), so a day that opens on Magic Kingdom still shows
+   that EPCOT has something on.
+The strip's star still marks days with paid events or holidays only. Desktop follows the same placement rules with its own layout ("Desktop
+day view: events line" below). The old featured card (`.ph-feature`, "TONIGHT" eyebrow), the coloured event and note boxes and the
+"Every day of your trip" heading are gone.
 
-**Hooks for later steps**: (the price chip is now the price-by-day button, step 6 below); the featured card's "Add to budget" / "In budget" control is step 10 (below); `.ps-slot[data-slot="save-state"]` shows "Loading..." while the schedule loads (step 4c; there is no saved/unsaved text); the summary
+**Park panel header (owner feedback)**: the panel leads with the hours, not the park name (the selected tile already says it; the section's
+`aria-label` keeps it for screen readers): a clock icon in `--c-primary` (`.ph-clock`), the hours at 16px / 800 (`.ph-hours`, `phHoursHtml` in `phone-render.js`) and "Early Entry"
+(`.ph-early`, accent) when `park.earlyEntry` (resort stay and the park has Early Entry that day, so the open time is the early one; not shown on stale hours).
+Wraps, never truncates. (`shortHours`, the "9a–9p" form, is gone: the desktop no longer puts the hours beside the name.)
+
+**Hooks for later steps**: (the price chip is now the price-by-day button, step 6 below); the paid-event row's "Add to budget" / "In budget" control is step 10 (below); `.ps-slot[data-slot="save-state"]` shows "Loading..." while the schedule loads (step 4c; there is no saved/unsaved text); the summary
 trip button goes to the Trips tab (step 4b turns it into the settings sheet); `setPhoneLoading` (4c) is the loading hook.
 
 **Harness**: `scripts/screenshot-phone.js` states, run with `@phone`: `plan`, `plan:scrolled`, `plan:pick` (asserts a phone pick
@@ -88,6 +117,10 @@ viewport (a full-page capture puts the fixed tab bar mid-page).
 Phone only (under 1000px). Files: `js/planner/settings-model.js` (pure: `validateTripRange`, `steppedTravelers`, `debounce`,
 `themeOptionsHtml`; `tests/settings-model.test.js`), `js/planner/settings-controller.js` (shared DOM controller, also used by the desktop panel), `js/planner/phone-settings.js` (sheet backdrop/scroll lock, theme picker), `css/phone-settings.css`, static markup in
 `index.html` (`.phone-sheet`, `.phone-sheet-backdrop`, `.phone-theme`; no ids, so the desktop per-id dumps are unchanged).
+**Pull down to close** (December 2026): a touch drag that starts on the grab handle (`.pst-grab`, with a finger-sized `::before` target) or the header
+(not Done) moves the sheet (`pstDown` / `pstMove` / `pstUp` in `phone-settings.js`); let go past 120px or flick down (0.5 px/ms) and it closes, otherwise it
+slides back. The maths is `SHEET_DRAG`, `sheetDragOffset`, `sheetDragCloses` in `settings-model.js` (tested). The body is untouched, so the form still
+scrolls; a mouse does not drag; Done, the backdrop and Escape still close it.
 
 **Settings sheet**: the summary card's trip-name button (`.ps-trip`, `aria-haspopup="dialog"`) calls `openTripSettings()`. A bottom
 sheet (`role="dialog"`, `aria-modal`) with Done, backdrop tap and Escape to close; focus moves to its title, Tab is trapped, focus
@@ -120,16 +153,16 @@ the `@phone` dump files do not change). Role colours only. Static markup in `ind
 
 **Files**
 - `js/planner/desk-model.js` (pure, `tests/desk-model.test.js`): `keepSelectedDate`, `weekOffsetFor` / `pagedOffset` / `adjacentDate`
-  (the strip shows `DESK_WEEK_SIZE` = 5 cards), `deskDayCard`, `deskParkChips`, `deskDayChips`, `deskDayHeader`, `deskBudgetLines`. Every
+  (the strip shows `DESK_WEEK_SIZE` = 5 cards), `deskDayCard`, `deskDayEvents`, `deskSplitName`, `deskDayHeader`, `deskBudgetLines`. Every
   top-level name starts with `desk`/`dk` because the scripts share one global scope.
-- `js/planner/desk-render.js` (pure, `tests/desk-render.test.js`): `weekStripHtml`, `dayDetailHtml`, `budgetColumnHtml`, empty states.
+- `js/planner/desk-render.js` (pure, `tests/desk-render.test.js`): `weekStripHtml`, `dayDetailHtml`, `dayEventsLineHtml`, `deskTripWideHtml`, `budgetColumnHtml`, empty states.
 - `js/planner/desk.js` (DOM): top bar, strip, day detail, budget column, clicks. `js/planner/desk-settings.js`: settings panel and Theme
   menu. `css/desk.css`, `css/desk-settings.css` (linked after the phone files). Load order: desk-model, desk-render, desk after `phone.js`
   (they use `agendaContext()`); desk-settings after `phone-settings.js`.
 
 **Data in**: `renderPlanner(data)` (both paths) calls `renderDesktop(data)` next to `renderPhoneAgenda(data)`, so strip, agenda and the
-hidden grid come from the same `load()` result. The days are `buildAgenda(data, agendaContext())`, the phone's model, so a day's LL total
-and every price agree with the phone. `recalcTotals()` calls `renderDeskBudget(costs)`: the budget column and the top bar refresh with the
+hidden grid come from the same `load()` result. The days are `agendaDays(data)` (`phone.js`: `buildAgenda` with `tripWideEvents` taken out), the phone's model, so a day's LL total,
+every price and every event agree with the phone. `recalcTotals()` calls `renderDeskBudget(costs)`: the budget column and the top bar refresh with the
 cost bar's numbers. The selected day survives reloads while it is still a trip day, else it is today (if a trip day) or the first day.
 A load in flight dims the view (`body:has(#status.loading:not(:empty))`); load errors show in the legacy `#status` line.
 
@@ -141,7 +174,25 @@ Moving between days only re-renders the desktop view. The Single Pass price is `
 only when switched on. A line is a button (`data-act="budget-line"`, `data-line`) that opens the desktop budget editor on that item (step 7b
 below; the Lightning Lane line opens its read-only list; `data-target` is the old panel field it used to open). The "Events & extras" line is the 7th (step 10); "Who's going" has no line (it is the rail's first button).
 
-**Top bar (owner feedback round)**: the countdown is `<b>N</b> days to go` (number 38px / weight 800 in `--c-countdown`, label 15px in `--c-head-ink`; built by `renderDeskCount` in `desk.js`). The Premier Pass and Cruise chips are gone (they are switches in Trip settings); the dates and guests chips stay. Each park panel's header is `.dk-park-head`: name left, hours (13px, muted, `nowrap`) after it on the same line, and the hours wrap below the name (flex-wrap) only when the column is too narrow; before that the park column (`container-type: inline-size`, `dkpark`) swaps the full hours for `shortHours` ("9a–9p", `.dk-hours-short`; the full text stays visually hidden for screen readers) below 320px, letting the name take two lines, and wraps only below 150px (the `desk:day` state checks 1280px short, 1920px full); nothing is truncated (at 1280px with the budget column beside the day, only a very short name fits; at wide windows all do).
+**Desktop day view: events line (December 2026, mock-ups https://claude.ai/artifact/DgU4AQ5nckiqaw2HFjXcsg, option A)**: the phone's event rules
+with a desktop layout. Events on every trip day are one row above the week strip (`.dk-trip-wide`, static in `index.html`, filled with the phone's
+`tripWideHtml`; the shared event-row CSS sits outside the phone media query at the top of `css/phone-agenda.css`). Under the day heading, one wrapping
+line (`dayEventsLineHtml`, `<ul class="dk-today">`): the flights (plane), then `deskDayEvents(day)`: paid events (ticket icon, "Magic Kingdom · $954.26 for
+4 guests", the phone's `paidPillHtml` "+ Add" / "✓ In budget"; "+ Add" moves focus to the new "In budget" pill, which opens Events & extras, where Remove is),
+holidays, then each park's `park.events` (free shows, Extended Evening only on Deluxe nights, the unnamed ticketed event). After the name comes where:
+the park's icon right against its name (`.dk-ti-park`, 4px gap, bold), then a dot and the detail; the whole event (icon, name, park, detail) is `--c-accent` (owner: one colour per event; the flight stays `--c-primary`, the pill is a button);
+`deskDayEvents` returns `park` / `icon` apart from `detail` for that. A name's ": subtitle" moves to the detail (`deskSplitName`: "Candlelight Processional"
+/ "EPCOT · Jodi Benson"). Nothing event-related is inside a park
+column, so the columns line up (owner: the per-column events area left gaps). A **park column** is its name (`nowrap`, 16px; 15px with a 19px icon when the
+column is under 185px, `@container dkpark`, so "Hollywood Studios" stays on one line at 1280px), its hours with the clock (`.dk-hours`; **no Early Entry
+label on desktop**, owner: not every day; the open time is still the stay's), then the rides: names 15px / 700 ink, the price plain `--c-primary` text with
+a › (green on the ride's cheapest day), the Multi Pass row wraps its price under the label in a narrow column, and the phone's no-prices text. No per-park
+Lightning Lane total (owner). Day cards: event names stay (desktop has room) as accent text with the event's icon (`.dk-cev.is-paid` / `is-holiday`),
+"Cheapest LL day" green, "+N more" muted, flights with the plane (`.dk-cflight`). Desktop screenshot states that read `.dk-events`, `.dk-chip`,
+`.dk-hours-short`, `.dk-flights` or `.dk-in-budget` (`screenshot-desktop.js` `desk:day`, `screenshot-account.js`, `screenshot-flights.js`,
+`screenshot-extras.js`) predate this and were not updated (no screenshot runs, by request).
+
+**Top bar (owner feedback round)**: the countdown is `<b>N</b> days to go` (number 38px / weight 800 in `--c-countdown`, label 15px in `--c-head-ink`; built by `renderDeskCount` in `desk.js`). The Premier Pass and Cruise chips are gone (they are switches in Trip settings); the dates and guests chips stay. Each park panel's header is `.dk-park-head`: the name, then the hours under it ("Desktop day view: events line" above; the old hours-beside-the-name header with its "9a–9p" short form is gone).
 
 **Annual Pass logo**: while `budget.annualPass` is on, the Tickets amount is the old cost bar's logo, `<img src="icons/annual-pass.png" class="ap-logo" alt="Annual Pass">` (`apLogoHtml` in `phone-render.js`; `.ap-logo` in `css/base.css`, height 1.15em), on the phone overview tile, the desktop budget column line and the desktop editor rail. The flag travels as `logo` on the budget line (`deskBudgetLines`), the overview row (`pbOverviewRows`) and the rail row (`dbRailRows`); `prAmount(amount, logo)` renders it. The Tickets editor header (phone and desktop) keeps the amount a number ("$0") and shows the logo as a badge beside the title (`.pb-title-badge`, 24px; `logo` on `pbHeader`'s head, rendered by `prHeadHtml`), with the math line "Annual Pass · nothing to buy for this trip" (ROADMAP #7). Harness: `budget:logo` (and `@phone`).
 
@@ -361,8 +412,10 @@ cheapest"; `rideHint`); rides with one price all trip get neither. The week stri
 other day, `cheapestLlDay`) gets a "Cheapest LL day" chip (kept out of the card's "+N more" fold). "Go to Fri 25" in the popover (shown when the cheapest day is not the
 viewed one) closes it and calls `deskGoToDay(date)` (selects the day on the strip, focus to its heading). The phone has no "Go to": its steppers are the action.
 
+**Phone Single Pass row** (`.ph-lr-single`): the ride name has the whole first line, 15px / 700 in `--c-ink` (`.ph-lr-name`, also Multi and Premier rows) so it outranks the price; the price (left) and riders stepper (right) wrap onto the line below. The price (`.ph-price`, still the price-by-day button) is plain 14px / 700 text in `--c-primary` with a › after it, no box (option 3a on the design canvas, December 2026), so it takes each theme's own primary colour; a "last seen" price drops the › (`css/phone-feedback.css`). The Premier row's price is not a button, so it stays muted `.ph-sub` text.
+
 **Multi Pass row**: the checkbox and the name are one `<label>` (`.ph-lr-pick` / `.dk-multi-pick`) and the price beside it is its own button, because a button cannot sit
-inside a label. The phone's price chip is `.ph-price` (a button; the "last seen" mark still sits inside it).
+inside a label. The phone's price is `.ph-price` (a button styled as coloured text; the "last seen" mark still sits inside it).
 
 **Harness**: phone (`scripts/screenshot-phone-compare.js`, `@phone`): `compare`, `compare:pick`, `compare:keys`, `compare:last-seen`; desktop
 (`scripts/screenshot-desktop.js`): `desk:compare`, `desk:compare-pick`, `desk:compare-go`. They assert semantics, focus, the cheapest/viewing rows, picks reaching
@@ -376,8 +429,8 @@ saved as `arriveAt` / `departAt`; no new saved fields) show on the Plan views.
 - **Model**: `buildAgenda` gives every day `flights: string[]` (`dayFlights`, `parseFlightTime` in `agenda-model.js`; `agendaContext()` passes
   `arriveAt` / `departAt`). The **first trip day** gets "Lands 10:05 AM", the **last** "Flight home 6:00 PM" (both on a one-day trip). A time on any other
   date, a blank or a malformed value shows nothing. The model never hides parks that day (that is step 11); it only shows the time.
-- **Phone**: a `.ph-flight` line under the day heading. **Desktop**: a `.dk-flight` line on that day's week-strip card and a `.dk-flights` row
-  above the day detail's chips. Role colours only.
+- **Phone**: a `.ph-flight` line under the day heading (a plane icon, `--c-primary` text: the owner kept the colour). **Desktop**: a `.dk-cflight` line (plane) on that day's week-strip card and the first items of the day's
+  events line (`.dk-today`, "Desktop day view: events line"). Role colours only.
 - **Refresh**: `phone.js` listens for `change` on `document` and re-renders (`renderPlanner(lastPlannerData)`) when `#b-arrive` / `#b-depart` change. It
   is on `document` (not the inputs) so it runs after `budget-events.js` has stored the value; no budget file was touched.
 - **Harness**: `flights` / `flights@phone` (`scripts/screenshot-flights.js`) set the inputs, check first/last day only, outside-trip nothing, 12 AM / 12 PM, and cleared.
@@ -460,9 +513,9 @@ Three light themes, picked per device (localStorage `theme`): `castle` (default)
 | File | Owns |
 |---|---|
 | `js/planner/agenda-model.js` | Pure phone-agenda model: `buildAgenda` (days, parks, picks, LL totals from the planner data and pick maps), `countdownInfo`, date formatting (Node-testable) |
-| `js/planner/phone-render.js` | Pure HTML strings for the phone agenda (`agendaHtml`, empty states); escapes all text (Node-testable) |
-| `js/planner/phone.js` | Phone layout DOM side: renders the agenda and summary card, tab switching, pick clicks, scroll collapse |
-| `js/planner/desk-model.js` | Pure desktop model: selected day, week-strip paging, day cards, park chips, budget lines (Node-testable) |
+| `js/planner/phone-render.js` | Pure HTML strings for the phone agenda (`agendaHtml`: day strip + selected day with park tabs, empty states) and the event rows / paid pill the desktop reuses; escapes all text (Node-testable) |
+| `js/planner/phone.js` | Phone layout DOM side: renders the agenda and summary card, the selected day and park, tab switching, pick clicks, scroll collapse |
+| `js/planner/desk-model.js` | Pure desktop model: selected day, week-strip paging, day cards, the day's events line (`deskDayEvents`), budget lines (Node-testable) |
 | `js/planner/desk-render.js` | Pure HTML strings for the desktop week strip, day detail and budget column (Node-testable) |
 | `js/planner/desk.js` | Desktop Layout 2 DOM side (top bar, strip, day, budget column); picks use `setLlspRiders` / `setLlmpIncluded` |
 | `js/planner/settings-controller.js` | Shared settings controller (fields, validation, writes) for the phone sheet and the desktop panel |
@@ -472,7 +525,7 @@ Three light themes, picked per device (localStorage `theme`): `castle` (default)
 | `js/planner/phone-load.js` | Plan agenda loading/error state (`phoneLoad`, `setPhoneLoading` / `setPhoneLoadResult` / `setPhoneLoadError`), skeleton, banners, events-note retry |
 | `js/planner/phone-unsaved.js` | Phone save-failed toast and unsaved-changes bottom sheet (`showPhoneUnsavedSheet`; opened by `promptUnsavedSwitch` in `sheets-ui.js`) |
 | `js/sheets/trips-model.js`, `trips-render.js`, `trips-ui.js`, `new-trip.js` | Trips and account UI (step 14): pure rules (Node-tested), pure markup (Node-tested), DOM side, the New Trip sheet ("Trips and account" below) |
-| `js/planner/phone-settings.js` | Phone trip settings sheet (opened from the summary card) and Trips-tab theme picker; writes through the existing setters (`setTravelers`, `toggleParkFilter`, `setPremierPass`, `setCruiseEnabled`, `onTripDatesChange` + `load()`) |
+| `js/planner/phone-settings.js` | Phone trip settings sheet (opened from the summary card, pull down to close) and Trips-tab theme picker; writes through the existing setters (`setTravelers`, `toggleParkFilter`, `setPremierPass`, `setCruiseEnabled`, `onTripDatesChange` + `load()`) |
 | `js/budget/budget-setters.js` | The budget's shared setters (flights, tickets, Getting around items, cruise, hotels, dining) used by the old panel's listeners and the phone Budget editors; `syncBudgetPanelFromState` |
 | `js/budget/phone-budget-model.js` | Pure model for the phone Budget screens: overview rows and bar, editor headers, hotel nights, Lightning Lane picks by day, dining days and search (`pbPickableRestaurants` leaves out `closed` restaurants unless a reservation already uses one; `pbDiningMatches`: the search plus the Filters (`dining-filter-model.js`)), Mears rows (Node-testable) |
 | `js/budget/phone-budget-render.js` | Pure HTML strings for the phone Budget overview, each editor and the Dining add sheet (Node-testable) |
@@ -604,8 +657,8 @@ A budget item for paid special events (Mickey's Very Merry Christmas Party, Joll
   `getEventsForDate` and snapshots the amount), `updateExtra(id, field, value)` (`name` | `date` | `amount`), `removeExtra(id)`. Each marks the trip dirty and recalculates; a change to an **event**
   extra also re-renders Plan (`renderPlanner(lastPlannerData)`), because the event card shows it.
 - **Plan** (both layouts): `eventRow` in `agenda-model.js` gives each ticketed event `date`, `addAmount` (null: no button) and `added` (`{ id, amount }` from `ctx.extras`, set by `agendaContext()`).
-  The phone's featured card and the desktop day detail's ticketed chip (`dkChipHtml`, `.dk-evt`) show `eventBudgetHtml` (`phone-render.js`, shared; `cls` `ph` / `dk`): "Add to budget" with the amount, or
-  "In budget · $X" with **Open** (the Events & extras editor: the phone Budget tab, or the desktop dialog, through `openExtrasEditor` in `phone-budget.js`) and **Remove**. Amounts here and in the editor show cents
+  Both layouts show `paidPillHtml` (`phone-render.js`) beside the event: "+ Add" adds it, "✓ In budget" opens the Events & extras editor (the phone Budget tab, or the desktop dialog, through
+  `openExtrasEditor` in `phone-budget.js`), where **Remove** is (the desktop's old "Add to budget" / Open / Remove chip, `eventBudgetHtml`, is gone). Amounts here and in the editor show cents
   (`fmtCentsText`); the cost figures round to dollars as before. After a click focus moves to the control that replaced the used one (`focusEventControl`). The other ticketed rows of a day on the
   phone agenda have no button (they can be added from the editor's list).
 - **Editor** (`pbExtrasHtml`, `PB_SCREENS.extras`, shared by the phone and the desktop dialog; rail / tile `extras`, between Getting around and Cruise, always listed): "ON YOUR DATES · NOT ADDED"
@@ -665,8 +718,8 @@ party is NOT Who's going: a new plan starts from Who's going, the adults and the
   `getEventsForDate` and snapshots the amount), `updateExtra(id, field, value)` (`name` | `date` | `amount`), `removeExtra(id)`. Each marks the trip dirty and recalculates; a change to an **event**
   extra also re-renders Plan (`renderPlanner(lastPlannerData)`), because the event card shows it.
 - **Plan** (both layouts): `eventRow` in `agenda-model.js` gives each ticketed event `date`, `addAmount` (null: no button) and `added` (`{ id, amount }` from `ctx.extras`, set by `agendaContext()`).
-  The phone's featured card and the desktop day detail's ticketed chip (`dkChipHtml`, `.dk-evt`) show `eventBudgetHtml` (`phone-render.js`, shared; `cls` `ph` / `dk`): "Add to budget" with the amount, or
-  "In budget · $X" with **Open** (the Events & extras editor: the phone Budget tab, or the desktop dialog, through `openExtrasEditor` in `phone-budget.js`) and **Remove**. Amounts here and in the editor show cents
+  Both layouts show `paidPillHtml` (`phone-render.js`) beside the event: "+ Add" adds it, "✓ In budget" opens the Events & extras editor (the phone Budget tab, or the desktop dialog, through
+  `openExtrasEditor` in `phone-budget.js`), where **Remove** is (the desktop's old "Add to budget" / Open / Remove chip, `eventBudgetHtml`, is gone). Amounts here and in the editor show cents
   (`fmtCentsText`); the cost figures round to dollars as before. After a click focus moves to the control that replaced the used one (`focusEventControl`). The other ticketed rows of a day on the
   phone agenda have no button (they can be added from the editor's list).
 - **Editor** (`pbExtrasHtml`, `PB_SCREENS.extras`, shared by the phone and the desktop dialog; rail / tile `extras`, between Getting around and Cruise, always listed): "ON YOUR DATES · NOT ADDED"

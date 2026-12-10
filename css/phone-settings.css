@@ -39,6 +39,13 @@
   }
 
   .pst-grab { align-self: center; flex: none; width: 40px; height: 5px; border-radius: 3px; background: var(--c-border); }
+  /* Pull down to close: the grab handle and header take the drag (phone-settings.js), so the browser must not scroll or zoom on them; the sheet slides back when let go short */
+  .pst-grab, .pst-head { touch-action: none; }
+  .pst-grab { position: relative; }
+  .pst-grab::before { content: ""; position: absolute; inset: -12px -80px -8px; } /* a finger-sized target around the 5px handle */
+  @media (prefers-reduced-motion: no-preference) {
+    .phone-sheet:not([hidden]) { transition: transform 0.2s ease-out; }
+  }
   .pst-head { display: flex; align-items: center; flex: none; }
   .pst-title { margin: 0; font-size: 22px; font-weight: 800; }
   .pst-title:focus { outline: none; }

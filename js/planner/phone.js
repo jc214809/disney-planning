@@ -12,8 +12,9 @@ const COLLAPSE_OFF = 4;   // ...and expands again only back near the top, so it 
 
 let phoneCosts = null;                // last computeCosts result, passed in by recalcTotals
 let summaryCollapsed = false;
-const parkOpen = new Map();           // "date|park" -> user's expand/collapse choice (absent: expanded when it has picks)
-let defaultOpenKey = '';              // the first park with Lightning Lane data in the trip, expanded until the user chooses
+let phoneSelected = '';               // the day shown ('YYYY-MM-DD'), kept across reloads and picks while it is still a trip day
+let phoneDates = [];                  // the loaded trip's days, for the strip's arrows
+const phonePark = new Map();          // date -> the park shown on that day (kept, so a pick never switches parks)
 
 const phoneEl = selector => document.querySelector(selector);
 
@@ -22,16 +23,7 @@ function agendaContext() {
     eventsFor: getEventsForDate, riders: llspRiders, included: llmpIncluded, premierIncluded: llppIncluded, travelers: payingGuests(budget), guests: budget.guests, extras: budget.extras,
     tierOnDate: hotelTierOnDate, showPremier: showPremierPass, parks: activeParkFilters, fmtTime: formatTime,
     arriveAt: budget.arriveAt, departAt: budget.departAt, today: localDate(new Date()), failed: phoneLoad.failed, lastSeen: phoneLoad.lastSeen,
-    isOpen: (day, park) => parkOpen.get(`${day.date}|${park.name}`) ?? (park.picks || `${day.date}|${park.name}` === defaultOpenKey),
   };
-}
-
-function firstLlPark(days) {
-  for (const day of days) {
-    const park = day.parks.find(p => p.hasLl);
-    if (park) return `${day.date}|${park.name}`;
-  }
-  return '';
 }
 
 // Rebuilds the agenda from the loaded planner data (null: nothing loaded yet) and refreshes the summary card.
@@ -42,19 +34,45 @@ function renderPhoneAgenda(data = lastPlannerData) {
   else el.removeAttribute('aria-busy');
   if (phoneLoad.status === 'loading') el.innerHTML = loadingHtml();
   else if (phoneLoad.status === 'error') el.innerHTML = phoneNoticesHtml(false);
-  else el.innerHTML = phoneNoticesHtml(Boolean(data)) + agendaBodyHtml(data);
+  else {
+    const stripScroll = el.querySelector('.ph-strip-days')?.scrollLeft ?? 0;
+    el.innerHTML = phoneNoticesHtml(Boolean(data)) + agendaBodyHtml(data);
+    revealSelectedDay(el, stripScroll);
+  }
   renderPhoneSummary();
+}
+
+// The strip was re-created: put it back where it was, then scroll just enough to show the selected day.
+function revealSelectedDay(root, scrollLeft) {
+  const strip = root.querySelector('.ph-strip-days');
+  const pill = strip?.querySelector('[aria-pressed="true"]');
+  if (!pill) return;
+  strip.scrollLeft = scrollLeft;
+  const left = pill.offsetLeft;
+  const right = left + pill.offsetWidth;
+  if (left < strip.scrollLeft) strip.scrollLeft = left;
+  else if (right > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = right - strip.clientWidth;
+}
+
+// The trip's days for both layouts, with the events on every trip day taken out of each day (tripWide.events: shown once instead).
+function agendaDays(data) {
+  const base = agendaContext();
+  const tripWide = tripWideEvents(Object.keys(data).sort(), base.eventsFor);
+  const ctx = { ...base, eventsFor: tripWide.eventsFor };
+  return { days: buildAgenda(data, ctx), tripWide, ctx };
 }
 
 // The days (or the empty state) for the loaded data; null: nothing loaded yet.
 function agendaBodyHtml(data) {
   if (!data) return emptyAgendaHtml();
-  const base = agendaContext();
-  const tripWide = tripWideEvents(Object.keys(data).sort(), base.eventsFor);
-  const ctx = { ...base, eventsFor: tripWide.eventsFor };
-  const days = buildAgenda(data, ctx);
-  defaultOpenKey = firstLlPark(days);
-  return days.length ? tripWideHtml(tripWide.events) + agendaHtml(days, ctx) : noDataHtml();
+  const { days, tripWide, ctx } = agendaDays(data);
+  if (!days.length) return noDataHtml();
+  phoneDates = days.map(d => d.date);
+  phoneSelected = keepSelectedDate(phoneDates, phoneSelected, ctx.today); // desk-model.js (loads after this file; only reached once a trip has loaded)
+  const day = days.find(d => d.date === phoneSelected);
+  const park = keepParkName(day, phonePark.get(phoneSelected));
+  phonePark.set(phoneSelected, park);
+  return tripWideHtml(tripWide.events) + agendaHtml(days, { ...ctx, selected: phoneSelected, park, strip: phoneStrip(days, phoneSelected) });
 }
 
 // ── Summary card ──────────────────────────────────────────────────────────────
@@ -117,15 +135,30 @@ function setPhoneTab(tab) {
 }
 
 // ── Picks ─────────────────────────────────────────────────────────────────────
-// After a pick: rebuild the desktop grid and the agenda from the maps (renderPlanner renders both and recalculates totals),
-// then put focus back on the control the user was on (its row was re-created, and a stepper end may now be disabled).
-function rerenderKeepingFocus(agenda) {
+// After a pick: rebuild the desktop grid and the agenda from the maps (renderPlanner renders both and recalculates totals); after a day or
+// park change only the agenda. Then put focus back on the control the user was on: it was re-created, and a stepper end or a strip arrow may
+// now be disabled (a stepper falls back to its other button, an arrow to the selected day).
+function rerenderKeepingFocus(agenda, pick = true) {
   const a = document.activeElement;
-  const was = agenda.contains(a) && a.dataset.act ? { act: a.dataset.act, key: a.dataset.key, delta: a.dataset.delta } : null;
-  renderPlanner(lastPlannerData);
+  const was = agenda.contains(a) && a.dataset.act ? { ...a.dataset } : null;
+  if (pick) renderPlanner(lastPlannerData);
+  else renderPhoneAgenda();
   if (!was) return;
-  const same = [...agenda.querySelectorAll(`[data-act="${was.act}"]`)].filter(el => el.dataset.key === was.key && !el.disabled);
-  (same.find(el => el.dataset.delta === was.delta) || same[0])?.focus();
+  const same = [...agenda.querySelectorAll(`[data-act="${was.act}"]`)]
+    .filter(el => !el.disabled && el.dataset.key === was.key && el.dataset.date === was.date && el.dataset.name === was.name);
+  const target = same.find(el => el.dataset.delta === was.delta && el.dataset.dir === was.dir) || (was.delta ? same[0] : null);
+  (target || agenda.querySelector('.ph-sday[aria-pressed="true"]'))?.focus();
+}
+
+// The strip (a day, or an arrow one day either way) and the park tabs only change what is shown, never a pick.
+function showPhoneDay(date, agenda) {
+  phoneSelected = date;
+  rerenderKeepingFocus(agenda, false);
+}
+
+function showPhonePark(btn, agenda) {
+  phonePark.set(btn.dataset.date, btn.dataset.name);
+  rerenderKeepingFocus(agenda, false);
 }
 
 function onRidersClick(btn) {
@@ -134,15 +167,7 @@ function onRidersClick(btn) {
   setLlspRiders(btn.dataset.key, Math.min(max, Math.max(0, next)));
 }
 
-function toggleParkRow(btn) {
-  const open = btn.getAttribute('aria-expanded') !== 'true';
-  parkOpen.set(btn.dataset.pkey, open);
-  btn.setAttribute('aria-expanded', String(open));
-  btn.nextElementSibling.hidden = !open;
-}
-
 function ridersClick(btn, agenda) {
-  rememberParkOpen(btn);
   onRidersClick(btn);
   rerenderKeepingFocus(agenda);
 }
@@ -163,10 +188,12 @@ const AGENDA_CLICKS = {
   'goto-trips': () => setPhoneTab('trips'),
   'retry-load': () => load(),
   'retry-events': () => retryEvents(),
-  'toggle-park': toggleParkRow,
+  day: (btn, root) => showPhoneDay(btn.dataset.date, root),
+  'step-day': (btn, root) => showPhoneDay(adjacentDate(phoneDates, phoneSelected, Number(btn.dataset.dir)), root), // desk-model.js
+  park: showPhonePark,
   riders: ridersClick,
   compare: btn => openPriceCompare(btn), // price-compare.js: the price-by-day sheet
-  'extra-add': eventClick(btn => addEventExtra(btn.dataset.date, btn.dataset.name), 'extra-remove'),
+  'extra-add': eventClick(btn => addEventExtra(btn.dataset.date, btn.dataset.name), 'extra-open'), // the row's pill becomes "In budget"
   'extra-remove': eventClick(btn => removeExtra(Number(btn.dataset.id)), 'extra-add'),
   'extra-open': btn => openExtrasEditor(btn), // phone-budget.js: the Events & extras editor
 };
@@ -177,16 +204,9 @@ function onAgendaClick(e) {
   AGENDA_CLICKS[btn.dataset.act]?.(btn, e.currentTarget);
 }
 
-// A pick keeps its park expanded even if it brings the park's picks back to none.
-function rememberParkOpen(control) {
-  const key = control.closest('.ph-park')?.querySelector('[data-pkey]')?.dataset.pkey;
-  if (key) parkOpen.set(key, true);
-}
-
 function onAgendaChange(e) {
   const box = e.target.closest('[data-act="multi"], [data-act="premier"]');
   if (!box) return;
-  rememberParkOpen(box);
   (box.dataset.act === 'premier' ? setLlppIncluded : setLlmpIncluded)(box.dataset.key, box.dataset.date, box.checked);
   rerenderKeepingFocus(e.currentTarget);
 }

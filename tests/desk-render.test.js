@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const r = require('../js/planner/desk-render.js');
 
-const card = (over = {}) => ({ date: '2026-12-22', weekday: 'TUE', label: 'Dec 22', chips: [{ name: 'Party <b>', kind: 'tk', price: '' }], more: 0, ll: { text: 'LL $52', tone: 'picked' }, selected: false, today: false, ...over });
+const card = (over = {}) => ({ date: '2026-12-22', weekday: 'TUE', label: 'Dec 22', chips: [{ name: 'Party <b>', kind: 'paid' }], more: 0, ll: { text: 'LL $52', tone: 'picked' }, selected: false, today: false, ...over });
 
 test('day cards are buttons with aria-pressed; the selected one is pressed and today is aria-current; text is escaped', () => {
   const html = r.weekStripHtml([card({ selected: true, today: true }), card({ date: '2026-12-23' })], null);
@@ -20,11 +20,11 @@ test('a long trip gets paging buttons, disabled at the ends', () => {
 });
 
 const park = (over = {}) => ({
-  name: 'Magic Kingdom', slug: 'mk', hours: '9:00 AM – 9:00 PM', notes: [], premier: [], picks: false, hasLl: true,
+  name: 'Magic Kingdom', slug: 'mk', hours: '9:00 AM – 9:00 PM', premier: [], picks: false, hasLl: true,
   singles: [{ name: 'Seven Dwarfs', key: 'Seven Dwarfs|2026-12-22', price: '$17', available: true, riders: 1 }],
   multi: { key: 'Magic Kingdom|2026-12-22', date: '2026-12-22', price: '$26', available: true, included: true }, ...over,
 });
-const view = (over = {}) => ({ header: { heading: 'Tuesday, Dec 22', sub: 'Day 1 of 5' }, dayChips: [], parks: [{ park: park(), chips: [] }], travelers: 2, canPrevDay: false, canNextDay: true, ...over });
+const view = (over = {}) => ({ header: { heading: 'Tuesday, Dec 22', sub: 'Day 1 of 5' }, events: [], parks: [{ park: park() }], travelers: 2, canPrevDay: false, canNextDay: true, ...over });
 
 test('a park panel has hours, a stepper per Single Pass ride and the Multi Pass box wired to the shared keys', () => {
   const html = r.dayDetailHtml(view());
@@ -38,19 +38,19 @@ test('a park panel has hours, a stepper per Single Pass ride and the Multi Pass 
 });
 
 test('the stepper stops at 0 and at the traveler count', () => {
-  const at0 = r.dayDetailHtml(view({ parks: [{ park: park({ singles: [{ name: 'A', key: 'A|d', price: '$1', available: true, riders: 0 }] }), chips: [] }] }));
+  const at0 = r.dayDetailHtml(view({ parks: [{ park: park({ singles: [{ name: 'A', key: 'A|d', price: '$1', available: true, riders: 0 }] }) }] }));
   assert.match(at0, /data-delta="-1" aria-label="Fewer riders for A" disabled/);
-  const atMax = r.dayDetailHtml(view({ parks: [{ park: park({ singles: [{ name: 'A', key: 'A|d', price: '$1', available: true, riders: 2 }] }), chips: [] }] }));
+  const atMax = r.dayDetailHtml(view({ parks: [{ park: park({ singles: [{ name: 'A', key: 'A|d', price: '$1', available: true, riders: 2 }] }) }] }));
   assert.match(atMax, /data-delta="1" aria-label="More riders for A" disabled/);
 });
 
 test('sold-out rides, parks without prices, Premier Pass and the day navigation render their own states', () => {
-  const html = r.dayDetailHtml(view({ parks: [{ park: park({ singles: [{ name: 'A', key: 'A|d', price: '', available: false, riders: 0 }], multi: null, premier: [{ key: 'Magic Kingdom|d', date: 'd', price: '$189', available: true, included: false }] }), chips: [] },
-    { park: park({ name: 'EPCOT', slug: 'epcot', singles: [], multi: null }), chips: [] }] }));
+  const html = r.dayDetailHtml(view({ parks: [{ park: park({ singles: [{ name: 'A', key: 'A|d', price: '', available: false, riders: 0 }], multi: null, premier: [{ key: 'Magic Kingdom|d', date: 'd', price: '$189', available: true, included: false }] }) },
+    { park: park({ name: 'EPCOT', slug: 'epcot', singles: [], multi: null, hasLl: false }) }] }));
   assert.match(html, /is-sold-out/);
   assert.match(html, /Sold out/);
   assert.match(html, /data-act="premier" data-key="Magic Kingdom\|d" data-date="d"><span>Premier Pass<\/span><\/label><b>\$189 × 2/);
-  assert.match(html, /No Lightning Lane prices yet\./);
+  assert.match(html, /<p class="dk-none">Lightning Lane prices aren't available yet\. Check back closer to your trip\.<\/p>/);
   assert.match(html, /aria-label="Previous day" disabled/);
   assert.ok(!/aria-label="Next day" disabled/.test(html));
   assert.match(r.dayDetailHtml(view({ parks: [] })), /No park hours for this day\./);
@@ -72,50 +72,72 @@ test('empty and no-data states each offer the way forward', () => {
 
 test('the price is a button that opens the price-by-day popover; the hint and the green cheapest price come from the ride hint', () => {
   const item = { name: 'Seven Dwarfs', key: 'Seven Dwarfs|2026-12-22', park: 'Magic Kingdom', date: '2026-12-22', price: '$17', available: true, riders: 0 };
-  const hinted = r.dayDetailHtml(view({ parks: [{ park: park({ singles: [item] }), chips: [], hints: { 'Seven Dwarfs': { cheapest: false, text: 'Fri $15 cheapest' } } }] }));
+  const hinted = r.dayDetailHtml(view({ parks: [{ park: park({ singles: [item] }), hints: { 'Seven Dwarfs': { cheapest: false, text: 'Fri $15 cheapest' } } }] }));
   assert.match(hinted, /<button type="button" class="dk-price" data-slot="price-by-day" data-act="compare" data-kind="ride" data-park="Magic Kingdom" data-name="Seven Dwarfs" data-date="2026-12-22" aria-haspopup="dialog" aria-label="Seven Dwarfs: \$17, Fri \$15 cheapest\. Compare prices by day">\$17<\/button>/);
   assert.match(hinted, /<span class="dk-hint">Fri \$15 cheapest<\/span>/);
-  const best = r.dayDetailHtml(view({ parks: [{ park: park({ singles: [item] }), chips: [], hints: { 'Seven Dwarfs': { cheapest: true, text: '' } } }] }));
+  const best = r.dayDetailHtml(view({ parks: [{ park: park({ singles: [item] }), hints: { 'Seven Dwarfs': { cheapest: true, text: '' } } }] }));
   assert.match(best, /class="dk-price is-cheapest"/);
   assert.ok(!best.includes('dk-hint'));
-  const plain = r.dayDetailHtml(view({ parks: [{ park: park({ singles: [item] }), chips: [] }] }));
+  const plain = r.dayDetailHtml(view({ parks: [{ park: park({ singles: [item] }) }] }));
   assert.ok(!plain.includes('dk-hint') && !plain.includes('is-cheapest'));
 });
 
 test('the Multi Pass price is its own button beside the checkbox label', () => {
   const multi = { key: 'Magic Kingdom|2026-12-22', park: 'Magic Kingdom', date: '2026-12-22', price: '$26', available: true, included: true };
-  const html = r.dayDetailHtml(view({ parks: [{ park: park({ singles: [], multi }), chips: [] }] }));
+  const html = r.dayDetailHtml(view({ parks: [{ park: park({ singles: [], multi }) }] }));
   assert.match(html, /<label class="dk-multi-pick"><input type="checkbox" data-act="multi"[^>]* checked><span>Multi Pass<\/span><\/label><button type="button" class="dk-price" data-slot="price-by-day" data-act="compare" data-kind="multi"/);
   assert.match(html, /\$26 × 2<\/button>/);
 });
 
-test('flight lines show on the day card and in the day detail, and only when there are some', () => {
+test('flight lines show on the day card and lead the day\'s events line, and only when there are some', () => {
   const strip = r.weekStripHtml([card({ flights: ['Lands 10:05 AM'] }), card({ date: '2026-12-23' })], null);
-  assert.equal((strip.match(/class="dk-flight"/g) || []).length, 1);
-  assert.match(strip, /<span class="dk-flight">Lands 10:05 AM<\/span><span class="dk-card-ll/);
-  assert.match(r.dayDetailHtml(view({ flights: ['Flight home 6:00 PM'] })), /<div class="dk-flights"><span class="dk-flight">Flight home 6:00 PM<\/span><\/div>/);
-  assert.ok(!r.dayDetailHtml(view({ flights: [] })).includes('dk-flights'));
+  assert.equal((strip.match(/class="dk-cflight"/g) || []).length, 1);
+  assert.match(strip, /<span class="dk-cflight"><svg[^>]*>.*?<\/svg>Lands 10:05 AM<\/span><span class="dk-card-ll/);
+  assert.match(r.dayDetailHtml(view({ flights: ['Flight home 6:00 PM'] })), /<ul class="dk-today" aria-label="Today"><li class="dk-ti is-flight"><svg[^>]*>.*?<\/svg><b>Flight home 6:00 PM<\/b><\/li><\/ul>/);
+  assert.ok(!r.dayDetailHtml(view({ flights: [] })).includes('dk-today'));
+});
+
+test('day card lines: events with their icon, the cheapest day and "+N more" without one; each line has its kind', () => {
+  const html = r.weekStripHtml([card({ chips: [{ name: 'Party', kind: 'paid' }, { name: 'Christmas Eve', kind: 'holiday' }, { name: 'Cheapest LL day', kind: 'cheap' }], more: 2 })], null);
+  assert.match(html, /<span class="dk-cev is-paid"><svg[^>]*>.*?<\/svg>Party<\/span>/);
+  assert.match(html, /<span class="dk-cev is-holiday"><svg/);
+  assert.match(html, /<span class="dk-cev is-cheap">Cheapest LL day<\/span>/);
+  assert.match(html, /<span class="dk-cev is-more">\+2 more<\/span>/);
+  assert.ok(!html.includes('dk-chip'));
 });
 
 test('a picked Premier Pass is checked and a conflicting pick shows the warning', () => {
   const premier = [{ key: 'Magic Kingdom|d', date: 'd', price: '$189', available: true, included: true }];
-  const html = r.dayDetailHtml(view({ parks: [{ park: park({ premier, warning: 'Premier Pass already covers this park today. Single Pass would be paying twice.' }), chips: [] }] }));
+  const html = r.dayDetailHtml(view({ parks: [{ park: park({ premier, warning: 'Premier Pass already covers this park today. Single Pass would be paying twice.' }) }] }));
   assert.match(html, /data-act="premier"[^>]* checked/);
   assert.match(html, /dk-premier is-on/);
   assert.match(html, /class="dk-warn" role="status">Premier Pass already covers/);
-  assert.ok(!/dk-warn/.test(r.dayDetailHtml(view({ parks: [{ park: park({ premier }), chips: [] }] }))));
+  assert.ok(!/dk-warn/.test(r.dayDetailHtml(view({ parks: [{ park: park({ premier }) }] }))));
 });
 
-test('a ticketed event chip in the day detail carries its budget control; free chips do not', () => {
-  const event = { name: 'Party', date: '2026-12-22', addAmount: 487.78, added: null };
-  const add = r.dayDetailHtml(view({ dayChips: [{ name: 'Party', kind: 'tk', price: '$243.89 adult', event }, { name: 'Holiday', kind: 'inc', price: '' }] }));
-  assert.match(add, /<span class="dk-evt"><span class="dk-chip dk-chip-tk">Party · \$243.89 adult<\/span>/);
-  assert.match(add, /class="dk-add" data-act="extra-add" data-date="2026-12-22" data-name="Party"/);
-  assert.equal((add.match(/dk-evt/g) || []).length, 1);
-  const added = r.dayDetailHtml(view({ dayChips: [{ name: 'Party', kind: 'tk', price: '', event: { ...event, added: { id: 3, amount: 487.78 } } }] }));
-  assert.ok(added.includes('In budget · $487.78'));
-  assert.match(added, /dk-feature-btns/);
-  assert.ok(!added.includes('extra-add'));
+test('the day\'s events line: the park (icon right beside its name) then the grey detail; paid events add the party total and the pill', () => {
+  const event = { name: 'Party', park: 'Magic Kingdom', price: '$243.89 adult', date: '2026-12-22', addAmount: 487.78, guestCount: 2, added: null };
+  const events = [{ kind: 'paid', event, park: 'Magic Kingdom', icon: 'icons/magic-kingdom.svg' }, { kind: 'holiday', name: 'Christmas Eve', detail: '' },
+    { kind: 'show', name: 'Candlelight <b>', park: 'EPCOT', icon: 'icons/epcot.svg', detail: 'Jodi Benson' }, { kind: 'show', name: 'Springs show', park: 'Disney Springs', icon: '', detail: '' }];
+  const add = r.dayDetailHtml(view({ events }));
+  const place = (icon, park) => `<span class="dk-ti-park"><img class="dk-ti-icon" src="${icon}" alt="">${park}</span>`;
+  const sep = '<span class="dk-ti-sep" aria-hidden="true">·</span>';
+  assert.ok(add.includes(`<b>Party</b><small>${place('icons/magic-kingdom.svg', 'Magic Kingdom')}${sep}$487.78 for 2 guests</small><button type="button" class="ph-pill" data-act="extra-add" data-date="2026-12-22" data-name="Party"`));
+  assert.match(add, /<li class="dk-ti is-holiday"><svg[^>]*>.*?<\/svg><b>Christmas Eve<\/b><\/li>/);
+  assert.ok(add.includes(`<b>Candlelight &lt;b&gt;</b><small>${place('icons/epcot.svg', 'EPCOT')}${sep}Jodi Benson</small></li>`));
+  assert.ok(add.includes('<b>Springs show</b><small><span class="dk-ti-park">Disney Springs</span></small></li>'), 'no icon, no separator without a detail');
+  assert.ok(add.indexOf('dk-today') < add.indexOf('dk-parks'), 'the line sits above the park columns');
+  const added = r.dayDetailHtml(view({ events: [{ kind: 'paid', event: { ...event, added: { id: 3, amount: 500 } }, park: 'Magic Kingdom', icon: '' }] }));
+  assert.ok(added.includes(`<span class="dk-ti-park">Magic Kingdom</span>${sep}$500.00 for 2 guests`));
+  assert.match(added, /class="ph-pill is-in" data-act="extra-open"/);
+  assert.ok(!added.includes('extra-add') && !added.includes('extra-remove'));
+  const noPrice = r.dayDetailHtml(view({ events: [{ kind: 'paid', event: { ...event, addAmount: null, guestCount: 1 }, park: '', icon: '' }] }));
+  assert.match(noPrice, /<small>\$243\.89 adult<\/small><\/li>/);
+});
+
+test('the every-day events row is the phone\'s, and empty without any', () => {
+  assert.match(r.deskTripWideHtml([{ name: 'Festival', park: 'EPCOT' }]), /class="ph-ev is-trip".*<b>Festival<\/b><small>EPCOT · Every day of your trip<\/small>/);
+  assert.equal(r.deskTripWideHtml([]), '');
 });
 
 test('the budget column shows the Annual Pass logo (with alt text) instead of the Tickets amount', () => {
@@ -125,38 +147,19 @@ test('the budget column shows the Annual Pass logo (with alt text) instead of th
   assert.match(r.budgetColumnHtml({ total: 0, perPerson: 0, travelers: 1, lines: [line(false)] }), /<b>\$0<\/b>/);
 });
 
-test('the park name and its hours share one header line', () => {
-  const html = r.dayDetailHtml(view({ parks: [{ park: park(), chips: [] }] }));
-  assert.match(html, /<div class="dk-park-head"><h3 class="dk-park-name">.*<\/h3><span class="dk-hours"[^>]*>.*<\/span><\/div>/);
+test('a park column is its name, then its hours with a clock (no Early Entry), then the ride rows; no events in the column', () => {
+  const html = r.dayDetailHtml(view({ parks: [{ park: park({ earlyEntry: true }) }] }));
+  assert.match(html, /<div class="dk-park-head"><h3 class="dk-park-name">.*<\/h3><span class="dk-hours"><svg class="ph-clock"[^>]*>.*?<\/svg><span>9:00 AM – 9:00 PM<\/span><\/span><\/div><div class="dk-park-body"><hr>/);
+  assert.ok(!html.includes('Early Entry') && !html.includes('dk-events') && !html.includes('No events'));
 });
 
-test('park hours render a full and a short form; screen readers get the full text (the short form is aria-hidden)', () => {
-  const html = r.dayDetailHtml(view({ parks: [{ park: park(), chips: [] }] }));
-  assert.match(html, /<span class="dk-hours"><span class="dk-hours-full">9:00 AM – 9:00 PM<\/span><span class="dk-hours-short" aria-hidden="true">9a–9p<\/span><\/span>/);
-  const closed = r.dayDetailHtml(view({ parks: [{ park: park({ hours: 'Closed' }), chips: [] }] }));
-  assert.match(closed, /<span class="dk-hours">Closed<\/span>/);
-});
-
-test('shortHours drops :00 and AM/PM to a letter, keeps other minutes, and gives back "" when a time is missing or not a clock time', () => {
-  assert.equal(r.shortHours('9:00 AM', '9:00 PM'), '9a–9p');
-  assert.equal(r.shortHours('7:30 AM', '11:00 PM'), '7:30a–11p');
-  assert.equal(r.shortHours('12:00 PM', '12:00 AM'), '12p–12a');
-  assert.equal(r.shortHours('8:00 AM', '10:45 PM'), '8a–10:45p');
-  assert.equal(r.shortHours('', '9:00 PM'), '');
-  assert.equal(r.shortHours(undefined, undefined), '');
-  assert.equal(r.shortHours('Closed', ''), '');
-});
-
-test('each park has an events section under its header: its chips, or a muted "No events"; the ride rows follow in a body', () => {
-  const none = r.dayDetailHtml(view({ parks: [{ park: park(), chips: [] }] }));
-  assert.match(none, /<\/div><div class="dk-events"><span class="dk-no-events">No events<\/span><\/div><div class="dk-park-body"><hr>/);
-  const some = r.dayDetailHtml(view({ parks: [{ park: park(), chips: [{ name: 'Holiday', kind: 'inc', price: '' }] }] }));
-  assert.match(some, /<div class="dk-events"><span class="dk-chip dk-chip-inc">Holiday<\/span><\/div>/);
-  assert.ok(!some.includes('No events'));
+test('a ride\'s name and price: the price is the price-by-day button (styled as plain text with a chevron in css/desk.css)', () => {
+  const html = r.dayDetailHtml(view());
+  assert.match(html, /<span class="dk-ride-name">Seven Dwarfs<\/span><div class="dk-ride-row"><button type="button" class="dk-price" data-slot="price-by-day"/);
 });
 
 test('the park column header shows the decorative park icon, or the dot when there is none', () => {
-  const withIcon = r.dayDetailHtml(view({ parks: [{ park: { ...park(), icon: 'icons/epcot.svg' }, chips: [] }] }));
+  const withIcon = r.dayDetailHtml(view({ parks: [{ park: { ...park(), icon: 'icons/epcot.svg' } }] }));
   assert.match(withIcon, /<h3 class="dk-park-name"><img class="dk-icon" src="icons\/epcot.svg" alt="">/);
-  assert.match(r.dayDetailHtml(view({ parks: [{ park: park(), chips: [] }] })), /<span class="dk-dot" aria-hidden="true"><\/span>/);
+  assert.match(r.dayDetailHtml(view({ parks: [{ park: park() }] })), /<span class="dk-dot" aria-hidden="true"><\/span>/);
 });
