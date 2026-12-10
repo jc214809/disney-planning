@@ -175,10 +175,10 @@
   .dk-ti { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
   .dk-ti .ph-ev-svg { flex: none; width: 16px; height: 16px; color: var(--c-accent); }
   .dk-ti b { font-weight: 700; color: var(--c-accent); }
-  .dk-ti small { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: 13px; color: var(--c-muted); }
-  .dk-ti-park { display: inline-flex; align-items: center; gap: 4px; color: var(--c-accent); font-weight: 700; } /* where: the icon right against the park name, in the event name's colour */
+  .dk-ti small { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: 13px; color: var(--c-accent); } /* the whole event is one colour (owner): icon, name, park, detail */
+  .dk-ti-park { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; } /* where: the icon right against the park name */
   .dk-ti-icon { flex: none; width: 15px; height: 15px; object-fit: contain; }
-  .dk-ti.is-flight .ph-ev-svg, .dk-ti.is-flight b, .dk-ti.is-paid > .ph-ev-svg { color: var(--c-primary); }
+  .dk-ti.is-flight .ph-ev-svg, .dk-ti.is-flight b { color: var(--c-primary); }
   .dk-ti .ph-pill { min-height: 32px; margin-left: 4px; }
   .dk-ti .ph-pill .ph-ev-svg { width: 13px; height: 13px; color: currentColor; }
   .dk-parks { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }

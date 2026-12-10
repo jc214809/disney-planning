@@ -180,7 +180,7 @@ with a desktop layout. Events on every trip day are one row above the week strip
 line (`dayEventsLineHtml`, `<ul class="dk-today">`): the flights (plane), then `deskDayEvents(day)`: paid events (ticket icon, "Magic Kingdom · $954.26 for
 4 guests", the phone's `paidPillHtml` "+ Add" / "✓ In budget"; "+ Add" moves focus to the new "In budget" pill, which opens Events & extras, where Remove is),
 holidays, then each park's `park.events` (free shows, Extended Evening only on Deluxe nights, the unnamed ticketed event). After the name comes where:
-the park's icon right against its name (`.dk-ti-park`, 4px gap, bold `--c-accent` like the event name; owner: the all-grey detail needed colour), then a dot and the grey detail;
+the park's icon right against its name (`.dk-ti-park`, 4px gap, bold), then a dot and the detail; the whole event (icon, name, park, detail) is `--c-accent` (owner: one colour per event; the flight stays `--c-primary`, the pill is a button);
 `deskDayEvents` returns `park` / `icon` apart from `detail` for that. A name's ": subtitle" moves to the detail (`deskSplitName`: "Candlelight Processional"
 / "EPCOT · Jodi Benson"). Nothing event-related is inside a park
 column, so the columns line up (owner: the per-column events area left gaps). A **park column** is its name (`nowrap`, 16px; 15px with a 19px icon when the
