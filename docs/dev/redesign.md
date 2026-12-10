@@ -118,6 +118,10 @@ viewport (a full-page capture puts the fixed tab bar mid-page).
 Phone only (under 1000px). Files: `js/planner/settings-model.js` (pure: `validateTripRange`, `steppedTravelers`, `debounce`,
 `themeOptionsHtml`; `tests/settings-model.test.js`), `js/planner/settings-controller.js` (shared DOM controller, also used by the desktop panel), `js/planner/phone-settings.js` (sheet backdrop/scroll lock, theme picker), `css/phone-settings.css`, static markup in
 `index.html` (`.phone-sheet`, `.phone-sheet-backdrop`, `.phone-theme`; no ids, so the desktop per-id dumps are unchanged).
+**Pull down to close** (December 2026): a touch drag that starts on the grab handle (`.pst-grab`, with a finger-sized `::before` target) or the header
+(not Done) moves the sheet (`pstDown` / `pstMove` / `pstUp` in `phone-settings.js`); let go past 120px or flick down (0.5 px/ms) and it closes, otherwise it
+slides back. The maths is `SHEET_DRAG`, `sheetDragOffset`, `sheetDragCloses` in `settings-model.js` (tested). The body is untouched, so the form still
+scrolls; a mouse does not drag; Done, the backdrop and Escape still close it.
 
 **Settings sheet**: the summary card's trip-name button (`.ps-trip`, `aria-haspopup="dialog"`) calls `openTripSettings()`. A bottom
 sheet (`role="dialog"`, `aria-modal`) with Done, backdrop tap and Escape to close; focus moves to its title, Tab is trapped, focus
@@ -504,7 +508,7 @@ Three light themes, picked per device (localStorage `theme`): `castle` (default)
 | `js/planner/phone-load.js` | Plan agenda loading/error state (`phoneLoad`, `setPhoneLoading` / `setPhoneLoadResult` / `setPhoneLoadError`), skeleton, banners, events-note retry |
 | `js/planner/phone-unsaved.js` | Phone save-failed toast and unsaved-changes bottom sheet (`showPhoneUnsavedSheet`; opened by `promptUnsavedSwitch` in `sheets-ui.js`) |
 | `js/sheets/trips-model.js`, `trips-render.js`, `trips-ui.js`, `new-trip.js` | Trips and account UI (step 14): pure rules (Node-tested), pure markup (Node-tested), DOM side, the New Trip sheet ("Trips and account" below) |
-| `js/planner/phone-settings.js` | Phone trip settings sheet (opened from the summary card) and Trips-tab theme picker; writes through the existing setters (`setTravelers`, `toggleParkFilter`, `setPremierPass`, `setCruiseEnabled`, `onTripDatesChange` + `load()`) |
+| `js/planner/phone-settings.js` | Phone trip settings sheet (opened from the summary card, pull down to close) and Trips-tab theme picker; writes through the existing setters (`setTravelers`, `toggleParkFilter`, `setPremierPass`, `setCruiseEnabled`, `onTripDatesChange` + `load()`) |
 | `js/budget/budget-setters.js` | The budget's shared setters (flights, tickets, Getting around items, cruise, hotels, dining) used by the old panel's listeners and the phone Budget editors; `syncBudgetPanelFromState` |
 | `js/budget/phone-budget-model.js` | Pure model for the phone Budget screens: overview rows and bar, editor headers, hotel nights, Lightning Lane picks by day, dining days and search (`pbPickableRestaurants` leaves out `closed` restaurants unless a reservation already uses one; `pbDiningMatches`: the search plus the Filters (`dining-filter-model.js`)), Mears rows (Node-testable) |
 | `js/budget/phone-budget-render.js` | Pure HTML strings for the phone Budget overview, each editor and the Dining add sheet (Node-testable) |

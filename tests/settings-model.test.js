@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { validateTripRange, steppedTravelers, debounce, themeOptionsHtml, TRAVELERS_MAX } = require('../js/planner/settings-model.js');
+const { validateTripRange, steppedTravelers, debounce, themeOptionsHtml, TRAVELERS_MAX, SHEET_DRAG, sheetDragOffset, sheetDragCloses } = require('../js/planner/settings-model.js');
 
 test('a start on or before the end is valid', () => {
   assert.deepEqual(validateTripRange('2026-12-22', '2026-12-26'), { ok: true });
@@ -50,4 +50,19 @@ test('theme cards: one radio per theme, the current one checked, labels escaped'
 test('theme cards: the radio group name defaults to the phone picker and can be set for the desktop menu', () => {
   assert.match(themeOptionsHtml({ castle: 'Castle Morning' }, 'castle'), /name="phone-theme"/);
   assert.match(themeOptionsHtml({ castle: 'Castle Morning' }, 'castle', 'desk-theme'), /name="desk-theme"/);
+});
+
+test('pull down to close: the sheet follows a downward drag fully and an upward one a quarter, never leaving the top freely', () => {
+  assert.equal(sheetDragOffset(0), 0);
+  assert.equal(sheetDragOffset(90), 90);
+  assert.equal(sheetDragOffset(-40), -10);
+});
+
+test('pull down to close: let go past the threshold or flick down closes; short, slow or flicked up stays open', () => {
+  assert.equal(sheetDragCloses(SHEET_DRAG.close), true);
+  assert.equal(sheetDragCloses(SHEET_DRAG.close - 1), false);
+  assert.equal(sheetDragCloses(30, SHEET_DRAG.flick), true, 'a quick flick closes from a short pull');
+  assert.equal(sheetDragCloses(30, 0.2), false);
+  assert.equal(sheetDragCloses(SHEET_DRAG.close + 50, -SHEET_DRAG.flick), false, 'flicking back up keeps it open');
+  assert.equal(sheetDragCloses(-20), false);
 });

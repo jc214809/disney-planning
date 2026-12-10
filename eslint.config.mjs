@@ -190,6 +190,7 @@ export default [
   // phone-settings.js: the phone sheet's backdrop and scroll lock, and the Trips-tab theme picker.
   scriptFile('js/planner/phone-settings.js', { ...readonly('setPhoneTab', 'pbPush'),
     ...readonly('createSettingsController', 'themeOptionsHtml', 'THEMES', 'setTheme', 'PHONE_QUERY', 'phoneMode', 'renderPhoneSummary'),
+    ...readonly('SHEET_DRAG', 'sheetDragOffset', 'sheetDragCloses'),
   }),
   // desk-model.js and desk-render.js are pure and also run under Node's require (tests), hence `module` (render also `require`s phone-render).
   scriptFile('js/planner/desk-model.js', { module: 'writable', require: 'readonly', ...readonly('ticketsMath', 'tmSummary') }),
