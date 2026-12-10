@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { tripWideEvents, buildAgenda, countdownInfo, formatDayHeading, formatTripRange, daysBetween, datesInRange, pickChip, premierWarning, priceText } = require('../js/planner/agenda-model.js');
+const { phoneStrip, defaultParkName, keepParkName, tripWideEvents, buildAgenda, countdownInfo, formatDayHeading, formatTripRange, daysBetween, datesInRange, pickChip, premierWarning, priceText } = require('../js/planner/agenda-model.js');
 const { llspCost, llmpCost, llppCost, computeCosts } = require('../js/budget/budget-costs.js');
 const { processParkSchedules } = require('../js/planner/planner-data.js');
 
@@ -52,7 +52,43 @@ test('hours, Early Entry for resort guests, and notes under the park', () => {
   assert.equal(d1.parks[0].hours, '09:00 – 21:00');
   const resort = buildAgenda(sampleData(), baseCtx({ tierOnDate: () => 'value' }))[0];
   assert.equal(resort.parks[0].hours, '08:30 – 21:00');
+  assert.equal(resort.parks[0].earlyEntry, true);
+  assert.equal(d1.parks[0].earlyEntry, false, 'not staying at a resort: regular opening, no Early Entry flag');
+  assert.equal(resort.parks[1].earlyEntry, false, 'no Early Entry that day at this park');
   assert.deepEqual(d1.parks[1].notes, ['Festival of the Holidays']);
+});
+
+test('park events for the phone panel: free shows as a name only, Extended Evening only on a Deluxe night, Early Entry never', () => {
+  const results = {};
+  const extended = { type: 'EXTRA_HOURS', description: 'Extended Evening', openingTime: '2026-12-22T21:00:00-05:00', closingTime: '2026-12-22T23:00:00-05:00' };
+  const early = { type: 'EXTRA_HOURS', description: 'Early Entry', openingTime: '2026-12-22T08:30:00-05:00', closingTime: '2026-12-22T09:00:00-05:00' };
+  processParkSchedules(results, { name: 'EPCOT' }, [{ schedule: [
+    { date: '2026-12-22', type: 'OPERATING', openingTime: '2026-12-22T09:00:00-05:00', closingTime: '2026-12-22T21:00:00-05:00', purchases: [] },
+    { date: '2026-12-22', ...extended }, { date: '2026-12-22', ...early },
+  ] }], '2026-12-22', '2026-12-22');
+  const events = { '2026-12-22': [{ name: 'Candlelight', park: 'EPCOT', requiresTicket: false, priceNote: 'Included with Epcot admission' }, { name: 'Paid', park: 'EPCOT', requiresTicket: true }] };
+  const at = tier => buildAgenda(results, baseCtx({ eventsFor: d => events[d] || [], tierOnDate: () => tier }))[0].parks[0].events;
+  const show = { kind: 'show', name: 'Candlelight', detail: '' };
+  assert.deepEqual(at('deluxe'), [show, { kind: 'evening', name: 'Extended Evening', detail: 'Deluxe & DVC guests · 21:00 – 23:00' }]);
+  assert.deepEqual(at('moderate'), [show], 'a Moderate night does not get Extended Evening');
+  assert.deepEqual(at(''), [show]);
+  // Desktop's notes are unchanged: Extended Hours for every tier.
+  assert.ok(buildAgenda(results, baseCtx({ eventsFor: d => events[d] || [] }))[0].parks[0].notes.includes('Extended Hours 21:00 – 23:00'));
+});
+
+test('the schedule\'s unnamed ticketed event is left out when the events file names a paid event at that park (Jollywood Nights), kept otherwise', () => {
+  const results = {};
+  processParkSchedules(results, { name: 'Hollywood Studios' }, [{ schedule: [
+    { date: '2026-12-12', type: 'OPERATING', openingTime: '2026-12-12T09:00:00-05:00', closingTime: '2026-12-12T18:00:00-05:00', purchases: [] },
+    { date: '2026-12-12', type: 'TICKETED_EVENT', description: 'Special Ticketed Event', openingTime: '2026-12-12T19:00:00-05:00', closingTime: '2026-12-13T00:00:00-05:00' },
+  ] }], '2026-12-12', '2026-12-12');
+  const party = { name: 'Disney Jollywood Nights', park: 'Hollywood Studios', requiresTicket: true, priceAdult: 211.94, priceChild: 201.29 };
+  const build = list => buildAgenda(results, baseCtx({ eventsFor: () => list }))[0];
+  const named = build([party]);
+  assert.deepEqual(named.parks[0].events, [], 'no generic duplicate of the named party');
+  assert.equal(named.featured.name, 'Disney Jollywood Nights', 'the party itself is still the paid event above the tiles');
+  assert.deepEqual(build([]).parks[0].events, [{ kind: 'after', name: 'Special ticketed event', detail: '19:00 – 00:00' }]);
+  assert.deepEqual(build([{ ...party, park: 'Magic Kingdom' }]).parks[0].events.map(e => e.kind), ['after'], 'a paid event at another park does not hide it');
 });
 
 test('the first ticketed event is featured, other ticketed ones are rows, non-park free events are notes', () => {
@@ -211,6 +247,7 @@ test('a ticketed event offers "Add to budget" with the amount for the party, and
   const plain = buildAgenda(sampleData(), baseCtx({ guests }));
   assert.equal(plain[0].featured.date, '2026-12-22');
   assert.equal(plain[0].featured.addAmount, 721.02, '2 x $243.89 + 1 x $233.24; the baby is free');
+  assert.equal(plain[0].featured.guestCount, 3, 'the guests the amount pays for: the baby is not counted');
   assert.equal(plain[0].featured.added, null);
   assert.equal(plain[0].ticketed[0].addAmount, null, 'an event with only a price note has nothing to add');
   const extras = [{ id: 4, kind: 'event', name: "Mickey's Very Merry Christmas Party", date: '2026-12-22', amount: 500 }];
@@ -248,4 +285,37 @@ test('tripWideEvents keeps priced events on their days, needs 2+ days, and needs
   assert.deepEqual(tripWideEvents(['2027-01-01'], eventsFor).events, []);
   assert.deepEqual(tripWideEvents(['2027-01-01', '2027-01-04'], d => (d === '2027-01-01' ? [daily] : [])).events, []);
   assert.deepEqual(tripWideEvents([], eventsFor).events, []);
+});
+
+test("each park's LL total is its share of the day's total, by the budget's rules", () => {
+  const riders = new Map([['Seven Dwarfs|2026-12-22', 2]]);
+  const included = new Map([['Magic Kingdom|2026-12-22', true], ['EPCOT|2026-12-22', true]]);
+  const [d1, d2] = buildAgenda(sampleData(), baseCtx({ riders, included }));
+  assert.deepEqual(d1.parks.map(p => p.llTotal), [17 * 2 + 26 * 2, 25 * 2]);
+  assert.equal(d1.parks.reduce((sum, p) => sum + p.llTotal, 0), d1.llTotal);
+  assert.deepEqual(d2.parks.map(p => p.llTotal), [0, 0]);
+});
+
+test('phoneStrip: weekday, date, LL total, event flag and the selected day', () => {
+  const included = new Map([['EPCOT|2026-12-22', true]]);
+  const strip = phoneStrip(buildAgenda(sampleData(), baseCtx({ included })), '2026-12-23');
+  assert.deepEqual(strip, [
+    { date: '2026-12-22', dow: 'TUE', num: 22, ll: 50, label: 'Tuesday, Dec 22', event: true, selected: false },
+    { date: '2026-12-23', dow: 'WED', num: 23, ll: 0, label: 'Wednesday, Dec 23', event: false, selected: true },
+  ]);
+  // A note like "Christmas Eve" counts as an event.
+  assert.equal(phoneStrip(buildAgenda({ ...sampleData(), '2026-12-24': {} }, baseCtx()), '')[2].event, true);
+});
+
+test('a day opens on its first park with picks, else the featured event\'s park, else the first park; a shown park stays', () => {
+  const p = (name, picks = false) => ({ name, picks });
+  assert.equal(defaultParkName({ parks: [p('Magic Kingdom'), p('EPCOT', true), p('Hollywood Studios', true)], featured: { park: 'Magic Kingdom' } }), 'EPCOT');
+  assert.equal(defaultParkName({ parks: [p('Magic Kingdom'), p('EPCOT')], featured: { park: 'EPCOT' } }), 'EPCOT');
+  assert.equal(defaultParkName({ parks: [p('EPCOT'), p('Animal Kingdom')], featured: { park: 'Magic Kingdom' } }), 'EPCOT', 'event park filtered out');
+  assert.equal(defaultParkName({ parks: [p('Animal Kingdom')], featured: null }), 'Animal Kingdom');
+  assert.equal(defaultParkName({ parks: [], featured: null }), '');
+  const day = { parks: [p('Magic Kingdom'), p('EPCOT', true)], featured: null };
+  assert.equal(keepParkName(day, 'Magic Kingdom'), 'Magic Kingdom');
+  assert.equal(keepParkName(day, 'Hollywood Studios'), 'EPCOT');
+  assert.equal(keepParkName(day, undefined), 'EPCOT');
 });

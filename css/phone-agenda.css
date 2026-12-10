@@ -1,5 +1,5 @@
-/* Phone Plan agenda (viewport under 1000px): one section per day with park rows, Lightning Lane picks and events.
-   Markup comes from js/planner/phone-render.js. Colours come only from var(--c-*); each park's dot is a role colour.
+/* Phone Plan agenda (viewport under 1000px): a day strip, then the selected day's events and park tabs with Lightning Lane picks.
+   Markup comes from js/planner/phone-render.js. Colours come only from var(--c-*).
    Shown only inside the media query, so the desktop page is untouched. See docs/dev/redesign.md and css/phone.css. */
 
 @media (max-width: 999px) {
@@ -16,131 +16,131 @@
   .ph-dh { display: flex; align-items: baseline; gap: 8px; margin: 0; padding: 14px 4px 8px; font-size: 13px; font-weight: 400; color: var(--c-muted); }
   .ph-dh b { font-size: 17px; font-weight: 700; color: var(--c-ink); }
 
-  /* Featured paid event card */
-  .ph-feature {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 8px;
-    padding: 14px;
-    border-radius: 16px;
-    background: var(--c-accent);
-    color: var(--c-on-primary);
-  }
-
-  .ph-feature-text { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-  .ph-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; opacity: 0.85; }
-  .ph-feature-name { font-size: 15px; font-weight: 800; }
-  .ph-feature-price { font-size: 13px; opacity: 0.85; }
-  /* "Add to budget" / "In budget" row of the featured card (step 10) */
-  .ph-feature-act { flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--c-on-primary) 30%, transparent); }
-  .ph-add, .ph-feature-btns button {
-    min-height: 44px;
-    padding: 0 14px;
-    border: 1px solid var(--c-on-primary);
-    border-radius: 12px;
-    font: inherit;
-    font-size: 14px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .ph-add { display: inline-flex; align-items: center; gap: 8px; background: var(--c-on-primary); color: var(--c-accent); }
-  .ph-add b { font-weight: 800; }
-  .ph-in-budget { font-size: 14px; font-weight: 800; }
-  .ph-feature-btns { display: flex; gap: 8px; }
-  .ph-feature-btns button { background: transparent; color: var(--c-on-primary); }
-  .ph-add:focus-visible, .ph-feature-btns button:focus-visible { outline: 3px solid var(--c-on-primary); outline-offset: 2px; }
-
-  /* Other ticketed events and note rows */
-  .ph-event, .ph-note {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 8px;
-    padding: 10px 12px;
-    border-radius: 14px;
-    border: 1px solid var(--c-border);
-    font-size: 13px;
-    font-weight: 700;
-  }
-
-  .ph-event { background: var(--c-accent-soft); color: var(--c-accent); }
-  .ph-event > span:first-child { flex: 1; }
-  .ph-event-price { font-weight: 600; }
-  .ph-flight { margin: 0 0 8px; padding: 0 4px; font-size: 13px; font-weight: 700; color: var(--c-primary); }
-  .ph-note { margin-top: 8px; background: var(--c-good-soft); color: var(--c-good); }
+  /* Events: one shape for every kind (eventRowHtml): icon, bold name, one muted line. Holidays and paid events get a round badge. */
+  .ph-evs { display: flex; flex-direction: column; gap: 10px; margin: 0 0 12px; padding: 0 4px; }
+  .ph-ev { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .ph-ev-ic { flex: none; display: grid; place-items: center; width: 20px; color: var(--c-accent); }
+  .ph-ev-svg { width: 18px; height: 18px; }
+  .ph-ev.is-holiday .ph-ev-ic, .ph-ev.is-paid .ph-ev-ic { width: 34px; height: 34px; border-radius: 17px; }
+  .ph-ev.is-holiday .ph-ev-ic { background: var(--c-accent-soft); color: var(--c-accent); }
+  .ph-ev.is-paid .ph-ev-ic { background: var(--c-primary); color: var(--c-on-primary); }
+  .ph-ev.is-trip .ph-ev-ic { color: var(--c-muted); }
+  .ph-ev-t { flex: 1; display: flex; flex-direction: column; min-width: 0; font-size: 14px; line-height: 1.25; }
+  .ph-ev-t b { font-weight: 700; color: var(--c-accent); } /* accent = events (rides are ink, prices --c-primary) */
+  .ph-ev-t small { font-size: 12px; color: var(--c-muted); }
+  .ph-trip-wide { margin-top: 4px; }
+  /* A paid event's pill beside its name: "+ Add" (adds it to the budget), "✓ In budget" (opens it in Events & extras) */
+  .ph-pill { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border: 1.5px solid var(--c-primary); border-radius: 18px; background: none; color: var(--c-primary); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+  .ph-pill .ph-ev-svg { width: 14px; height: 14px; stroke-width: 2.6; }
+  .ph-pill.is-in { border-color: var(--c-good); background: var(--c-good-soft); color: var(--c-good); }
+  .ph-pill:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+  /* Flight lines ("Lands 11:50 AM"): a plane, in the primary colour */
+  .ph-flight { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 0 4px; font-size: 13px; font-weight: 700; color: var(--c-primary); }
+  .ph-flight .ph-ev-svg { width: 16px; height: 16px; }
   .ph-none { margin: 0 4px 8px; font-size: 13px; color: var(--c-muted); }
 
-  /* Parks card */
-  .ph-parks { overflow: hidden; border-radius: 16px; background: var(--c-surface); border: 1px solid var(--c-border); }
-  .ph-park + .ph-park { border-top: 1px solid var(--c-border); }
-
-  .ph-prow {
-    width: 100%;
-    min-height: 56px;
+  /* Day strip: every trip day in a sideways-scrolling row, five at a time (swipe it or step with the arrows) */
+  .ph-strip { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+  .ph-sarrow { flex: none; display: grid; place-items: center; width: 32px; height: 44px; border: 0; border-radius: 10px; background: none; color: var(--c-primary); cursor: pointer; }
+  .ph-sarrow:disabled { color: var(--c-muted); opacity: 0.4; cursor: default; }
+  .ph-strip-days { position: relative; flex: 1; display: flex; gap: 6px; padding: 2px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .ph-strip-days::-webkit-scrollbar { display: none; }
+  .ph-sday {
+    position: relative;
+    flex: none;
+    width: calc((100% - 24px) / 5);
+    scroll-snap-align: start;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 12px;
-    padding: 6px 14px;
-    border: 0;
+    gap: 1px;
+    padding: 6px 0 7px;
+    border: 1px solid var(--c-border);
+    border-radius: 12px;
+    background: var(--c-surface);
+    color: var(--c-ink);
+    font: inherit;
+    cursor: pointer;
+  }
+  .ph-sday[aria-pressed="true"] { border: 2px solid var(--c-primary); padding: 5px 0 6px; background: var(--c-sel); }
+  .ph-sarrow:focus-visible, .ph-sday:focus-visible, .ph-tile:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+  .ph-sdow { display: flex; align-items: center; gap: 2px; font-size: 10px; font-weight: 700; color: var(--c-muted); }
+  .ph-snum { font-size: 19px; font-weight: 800; line-height: 1.1; }
+  .ph-sll { font-size: 11px; font-weight: 800; color: var(--c-primary); }
+  .ph-sll.is-zero { color: var(--c-muted); font-weight: 600; }
+  .ph-sev { flex: none; color: var(--c-accent); } /* the event star, beside the weekday */
+
+  /* Park tabs: a tile per park (icon, name, its LL spend), then the shown park's hours, notes and Lightning Lane rows */
+  .ph-parks { overflow: hidden; border-radius: 16px; background: var(--c-surface); border: 1px solid var(--c-border); }
+  .ph-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; padding: 8px; background: var(--c-raised); border-bottom: 1px solid var(--c-border); }
+  .ph-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-height: 84px;
+    padding: 8px 4px;
+    border: 1px solid transparent;
+    border-radius: 12px;
     background: none;
     color: var(--c-ink);
     font: inherit;
-    text-align: left;
+    cursor: pointer;
   }
+  .ph-tile.is-on { background: var(--c-surface); border-color: var(--c-primary); box-shadow: 0 1px 3px color-mix(in srgb, var(--c-ink) 12%, transparent); }
+  .ph-tile .ph-icon { width: 26px; height: 26px; }
+  .ph-tile-name { font-size: 11px; font-weight: 700; line-height: 1.2; text-align: center; }
+  .ph-tile-ll { font-size: 12px; font-weight: 800; color: var(--c-primary); }
+  .ph-tile:not(.is-on) .ph-tile-ll { color: var(--c-muted); font-weight: 600; }
+  .ph-park { padding: 10px 14px 12px; }
+  /* A park with events: a sparkle in its tile's corner; the events sit in its panel between the hours and the rides */
+  .ph-tile-ev { position: absolute; top: 5px; right: 5px; color: var(--c-accent); }
+  .ph-tile-ev .ph-ev-svg { width: 13px; height: 13px; }
+  .ph-pevs { display: flex; flex-direction: column; gap: 8px; margin: 2px 0 10px; padding: 8px 0 10px; border-top: 1px solid var(--c-border); border-bottom: 1px solid var(--c-border); }
 
-  button.ph-prow { cursor: pointer; }
-  button.ph-prow:focus-visible { outline: 2px solid var(--c-primary); outline-offset: -2px; }
+  .ph-icon { flex: none; object-fit: contain; }
 
-  .ph-icon { width: 20px; height: 20px; flex: none; object-fit: contain; }
-  .ph-dot { width: 10px; height: 10px; border-radius: 5px; flex: none; background: var(--c-primary); }
-  [data-park="epcot"] .ph-dot { background: var(--c-good); }
-  [data-park="hs"] .ph-dot { background: var(--c-accent); }
-  [data-park="ak"] .ph-dot { background: var(--c-head); }
-
-  /* The text fills the row up to the chip / chevron and is a container, so the hours can switch to the short form when the row is narrow */
-  .ph-ptext { flex: 1 1 auto; container: phpark / inline-size; display: flex; flex-direction: column; min-width: 0; }
-  .ph-ptop { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
-  .ph-pn { font-size: 15px; font-weight: 700; }
-  .ph-hours { font-size: 13px; font-weight: 600; color: var(--c-muted); white-space: nowrap; }
-  .ph-hours-short { display: none; }
-  @container phpark (max-width: 250px) {
-    .ph-hours-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* visually hidden, still read aloud */
-    .ph-hours-short { display: inline; }
-  }
-  .ph-ph { font-size: 13px; color: var(--c-muted); }
-  .ph-chip { margin-left: auto; flex: none; padding: 4px 8px; border-radius: 8px; background: var(--c-sel); color: var(--c-primary); font-size: 12px; font-weight: 700; }
-  .ph-chev { flex: none; color: var(--c-muted); }
-  .ph-prow .ph-chip + .ph-chev { margin-left: 0; }
-  .ph-prow .ph-ptext + .ph-chev { margin-left: auto; }
-  .ph-prow[aria-expanded="true"] .ph-chev { transform: rotate(180deg); }
+  /* The shown park's hours line (no name: the selected tile says it), notes below */
+  .ph-ptext { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-bottom: 6px; }
+  .ph-hours { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 16px; font-weight: 800; }
+  .ph-clock { flex: none; color: var(--c-primary); }
+  .ph-early { font-size: 12px; font-weight: 700; color: var(--c-accent); }
 
   /* Lightning Lane rows */
-  .ph-ll { display: flex; flex-direction: column; gap: 2px; padding: 0 14px 10px 36px; }
+  .ph-ll { display: flex; flex-direction: column; gap: 2px; }
+  .ph-ll-none { margin: 4px 0 2px; font-size: 13px; color: var(--c-muted); } /* a park with no Lightning Lane data that day */
 
   .ph-lr { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
-  .ph-lr-name { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  /* The ride name leads the row: bigger and bolder than the price beside it */
+  .ph-lr-name { flex: 1; display: flex; flex-direction: column; min-width: 0; font-size: 15px; font-weight: 700; color: var(--c-ink); line-height: 1.25; }
   .ph-lr-name small { font-size: 12px; color: var(--c-accent); font-weight: 700; }
   .ph-lr.is-sold-out .ph-lr-name { color: var(--c-muted); }
   .ph-lr input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--c-primary); }
+  /* A Single Pass ride: the name gets the whole first line, the price (left) and stepper (right) wrap onto the line below */
+  .ph-lr-single { flex-wrap: wrap; row-gap: 4px; padding: 6px 0; }
+  .ph-lr-single .ph-lr-name { flex: 1 0 100%; flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 6px; }
+  .ph-lr-single .ph-step { margin-left: auto; }
   .ph-sub { font-size: 13px; color: var(--c-muted); }
   .ph-warn { margin: 4px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--c-accent-soft); color: var(--c-accent); font-size: 12px; font-weight: 600; }
 
+  /* The price: plain text in the theme's primary colour (no box, so the ride name leads), still the button that opens price by day; the
+     chevron says it opens something */
   .ph-price {
     display: flex;
     align-items: center;
-    height: 32px;
-    padding: 0 8px;
-    border: 1px solid var(--c-border);
-    border-radius: 8px;
-    background: var(--c-raised);
+    min-height: 36px;
+    padding: 0 2px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
     color: var(--c-primary);
     font: inherit;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     cursor: pointer;
   }
+  .ph-price::after { content: "›"; margin-left: 4px; font-size: 17px; line-height: 1; }
 
   .ph-price:focus-visible, .ph-lr-pick:has(input:focus-visible) { outline: 2px solid var(--c-primary); outline-offset: 2px; }
 
