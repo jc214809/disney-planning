@@ -219,6 +219,7 @@ function wireDeskBudget() {
   root.addEventListener('click', onDbClick);
   root.addEventListener('input', onDbInput);
   root.addEventListener('change', onDbChange);
+  root.addEventListener('focusout', onDateFocusOut); // a date picker's full render waits until it closes (phone-budget.js)
   root.addEventListener('keydown', onDiningTabKey);
   document.addEventListener('keydown', onDbKeydown);
   dbEl('.db-scrim').addEventListener('click', () => dbClose());

@@ -254,13 +254,19 @@ around: a list of items (see "Getting around (ROADMAP #11)" below). Cruise: ship
 onboard, total, "Remove cruise from this trip" (`setCruiseEnabled(false)`, also unchecks the settings switch).
 
 **Navigation and focus**: opening an editor focuses its heading; Back (and Escape) returns to the overview and focuses the tile it came from; the reservation
-screen's Back goes to Dining and focuses that reservation's Edit button; the add sheet (`role="dialog"`, `aria-modal`, Tab trapped with `trapDialogTab`, page scroll locked) closes with
+screen's Back goes to Dining and focuses that reservation's Edit button; the add sheet (`role="dialog"`, `aria-modal`, Tab trapped with `trapDialogTab`, page scroll locked) opens with focus on its
+"Add a meal" heading, not the search box (a focused box pops the phone keyboard over the results; a tap on the box brings it up), and closes with
 Escape / the close button / the backdrop and focuses the "+ Add" that opened it. Escape on the overview goes to Plan, as the old panel's did. Switching to the
 Budget tab always starts on the overview.
 
 **Re-rendering**: `renderPhoneBudget(costs)` is called by `recalcTotals`. On the overview it re-renders. On an editor it only refreshes the `[data-live]` pieces
 (amount, math, nights bar, notes, subtotals), so a field being typed in keeps its caret. Number fields write on `input` (`PB_TYPED`); selects, dates, switches and
-radios write on `change` and the screen re-renders with focus put back on the control (`PB_CHANGED`).
+radios write on `change` and the screen re-renders with focus put back on the control (`PB_CHANGED`). Date and date-time fields (`PB_LIVE_CHANGES`: check-in /
+check-out, arrive / depart, a reservation's date, an extra's date, the sail date) write on `change` too, but their pickers fire it once per part picked
+(hour, minutes, AM/PM) and a re-render replaced the input and closed the picker each time. So while the field has focus a change only refreshes the live
+pieces, and the full render runs when focus leaves it (`onDateFocusOut`, wired on the phone screen and the desktop editor); after a tap elsewhere it waits for
+that tap's click (`pbAfterClick`), or the click would hit a replaced node. A change that arrives after the field lost focus renders at once
+(`tests/budget-date-pickers.test.js`).
 
 **Not built yet (needs new saved state or a later step, so left out, not stubbed)**: (Events & extras: done, step 10), Premier Pass picks and its note (Lightning Lane), the "On your plan" hints (Flights), the day annotations in Dining ("party night",
 "Christmas Eve"), and the Edit-in-place of a Lightning Lane pick (picks are made on Plan).

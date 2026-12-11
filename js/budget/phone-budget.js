@@ -6,7 +6,8 @@
  * uses), so the state is the same `budget` / `getAppState()`. Static markup in index.html with no ids (the desktop per-id dumps do
  * not change); css/phone-budget*.css shows it.
  * Re-rendering: a discrete action (toggle, select, remove, add) re-renders the screen and puts focus back on the control used; typing
- * only refreshes the `[data-live]` pieces (amount, math, derived blocks) so the field being typed in is never replaced.
+ * only refreshes the `[data-live]` pieces (amount, math, derived blocks) so the field being typed in is never replaced. A date or
+ * date-time field (PB_LIVE_CHANGES) refreshes live while its picker is open and re-renders once focus leaves it (onDateFocusOut).
  */
 
 const pbState = {
@@ -263,11 +264,12 @@ function openDiningSheet(date) {
   pbState.addDay = date;
   pbState.filter.query = '';
   pbState.filtersOpen = false;
-  renderDiningSheet('[data-field="add-query"]');
+  renderDiningSheet();
   pbSheetEl().hidden = false;
   pbEl('.pb-backdrop').hidden = false;
   document.body.classList.add('phone-sheet-open');
-  pbSheetEl().querySelector('[data-field="add-query"]')?.focus();
+  // Focus goes to the heading, not the search box: a focused box pops the phone keyboard over the results. A tap on the box brings it up.
+  pbSheetEl().querySelector('.pb-sheet-title')?.focus();
 }
 
 function closeDiningSheet(restoreFocus = true) {
@@ -497,6 +499,34 @@ const PB_CHANGED = {
   'cruise-sail': el => setCruiseField('sailDate', el.value),
 };
 
+// Date and date-time pickers fire `change` as each part is picked (day, hour, minutes, AM/PM), and a re-render replaces the input and
+// closes the picker. While the field has focus a change refreshes only the live pieces; the full render (a desktop reservation moving
+// day, events re-sorting) runs once focus leaves it. A tap elsewhere ends the picker: that render waits for the tap's click, or the
+// click would land on a replaced node and be lost.
+const PB_LIVE_CHANGES = new Set(['checkin', 'checkout', 'arrive', 'depart', 'date', 'extra-date', 'cruise-sail']);
+const pbPicker = { dirty: false, pointerDown: false };
+
+function pbRenderAfterPicker() {
+  if (!pbPicker.dirty) return;
+  pbPicker.dirty = false;
+  pbRender(); // focus stays on whatever took it
+}
+
+// The next click (after its own handlers have run), or `ms` after the pointer lifts with no click (a scroll).
+function pbAfterClick(fn, ms = 400) {
+  let done = false;
+  const run = () => { if (!done) { done = true; document.removeEventListener('click', run, true); setTimeout(fn, 0); } };
+  document.addEventListener('click', run, true);
+  document.addEventListener('pointerup', () => setTimeout(run, ms), { capture: true, once: true });
+  document.addEventListener('pointercancel', () => setTimeout(run, ms), { capture: true, once: true });
+}
+
+function onDateFocusOut(e) {
+  if (!pbPicker.dirty || !PB_LIVE_CHANGES.has(e.target.dataset?.field)) return;
+  if (pbPicker.pointerDown) pbAfterClick(pbRenderAfterPicker);
+  else setTimeout(pbRenderAfterPicker, 0); // after focus has moved, so the render can give it back
+}
+
 function onBudgetInput(e) {
   const write = PB_TYPED[e.target.dataset.field];
   if (!write) return;
@@ -507,6 +537,12 @@ function onBudgetChange(e) {
   const write = PB_CHANGED[e.target.dataset.field];
   if (!write) return;
   write(e.target);
+  if (PB_LIVE_CHANGES.has(e.target.dataset.field) && document.activeElement === e.target) { // picker still open: keep the input
+    pbPicker.dirty = true;
+    renderPhoneBudget();
+    return;
+  }
+  pbPicker.dirty = false;
   const next = pbFocusNext;
   pbFocusNext = null;
   pbRender(next); // default (null): focus stays on the control used
@@ -538,6 +574,9 @@ function wirePhoneBudget() {
   screen.addEventListener('click', onBudgetClick);
   screen.addEventListener('input', onBudgetInput);
   screen.addEventListener('change', onBudgetChange);
+  screen.addEventListener('focusout', onDateFocusOut);
+  document.addEventListener('pointerdown', () => { pbPicker.pointerDown = true; }, true);
+  for (const type of ['pointerup', 'pointercancel']) document.addEventListener(type, () => { pbPicker.pointerDown = false; }, true);
   screen.addEventListener('keydown', onDiningTabKey);
   const sheet = pbSheetEl();
   sheet.addEventListener('click', onSheetClick);
