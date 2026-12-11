@@ -96,7 +96,7 @@ async function navCheck(page) {
   out.backFocus = await page.evaluate(() => document.activeElement.dataset.item);
   await openItem(page, 'dining');
   await page.click('[data-act="dining-add"][data-date="2026-12-25"]');
-  out.sheetFocus = await page.evaluate(() => document.activeElement.dataset.field);
+  out.sheetFocus = await page.evaluate(() => document.activeElement.dataset.field || document.activeElement.className);
   out.sheetOpen = await page.evaluate(() => !document.querySelector('.pb-sheet').hidden && document.body.classList.contains('phone-sheet-open'));
   await page.keyboard.press('Escape');
   out.sheetClosed = await page.evaluate(() => document.querySelector('.pb-sheet').hidden && !document.body.classList.contains('phone-sheet-open'));
@@ -410,7 +410,7 @@ function phoneBudgetStates({ applyTripFixture }) {
       const n = await navCheck(page);
       report('Budget navigation: Back, Escape and focus', [
         ['opening an editor focuses its heading', n.openFocus === 'pb-title'], ['Back focuses the tile it came from', n.backFocus === 'hotels'],
-        ['+ Add opens the sheet with the search focused, page scroll locked', n.sheetOpen && n.sheetFocus === 'add-query'],
+        ['+ Add opens the sheet with its heading focused (no keyboard), page scroll locked', n.sheetOpen && n.sheetFocus === 'pb-sheet-title'],
         ['Escape closes the sheet and focuses the + Add that opened it', n.sheetClosed && n.afterSheet[0] === 'dining-add' && n.afterSheet[1] === '2026-12-25' && n.afterSheet[2] === 'dining'],
         ['Edit pushes a reservation screen (heading focused, Back says Dining)', n.editScreen[0] === 'dining-edit' && n.editScreen[1] === 'pb-title' && /Dining$/.test(n.editScreen[2])],
         ['Escape on it goes back to the list, focus on its Edit button', n.escEdit[0] === 'dining' && n.escEdit[1] === 'dining-edit'],
