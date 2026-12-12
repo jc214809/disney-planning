@@ -87,11 +87,18 @@ const PR_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const prCheckTimesHtml = (id, url, text = 'Check times') => `<span class="pb-times" data-live="times-${id}">${url
   ? `<a class="pb-times-pill" href="${prEsc(url)}" target="_blank" rel="noopener" aria-label="Check times on Disney's booking page (opens a new tab)">${PR_CLOCK}${prEsc(text)}</a>` : ''}</span>`;
 
+// The booking badge and a plain-text math line share one row, badge first ("Booking open now  $0 meals + $0 plan"); under pass tiles the
+// badge stays a tile, or its own line when all three passes show.
+function prMathWithBooking(head, mathLine) {
+  if (!head.booking || head.passes?.length) return mathLine + prKdBadge(head);
+  return `<div class="pb-math-row pb-booking-row">${prKdBadge(head)}${mathLine}</div>`;
+}
+
 /** head.times ({ id, url }, dining edit only): the "Times" pill at the end of the math line. */
 function prHeadHtml(head, back) {
   const amount = head.amount == null ? '' : `<span class="pb-amount" data-live="amount">${prMoney(head.amount)}</span>`; // Who's going has no amount
   const mathLine = `<span class="pb-math${head.passes ? ' pb-passes' : ''}" data-live="math">${head.passes ? prPassTiles(head) : prEsc(head.math)}</span>`;
-  const math = (head.times ? `<div class="pb-math-row">${mathLine}${prCheckTimesHtml(head.times.id, head.times.url, 'Times')}</div>` : mathLine) + prKdBadge(head);
+  const math = head.times ? `<div class="pb-math-row">${mathLine}${prCheckTimesHtml(head.times.id, head.times.url, 'Times')}</div>` : prMathWithBooking(head, mathLine);
   const badge = head.logo ? `<span class="pb-title-badge">${prFns().apLogoHtml()}</span>` : '';
   const tag = back === null ? 'h2' : 'h1';
   const title = `<${tag} class="pb-title" tabindex="-1">${prEsc(head.title)}</${tag}>${badge}${amount}`;

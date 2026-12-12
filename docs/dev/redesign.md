@@ -832,7 +832,8 @@ only once a trip is loaded, and only before it starts (`keyDates` returns `[]` f
   countdown) with an add-to-calendar button that downloads a `.ics` (Eastern time with a `VTIMEZONE`, alerts the day before and 15 minutes before (`KD_ALARMS`); off-site dining gets
   one event per day). Focus: title on open, Tab trapped, Escape / Done / backdrop close, focus back to the opener.
 - Budget editors: the Dining and Lightning Lane headers (phone and desktop, via `pbHead` -> `head.booking` -> `prHeadHtml`) show a
-  "Booking opens …" badge, with later windows (off-site days, a second stay) as smaller chips. In Lightning Lane with one or two pass tiles
+  "Booking opens …" badge, with later windows (off-site days, a second stay) as smaller chips. Over a plain-text math line the badge comes first on the
+  same row ("Booking open now  $0 meals + $0 plan"; `prMathWithBooking`, `.pb-booking-row`, wraps on a narrow screen). In Lightning Lane with one or two pass tiles
   the date is the next tile in that row instead (`kdTileHtml`, `.pb-pass.is-booking`, owner's call): "Opens" / "Dec 17" (a third tile on a
   phone has room for about that; the full sentence is its aria-label); the chips, if any, stay on a line below. With no picks or with all three
   passes (Premier on) it stays the full-width badge.

@@ -76,6 +76,7 @@
   .desk-budget .pb-title-row { align-items: center; gap: 10px; padding-right: 48px; }
   .desk-budget .pb-title { font-size: 26px; }
   .desk-budget .pb-head > .pb-math { display: block; margin-top: 4px; font-size: 14px; }
+  .desk-budget .pb-booking-row .pb-math { font-size: 14px; }
   .desk-budget .pb-head > .pb-passes { display: grid; margin-top: 8px; }
 
   /* The dialog's one Close: pinned to its top-right corner whichever item shows, level with the editor's title (index.html). */
