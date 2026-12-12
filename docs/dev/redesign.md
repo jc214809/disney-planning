@@ -720,35 +720,6 @@ party is NOT Who's going: a new plan starts from Who's going, the adults and the
   where `diningPlan.meals[<meal>]` is 2**, else 1 (a meal with no count is 1); only a restaurant with **no plan data** falls back to the saved `twoCredits` toggle. Its cash cost leaves the meals' cash
   (`diningCashCost`, `diningCost(dining, plan, restaurants)`): the plan's cost covers it. `diningPlanBalance(plan, dining, restaurants)` gives `{kind, total, used, left}`; **`left` goes negative when
   over-used and shows as "−n left" (a real minus)**.
-- **Cost** (pure, `budget-costs.js`): `extrasCost(extras)`, the `extras` line of `computeCosts` and its total (so per person too); `findEventExtra(extras, name, date)` is the duplicate rule (one event
-  extra per event name + date); `nextExtraId`, `normalizeExtra`, `normalizeExtras`. The cost bar has an Extras item (`#cs-extras`, `data-target="b-extras"`, which opens the editor on desktop).
-- **One write path** (`budget-setters.js`): `addExtra({ kind, name, date, amount })` (an event already there comes back as it is, never twice), `addEventExtra(date, name)` (looks the event up in
-  `getEventsForDate` and snapshots the amount), `updateExtra(id, field, value)` (`name` | `date` | `amount`), `removeExtra(id)`. Each marks the trip dirty and recalculates; a change to an **event**
-  extra also re-renders Plan (`renderPlanner(lastPlannerData)`), because the event card shows it.
-- **Plan** (both layouts): `eventRow` in `agenda-model.js` gives each ticketed event `date`, `addAmount` (null: no button) and `added` (`{ id, amount }` from `ctx.extras`, set by `agendaContext()`).
-  Both layouts show `paidPillHtml` (`phone-render.js`) beside the event: "+ Add" adds it, "✓ In budget" opens the Events & extras editor (the phone Budget tab, or the desktop dialog, through
-  `openExtrasEditor` in `phone-budget.js`), where **Remove** is (the desktop's old "Add to budget" / Open / Remove chip, `eventBudgetHtml`, is gone). Amounts here and in the editor show cents
-  (`fmtCentsText`); the cost figures round to dollars as before. After a click focus moves to the control that replaced the used one (`focusEventControl`). The other ticketed rows of a day on the
-  phone agenda have no button (they can be added from the editor's list).
-- **Editor** (`pbExtrasHtml`, `PB_SCREENS.extras`, shared by the phone and the desktop dialog; rail / tile `extras`, between Getting around and Cruise, always listed): "ON YOUR DATES · NOT ADDED"
-  (`pbExtraSuggestions`: the ticketed events on the trip dates that are not in the budget, each with "Add $X" for the party), "EVENTS IN YOUR BUDGET" and "YOUR EXTRAS" cards (name, date (optional for a custom
-  extra), amount, Remove), "+ Add your own extra". Typing writes on `input` (`extra-name`, `extra-amount`), the date on `change`. Not built: the mockup's "INCLUDED WITH ADMISSION" list of free events.
-- **Harness**: `extras` (desktop) / `extras@phone` assert the whole flow (`scripts/screenshot-extras.js`; it installs its own events fixture); `extras:card`, `extras:added`, `extras:editor` are the screenshots.
-
-## Dining plan
-
-The Disney Dining Plan lives **inside Dining** (there is no separate budget item): it tracks the **cost** and the **credits** for **one plan for the party** (people move between rooms, so it is not per room, and its
-party is NOT Who's going: a new plan starts from Who's going, the adults and the children aged 3-9; under 3 are not on a plan). A trip has no plan or one.
-
-- **State**: `budget.diningPlan = null | { type: 'quick' | 'standard', adults, children (ages 3-9), nights, adultPerNight, childPerNight }` (no id, label or hotel link), saved as `diningPlan` (`getAppState` /
-  `blankAppState` `null` / `applyAppState` through `normalizeDiningPlan`, always applied; `STATE_VERSION` 5 migrates the old per-room `diningPlans`, see "Saved-trip versions"). **Prices are typed per night**
-  (Disney changes them every year): nothing is hard-coded, blank means $0 and the card says "Enter this year's price per night".
-- **Credits per person per night** (`DINING_PLAN_CREDITS` in `budget-costs.js`): Quick-Service = 2 quick-service + 1 snack (no table-service); standard = 1 table-service + 1 quick-service + 1 snack.
-  The plan buys that x (adults + children) x nights (`diningPlanCredits`).
-- **Reservations** (`budget.dining` entries) get optional `credit: 'table' | 'quick' | 'snack'` and `twoCredits` ("Pay with"; no `planId`). `isPlanPaid` = the trip has a plan + a known credit kind. A plan-paid
-  reservation uses `reservationCredits` = its party (adults + children) x 1 credit of its kind, or x 2 with `twoCredits` (a signature / dinner-show meal; **`data/dining-data.json` has no signature flag, so it is a
-  toggle**, offered for a table credit only), and its cash cost is excluded from the meals' cash (`diningCashCost`, `diningCost(dining, plan)`): the plan's cost covers it. `diningPlanBalance` gives
-  `{kind, total, used, left}`; **`left` goes negative when over-used and shows as "−n left" (a real minus)**.
 - **Cost** (pure, `budget-costs.js`): `diningPlanCost` = nights x (adults x adultPerNight + children x childPerNight), `normalizeDiningPlan`. **`computeCosts().dining` = meals' cash + plan cost** (the total is
   unchanged), and it also returns `diningMeals` and `diningPlan` as the two parts for the header line.
 - **One write path** (`budget-setters.js`): `addDiningPlan()` (Quick-Service, Who's going adults / children, the trip's nights, no prices), `updateDiningPlan(field, value)` (type | adults | children | nights |
