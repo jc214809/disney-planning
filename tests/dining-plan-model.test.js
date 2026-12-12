@@ -319,3 +319,36 @@ test('the search badge folds into the sub line; cards carry the plan badge and n
   assert.deepEqual(result.badges, ['2 credits']);
   assert.match(pr.pbDiningResultsHtml([result], true), /No price yet<span class="pb-badge">2 credits<\/span><\/small>/, 'folded into the sub line');
 });
+
+test('credit chips by age: a line per age group once a child is on the plan (or at a plan meal), the chip taking the worse state', () => {
+  const p = plan({ children: 1, childPerNight: 20 }); // standard, 2 adults + 1 child, 2 nights
+  const dining = [meal({ credit: 'table', twoCredits: true }), meal({ id: 2, credit: 'quick', children: 1 })];
+  const chips = m.dpCreditChips(p, dining);
+  assert.deepEqual(chips.map(c => [c.kind, c.state, c.ages.map(a => [a.age, a.total, a.used, a.leftText, a.state])]), [
+    ['table', 'out', [['adult', 4, 4, '0', 'out'], ['child', 2, 0, '2', 'ok']]],
+    ['quick', 'ok', [['adult', 4, 2, '2', 'ok'], ['child', 2, 1, '1', 'ok']]],
+    ['snack', 'ok', [['adult', 4, 0, '4', 'ok'], ['child', 2, 0, '2', 'ok']]],
+  ]);
+  assert.equal(chips[0].left, 2, 'the pooled numbers stay on the chip');
+  const adultsOnly = [meal({ credit: 'table', twoCredits: true })];
+  assert.equal(m.dpCreditChips(plan(), adultsOnly)[0].ages, null, 'an adults-only plan keeps one number per kind');
+  const kidNotOnPlan = m.dpCreditChips(plan(), [meal({ credit: 'quick', children: 1 })]);
+  assert.deepEqual(kidNotOnPlan[1].ages.map(a => [a.age, a.leftText, a.state]), [['adult', '2', 'ok'], ['child', '−1', 'out']], 'a child at a plan meal with no child on the plan is overdrawn');
+  const html = r.dpChipsHtml(chips);
+  assert.match(html, /class="dp-chip is-out" title="Adults: 4 of 4 used · Children: 0 of 2 used"><span class="dp-chip-lab">Table service<\/span><span class="dp-chip-age"><b>0<\/b> adult left<\/span><span class="dp-chip-age"><b>2<\/b> child left<\/span><\/div>/);
+  assert.doesNotMatch(html, /of \d+ used<\/small>/, 'the used line moves to the tooltip');
+  assert.doesNotMatch(r.dpChipsHtml(m.dpCreditChips(plan(), adultsOnly)), /dp-chip-age|title=/, 'adults only: the chip is unchanged');
+});
+
+test('over the plan by age: names only an age group the reservation has, adults-only plans keep the old line', () => {
+  const p = plan({ children: 1 });
+  const adultsDinner = meal({ credit: 'table', twoCredits: true });
+  const family = meal({ id: 2, credit: 'table', children: 1 });
+  const dining = [adultsDinner, family, meal({ id: 3, credit: 'table', children: 2, adults: 0 })];
+  // Adults: 4 bought, 4 + 2 used = 2 over. Children: 2 bought, 1 + 2 used = 1 over.
+  assert.equal(m.dpReservationView(adultsDinner, p, dining).over, '2 adult table-service credits over the plan', 'no child at this meal');
+  assert.equal(m.dpReservationView(family, p, dining).over, '2 adult and 1 child table-service credits over the plan');
+  assert.equal(m.dpReservationView(dining[2], p, dining).over, '1 child table-service credit over the plan');
+  assert.equal(m.dpReservationView(family, p, [family]).over, '', 'credits left in both groups');
+  assert.equal(m.dpReservationView(adultsDinner, plan(), [adultsDinner, meal({ id: 2, credit: 'table' })]).over, '2 table-service credits over the plan', 'adults-only plan');
+});

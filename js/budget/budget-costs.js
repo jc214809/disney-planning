@@ -116,11 +116,19 @@ function normalizeDiningPlan(raw) {
 
 const diningPlanCost = plan => (plan ? plan.nights * (plan.adults * plan.adultPerNight + plan.children * plan.childPerNight) : 0);
 
-// The credits the plan buys: { table, quick, snack } = per person per night x (adults + children) x nights.
-function diningPlanCredits(plan) {
+// Disney keeps adult and child credits apart (children 3-9 order from the kids' menu, and their credits never pay for an adult). `age` picks
+// one group: 'adult' | 'child'; '' (the default) is everyone. A plan's adults / children, a reservation's adults (or older partySize) / children.
+const planHeads = (plan, age = '') => (!plan ? 0 : { adult: plan.adults, child: plan.children }[age] ?? plan.adults + plan.children);
+function reservationHeads(res, age = '') {
+  const adult = res.adults ?? res.partySize ?? 1;
+  const child = res.children || 0;
+  return { adult, child }[age] ?? adult + child;
+}
+
+// The credits the plan buys: { table, quick, snack } = per person per night x people (the `age` group's, or everyone) x nights.
+function diningPlanCredits(plan, age = '') {
   const perNight = DINING_PLAN_CREDITS[plan?.type] || DINING_PLAN_CREDITS.quick;
-  const people = plan ? plan.adults + plan.children : 0;
-  return Object.fromEntries(CREDIT_KINDS.map(kind => [kind, perNight[kind] * people * (plan?.nights || 0)]));
+  return Object.fromEntries(CREDIT_KINDS.map(kind => [kind, perNight[kind] * planHeads(plan, age) * (plan?.nights || 0)]));
 }
 
 // A restaurant's `diningPlan` ({ credit: 'table' | 'quick' | 'none', meals: { dinner: 2, ... } }) when it has usable data, else null (no entry, no
@@ -155,7 +163,6 @@ function reservationCredit(res, plan, restaurant = null) {
 // A reservation paid by the plan: the trip has a plan and the reservation pays with a credit (see reservationCredit).
 const isPlanPaid = (res, plan, restaurant = null) => reservationCredit(res, plan, restaurant) !== '';
 
-const reservationParty = res => (res.adults ?? res.partySize ?? 1) + (res.children || 0);
 
 // Credits each person uses at a meal: a table credit is 2 where Disney's data says so for that meal (`diningPlan.meals`), else 1. Only a restaurant
 // with no plan data falls back to the saved `twoCredits` toggle.
@@ -165,24 +172,25 @@ function creditsEach(res, restaurant) {
   return dp.credit === 'table' && dp.meals?.[(res.meal || '').toLowerCase()] === 2 ? 2 : 1;
 }
 
-// What a plan-paid reservation uses: its party x the credits each person uses (creditsEach).
-const reservationCredits = (res, restaurant = null) => reservationParty(res) * creditsEach(res, restaurant);
+// What a plan-paid reservation uses: its party (the `age` group's, or everyone) x the credits each person uses (creditsEach).
+const reservationCredits = (res, restaurant = null, age = '') => reservationHeads(res, age) * creditsEach(res, restaurant);
 
-// Credits the plan's reservations use: { table, quick, snack }. `restaurants`: the dining-data.json list.
-function diningPlanUsed(plan, dining, restaurants = []) {
+// Credits the plan's reservations use: { table, quick, snack }, for the `age` group or everyone. `restaurants`: the dining-data.json list.
+function diningPlanUsed(plan, dining, restaurants = [], age = '') {
   const used = { table: 0, quick: 0, snack: 0 };
   for (const res of dining) {
     const restaurant = reservationRestaurant(res, restaurants);
     const kind = reservationCredit(res, plan, restaurant);
-    if (kind) used[kind] += reservationCredits(res, restaurant);
+    if (kind) used[kind] += reservationCredits(res, restaurant, age);
   }
   return used;
 }
 
-// One row per credit kind: [{ kind, total, used, left }]; `left` goes negative when the reservations use more than the plan buys.
-function diningPlanBalance(plan, dining, restaurants = []) {
-  const total = diningPlanCredits(plan);
-  const used = diningPlanUsed(plan, dining, restaurants);
+// One row per credit kind: [{ kind, total, used, left }], for the `age` group ('adult' | 'child') or everyone; `left` goes negative when the
+// reservations use more than the plan buys.
+function diningPlanBalance(plan, dining, restaurants = [], age = '') {
+  const total = diningPlanCredits(plan, age);
+  const used = diningPlanUsed(plan, dining, restaurants, age);
   return CREDIT_KINDS.map(kind => ({ kind, total: total[kind], used: used[kind], left: total[kind] - used[kind] }));
 }
 
@@ -464,7 +472,7 @@ if (typeof module !== 'undefined') {
     nightsBetween, overlappingHotelIds, hotelEffectiveRate, hotelsCost, hotelTier, diningMealPrice, diningSubtotal, diningCost, diningCashCost,
     reservationRestaurant, restaurantPlanData, restaurantCredit, reservationCredit, planHasCredit,
     DINING_PLAN_TYPES, CREDIT_KINDS, DINING_PLAN_CREDITS, DINING_PLAN_PEOPLE_MAX, DINING_PLAN_NIGHTS_MAX, normalizeDiningPlan,
-    diningPlanCost, diningPlanCredits, isPlanPaid, reservationParty, reservationCredits, diningPlanUsed, diningPlanBalance,
+    diningPlanCost, diningPlanCredits, isPlanPaid, reservationHeads, reservationCredits, diningPlanUsed, diningPlanBalance,
     GUEST_FIELDS, GUESTS_MAX, guestTotal, normalizeGuests, guestsFromTravelers, payingGuests, steppedGuests,
     isoDatesBetween, parkDayCount, toggledParkDays, ticketHeads, ticketPrices, ticketsMath,
     EXTRA_KINDS, eventExtraAmount, extrasCost, findEventExtra, nextExtraId, normalizeExtra, normalizeExtras,
