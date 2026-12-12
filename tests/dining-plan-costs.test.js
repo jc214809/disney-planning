@@ -158,3 +158,22 @@ test('picking a restaurant on a trip with a plan sets Pay with to its credit; no
   budget.diningPlan = null;
   assert.equal(pick('a').credit, undefined, 'no plan');
 });
+
+test('adult and child credits are counted apart: bought per age group, used by each reservation\'s adults and children', () => {
+  const p = plan(); // standard, 2 adults + 1 child, 4 nights
+  assert.deepEqual(dp.diningPlanCredits(p, 'adult'), { table: 8, quick: 8, snack: 8 });
+  assert.deepEqual(dp.diningPlanCredits(p, 'child'), { table: 4, quick: 4, snack: 4 });
+  assert.deepEqual(dp.diningPlanCredits(p), { table: 12, quick: 12, snack: 12 }, 'no age: everyone');
+  assert.deepEqual(dp.diningPlanCredits(null, 'child'), { table: 0, quick: 0, snack: 0 });
+  const family = { ...meal({ children: 1 }), credit: 'table', twoCredits: true };
+  assert.equal(dp.reservationCredits(family, null, 'adult'), 4);
+  assert.equal(dp.reservationCredits(family, null, 'child'), 2);
+  assert.equal(dp.reservationCredits(family), 6);
+  assert.equal(dp.reservationHeads({ partySize: 3 }, 'adult'), 3, 'an older reservation: partySize is adults');
+  assert.equal(dp.reservationHeads({ partySize: 3 }, 'child'), 0);
+  // Two adults-only signature dinners use up the adults' table credits; the child's are untouched, which the pooled count hid.
+  const dining = [family, meal({ id: 2, credit: 'table', twoCredits: true }), meal({ id: 3, credit: 'table' })];
+  assert.deepEqual(dp.diningPlanBalance(p, dining, [], 'adult')[0], { kind: 'table', total: 8, used: 10, left: -2 });
+  assert.deepEqual(dp.diningPlanBalance(p, dining, [], 'child')[0], { kind: 'table', total: 4, used: 2, left: 2 });
+  assert.deepEqual(dp.diningPlanBalance(p, dining)[0], { kind: 'table', total: 12, used: 12, left: 0 });
+});

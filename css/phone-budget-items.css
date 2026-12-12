@@ -200,6 +200,9 @@
    card. The slot is empty without a link. The 30px pill gets a 44px tap height from ::after. */
 .pb-math-row { display: flex; align-items: center; gap: 8px; }
 .pb-math-row .pb-math { min-width: 0; }
+/* The booking badge, then the math text on the same row (prMathWithBooking); it wraps on a narrow screen. */
+.pb-booking-row { flex-wrap: wrap; margin-top: 4px; }
+.pb-booking-row .kd-badges { margin-top: 0; }
 .pb-times { flex: none; margin-left: auto; }
 .pb-times:empty { display: none; }
 .pb-res-l2 .pb-times ~ .pb-chev { margin-left: 0; } /* the pill takes the free space, so the chevron sits right after it */

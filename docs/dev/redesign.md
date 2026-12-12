@@ -708,7 +708,9 @@ party is NOT Who's going: a new plan starts from Who's going, the adults and the
   `blankAppState` `null` / `applyAppState` through `normalizeDiningPlan`, always applied; `STATE_VERSION` 5 migrates the old per-room `diningPlans`, see "Saved-trip versions"). **Prices are typed per night**
   (Disney changes them every year): nothing is hard-coded, blank means $0 and the card says "Enter this year's price per night".
 - **Credits per person per night** (`DINING_PLAN_CREDITS` in `budget-costs.js`): Quick-Service = 2 quick-service + 1 snack (no table-service); standard = 1 table-service + 1 quick-service + 1 snack.
-  The plan buys that x (adults + children) x nights (`diningPlanCredits`).
+  The plan buys that x (adults + children) x nights (`diningPlanCredits`). **Adult and child credits are counted apart** (Disney does: children 3-9 order from the kids' menu and their credits never pay
+  for an adult; no borrowing between the two): `diningPlanCredits`, `reservationCredits`, `diningPlanUsed` and `diningPlanBalance` take an optional last `age` argument (`'adult'` | `'child'`, `''` = everyone),
+  through `planHeads(plan, age)` and `reservationHeads(res, age)` (a reservation's `adults`, or the older `partySize`, and `children`).
 - **Reservations** (`budget.dining` entries) get optional `credit: 'table' | 'quick' | 'snack'` and `twoCredits` ("Pay with"; no `planId`; the saved shape is unchanged). **The restaurant's `diningPlan` in
   `data/dining-data.json` decides what counts** (`reservationCredit(res, plan, restaurant)`, `reservationCredits(res, restaurant)`; the aggregates take the `restaurants` list, `computeCosts`'s `ll.restaurants`):
   a restaurant that takes one kind (`credit: 'table' | 'quick'`) always counts as that kind, so a saved `snack`, or `quick` at a table restaurant, counts and shows as the restaurant's own credit (the saved value
@@ -758,13 +760,15 @@ party is NOT Who's going: a new plan starts from Who's going, the adults and the
   Adults, Children (ages 3-9) and Nights, adult and child price inputs (child only while there are children), the price hint, "Plan cost", "Remove plan"). The selected tab is `pbState.diningTab` (default Reservations;
   reset when Dining is opened from the overview / rail, kept across re-renders and the reservation edit screen). Typing a price writes on `input`; the cost, hint and chips are `[data-live]` pieces.
 - **Credit chips** (both tabs, only while a plan exists, `role="group"` "Dining plan credits left"): one per credit kind the plan buys or the reservations use (a Quick-Service plan never has a table chip:
-  a saved table credit is cash there), a 3-column grid: label, "10 left" (or "−2 left"), "2 of 12 used". `dpChipState(left, total)` (model, Node-tested): **ok** (above 25% of the total left) `--c-good` on `--c-good-soft`; **low** (left > 0 and at most
+  a saved table credit is cash there), a 3-column grid: label, "10 left" (or "−2 left"), "2 of 12 used". **Once a child is on the plan or at a plan-paid meal** (`dpAgeBalances` non-null) each chip instead
+  shows a line per age group, "3 adult left" / "2 child left" (`.dp-chip-age`, chip `ages`), the "n of N used" pair moves to the chip's `title` ("Adults: 5 of 8 used · Children: 2 of 4 used"), and the chip
+  takes the worse group's state; an adults-only plan keeps the single number. `dpChipState(left, total)` (model, Node-tested): **ok** (above 25% of the total left) `--c-good` on `--c-good-soft`; **low** (left > 0 and at most
   25%) `--c-ink` on `--c-sel` with a `--c-countdown` border; **out** (left <= 0, overdrawn included) `--c-accent` on `--c-accent-soft`. The state is a class (`is-ok` / `is-low` / `is-out`) and the number is in the text.
 - **"Pay with"** (phone edit screen, desktop inline card; only while a plan exists; `dpReservationView(res, plan, dining, restaurants)`, `mode`): a restaurant that takes a credit gets one select (`res-pay`) with
   two choices, Cash or its own credit ("Table-service credit" / "Quick-service credit"); a `credit: 'none'` restaurant gets no control; only a restaurant with **no plan data** keeps the full select (Cash /
   Table / Quick / Snack) and the 2-credit checkbox (`res-two`, table only). **Picking a restaurant on a trip with a plan sets Pay with to its credit** (`selectDiningRestaurant` through `setReservationPlan`;
   nothing for a none or no-data restaurant). There is no "Uses N credits" line (the header badge and the credit chips say it): the one live line (`rescr-<id>`) is only the over-the-plan warning ("2 table-service
-  credits over the plan", warning colour). **While a credit pays** the Adult / Child price inputs are not rendered (the values stay on the reservation, so Cash brings them back) and the card's party line reads
+  credits over the plan", warning colour; by age once the chips split, `dpOverText`: "2 adult and 1 child table-service credits over the plan", naming only a group the reservation has). **While a credit pays** the Adult / Child price inputs are not rendered (the values stay on the reservation, so Cash brings them back) and the card's party line reads
   "Cash value $138" (`pbReservationParty`); the reservation card's price slot shows the credits ("8 table credits" on desktop, "8 credits" on the phone) instead of $0.
 - **Harness**: `dining-plan` / `dining-plan@phone` assert the whole flow (`scripts/screenshot-dining-plan.js`); `dining-plan:reservations`, `dining-plan:editor` and `dining-plan:reservation` (also `@phone`) are the
   screenshots; `sheets:load-v2-guests` also loads a v4 tab with two per-room plans and asserts the fold. Pure tests: `tests/dining-plan-costs.test.js`, `tests/dining-plan-model.test.js`, `tests/sheets-model.test.js`.
@@ -828,7 +832,8 @@ only once a trip is loaded, and only before it starts (`keyDates` returns `[]` f
   countdown) with an add-to-calendar button that downloads a `.ics` (Eastern time with a `VTIMEZONE`, alerts the day before and 15 minutes before (`KD_ALARMS`); off-site dining gets
   one event per day). Focus: title on open, Tab trapped, Escape / Done / backdrop close, focus back to the opener.
 - Budget editors: the Dining and Lightning Lane headers (phone and desktop, via `pbHead` -> `head.booking` -> `prHeadHtml`) show a
-  "Booking opens …" badge, with later windows (off-site days, a second stay) as smaller chips. In Lightning Lane with one or two pass tiles
+  "Booking opens …" badge, with later windows (off-site days, a second stay) as smaller chips. Over a plain-text math line the badge comes first on the
+  same row ("Booking open now  $0 meals + $0 plan"; `prMathWithBooking`, `.pb-booking-row`, wraps on a narrow screen). In Lightning Lane with one or two pass tiles
   the date is the next tile in that row instead (`kdTileHtml`, `.pb-pass.is-booking`, owner's call): "Opens" / "Dec 17" (a third tile on a
   phone has room for about that; the full sentence is its aria-label); the chips, if any, stay on a line below. With no picks or with all three
   passes (Premier on) it stays the full-width badge.

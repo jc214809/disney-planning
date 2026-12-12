@@ -22,12 +22,23 @@ function dpTabsHtml(tabs, selected, prefix = 'dp') {
   return `<div class="dp-tabs" role="tablist" aria-label="Dining views">${buttons}</div>`;
 }
 
-/** chips: dpCreditChips' result ([] = no plan: nothing shown). The wrapper is live so typing prices or stepping refreshes it in place. */
+/**
+ * chips: dpCreditChips' result ([] = no plan: nothing shown). The wrapper is live so typing prices or stepping refreshes it in place. A chip
+ * with `ages` shows a line per age group ("3 adult left", "2 child left") in the space of the one number and its "n of N used" line, which moves
+ * to the tooltip.
+ */
 function dpChipsHtml(chips) {
   if (!chips.length) return '';
-  const items = chips.map(c => `<div class="dp-chip is-${c.state}"><span class="dp-chip-lab">${dpEsc(c.label)}</span><b>${c.leftText} left</b><small>${c.used} of ${c.total} used</small></div>`).join('');
+  const items = chips.map(c => `<div class="dp-chip is-${c.state}"${c.ages ? ` title="${dpEsc(dpChipTitle(c.ages))}"` : ''}><span class="dp-chip-lab">${dpEsc(c.label)}</span>${dpChipBody(c)}</div>`).join('');
   return `<div class="dp-chips" role="group" aria-label="Dining plan credits left" data-live="plan-chips">${items}</div>`;
 }
+
+const dpChipBody = c => (c.ages
+  ? c.ages.map(a => `<span class="dp-chip-age"><b>${a.leftText}</b> ${dpEsc(a.label)} left</span>`).join('')
+  : `<b>${c.leftText} left</b><small>${c.used} of ${c.total} used</small>`);
+
+// "Adults: 5 of 8 used · Children: 2 of 4 used".
+const dpChipTitle = ages => ages.map(a => `${a.title}: ${a.used} of ${a.total} used`).join(' · ');
 
 /**
  * The whole Dining editor body, phone and desktop: the tabs, the chips, then the selected tab's panel (labelled by its tab).

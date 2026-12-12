@@ -8,7 +8,7 @@
 // budget-costs.js is a classic script in the browser (its functions are globals) and a module under Node.
 const dpCosts = () => (typeof require === 'function'
   ? require('./budget-costs.js')
-  : { diningPlanBalance, diningPlanCost, diningSubtotal, isPlanPaid, reservationCredit, reservationCredits, reservationRestaurant, restaurantPlanData, planHasCredit, DINING_PLAN_PEOPLE_MAX, DINING_PLAN_NIGHTS_MAX });
+  : { diningPlanBalance, diningPlanCost, diningSubtotal, isPlanPaid, reservationCredit, reservationCredits, reservationHeads, reservationRestaurant, restaurantPlanData, planHasCredit, DINING_PLAN_PEOPLE_MAX, DINING_PLAN_NIGHTS_MAX });
 
 const dpMoney = n => `$${Math.round(n || 0).toLocaleString('en-US')}`;
 
@@ -32,13 +32,37 @@ function dpChipState(left, total) {
   return left <= total * 0.25 ? 'low' : 'ok';
 }
 
-// One chip per credit kind the plan buys or the reservations use (a Quick-Service plan has no table credits unless one is used); [] while there is
-// no plan: [{ kind, label, total, used, left, leftText, state }].
+const DP_AGES = [['adult', 'adult', 'Adults'], ['child', 'child', 'Children']];
+const DP_STATE_RANK = { ok: 0, low: 1, out: 2 };
+const dpWorstState = states => states.reduce((a, b) => (DP_STATE_RANK[b] > DP_STATE_RANK[a] ? b : a), 'ok');
+
+// The adult and child balances ({ adult: rows, child: rows }, diningPlanBalance's rows), or null when no child is on the plan or at a plan-paid
+// meal: then the chips stay one number per kind.
+function dpAgeBalances(plan, dining, restaurants) {
+  const balance = dpCosts().diningPlanBalance;
+  const child = balance(plan, dining, restaurants, 'child');
+  if (!child.some(row => row.total > 0 || row.used > 0)) return null;
+  return { adult: balance(plan, dining, restaurants, 'adult'), child };
+}
+
+/**
+ * One chip per credit kind the plan buys or the reservations use (a Quick-Service plan has no table credits unless one is used); [] while there is
+ * no plan: [{ kind, label, total, used, left, leftText, state, ages }]. `ages` is null for an adults-only plan, else the adult and child lines
+ * ([{ age, label, title, total, used, left, leftText, state }]): Disney keeps the two apart, and the chip takes the worse line's state.
+ */
 function dpCreditChips(plan, dining, restaurants = []) {
   if (!plan) return [];
+  const byAge = dpAgeBalances(plan, dining, restaurants);
   return dpCosts().diningPlanBalance(plan, dining, restaurants)
-    .filter(row => row.total > 0 || row.used > 0)
-    .map(row => ({ ...row, label: DP_KINDS[row.kind], leftText: dpLeftText(row.left), state: dpChipState(row.left, row.total) }));
+    .map((row, i) => {
+      const ages = byAge && DP_AGES.map(([age, label, title]) => {
+        const r = byAge[age][i];
+        return { age, label, title, total: r.total, used: r.used, left: r.left, leftText: dpLeftText(r.left), state: dpChipState(r.left, r.total) };
+      });
+      const state = ages ? dpWorstState(ages.map(a => a.state)) : dpChipState(row.left, row.total);
+      return { ...row, label: DP_KINDS[row.kind], leftText: dpLeftText(row.left), state, ages };
+    })
+    .filter(row => row.total > 0 || row.used > 0);
 }
 
 /**
@@ -97,9 +121,23 @@ function dpReservationView(res, plan, dining, restaurants = []) {
     id: res.id, mode, options: dpPayOptions(kinds), credit, paying: Boolean(credit), twoCredits: mode === 'free' && Boolean(res.twoCredits),
     showTwo: mode === 'free' && credit === 'table', over: '', cashValue: costs.diningSubtotal(res),
   };
-  const row = credit && costs.diningPlanBalance(plan, dining, restaurants).find(r => r.kind === credit);
-  if (row && row.left < 0) view.over = `${dpCreditWords(Math.abs(row.left), credit)} over the plan`;
+  if (credit) view.over = dpOverText(res, plan, dining, restaurants, credit);
   return view;
+}
+
+// The reservation's over-the-plan line ('' when its kind has credits left): "2 table-service credits over the plan", or by age once a child is on
+// the plan ("1 child table-service credit over the plan"), naming only an age group this reservation has.
+function dpOverText(res, plan, dining, restaurants, credit) {
+  const costs = dpCosts();
+  const rowOf = age => costs.diningPlanBalance(plan, dining, restaurants, age).find(r => r.kind === credit);
+  if (!dpAgeBalances(plan, dining, restaurants)) {
+    const left = rowOf('').left;
+    return left < 0 ? `${dpCreditWords(-left, credit)} over the plan` : '';
+  }
+  const over = DP_AGES.map(([age, label]) => [label, -rowOf(age).left, costs.reservationHeads(res, age)]).filter(([, n, heads]) => n > 0 && heads > 0);
+  if (!over.length) return '';
+  const total = over.reduce((sum, [, n]) => sum + n, 0);
+  return `${dpAnd(over.map(([label, n]) => `${n} ${label}`))} ${DP_KIND_WORDS[credit]} ${total === 1 ? 'credit' : 'credits'} over the plan`;
 }
 
 // ── Disney's credits for a restaurant (dining-data.json `diningPlan`: { credit: 'table' | 'quick' | 'none', meals: { dinner: 2, ... } }) ──

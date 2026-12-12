@@ -19,6 +19,8 @@
 .dp-chip b { font-size: 16px; font-weight: 800; white-space: nowrap; }
 /* Full colour, no opacity: at 11px the chip's role pair is the contrast tests/theme.test.js checks (85% opacity fell below 4.5:1). */
 .dp-chip small { font-size: 11px; }
+/* With children on the plan: one line per age group ("3 adult left"), the number at the chip's number size; a long overdrawn line may wrap. */
+.dp-chip-age { font-size: 12px; font-weight: 700; }
 .dp-chip.is-ok { background: var(--c-good-soft); color: var(--c-good); }
 .dp-chip.is-low { background: var(--c-sel); color: var(--c-ink); border-color: var(--c-countdown); }
 .dp-chip.is-out { background: var(--c-accent-soft); color: var(--c-accent); }
