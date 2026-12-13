@@ -18,6 +18,16 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 21. Live Lightning Lane return times. Blocked: Disney's itinerary API refuses browser requests, so it needs a small server-side fetch.
 22. Use the MouseTools library for more park data (`docs/MOUSETOOLS.md`).
+23. Save without Google: keep the trip on the device, plus Export / Import as a file. Today saving needs a Google sign-in and Sheets, the biggest hurdle for new users. Effort M; reuses `getAppState` / `applyAppState` / `migrateState`; needs a decision on the signed-out Trips tab.
+24. First-run guide: an empty trip walks you through dates → hotel → park days. Effort S; best after #23.
+25. Paid vs still owed: deposit and paid-in-full per budget item, a "still owed" total, and the package's final-payment date among the key booking dates. Effort M; new saved field (`STATE_VERSION` bump).
+26. Weather on Plan days: high / low and rain chance per trip day (Open-Meteo, free, no key). Effort S; forecasts only reach ~16 days ahead.
+27. Printable itinerary: a clean print / save-as-PDF of the plan and reservations, to send to family. Effort S (print stylesheet); a shared link would be L (needs hosting).
+28. Split the cost between families: who pays for which room, meals and tickets, and what each family owes. Effort M; builds on Who's going and the hotel stays; pairs with #25.
+29. Ride closures on your dates: flag a Lightning Lane pick or park with a ride closed for refurbishment. Effort L; needs a new weekly scraper and source (themeparks.wiki only has today's status).
+30. Ticket prices filled in by date, so total cost can be compared across date options. Effort L; needs a ticket-price source, not yet checked.
+31. Fix the GitHub Pages deploy flake (about 1 in 3 fail) by splitting build and publish into two jobs. Effort S.
+32. Fix the Getting around screenshot checks: the transport states still drive the removed Mears switch and fail (`docs/dev/redesign.md` "Getting around"). Effort S–M.
 
 ## Done recently
 
