@@ -76,8 +76,8 @@ function prPassTiles(head) {
 }
 
 /**
- * head: { title, amount, math, logo?, back? }; back: the label of the screen "back" returns to. `head.back === null` marks the desktop
- * editor (desk-budget.js): an <h2> and no Back (its one Close button is the dialog's own, `.db-x` in index.html). Both are two lines: the
+ * head: { title, amount, math, logo?, back? }; back: the label of the screen "back" returns to (its button is prBackBar, above the header).
+ * `head.back === null` marks the desktop editor (desk-budget.js): an <h2> and no Back (its one Close button is the dialog's own, `.db-x` in index.html). Both are two lines: the
  * title (with the Annual Pass badge while `logo`), the amount pinned right (always a number: "$0" with an Annual Pass); then the math line.
  */
 const PR_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
@@ -102,18 +102,16 @@ function prHeadHtml(head, back) {
   const badge = head.logo ? `<span class="pb-title-badge">${prFns().apLogoHtml()}</span>` : '';
   const tag = back === null ? 'h2' : 'h1';
   const title = `<${tag} class="pb-title" tabindex="-1">${prEsc(head.title)}</${tag}>${badge}${amount}`;
-  if (back === null) return `<header class="pb-head"><div class="pb-title-row">${title}</div>${math}</header>`;
-  return `<header class="pb-head"><button type="button" class="pb-back" data-act="back">${PR_BACK}${prEsc(back)}</button>`
-    + `<div class="pb-title-row">${title}</div>${math}</header>`;
+  return `<header class="pb-head"><div class="pb-title-row">${title}</div>${math}</header>`;
 }
 
-// Phone only: a floating Back pinned above the tab bar, so a long editor (Dining, Hotels) gets back without scrolling to the top. Same
-// `back` action as the header's; not on the desktop editor (`head.back === null`).
-const prFabBack = back => `<button type="button" class="pb-fab-back" data-act="back" aria-label="Back to ${prEsc(back)}">${PR_BACK}${prEsc(back)}</button>`;
+// Phone only: Back sits in its own bar above the header, sticky at the top of the screen (css/phone-budget.css), so a long editor (Dining,
+// Hotels) gets back without scrolling up; the title and amount scroll away under it. Not on the desktop editor (`head.back === null`).
+const prBackBar = back => `<div class="pb-backbar"><button type="button" class="pb-back" data-act="back">${PR_BACK}${prEsc(back)}</button></div>`;
 
 function prEditor(key, head, body, back = 'Budget') {
-  const label = head.back === null ? null : back;
-  return `<div class="pb-editor" data-screen="${key}">${prHeadHtml(head, label)}<div class="pb-body">${body}</div>${label === null ? '' : prFabBack(label)}</div>`;
+  const bar = head.back === null ? '' : prBackBar(back);
+  return `<div class="pb-editor" data-screen="${key}">${bar}${prHeadHtml(head, head.back === null ? null : back)}<div class="pb-body">${body}</div></div>`;
 }
 
 const prCard = (html, extra = '') => `<section class="pb-card${extra}">${html}</section>`;
