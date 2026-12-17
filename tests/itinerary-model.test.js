@@ -245,10 +245,12 @@ test('a Single Pass ride with a return time is its own row at that time; the Mul
   assert.deepEqual(day.items.map(i => [i.time, i.title, i.detail]), [
     ['8:30 AM', 'Magic Kingdom', 'Early Entry · open 9:00 AM – 10:00 PM'],
     ['', 'Lightning Lane', ''],
-    ['2:35 PM', 'TRON', 'Single Pass · 2 riders · back 2:35 – 3:35 PM'],
+    ['2:35 PM', 'TRON', 'Single Pass · 2 riders · 2:35 PM – 3:35 PM'],
   ]);
   assert.deepEqual(day.items[1].ll, { premier: false, multi: true, rides: [] });
   assert.equal(day.items[2].llPass, 'single');
+  assert.equal(day.items[2].llWindow, '2:35 PM – 3:35 PM');
+  assert.equal(day.items[2].llRiders, 2);
   assert.deepEqual(day.items[2].llTap, { date: '2027-01-07', park: 'Magic Kingdom', ride: 'TRON', pass: 'single' });
   assert.deepEqual(day.items[1].llTap, { date: '2027-01-07', park: 'Magic Kingdom', ride: '', pass: '' });
 });
@@ -257,10 +259,12 @@ test('a Multi Pass ride with a time shows at that time and the Multi Pass leaves
   const day = build(LL_PICKS(), { llTimes: [T('Space Mountain', 'multi', '11:30')] }).days[1];
   assert.deepEqual(day.items.map(i => [i.time, i.title, i.detail]).slice(1), [
     ['', 'Lightning Lane', ''],
-    ['11:30 AM', 'Space Mountain', 'Multi Pass · back 11:30 AM – 12:30 PM'],
+    ['11:30 AM', 'Space Mountain', 'Multi Pass · 11:30 AM – 12:30 PM'],
   ]);
   assert.deepEqual(day.items[1].ll, { premier: false, multi: false, rides: [{ name: 'TRON', riders: 2 }] }, 'only the untimed Single Pass ride stays');
   assert.equal(day.items[2].llPass, 'multi');
+  assert.equal(day.items[2].llWindow, '11:30 AM – 12:30 PM');
+  assert.equal(day.items[2].llRiders, 0);
 });
 
 test('a timed Multi Pass ride and no untimed Single Pass ride: no untimed row', () => {

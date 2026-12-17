@@ -170,12 +170,16 @@ function llItems(parkMin, date, park, ll, times) {
 // The clock helpers are browser globals from ll-times-model.js, and a require() under Node.
 const itinLlFns = () => (typeof require === 'function' ? require('./ll-times-model.js') : { lltToMin, lltClock, lltWindow });
 
+// A timed ride's row. llWindow: the return window in full ("10:30 AM – 11:30 AM"; the screen shows it after the pass logo, on one line);
+// llRiders: the Single Pass riders when not the whole party (shown under the time), else 0. detail: the same in words, for Copy text.
 function timedLlItem(t, ll) {
-  const { lltToMin: toMin, lltClock: clock, lltWindow: span } = itinLlFns();
+  const { lltToMin: toMin, lltClock: clock } = itinLlFns();
   const min = toMin(t.time);
-  const rider = t.pass === 'single' ? ll.rides.find(r => r.name === t.ride)?.riders : 0;
-  const pass = t.pass === 'multi' ? 'Multi Pass' : `Single Pass${rider ? ` · ${itinPlural(rider, 'rider')}` : ''}`;
-  return itinItem('ll', min + 0.02, clock(min), t.ride, `${pass} · back ${span(min)}`, { llPass: t.pass, llTap: { date: t.date, park: t.park, ride: t.ride, pass: t.pass } });
+  const riders = (t.pass === 'single' ? ll.rides.find(r => r.name === t.ride)?.riders : 0) || 0;
+  const window = `${clock(min)} – ${clock(min + 60)}`;
+  const pass = t.pass === 'multi' ? 'Multi Pass' : `Single Pass${riders ? ` · ${itinPlural(riders, 'rider')}` : ''}`;
+  const tap = { date: t.date, park: t.park, ride: t.ride, pass: t.pass };
+  return itinItem('ll', min + 0.02, clock(min), t.ride, `${pass} · ${window}`, { llPass: t.pass, llWindow: window, llRiders: riders, llTap: tap });
 }
 
 // The Early Entry opening time, when the hotel gets it that day and you are not still in the air; else null.

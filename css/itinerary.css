@@ -37,6 +37,11 @@
 .it-row.is-event .it-name { color: var(--c-accent); }
 .it-detail { font-size: 13px; line-height: 1.35; color: var(--c-muted); overflow-wrap: anywhere; }
 .it-mp, .it-sp, .it-pp { font-weight: 600; }
+/* A timed Lightning Lane ride: the pass logo and the return window on one line (the ride name above may wrap); riders under the time. */
+.it-when { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.it-logo { width: 16px; height: 16px; flex: none; }
+.it-picon { width: 20px; height: 20px; margin-right: 6px; vertical-align: -4px; }
+.it-riders { display: block; font-size: 12px; font-weight: 600; color: var(--c-muted); }
 .it-mp { color: var(--c-ll-multi); }
 .it-sp { color: var(--c-ll-single); }
 .it-pp { color: var(--c-ll-premier); }
