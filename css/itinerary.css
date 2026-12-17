@@ -45,6 +45,90 @@
 .it-empty p { margin: 0 0 12px; font-size: 15px; line-height: 1.45; }
 .it-empty p:last-child { margin-bottom: 0; }
 
+/* ── A Lightning Lane row is a button: it opens the return-time sheet (js/planner/ll-times.js) ── */
+button.it-tap { box-sizing: border-box; width: 100%; min-height: 44px; margin: 0; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+button.it-tap::after { content: "›"; position: absolute; right: 4px; top: 6px; font-size: 22px; line-height: 1; color: var(--c-muted); }
+.it-row.is-ll .it-what { position: relative; }
+.it-row.is-ll .it-tap { padding-right: 24px; }
+.it-tap:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+.it-row.is-ll .it-name.it-mp { color: var(--c-ll-multi); }
+.it-row.is-ll .it-name.it-sp { color: var(--c-ll-single); }
+
+/* ── The Return time sheet: a bottom sheet under 1000px, a centred dialog at 1000px and wider ── */
+.lt, .lt-backdrop { display: none; }
+body.lt-open { overflow: hidden; }
+.lt:not([hidden]) {
+  position: fixed;
+  z-index: 710; /* above the tab bar (600), the backdrop (700) and the settings sheet (700), below the modals (1000) */
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  background: var(--c-surface);
+  color: var(--c-ink);
+}
+.lt-backdrop:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 700; background: color-mix(in srgb, var(--c-ink) 45%, transparent); }
+.lt-head { display: flex; align-items: flex-start; gap: 10px; }
+.lt-titles { min-width: 0; }
+.lt-title { margin: 0; font-size: 20px; font-weight: 800; }
+.lt-title:focus { outline: none; }
+.lt-title:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 4px; border-radius: 6px; }
+.lt-sub { margin: 2px 0 0; font-size: 14px; color: var(--c-muted); }
+.lt-x { flex: none; width: 44px; height: 44px; margin-left: auto; border: 1px solid var(--c-border); border-radius: 22px; background: var(--c-surface); color: var(--c-ink); font-size: 24px; line-height: 1; cursor: pointer; }
+.lt-field { display: flex; flex-direction: column; gap: 4px; }
+.lt-lab { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-muted); }
+.lt-in { box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-raised); color: var(--c-ink); font: inherit; font-size: 16px; }
+.lt-note { margin: 0; font-size: 13px; color: var(--c-muted); }
+.lt-read { margin: 4px 0 0; font-size: 44px; font-weight: 800; line-height: 1.1; text-align: center; color: var(--c-primary); font-variant-numeric: tabular-nums; }
+.lt-until { margin: 0; font-size: 14px; text-align: center; color: var(--c-muted); }
+.lt-slide { display: flex; align-items: flex-start; gap: 8px; }
+.lt-step { flex: none; width: 44px; height: 44px; border: 1px solid var(--c-border); border-radius: 22px; background: var(--c-raised); color: var(--c-ink); font: inherit; font-size: 22px; cursor: pointer; }
+.lt-step:disabled, .lt-clear:disabled { color: var(--c-muted); opacity: 0.5; cursor: default; }
+.lt-track { flex: 1; min-width: 0; }
+.lt-range { display: block; width: 100%; height: 44px; margin: 0; accent-color: var(--c-primary); cursor: pointer; }
+.lt-ticks { position: relative; height: 18px; margin: 0 10px; font-size: 11px; font-weight: 600; color: var(--c-muted); }
+.lt-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.lt-foot { display: flex; align-items: center; gap: 12px; }
+.lt-clear { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--c-primary); border-radius: 10px; background: none; color: var(--c-primary); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.lt-status { flex: 1; font-size: 13px; font-weight: 600; color: var(--c-muted); }
+.lt button:focus-visible, .lt input:focus-visible, .lt select:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+
+@media (max-width: 999px) {
+  .lt:not([hidden]) {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: calc(100vh - 80px);
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 10px 16px calc(24px + env(safe-area-inset-bottom));
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -8px 24px color-mix(in srgb, var(--c-ink) 22%, transparent);
+  }
+  .lt-grab { align-self: center; flex: none; width: 40px; height: 5px; border-radius: 3px; background: var(--c-border); }
+  @media (prefers-reduced-motion: no-preference) {
+    .lt:not([hidden]) { animation: lt-up 0.22s ease-out; }
+    @keyframes lt-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  }
+}
+
+@media (min-width: 1000px) {
+  .lt:not([hidden]) {
+    top: 50%;
+    left: 50%;
+    width: 420px;
+    max-height: calc(100vh - 32px);
+    padding: 18px 20px;
+    transform: translate(-50%, -50%);
+    border: 1px solid var(--c-border);
+    border-radius: 20px;
+    box-shadow: 0 24px 60px color-mix(in srgb, var(--c-ink) 28%, transparent);
+  }
+  .lt-backdrop:not([hidden]) { background: color-mix(in srgb, var(--c-ink) 25%, transparent); }
+  .lt-grab { display: none; }
+}
+
 /* ── Phone: the Itinerary tab (heading as a band in the header colour) ── */
 @media (max-width: 999px) {
   body[data-phone-tab="itinerary"] { background: var(--c-bg); background-image: none; color: var(--c-ink); }

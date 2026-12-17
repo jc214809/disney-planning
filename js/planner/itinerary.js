@@ -13,7 +13,7 @@ const itinEl = selector => document.querySelector(selector);
 function itinContext() {
   return {
     dining: budget.dining, restaurantFor: id => diningData.find(d => d.id === id) || null, hotels: budget.hotels, extras: budget.extras,
-    arriveAt: budget.arriveAt, departAt: budget.departAt, travelers: payingGuests(budget), today: localDate(new Date()),
+    arriveAt: budget.arriveAt, departAt: budget.departAt, travelers: payingGuests(budget), llTimes, today: localDate(new Date()),
   };
 }
 
@@ -87,6 +87,7 @@ const ITIN_CLICKS = {
   'copy-itin': (btn, root) => copyItinerary(root),
   'itin-plan': () => (phoneMode() ? setPhoneTab('plan') : setDeskView('days')),
   'itin-trips': () => setPhoneTab('trips'),
+  'll-time': btn => openLlTime(btn), // ll-times.js
   'retry-load': () => load(), // calendar.js
   'desk-view': btn => setDeskView(btn.dataset.view),
 };

@@ -58,7 +58,7 @@ Read before changing that area.
 | `scraper/dining/check_dining_data.py`, `disney_menu.py`, `disney_details.py`, `character_names.json` | Compares `data/dining-data.json` with Disney's menu API and restaurant details endpoint (read by `disney_menu.py` / `disney_details.py`), by `disneyId` (which fields: the note's "What we can update" table; name/location/cuisine/type follow Disney via each restaurant's `disney` block). `--apply` writes and stamps `lastUpdated`; `--url <name>` prints raw-response links. Curated character lineups are flagged, never written (`docs/dev/dining-menu-api.md`) |
 | `js/planner/planner-data.js` | Pure themeparks.wiki schedule-response processing (`processParkSchedules`), Node-testable; loaded before `api.js` |
 | `js/planner/agenda-model.js`, `phone-render.js`, `phone.js` | Phone agenda: model, HTML strings, DOM side |
-| `js/planner/itinerary-model.js`, `itinerary-render.js`, `itinerary.js` | Itinerary tab / desktop view: model, HTML + Copy text, DOM (`docs/dev/redesign.md`) |
+| `js/planner/itinerary-model.js`, `itinerary-render.js`, `itinerary.js` | Itinerary + `ll-times-*.js` return times: model, HTML, DOM (`docs/dev/redesign.md`) |
 | `js/planner/desk-model.js`, `desk-render.js`, `desk.js` | Desktop Layout 2: model, HTML strings, DOM side |
 | `js/planner/price-model.js`, `price-render.js`, `price-compare.js`, `dialog-focus.js` | Price by day: model, HTML strings, dialog DOM side, shared Tab trap |
 | `js/planner/key-dates-model.js`, `key-dates-render.js`, `key-dates.js` | Key booking dates (dining / LL windows from the hotels): rules table, HTML, DOM (`docs/dev/redesign.md`) |

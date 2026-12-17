@@ -235,3 +235,72 @@ test('a hop park sits just before its meal there', () => {
   const day = build({ included }, { dining }).days[1];
   assert.deepEqual(rows(day), [['8:30 AM', 'Hollywood Studios'], ['', 'Lightning Lane'], ['', 'Magic Kingdom'], ['6:00 PM', 'Be Our Guest']]);
 });
+
+// ── Manual Lightning Lane return times (ll-times-model.js) ──
+const T = (ride, pass, time, over = {}) => ({ date: '2027-01-07', park: 'Magic Kingdom', ride, pass, time, ...over });
+const LL_PICKS = () => ({ riders: new Map([['TRON|2027-01-07', 2]]), included: new Map([['Magic Kingdom|2027-01-07', true]]) });
+
+test('a Single Pass ride with a return time is its own row at that time; the Multi Pass stays on the untimed Lightning Lane row', () => {
+  const day = build(LL_PICKS(), { llTimes: [T('TRON', 'single', '14:35')] }).days[1];
+  assert.deepEqual(day.items.map(i => [i.time, i.title, i.detail]), [
+    ['8:30 AM', 'Magic Kingdom', 'Early Entry · open 9:00 AM – 10:00 PM'],
+    ['', 'Lightning Lane', ''],
+    ['2:35 PM', 'TRON', 'Single Pass · 2 riders · back 2:35 – 3:35 PM'],
+  ]);
+  assert.deepEqual(day.items[1].ll, { premier: false, multi: true, rides: [] });
+  assert.equal(day.items[2].llPass, 'single');
+  assert.deepEqual(day.items[2].llTap, { date: '2027-01-07', park: 'Magic Kingdom', ride: 'TRON', pass: 'single' });
+  assert.deepEqual(day.items[1].llTap, { date: '2027-01-07', park: 'Magic Kingdom', ride: '', pass: '' });
+});
+
+test('a Multi Pass ride with a time shows at that time and the Multi Pass leaves the untimed row (owner feedback 2026-12-17)', () => {
+  const day = build(LL_PICKS(), { llTimes: [T('Space Mountain', 'multi', '11:30')] }).days[1];
+  assert.deepEqual(day.items.map(i => [i.time, i.title, i.detail]).slice(1), [
+    ['', 'Lightning Lane', ''],
+    ['11:30 AM', 'Space Mountain', 'Multi Pass · back 11:30 AM – 12:30 PM'],
+  ]);
+  assert.deepEqual(day.items[1].ll, { premier: false, multi: false, rides: [{ name: 'TRON', riders: 2 }] }, 'only the untimed Single Pass ride stays');
+  assert.equal(day.items[2].llPass, 'multi');
+});
+
+test('a timed Multi Pass ride and no untimed Single Pass ride: no untimed row', () => {
+  const included = new Map([['Magic Kingdom|2027-01-07', true]]);
+  assert.deepEqual(rows(build({ included }, { llTimes: [T('Space Mountain', 'multi', '11:30')] }).days[1]), [['8:30 AM', 'Magic Kingdom'], ['11:30 AM', 'Space Mountain']]);
+});
+
+test("timed rides sort by their time among the day's other rows", () => {
+  const dining = [{ restaurantId: 2, date: '2027-01-07T12:00', meal: 'Lunch', adults: 4 }];
+  const day = build(LL_PICKS(), { dining, llTimes: [T('TRON', 'single', '10:00'), T('Space Mountain', 'multi', '15:00')] }).days[1];
+  assert.deepEqual(day.items.map(i => i.title), ['Magic Kingdom', 'TRON', 'Be Our Guest', 'Space Mountain']);
+});
+
+test('a hop park sits just before its first return time there (owner feedback 2026-12-17: a 12:50 hop ride showed under the main park)', () => {
+  const included = new Map([['Hollywood Studios|2027-01-07', true]]);
+  const riders = new Map([['TRON|2027-01-07', 4]]);
+  const day = build({ included, riders }, { llTimes: [T('TRON', 'single', '12:50')] }).days[1];
+  assert.deepEqual(rows(day), [['8:30 AM', 'Hollywood Studios'], ['', 'Lightning Lane'], ['', 'Magic Kingdom'], ['12:50 PM', 'TRON']]);
+});
+
+test('every Single Pass ride timed and no Multi Pass: the untimed row goes away', () => {
+  const riders = new Map([['TRON|2027-01-07', 2]]);
+  assert.deepEqual(rows(build({ riders }, { llTimes: [T('TRON', 'single', '14:35')] }).days[1]), [['8:30 AM', 'Magic Kingdom'], ['2:35 PM', 'TRON']]);
+});
+
+test('a time whose pick was removed is not shown (it stays in the saved list)', () => {
+  const times = [T('Seven Dwarfs', 'single', '14:35'), T('Space Mountain', 'multi', '11:30')]; // no Multi Pass, Seven Dwarfs not picked
+  const day = build({ riders: new Map([['TRON|2027-01-07', 2]]) }, { llTimes: times }).days[1];
+  assert.deepEqual(day.items.map(i => i.title), ['Magic Kingdom', 'Lightning Lane']);
+  assert.deepEqual(day.items[1].ll, { premier: false, multi: false, rides: [{ name: 'TRON', riders: 2 }] });
+  assert.equal(times.length, 2);
+});
+
+test('times on another day or at another park are ignored', () => {
+  const times = [T('TRON', 'single', '14:35', { date: '2027-01-08' }), T('TRON', 'single', '14:35', { park: 'EPCOT' })];
+  assert.deepEqual(build(LL_PICKS(), { llTimes: times }).days[1].items.map(i => i.title), ['Magic Kingdom', 'Lightning Lane']);
+});
+
+test('no times at all (older trips, no llTimes in the context) leaves the single untimed row, now tappable', () => {
+  const day = build(LL_PICKS()).days[1];
+  assert.deepEqual(day.items.map(i => i.title), ['Magic Kingdom', 'Lightning Lane']);
+  assert.equal(day.items[1].llTap.ride, '');
+});

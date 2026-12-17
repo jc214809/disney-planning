@@ -68,6 +68,30 @@ test('a note (loading, no trip, failed) with an optional button', () => {
   assert.doesNotMatch(html, /copy-itin/);
 });
 
+const TIMED = [
+  item('ll', '', 'Lightning Lane', '', { ll: { premier: false, multi: true, rides: [] }, llTap: { date: '2027-01-07', park: 'Magic Kingdom', ride: '', pass: '' } }),
+  item('ll', '2:35 PM', 'TRON', 'Single Pass · 2 riders · back 2:35 – 3:35 PM', { llPass: 'single', llTap: { date: '2027-01-07', park: 'Magic Kingdom', ride: 'TRON', pass: 'single' } }),
+  item('ll', '11:30 AM', 'Space <Mountain>', 'Multi Pass · back 11:30 AM – 12:30 PM', { llPass: 'multi', llTap: { date: '2027-01-07', park: 'Magic Kingdom', ride: 'Space <Mountain>', pass: 'multi' } }),
+  item('park', '', 'EPCOT', 'Open 9:00 AM'),
+];
+
+test('Lightning Lane rows are buttons carrying their day, park, ride and pass; other rows are not', () => {
+  const html = itineraryHtml({ empty: false, days: [{ date: '2027-01-07', heading: 'Thu, Jan 7', label: '', today: false, items: TIMED }] });
+  assert.equal((html.match(/data-act="ll-time"/g) || []).length, 3);
+  assert.match(html, /<button type="button" class="it-what it-tap" data-act="ll-time" data-date="2027-01-07" data-park="Magic Kingdom" data-ride="" data-pass="">/);
+  assert.match(html, /data-ride="TRON" data-pass="single"><span class="it-name it-sp">TRON<\/span><span class="it-detail">Single Pass · 2 riders · back 2:35 – 3:35 PM<\/span>/);
+  assert.match(html, /<span class="it-name it-mp">Space &lt;Mountain&gt;<\/span>/);
+  assert.match(html, /data-ride="Space &lt;Mountain&gt;"/);
+  assert.match(html, /<span class="it-time">2:35 PM<\/span>/);
+  assert.match(html, /<span class="it-what"><span class="it-name">EPCOT<\/span>/);
+});
+
+test('Copy text includes a timed ride at its time', () => {
+  const text = itineraryText({ empty: false, days: [{ date: '2027-01-07', heading: 'Thu, Jan 7', label: '', today: false, items: TIMED }] });
+  assert.match(text, /\n2:35 PM {2}TRON · Single Pass · 2 riders · back 2:35 – 3:35 PM\n/);
+  assert.match(text, /\nLightning Lane: Multi Pass\n/);
+});
+
 test('Copy text: trip name and dates, then each day with its rows', () => {
   assert.equal(itineraryText(MODEL, { name: 'Jan trip', range: 'Jan 6 – 8' }), [
     'Jan trip · Jan 6 – 8',

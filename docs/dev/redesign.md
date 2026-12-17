@@ -470,10 +470,10 @@ Premier Pass price gets a **pick** (the first `llpp` price x guests, guests = `b
 
 ## Saved-trip versions
 
-Trips are key/value rows in a Google Sheet tab. `getAppState()` / `blankAppState()` write `stateVersion: 6` (`STATE_VERSION` in
+Trips are key/value rows in a Google Sheet tab. `getAppState()` / `blankAppState()` write `stateVersion: 8` (`STATE_VERSION` in
 `js/sheets/sheets-model.js`); a tab without the key is v1. `loadFromSheet` applies
 `{ ...blankAppState(), ...migrateState(rowsToState(rows)) }`. `migrateState` (pure, Node-tested) runs the `MIGRATIONS` table: `MIGRATIONS[n]`
-upgrades vN to v(N+1), is pure, and a current-version state comes back deep-equal. v1 trips go 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7. `applyAppState` has no section for `stateVersion`, so it ignores it.
+upgrades vN to v(N+1), is pure, and a current-version state comes back deep-equal. v1 trips go 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8. `applyAppState` has no section for `stateVersion`, so it ignores it.
 To add a field, add its default to the v1 step (and to `blankAppState`), then a test, then the UI. Theme is NOT trip state (it is per device).
 
 Fields and the default an older trip gets (each implemented by its own PR; the table lists what is still planned plus what is done):
@@ -485,6 +485,7 @@ Fields and the default an older trip gets (each implemented by its own PR; the t
 | `ticketChildPerDay` | `0` (**implemented in step 11**, same way: `0` means children pay the adult price) |
 | `otherTransport` | `0` if `mears.enabled`, else the old `transport`. **Implemented in step 12 as `MIGRATIONS[3]` (v3 -> v4)**: in v3 the one `transport` amount was Mears' computed price while Mears was on, else a hand-entered amount. v4: Mears' cost is never stored, it is computed (`mearsTotal`, `transportCost` in `budget-costs.js`) from the Mears ages and ways while `mears.enabled`; `computeCosts`' transport line = Mears + `otherTransport`. `transport` is still saved, as that sum, so an older app version reads a sensible total (it ignores `otherTransport`, and with Mears on it re-derives Mears alone, dropping the other amount); `applyAppState` ignores the saved `transport`. **Replaced in v7** by `transportItems` (next row) |
 | `transportItems []` (`{id, kind, name, ways, rate, count, amount, unit}`; replaces `mears` and `otherTransport`) | **Implemented as `MIGRATIONS[6]` (v6 -> v7)**: Mears on becomes `{ kind: 'mears', ways }` (one way kept, anything else round trip), an `otherTransport` above 0 becomes `{ kind: 'other', name: 'Other transport', amount }`; `mears` and `otherTransport` are dropped; a state that already has the list keeps it. `transport` is still saved as the Getting around total. `applyAppState` cleans the list with `normalizeTransportItems`; a tab without the key loads `blankAppState()`'s `[]` |
+| `llTimes []` (`{date, park, ride, pass: 'multi' \| 'single', time: 'HH:MM'}`, one per date + park + ride) | **Implemented as `MIGRATIONS[7]` (v7 -> v8)**: adds `[]`. Manual Lightning Lane return times from the Itinerary ("Itinerary" below). `applyAppState` always applies it through `lltNormalize` (a trip without the key clears the last trip's times); `stateFingerprint` sorts it, so setting a time again is no change |
 | `llppIncluded []` | `[]` (Premier picks; **implemented in step 8**: the v1 step adds it, `blankAppState` has it) |
 | `diningPlan` (`null`, or `{type: 'quick' \| 'standard', adults, children, nights, adultPerNight, childPerNight}`; replaces the per-room `diningPlans []`) | `null`. **Implemented as `MIGRATIONS[4]` (v4 -> v5)**: a non-empty `diningPlans` list folds into one plan (adults and children summed and clamped like a saved plan, the largest nights, the first plan's type and prices); a reservation keeps `credit` / `twoCredits` only if its `planId` named one of those plans, every other reservation goes back to cash, `planId` is removed everywhere and the `diningPlans` key is dropped; no list gives `diningPlan: null` (an existing `diningPlan` is kept). `applyAppState` always runs the `diningPlan` section (a tab without the key clears the previous trip's plan) and cleans it with `normalizeDiningPlan` |
 | `hotels[].custom`, `hotels[].earlyEntry` (a typed-in "Other hotel…" and its Early Entry box) | `false`, `false`. **Implemented as `MIGRATIONS[5]` (v5 -> v6)**: every stay saved before is a listed resort; a non-object entry is left alone and no `hotels` list is invented. `applyHotels` (`app-state.js`) also defaults both to `false` |
@@ -551,6 +552,7 @@ Three light themes, picked per device (localStorage `theme`): `castle` (default)
 | `js/planner/dialog-focus.js` | `dialogFocusable` / `trapDialogTab`: the Tab trap shared by the settings dialogs, price-by-day and Key dates |
 | `js/planner/key-dates-model.js`, `key-dates-render.js`, `key-dates.js`, `css/key-dates.css` | Key booking dates: pure windows and text (`keyDates`, `KD_KINDS`, `.ics`), pure markup, DOM side (phone banner, desktop pill, Key dates dialog, editor badge); Node-tested ("Key booking dates" below) |
 | `js/planner/itinerary-model.js`, `itinerary-render.js`, `itinerary.js`, `css/itinerary.css` | Itinerary (phone tab, desktop view): pure model (`buildItinerary`), pure markup and Copy text, DOM side (`renderItinerary`, the desktop switch); Node-tested ("Itinerary" below) |
+| `js/planner/ll-times-model.js`, `ll-times-render.js`, `ll-times.js` (styles in `css/itinerary.css`) | Return times: pure rules (`llTimes` list, slider range, live-ride parser, `lltCreateAutosave`), the sheet's markup, the sheet's DOM side and the `llTimes` global; Node-tested ("Itinerary" below) |
 | `css/theme.css` | `--c-*` colour roles for the three themes (`castle` default, `main-street`, `park-day`); linked first |
 | `js/app/theme.js` | `THEMES`, `resolveTheme`, `setTheme` (Node-testable); `index.html`'s head script sets `data-theme` before paint from a copy of this list |
 | `tests/theme.test.js` | Themes define the same roles, WCAG contrast of text pairs, head-script list matches `THEMES`, `resolveTheme`/`setTheme` |
@@ -827,13 +829,16 @@ inside it a row per item: the time (or a muted label: "Check-in", "Check-out") i
 - The day's main park (`itinMainPark`; owner's rule 2026-12-16: by the Multi Pass picked, never by fixed park order): the park of the day's Multi Pass;
   else of a Premier Pass; else the only park with a plan (picks, a dining reservation whose restaurant `location` is a park, a paid event there); else the park
   of the earliest meal; else none. The app stores no park per day, so this is a guess. The main park's row is at its opening time (the Early Entry time when Plan
-  shows Early Entry), "Open 9:00 AM – 10:00 PM". Every other park with a plan is a park hop: no time, "Park hop · open …", just before its first meal there,
-  else at 1 PM, no Early Entry (a Guardians ride at EPCOT had taken the Early Entry of a Hollywood Studios Multi Pass day). With no main park every park shows
+  shows Early Entry), "Open 9:00 AM – 10:00 PM". Every other park with a plan is a park hop: no time, "Park hop · open …", just before its first meal or Lightning Lane
+  return time there (owner feedback 2026-12-17), else at 1 PM, no Early Entry (a Guardians ride at EPCOT had taken the Early Entry of a Hollywood Studios Multi Pass day). With no main park every park shows
   "Open …" with no time and no Early Entry. The day's label lists the parks in the order you get to them.
 - Fly-in day (owner feedback 2026-12-16): Early Entry shows only when the flight lands before it starts, and a park already open when you land comes right after
   "Flight lands" with no time.
-- Lightning Lane: one row right after the park, no time (the app has no return times): Premier, Multi Pass, then Single Pass rides in the pass colours
-  (`--c-ll-premier` / `-multi` / `-single`), "(2 riders)" when not the whole party. No prices: money stays on Budget.
+- Lightning Lane: one untimed row right after the park: Premier, Multi Pass, then the Single Pass rides without a time, in the pass colours
+  (`--c-ll-premier` / `-multi` / `-single`), "(2 riders)" when not the whole party. No prices: money stays on Budget. A ride with a saved return time is its own row at
+  that time (title in its pass colour, detail "Multi Pass · back 2:35 – 3:35 PM", the window is one hour), so the untimed row only lists what has no time; the Multi Pass
+  stays on it until one of its rides has a time (owner feedback 2026-12-17; add more rides from a timed row's sheet). Both kinds of row are buttons that open the Return time sheet (below). The untimed row is not tappable while only a Premier
+  Pass is picked (nothing to time).
 - Dining reservations by time ("Dinner · Polynesian · 4 guests"); a reservation with no time sorts by meal with a blank time.
 - Extras with a date: a paid event (kind `event`) at its park's schedule start time (its "Special Ticketed Event" entry), accent dot and name; a custom extra last.
 - Left out: free park shows and every-day events (Plan has them), transport (no times).
@@ -846,10 +851,29 @@ inside it a row per item: the time (or a muted label: "Check-in", "Check-out") i
 - Copy text (`itineraryText`): the trip name and dates, then each day and its rows as plain text, through `navigator.clipboard`; the status line says "Copied" or
   that the browser blocked it (logged with `console.warn`). Hidden while nothing is planned.
 
+**Return times** (owner's pick, option A + autosave, 2026-12-17): `llTimes` (`js/planner/ll-times.js` owns the global; rules in `ll-times-model.js`, markup in
+`ll-times-render.js`). A time whose pick was later removed (Single Pass ride dropped, Multi Pass unticked) stays in the list but is not shown, so picking the ride again
+brings it back; it is not pruned (a few small entries cost nothing, and pruning would lose a time on an accidental untick).
+- Sheet: one `section.lt` + `.lt-backdrop` in `index.html` (no ids): a bottom sheet under 1000px, a centred dialog at 1000px+; Esc, the close button and the backdrop close
+  it, `trapDialogTab` traps Tab, focus goes to the title and returns to the row. Heading "Return time", the day and park; a Ride `<select>` (Single Pass picks with riders
+  above 0, then the park's Multi Pass rides when its Multi Pass is picked that day; opened from a timed row it starts on that ride); a big readout ("2:35 PM", "Return until
+  3:35 PM"); a native `<input type="range">` (step 5, from the park's opening, Early Entry's when that day shows it, to closing; past midnight stops at 11:55 PM) with
+  44px minus / plus buttons and hour labels; Clear time; a status line. No Save button. A ride with no time starts at open + 1 h and is not saved until the slider moves.
+- Multi Pass rides: `GET https://api.themeparks.wiki/v1/entity/<parkId>/live`, fetched the first time the sheet opens on a park with its Multi Pass picked (8 s timeout),
+  parsed by `lltParseReturnRides` (attractions with a `RETURN_TIME` queue, sorted); a good list is cached for the session, a failure is not (the next open retries).
+  A bad response, timeout or empty list is logged with `console.warn` and the sheet asks for a typed "Ride name" instead (an "Another ride…" option when Single Pass rides
+  exist). A Multi Pass ride with a saved time stays offered even if it leaves the live list.
+- Autosave (`lltCreateAutosave`, timer and save injected, Node-tested): each change (a drag released or a keyboard step, minus / plus, Clear, a typed ride) updates `llTimes`,
+  calls `markDirty()` and `renderItinerary()`, then the whole-trip `saveToSheet()` runs 2 s after the last change, and at once when the sheet closes with a save pending.
+  A save already in flight (`saveInFlight`) is retried after 1 s, never dropped; signed out, the change stays an unsaved edit like any other. The status line shows Saving…,
+  Saved, the failure text or the sign-in hint. The readout updates on every `input` event; state, dirty tracking and the Itinerary redraw happen on `change`.
+- Copy text lists a timed ride at its time ("2:35 PM  TRON · Single Pass · back 2:35 – 3:35 PM"). Tests: `tests/ll-times-model.test.js`, `tests/ll-times-render.test.js`,
+  and the return-time cases in `tests/itinerary-model.test.js` / `tests/itinerary-render.test.js`.
+
 **States**: loading ("Loading your itinerary…", `aria-busy`), a failed first load (Try again: `load()`), no trip yet ("Go to Trips" on the phone), no schedule,
 nothing planned on any day (one message and "Go to Plan"), a day with nothing ("Nothing planned yet").
 
 **Data in**: `renderItinerary()` (`js/planner/itinerary.js`) paints only the view on screen. `renderPhoneAgenda` (every load and loading state), `recalcTotals` (every
 budget edit) and `setPhoneTab` call it, so dining, hotels, flights and extras edited elsewhere are current. The three scripts load after `phone-load.js` and before
-`phone.js` (whose first render calls it). Tests: `tests/itinerary-model.test.js`, `tests/itinerary-render.test.js`. Not built yet: tap a row to open its editor,
+`phone.js` (whose first render calls it). Tests: `tests/itinerary-model.test.js`, `tests/itinerary-render.test.js`. Not built yet: tap any other row to open its editor,
 print layout, calendar export, a "park for this day" choice.
