@@ -107,33 +107,28 @@ function extraItems(date, day, data, extras) {
   });
 }
 
-// How strongly each kind of plan says "this is the day's park": a Multi Pass or Premier Pass is bought for one park, so it wins; a dining
-// reservation comes next; a single Single Pass ride or a paid event the least (Guardians at EPCOT on a Hollywood Studios day is a park hop).
-const ITIN_PARK_WEIGHT = { pass: 3, dining: 2, ride: 1, event: 1 };
-
-// An agenda park's Lightning Lane weight: a pass, a ride, or 0 with no picks.
-function pickWeight(park) {
-  const ll = llPicks(park, 0);
-  if (!ll) return 0;
-  return ll.multi || ll.premier ? ITIN_PARK_WEIGHT.pass : ITIN_PARK_WEIGHT.ride;
-}
-
-function parkWeights(day, dining, eventItems) {
-  const weights = new Map();
-  const add = (name, w) => { if (w && ITIN_PARKS.includes(name)) weights.set(name, Math.max(weights.get(name) || 0, w)); };
-  for (const p of day.parks || []) add(p.name, pickWeight(p));
-  for (const d of dining) add(d.restaurant?.location, ITIN_PARK_WEIGHT.dining);
-  for (const e of eventItems) add(e.detail, ITIN_PARK_WEIGHT.event);
-  return weights;
+// Every park with a plan that day: Lightning Lane picks, a dining reservation there, or a paid event there.
+function plannedParks(day, dining, eventItems) {
+  const names = new Set([
+    ...(day.parks || []).filter(p => llPicks(p, 0)).map(p => p.name),
+    ...dining.map(d => d.restaurant?.location),
+    ...eventItems.map(e => e.detail),
+  ]);
+  return [...names].filter(name => ITIN_PARKS.includes(name));
 }
 
 /**
- * The parks of the day, main park first: the strongest plan there (ITIN_PARK_WEIGHT), ties in park order. Every other park with a plan is a
- * park hop. The app stores no "park for this day", so this is its best guess.
+ * The day's main park, the only one that opens the day and gets Early Entry (owner's rule 2026-12-16: never by fixed park order): the park of the
+ * day's Multi Pass; else of a Premier Pass; else the only park with a plan; else the park of the earliest meal; else '' (no main park).
+ * The app stores no "park for this day", so this is its best guess.
  */
-function itinDayParks(day, dining, eventItems) {
-  const weights = parkWeights(day, dining, eventItems);
-  return ITIN_PARKS.filter(name => weights.has(name)).sort((a, b) => weights.get(b) - weights.get(a));
+function itinMainPark(day, planned, dining) {
+  const parks = day.parks || [];
+  const pass = parks.find(p => p.multi?.included) || parks.find(p => (p.premier || []).some(pp => pp.included));
+  if (pass) return pass.name;
+  if (planned.length === 1) return planned[0];
+  const meals = dining.map(d => ({ name: d.restaurant?.location, min: diningItem(d).min })).filter(m => planned.includes(m.name));
+  return meals.sort((a, b) => a.min - b.min)[0]?.name || '';
 }
 
 // When the day starts for parks: the landing time on the day you fly in (null on any other day, or with no time).
@@ -142,13 +137,13 @@ function landingOn(date, isFirst, ctx) {
   return isFirst && arrive && ctx.arriveAt.startsWith(date) ? arrive : null;
 }
 
-// A park's rows and, right after, its Lightning Lane line. The main park opens the day (hop: false); a hop park has no time and sits just before
-// its first meal there, else after lunch.
+// A park's row and, right after, its Lightning Lane line. The main park opens the day; with a main park, any other is a park hop (no time, just
+// before its first meal there, else after lunch); with none, every park shows its hours with no time.
 function parkItems(name, day, data, ctx, opts) {
   const rec = data?.[day.date]?.[name];
   if (!rec) return [];
   const agendaPark = (day.parks || []).find(p => p.name === name) || null;
-  const row = opts.hop ? hopRow(name, rec, opts.mealMin) : mainParkRow(name, rec, Boolean(agendaPark?.earlyEntry), opts.landing);
+  const row = parkRowFor(name, rec, Boolean(agendaPark?.earlyEntry), opts);
   const ll = agendaPark ? llPicks(agendaPark, ctx.travelers) : null;
   return ll ? [row, itinItem('ll', row.min + 0.05, '', 'Lightning Lane', '', { ll })] : [row];
 }
@@ -158,6 +153,12 @@ function earlyOpenFor(rec, earlyEntry, landing) {
   if (!earlyEntry) return null;
   const open = itinClock((rec.specialEvents || []).find(e => e.description === 'Early Entry')?.openTime);
   return open && !(landing && landing.min >= open.min) ? open : null;
+}
+
+function parkRowFor(name, rec, earlyEntry, opts) {
+  if (name === opts.main) return mainParkRow(name, rec, earlyEntry, opts.landing);
+  if (opts.main) return hopRow(name, rec, opts.mealMin);
+  return itinItem('park', itinClock(rec.openTime)?.min ?? 0, '', name, `Open ${parkHours(rec)}`);
 }
 
 const ITIN_HOP_MIN = 13 * 60; // a park hop with no meal there: after lunch
@@ -191,7 +192,8 @@ function llPicks(park, travelers) {
 function itinDay(day, index, count, data, ctx) {
   const dining = diningOn(day.date, ctx);
   const events = extraItems(day.date, day, data, ctx.extras);
-  const parks = itinDayParks(day, dining, events);
+  const planned = plannedParks(day, dining, events);
+  const main = itinMainPark(day, planned, dining);
   const landing = landingOn(day.date, index === 0, ctx);
   const firstMeal = name => {
     const mins = dining.filter(d => d.restaurant?.location === name).map(d => diningItem(d).min);
@@ -200,13 +202,13 @@ function itinDay(day, index, count, data, ctx) {
   const items = [
     ...flightItems(day.date, index === 0, index === count - 1, ctx),
     ...hotelItems(day.date, ctx.hotels),
-    ...parks.flatMap((name, i) => parkItems(name, day, data, ctx, { hop: i > 0, landing, mealMin: firstMeal(name) })),
+    ...planned.flatMap(name => parkItems(name, day, data, ctx, { main, landing, mealMin: firstMeal(name) })),
     ...dining.map(diningItem),
     ...events,
   ].map((item, order) => ({ item, order }))
     .sort((a, b) => a.item.min - b.item.min || a.order - b.order)
     .map(({ item }) => item);
-  let label = parks.join(' · ');
+  let label = items.filter(i => i.kind === 'park').map(i => i.title).join(' · '); // the parks in the order you get to them
   if (!label && index === 0) label = 'Arrival';
   else if (!label && index === count - 1) label = 'Departure';
   return { date: day.date, heading: itinDayHeading(day.date), label, today: day.date === ctx.today, items };
@@ -223,5 +225,5 @@ function buildItinerary(days, data, ctx) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { buildItinerary, itinClock, itinDayHeading, itinDayParks, llPicks };
+  module.exports = { buildItinerary, itinClock, itinDayHeading, itinMainPark, llPicks };
 }
