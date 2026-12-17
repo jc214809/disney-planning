@@ -62,7 +62,7 @@ on)` in `budget-events.js`, the same functions the desktop grid's `change` handl
 pick the phone calls `renderPlanner(lastPlannerData)`, which rebuilds both the grid and the agenda from the maps; crossing the
 breakpoint does the same, so neither layout shows stale picks. Focus is restored to the control that was used.
 
-**Tabs**: Plan = summary + agenda. Budget = the phone Budget screens (step 7a, below; before 7a it re-hosted the old dark panel). Trips =
+**Tabs**: Plan = summary + agenda. Itinerary = the trip's timeline ("Itinerary" below). Budget = the phone Budget screens (step 7a, below; before 7a it re-hosted the old dark panel). Trips =
 the Trips tab (account, trips by year, Theme; step 14, "Trips and account" below). Plan and Trips get the light page.
 
 **Phone Plan: day strip and park tabs** (December 2026, option B + strip 1 of the mock-ups https://claude.ai/artifact/4PGP9eLtKZqn8CAKor1Acd and
@@ -550,6 +550,7 @@ Three light themes, picked per device (localStorage `theme`): `castle` (default)
 | `js/planner/price-compare.js` | Price-by-day dialog DOM side (phone sheet / desktop popover): `openPriceCompare`, `closePriceCompare`; picks use `setLlspRiders` / `setLlmpIncluded` |
 | `js/planner/dialog-focus.js` | `dialogFocusable` / `trapDialogTab`: the Tab trap shared by the settings dialogs, price-by-day and Key dates |
 | `js/planner/key-dates-model.js`, `key-dates-render.js`, `key-dates.js`, `css/key-dates.css` | Key booking dates: pure windows and text (`keyDates`, `KD_KINDS`, `.ics`), pure markup, DOM side (phone banner, desktop pill, Key dates dialog, editor badge); Node-tested ("Key booking dates" below) |
+| `js/planner/itinerary-model.js`, `itinerary-render.js`, `itinerary.js`, `css/itinerary.css` | Itinerary (phone tab, desktop view): pure model (`buildItinerary`), pure markup and Copy text, DOM side (`renderItinerary`, the desktop switch); Node-tested ("Itinerary" below) |
 | `css/theme.css` | `--c-*` colour roles for the three themes (`castle` default, `main-street`, `park-day`); linked first |
 | `js/app/theme.js` | `THEMES`, `resolveTheme`, `setTheme` (Node-testable); `index.html`'s head script sets `data-theme` before paint from a copy of this list |
 | `tests/theme.test.js` | Themes define the same roles, WCAG contrast of text pairs, head-script list matches `THEMES`, `resolveTheme`/`setTheme` |
@@ -562,7 +563,7 @@ The old logo header bar went in step 14; the logo is back in the desktop top bar
 
 | File | Owns |
 |---|---|
-| `css/*.css` | All styling, linked in `index.html` in cascade order: `theme` (colour-role variables, first), `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar), `sheets` (Sheets status line), `trips` (notices bar, unsaved banner, New Trip / Rename sheets, Delete Trip modal), `dining`, `signin`, `phone` (phone shell, under 1000px), `phone-agenda` (phone Plan agenda), `switch` (settings switches, shared), `switch` (settings switches, shared), `phone-settings` (settings sheet, theme picker), `logo` (the app logo mark's theme colours and the Waltograph wordmark), `desk` (desktop Layout 2, 1000px+), `desk-settings` (desktop settings panel), `phone-feedback` (skeleton, error banners, toast, unsaved sheet), `price-compare` (price-by-day sheet / popover), `key-dates` (Key dates banner, pill, sheet / popover, editor badge), `phone-budget` (phone Budget overview, editor shell, shared controls), `phone-budget-items` (per-item editor pieces, Dining add sheet; both files' editor rules are shared with the desktop editor), `dining-plan` (plan cards' credits, the over-used colour, a reservation's plan control), `character-dining` (character faces on the Dining cards, the credits-warning badge), `desk-budget` (desktop budget editor: dialog, rail, Dining rows), `phone-trips` (phone Trips tab, Save bar; also hides the legacy header controls), `desk-account` (desktop trip switcher, save pill, avatar menu), `startup` (the "Opening your trip" screen on page load, phone and desktop) |
+| `css/*.css` | All styling, linked in `index.html` in cascade order: `theme` (colour-role variables, first), `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar), `sheets` (Sheets status line), `trips` (notices bar, unsaved banner, New Trip / Rename sheets, Delete Trip modal), `dining`, `signin`, `phone` (phone shell, under 1000px), `phone-agenda` (phone Plan agenda), `switch` (settings switches, shared), `switch` (settings switches, shared), `phone-settings` (settings sheet, theme picker), `logo` (the app logo mark's theme colours and the Waltograph wordmark), `desk` (desktop Layout 2, 1000px+), `desk-settings` (desktop settings panel), `phone-feedback` (skeleton, error banners, toast, unsaved sheet), `price-compare` (price-by-day sheet / popover), `key-dates` (Key dates banner, pill, sheet / popover, editor badge), `itinerary` (Itinerary tab and desktop view), `phone-budget` (phone Budget overview, editor shell, shared controls), `phone-budget-items` (per-item editor pieces, Dining add sheet; both files' editor rules are shared with the desktop editor), `dining-plan` (plan cards' credits, the over-used colour, a reservation's plan control), `character-dining` (character faces on the Dining cards, the credits-warning badge), `desk-budget` (desktop budget editor: dialog, rail, Dining rows), `phone-trips` (phone Trips tab, Save bar; also hides the legacy header controls), `desk-account` (desktop trip switcher, save pill, avatar menu), `startup` (the "Opening your trip" screen on page load, phone and desktop) |
 
 ## Who's going (step 9)
 
@@ -814,3 +815,35 @@ only once a trip is loaded, and only before it starts (`keyDates` returns `[]` f
 change) and load. The three scripts load after `phone-render.js` and before `phone.js` (whose render calls it at load); the listener wiring waits
 for `DOMContentLoaded` because it needs `PHONE_QUERY`. Tests: `tests/key-dates-model.test.js`, `tests/key-dates-render.test.js`.
 
+## Itinerary
+
+Every trip day as a timeline of what is planned (option D of the mock-ups https://claude.ai/artifact/RQ2iBkLvz2SaYjHg6pSmPx, owner's pick 2026-12-16: a tab, plus B's timeline).
+One card per day: the heading ("Wed, Jan 6"), the day's park(s) or "Arrival" / "Departure" on the first / last day when there is no park, a "Today" pill during the trip;
+inside it a row per item: the time (or a muted label: "Check-in", "Check-out") in `--c-primary`, a dot on a line, then the name and one muted line.
+
+**What shows** (`buildItinerary` in `js/planner/itinerary-model.js`, from `buildAgenda`'s days and the planner data, plus the budget):
+- Flights: "Flight lands" on the first day, "Flight home" on the last (`arriveAt` / `departAt`; a time on any other day is left out, as on Plan).
+- Hotels: check-in (with the nights) and check-out on those days only; sorted at Disney's 3 PM / 11 AM.
+- The day's park: the parks with Lightning Lane picks; else the park of a dining reservation (restaurant `location` is a park); else of a paid event in the
+  budget. The app stores no park per day, so this is a guess. Its row is at the opening time (the Early Entry time when Plan shows Early Entry), "Open 9:00 AM – 10:00 PM".
+- Lightning Lane: one row right after the park, no time (the app has no return times): Premier, Multi Pass, then Single Pass rides in the pass colours
+  (`--c-ll-premier` / `-multi` / `-single`), "(2 riders)" when not the whole party. No prices: money stays on Budget.
+- Dining reservations by time ("Dinner · Polynesian · 4 guests"); a reservation with no time sorts by meal with a blank time.
+- Extras with a date: a paid event (kind `event`) at its park's schedule start time (its "Special Ticketed Event" entry), accent dot and name; a custom extra last.
+- Left out: free park shows and every-day events (Plan has them), transport (no times).
+
+**Where**
+- Phone: a fourth tab, Plan · Itinerary · Budget · Trips (`data-tab="itinerary"`, `.phone-itin`); the heading row is a band in `--c-head` with Copy text.
+- Desktop: a "Day by day | Itinerary" switch (`.dk-viewsw`, `aria-pressed`) above the week strip; Itinerary sets `body[data-desk-view="itinerary"]`, which hides the
+  every-day events, strip and day detail and shows `.dk-itin` (cards in a grid, `minmax(300px, 1fr)`); the budget column stays. Not saved: a reload opens Day by day.
+- Opening it during the trip scrolls today's card to the top (`revealItineraryToday`).
+- Copy text (`itineraryText`): the trip name and dates, then each day and its rows as plain text, through `navigator.clipboard`; the status line says "Copied" or
+  that the browser blocked it (logged with `console.warn`). Hidden while nothing is planned.
+
+**States**: loading ("Loading your itinerary…", `aria-busy`), a failed first load (Try again: `load()`), no trip yet ("Go to Trips" on the phone), no schedule,
+nothing planned on any day (one message and "Go to Plan"), a day with nothing ("Nothing planned yet").
+
+**Data in**: `renderItinerary()` (`js/planner/itinerary.js`) paints only the view on screen. `renderPhoneAgenda` (every load and loading state), `recalcTotals` (every
+budget edit) and `setPhoneTab` call it, so dining, hotels, flights and extras edited elsewhere are current. The three scripts load after `phone-load.js` and before
+`phone.js` (whose first render calls it). Tests: `tests/itinerary-model.test.js`, `tests/itinerary-render.test.js`. Not built yet: tap a row to open its editor,
+print layout, calendar export, a "park for this day" choice.

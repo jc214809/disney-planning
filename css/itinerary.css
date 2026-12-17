@@ -1,0 +1,80 @@
+/* The Itinerary (js/planner/itinerary.js): the phone Itinerary tab and the desktop view picked with "Day by day | Itinerary".
+   One card per trip day; inside it a timeline: the time (or a label like "Check-in"), a dot on a line, then what and where.
+   Redesign CSS: role colours only (var(--c-*)). See docs/dev/redesign.md "Itinerary". */
+
+.phone-itin, .dk-itin, .dk-viewsw { display: none; }
+
+/* ── Shared: heading row, day cards, timeline ── */
+.it-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.it-titles { flex: 1; min-width: 0; }
+.it-title { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.2; }
+.it-range { margin: 2px 0 0; font-size: 14px; }
+.it-status { flex-basis: 100%; font-size: 13px; font-weight: 600; }
+.it-status:empty { display: none; }
+.it-copy, .it-btn { min-height: 44px; padding: 0 16px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.it-btn { border: 1.5px solid var(--c-primary); background: none; color: var(--c-primary); }
+.it-copy:focus-visible, .it-btn:focus-visible, .dk-viewsw button:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+
+.it-days { display: flex; flex-direction: column; gap: 10px; }
+.it-day { padding: 12px 14px 2px; border: 1px solid var(--c-border); border-radius: 14px; background: var(--c-surface); color: var(--c-ink); }
+.it-dh { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 0 0 10px; font-size: 16px; font-weight: 800; }
+.it-dl { font-size: 13px; font-weight: 600; color: var(--c-muted); }
+.it-today { margin-left: auto; padding: 1px 8px; border: 1px solid var(--c-accent); border-radius: 999px; color: var(--c-accent); font-size: 12px; font-weight: 700; }
+.it-none { margin: 0 0 12px; font-size: 14px; color: var(--c-muted); }
+
+.it-list { margin: 0; padding: 0; list-style: none; }
+.it-row { display: grid; grid-template-columns: 66px 14px minmax(0, 1fr); column-gap: 8px; }
+.it-time { padding-top: 1px; font-size: 13px; font-weight: 700; text-align: right; color: var(--c-primary); }
+.it-time.is-label { font-weight: 600; color: var(--c-muted); }
+.it-dot { display: flex; flex-direction: column; align-items: center; }
+.it-dot::before { content: ""; flex: none; box-sizing: border-box; width: 12px; height: 12px; margin-top: 4px; border: 2px solid var(--c-primary); border-radius: 50%; background: var(--c-surface); }
+.it-dot::after { content: ""; flex: 1; width: 2px; margin-top: 2px; background: var(--c-border); }
+.it-row:last-child .it-dot::after { visibility: hidden; }
+.it-row.is-ll .it-dot::before { border-color: var(--c-ll-multi); }
+.it-row.is-event .it-dot::before, .it-row.is-extra .it-dot::before { border-color: var(--c-accent); }
+.it-what { display: flex; flex-direction: column; min-width: 0; padding-bottom: 12px; }
+.it-name { font-size: 15px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.it-row.is-event .it-name { color: var(--c-accent); }
+.it-detail { font-size: 13px; line-height: 1.35; color: var(--c-muted); overflow-wrap: anywhere; }
+.it-mp, .it-sp, .it-pp { font-weight: 600; }
+.it-mp { color: var(--c-ll-multi); }
+.it-sp { color: var(--c-ll-single); }
+.it-pp { color: var(--c-ll-premier); }
+
+.it-empty { margin: 12px 0; padding: 24px 20px; border: 1px solid var(--c-border); border-radius: 16px; background: var(--c-surface); color: var(--c-ink); text-align: center; }
+.it-empty p { margin: 0 0 12px; font-size: 15px; line-height: 1.45; }
+.it-empty p:last-child { margin-bottom: 0; }
+
+/* ── Phone: the Itinerary tab (heading as a band in the header colour) ── */
+@media (max-width: 999px) {
+  body[data-phone-tab="itinerary"] { background: var(--c-bg); background-image: none; color: var(--c-ink); }
+  body[data-phone-tab="itinerary"] #trip-name-bar { display: none; }
+  body[data-phone-tab="itinerary"] .phone-itin {
+    display: block;
+    order: 3;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 16px 24px;
+  }
+  .phone-itin .it-head { margin: 0 -16px 12px; padding: 16px 18px 14px; background: var(--c-head); color: var(--c-head-ink); }
+  .phone-itin .it-copy { border: 0; background: var(--c-head-btn); color: var(--c-head-ink); }
+  .phone-itin .it-copy:focus-visible { outline-color: var(--c-countdown); }
+}
+
+/* ── Desktop: the switch above the week strip; the itinerary takes the strip and day detail's place ── */
+@media (min-width: 1000px) {
+  .dk-viewsw { display: inline-flex; align-self: flex-start; padding: 3px; border: 1px solid var(--c-border); border-radius: 12px; background: var(--c-surface); }
+  .dk-viewsw button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 9px; background: none; color: var(--c-muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .dk-viewsw button[aria-pressed="true"] { background: var(--c-primary); color: var(--c-on-primary); font-weight: 700; }
+
+  body[data-desk-view="itinerary"] .dk-trip-wide,
+  body[data-desk-view="itinerary"] .dk-week,
+  body[data-desk-view="itinerary"] .dk-day { display: none; }
+  body[data-desk-view="itinerary"] .dk-itin { display: block; color: var(--c-ink); }
+  .dk-itin .it-head { margin-bottom: 12px; }
+  .dk-itin .it-range { color: var(--c-muted); }
+  .dk-itin .it-copy { border: 1.5px solid var(--c-primary); background: none; color: var(--c-primary); }
+  .dk-itin .it-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-items: start; gap: 16px; }
+}

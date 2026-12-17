@@ -1,0 +1,161 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { buildItinerary, itinClock, itinDayHeading, llPicks } = require('../js/planner/itinerary-model.js');
+const { buildAgenda } = require('../js/planner/agenda-model.js');
+const { processParkSchedules } = require('../js/planner/planner-data.js');
+
+// A three-day trip (Jan 6-8, 2027) at Magic Kingdom and Hollywood Studios, built through the real schedule processor.
+function sampleData() {
+  const results = {};
+  const day = (date, purchases, extra = []) => ({
+    schedule: [
+      { date, type: 'OPERATING', openingTime: `${date}T09:00:00-05:00`, closingTime: `${date}T22:00:00-05:00`, purchases },
+      ...extra.map(e => ({ date, ...e })),
+    ],
+  });
+  const ride = name => ({ name: `Lightning Lane for ${name}`, type: 'ATTRACTION', available: true, price: { amount: 2000, formatted: '$20' } });
+  const multi = { name: 'Lightning Lane Multi Pass', type: 'PACKAGE', available: true, price: { amount: 3500, formatted: '$35' } };
+  const early = date => ({ type: 'EXTRA_HOURS', description: 'Early Entry', openingTime: `${date}T08:30:00-05:00`, closingTime: `${date}T09:00:00-05:00` });
+  const party = date => ({ type: 'TICKETED_EVENT', description: 'Special Ticketed Event', openingTime: `${date}T19:00:00-05:00`, closingTime: `${date}T23:59:00-05:00` });
+  const dates = ['2027-01-06', '2027-01-07', '2027-01-08'];
+  processParkSchedules(results, { name: 'Magic Kingdom' }, dates.map(d => day(d, [ride('TRON'), multi], [early(d), party(d)])), dates[0], dates[2]);
+  processParkSchedules(results, { name: 'Hollywood Studios' }, dates.map(d => day(d, [ride('Rise of the Resistance'), multi], [early(d)])), dates[0], dates[2]);
+  return results;
+}
+
+const EVENTS = { '2027-01-07': [{ name: "Mickey's Very Merry Christmas Party", park: 'Magic Kingdom', requiresTicket: true, priceAdult: 200 }] };
+const RESTAURANTS = { 1: { id: 1, name: "'Ohana", location: 'Polynesian' }, 2: { id: 2, name: 'Be Our Guest', location: 'Magic Kingdom' }, 3: { id: 3, name: 'Sci-Fi Dine-In Theater', location: 'Hollywood Studios' } };
+
+function agendaDays(over = {}) {
+  return buildAgenda(sampleData(), {
+    eventsFor: date => EVENTS[date] || [], riders: new Map(), included: new Map(), travelers: 4, tierOnDate: () => 'deluxe', showPremier: false,
+    parks: new Set(['Magic Kingdom', 'EPCOT', 'Hollywood Studios', 'Animal Kingdom']), fmtTime: iso => iso, extras: [], ...over,
+  });
+}
+
+const itinCtx = (over = {}) => ({
+  dining: [], restaurantFor: id => RESTAURANTS[id] || null, hotels: [], extras: [], arriveAt: '', departAt: '', travelers: 4, today: '2026-12-16', ...over,
+});
+
+const build = (agendaOver = {}, ctxOver = {}) => buildItinerary(agendaDays(agendaOver), sampleData(), itinCtx(ctxOver));
+const rows = day => day.items.map(i => [i.time, i.title]);
+
+test('itinClock reads the clock time as written (park local time, never converted) and rejects bad values', () => {
+  assert.deepEqual(itinClock('2027-01-06T08:30:00-05:00'), { min: 510, text: '8:30 AM' });
+  assert.deepEqual(itinClock('2027-01-06T00:05'), { min: 5, text: '12:05 AM' });
+  assert.deepEqual(itinClock('2027-01-06T12:00'), { min: 720, text: '12:00 PM' });
+  assert.equal(itinClock('2027-01-06'), null);
+  assert.equal(itinClock('2027-01-06T25:00'), null);
+  assert.equal(itinClock(undefined), null);
+});
+
+test('itinDayHeading is the short weekday and date', () => {
+  assert.equal(itinDayHeading('2027-01-06'), 'Wed, Jan 6');
+});
+
+test('a trip with nothing planned is empty, and each day is still listed', () => {
+  const model = build();
+  assert.equal(model.empty, true);
+  assert.deepEqual(model.days.map(d => [d.heading, d.label, d.items.length]), [['Wed, Jan 6', 'Arrival', 0], ['Thu, Jan 7', '', 0], ['Fri, Jan 8', 'Departure', 0]]);
+});
+
+test('flights: landing on the first day, flight home on the last; a time on another day is left out', () => {
+  const model = build({}, { arriveAt: '2027-01-06T10:05', departAt: '2027-01-08T18:00' });
+  assert.deepEqual(rows(model.days[0]), [['10:05 AM', 'Flight lands']]);
+  assert.deepEqual(rows(model.days[2]), [['6:00 PM', 'Flight home']]);
+  assert.equal(build({}, { arriveAt: '2027-01-07T10:05' }).days[0].items.length, 0);
+});
+
+test('hotel: check-in with the nights, check-out on its day, nothing on the nights between', () => {
+  const hotels = [{ resort: 'Polynesian Village Resort', checkIn: '2027-01-06', checkOut: '2027-01-08' }];
+  const model = build({}, { hotels });
+  assert.deepEqual(model.days[0].items.map(i => [i.time, i.title, i.detail]), [['Check-in', 'Polynesian Village Resort', '2 nights']]);
+  assert.equal(model.days[1].items.length, 0);
+  assert.deepEqual(rows(model.days[2]), [['Check-out', 'Polynesian Village Resort']]);
+  assert.equal(build({}, { hotels: [{ resort: '', checkIn: '2027-01-06', checkOut: '' }] }).days[0].items[0].title, 'Your hotel');
+});
+
+test('a park with picks: Early Entry opening row, then one Lightning Lane line with the passes and rides', () => {
+  const riders = new Map([['TRON|2027-01-07', 2]]);
+  const included = new Map([['Magic Kingdom|2027-01-07', true]]);
+  const day = build({ riders, included }).days[1];
+  assert.equal(day.label, 'Magic Kingdom');
+  assert.deepEqual(day.items.map(i => [i.kind, i.time, i.title, i.detail]), [
+    ['park', '8:30 AM', 'Magic Kingdom', 'Early Entry · open 9:00 AM – 10:00 PM'],
+    ['ll', '', 'Lightning Lane', ''],
+  ]);
+  assert.deepEqual(day.items[1].ll, { premier: false, multi: true, rides: [{ name: 'TRON', riders: 2 }] });
+});
+
+test('without a resort stay the park opens at its regular time', () => {
+  const day = build({ tierOnDate: () => '', included: new Map([['Magic Kingdom|2027-01-07', true]]) }).days[1];
+  assert.deepEqual([day.items[0].time, day.items[0].detail], ['9:00 AM', 'Open 9:00 AM – 10:00 PM']);
+});
+
+test('two parks with picks on one day (Park Hopper) both show, in park order', () => {
+  const included = new Map([['Magic Kingdom|2027-01-07', true], ['Hollywood Studios|2027-01-07', true]]);
+  assert.equal(build({ included }).days[1].label, 'Magic Kingdom · Hollywood Studios');
+});
+
+test('dining: sorted into the day by time, with meal, place and guests; a park restaurant makes that the day\'s park', () => {
+  const dining = [
+    { id: 1, restaurantId: 3, date: '2027-01-07T12:15', meal: 'Lunch', adults: 2, children: 2 },
+    { id: 2, restaurantId: 1, date: '2027-01-07T08:00', meal: 'Breakfast', adults: 1, children: 0 },
+    { id: 3, restaurantId: 2, date: '2027-01-09T12:00', meal: 'Lunch', adults: 2, children: 0 },
+  ];
+  const day = build({}, { dining }).days[1];
+  assert.equal(day.label, 'Hollywood Studios');
+  assert.deepEqual(day.items.map(i => [i.time, i.title, i.detail]), [
+    ['8:00 AM', "'Ohana", 'Breakfast · Polynesian · 1 guest'],
+    ['8:30 AM', 'Hollywood Studios', 'Early Entry · open 9:00 AM – 10:00 PM'],
+    ['12:15 PM', 'Sci-Fi Dine-In Theater', 'Lunch · Hollywood Studios · 4 guests'],
+  ]);
+});
+
+test('dining: no time sorts by meal with a blank time column; an unknown restaurant uses the typed name or a fallback', () => {
+  const dining = [
+    { restaurantId: null, _nameInput: 'Pizza place', date: '2027-01-06', meal: 'Dinner', adults: 2 },
+    { restaurantId: 99, date: '2027-01-06', meal: 'Breakfast' },
+  ];
+  const items = build({}, { dining }).days[0].items;
+  assert.deepEqual(items.map(i => [i.time, i.title, i.detail]), [['', 'Dining reservation', 'Breakfast'], ['', 'Pizza place', 'Dinner · 2 guests']]);
+});
+
+test('a paid event in the budget shows at its schedule start time and park; a custom extra with a date sorts last', () => {
+  const extras = [
+    { id: 1, kind: 'custom', name: 'Spa day', date: '2027-01-07', amount: 100 },
+    { id: 2, kind: 'event', name: "Mickey's Very Merry Christmas Party", date: '2027-01-07', amount: 800 },
+    { id: 3, kind: 'custom', name: 'Souvenirs', amount: 50 },
+  ];
+  const day = build({}, { extras }).days[1];
+  assert.equal(day.label, 'Magic Kingdom');
+  assert.deepEqual(day.items.map(i => [i.kind, i.time, i.title]), [
+    ['park', '8:30 AM', 'Magic Kingdom'],
+    ['event', '7:00 PM', "Mickey's Very Merry Christmas Party"],
+    ['extra', '', 'Spa day'],
+  ]);
+});
+
+test('an event extra no longer in the events data still shows, without a time', () => {
+  const extras = [{ id: 1, kind: 'event', name: 'Gone Party', date: '2027-01-06', amount: 10 }];
+  assert.deepEqual(build({}, { extras }).days[0].items.map(i => [i.kind, i.time, i.title, i.detail]), [['event', '', 'Gone Party', '']]);
+});
+
+test('a full arrival day keeps time order: flight, check-in, dinner', () => {
+  const model = build({}, {
+    arriveAt: '2027-01-06T10:05', hotels: [{ resort: 'Polynesian', checkIn: '2027-01-06', checkOut: '2027-01-08' }],
+    dining: [{ restaurantId: 1, date: '2027-01-06T18:30', meal: 'Dinner', adults: 4 }],
+  });
+  assert.deepEqual(rows(model.days[0]), [['10:05 AM', 'Flight lands'], ['Check-in', 'Polynesian'], ['6:30 PM', "'Ohana"]]);
+  assert.equal(model.empty, false);
+});
+
+test('today is marked', () => {
+  assert.deepEqual(build({}, { today: '2027-01-07' }).days.map(d => d.today), [false, true, false]);
+});
+
+test('llPicks: Premier, whole-party riders shown as 0, nothing picked is null', () => {
+  const park = { premier: [{ included: true }], multi: { included: false }, singles: [{ name: 'A', riders: 4 }, { name: 'B', riders: 0 }] };
+  assert.deepEqual(llPicks(park, 4), { premier: true, multi: false, rides: [{ name: 'A', riders: 0 }] });
+  assert.equal(llPicks({ premier: [], multi: null, singles: [] }, 4), null);
+});
