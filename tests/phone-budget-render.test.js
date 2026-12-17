@@ -23,7 +23,8 @@ test('the overview has the bar (with its text alternative) and one tile button p
 
 test('every editor has a Back button, a heading to focus and live amount/math', () => {
   const html = r.pbTicketsHtml({ head: head({ title: 'Tickets' }), annualPass: false, price: 150, parkDays: PARK_DAYS });
-  assert.match(html, /data-act="back"/);
+  assert.match(html, /class="pb-back" data-act="back"/);
+  assert.match(html, /<button type="button" class="pb-fab-back" data-act="back" aria-label="Back to Budget">.*Budget<\/button><\/div>$/, 'floating Back, last in the editor');
   assert.match(html, /<h1 class="pb-title" tabindex="-1">Tickets<\/h1>/);
   assert.match(html, /data-live="amount">\$1,560</);
   assert.match(html, /data-live="math">4 nights/);
@@ -206,6 +207,7 @@ test('cruise: fields for ship, dates, nights and the three amounts, the live tot
 test('a head with back === null is the desktop editor: a dialog heading, no Back and no Close (the dialog has its own), same live pieces and body', () => {
   const html = r.pbTicketsHtml({ head: head({ title: 'Tickets', back: null }), annualPass: false, price: 150, parkDays: PARK_DAYS });
   assert.ok(!/data-act="back"/.test(html));
+  assert.ok(!/pb-fab-back/.test(html), 'no floating Back on desktop');
   assert.ok(!/data-act="close"/.test(html), 'the Close is the dialog\'s static .db-x, not part of each editor');
   assert.match(html, /<h2 class="pb-title" tabindex="-1">Tickets<\/h2>/);
   assert.match(html, /data-live="amount">\$1,560</);

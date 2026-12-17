@@ -83,6 +83,37 @@
   cursor: pointer;
 }
 
+/* Floating Back (phone editors only; the desktop editor renders none): pinned bottom-left above the tab bar, and above the Save bar while it
+   shows; under the toast (620) and the sheets (650+). The editor gets room at the end so the pill never covers its last control. */
+.pb-fab-back { display: none; }
+
+@media (max-width: 999px) {
+  body[data-phone-tab="budget"] .pb-editor { padding-bottom: 64px; }
+
+  body[data-phone-tab="budget"] .pb-fab-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    position: fixed;
+    left: 16px;
+    bottom: calc(var(--ph-tabs-h) + 12px + env(safe-area-inset-bottom));
+    z-index: 605;
+    min-height: 44px;
+    padding: 0 16px 0 10px;
+    border: 1px solid var(--c-border);
+    border-radius: 22px;
+    background: var(--c-surface);
+    color: var(--c-primary);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--c-ink) 22%, transparent);
+    cursor: pointer;
+  }
+
+  body.has-savebar[data-phone-tab="budget"] .pb-fab-back { bottom: calc(var(--ph-tabs-h) + var(--ph-savebar-h) + 12px + env(safe-area-inset-bottom)); }
+}
+
 .pb-title-row { display: flex; align-items: baseline; gap: 10px; }
 /* The base h1 style is a gradient clipped to the text: undo it here. */
 .pb-title { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: normal; background: none; -webkit-text-fill-color: currentColor; color: var(--c-ink); }

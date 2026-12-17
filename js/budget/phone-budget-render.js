@@ -107,7 +107,14 @@ function prHeadHtml(head, back) {
     + `<div class="pb-title-row">${title}</div>${math}</header>`;
 }
 
-const prEditor = (key, head, body, back = 'Budget') => `<div class="pb-editor" data-screen="${key}">${prHeadHtml(head, head.back === null ? null : back)}<div class="pb-body">${body}</div></div>`;
+// Phone only: a floating Back pinned above the tab bar, so a long editor (Dining, Hotels) gets back without scrolling to the top. Same
+// `back` action as the header's; not on the desktop editor (`head.back === null`).
+const prFabBack = back => `<button type="button" class="pb-fab-back" data-act="back" aria-label="Back to ${prEsc(back)}">${PR_BACK}${prEsc(back)}</button>`;
+
+function prEditor(key, head, body, back = 'Budget') {
+  const label = head.back === null ? null : back;
+  return `<div class="pb-editor" data-screen="${key}">${prHeadHtml(head, label)}<div class="pb-body">${body}</div>${label === null ? '' : prFabBack(label)}</div>`;
+}
 
 const prCard = (html, extra = '') => `<section class="pb-card${extra}">${html}</section>`;
 const prField = (label, control) => `<label class="pb-field"><span class="pb-lab">${prEsc(label)}</span>${control}</label>`;
