@@ -223,6 +223,9 @@ export default [
   }),
   // phone-unsaved.js: the save-failed toast and the phone unsaved-changes sheet; Retry calls the Sheets save.
   scriptFile('js/planner/phone-unsaved.js', { ...readonly('SAVE_FAILED_COPY', 'unsavedCopy', 'PHONE_QUERY', 'phoneMode', 'saveToSheet') }),
+  // viewport-model.js (pure, Node-tested) and viewport-nudge.js (re-pins a shifted iOS page so the tab bar sits at the bottom, the DOM side).
+  scriptFile('js/planner/viewport-model.js', { module: 'writable' }),
+  scriptFile('js/planner/viewport-nudge.js', { ...readonly('vnShifted', 'vnEditing', 'phoneMode') }),
   // trip-sort.js also runs under Node's require (tests), hence `module`.
   scriptFile('js/sheets/trip-sort.js', { module: 'writable' }),
   // planner-data.js also runs under Node's require (tests), hence `module`.
