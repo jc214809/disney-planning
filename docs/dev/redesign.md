@@ -824,8 +824,13 @@ inside it a row per item: the time (or a muted label: "Check-in", "Check-out") i
 **What shows** (`buildItinerary` in `js/planner/itinerary-model.js`, from `buildAgenda`'s days and the planner data, plus the budget):
 - Flights: "Flight lands" on the first day, "Flight home" on the last (`arriveAt` / `departAt`; a time on any other day is left out, as on Plan).
 - Hotels: check-in (with the nights) and check-out on those days only; sorted at Disney's 3 PM / 11 AM.
-- The day's park: the parks with Lightning Lane picks; else the park of a dining reservation (restaurant `location` is a park); else of a paid event in the
-  budget. The app stores no park per day, so this is a guess. Its row is at the opening time (the Early Entry time when Plan shows Early Entry), "Open 9:00 AM – 10:00 PM".
+- The day's park (`itinDayParks`): every park with a plan, the main park first by the strongest plan there (`ITIN_PARK_WEIGHT`: a Multi Pass or Premier Pass 3,
+  a dining reservation 2 (restaurant `location` is a park), a Single Pass ride or a paid event 1; ties in park order). The app stores no park per day, so this is a guess.
+  The main park's row is at its opening time (the Early Entry time when Plan shows Early Entry), "Open 9:00 AM – 10:00 PM". Every other park is a park hop: no time,
+  "Park hop · open …", just before its first meal there, else at 1 PM; no Early Entry (owner feedback 2026-12-16: a Guardians ride at EPCOT took the Early Entry of a
+  Hollywood Studios day).
+- Fly-in day (owner feedback 2026-12-16): Early Entry shows only when the flight lands before it starts, and a park already open when you land comes right after
+  "Flight lands" with no time.
 - Lightning Lane: one row right after the park, no time (the app has no return times): Premier, Multi Pass, then Single Pass rides in the pass colours
   (`--c-ll-premier` / `-multi` / `-single`), "(2 riders)" when not the whole party. No prices: money stays on Budget.
 - Dining reservations by time ("Dinner · Polynesian · 4 guests"); a reservation with no time sorts by meal with a blank time.

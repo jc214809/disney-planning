@@ -159,3 +159,52 @@ test('llPicks: Premier, whole-party riders shown as 0, nothing picked is null', 
   assert.deepEqual(llPicks(park, 4), { premier: true, multi: false, rides: [{ name: 'A', riders: 0 }] });
   assert.equal(llPicks({ premier: [], multi: null, singles: [] }, 4), null);
 });
+
+// Regressions from Joel's trip (2026-12-16): Early Entry on fly-in day, and a single ride at another park taking the day's Early Entry.
+test('fly-in day: landing after Early Entry starts drops it, and a park already open when you land comes after the flight, with no time', () => {
+  const included = new Map([['Magic Kingdom|2027-01-06', true]]);
+  const day = build({ included }, { arriveAt: '2027-01-06T10:05' }).days[0];
+  assert.deepEqual(day.items.map(i => [i.kind, i.time, i.title, i.detail]), [
+    ['flight', '10:05 AM', 'Flight lands', ''],
+    ['park', '', 'Magic Kingdom', 'Open 9:00 AM – 10:00 PM'],
+    ['ll', '', 'Lightning Lane', ''],
+  ]);
+});
+
+test('fly-in day: landing before Early Entry keeps it', () => {
+  const included = new Map([['Magic Kingdom|2027-01-06', true]]);
+  const day = build({ included }, { arriveAt: '2027-01-06T07:00' }).days[0];
+  assert.deepEqual(day.items.map(i => [i.time, i.title, i.detail]).slice(0, 2), [
+    ['7:00 AM', 'Flight lands', ''],
+    ['8:30 AM', 'Magic Kingdom', 'Early Entry · open 9:00 AM – 10:00 PM'],
+  ]);
+});
+
+test('a Multi Pass park is the day\'s park; a single ride at another park is a park hop without Early Entry', () => {
+  const riders = new Map([['TRON|2027-01-07', 2]]);
+  const included = new Map([['Hollywood Studios|2027-01-07', true]]);
+  const day = build({ riders, included }).days[1];
+  assert.equal(day.label, 'Hollywood Studios · Magic Kingdom');
+  assert.deepEqual(day.items.map(i => [i.kind, i.time, i.title, i.detail]), [
+    ['park', '8:30 AM', 'Hollywood Studios', 'Early Entry · open 9:00 AM – 10:00 PM'],
+    ['ll', '', 'Lightning Lane', ''],
+    ['park', '', 'Magic Kingdom', 'Park hop · open 9:00 AM – 10:00 PM'],
+    ['ll', '', 'Lightning Lane', ''],
+  ]);
+  assert.deepEqual(day.items[3].ll.rides, [{ name: 'TRON', riders: 2 }]);
+});
+
+test('a dining reservation beats a single ride for the day\'s park; the ride\'s park is a hop after lunch', () => {
+  const riders = new Map([['TRON|2027-01-07', 4]]);
+  const dining = [{ restaurantId: 3, date: '2027-01-07T12:15', meal: 'Lunch', adults: 4 }];
+  const day = build({ riders }, { dining }).days[1];
+  assert.equal(day.label, 'Hollywood Studios · Magic Kingdom');
+  assert.deepEqual(rows(day), [['8:30 AM', 'Hollywood Studios'], ['12:15 PM', 'Sci-Fi Dine-In Theater'], ['', 'Magic Kingdom'], ['', 'Lightning Lane']]);
+});
+
+test('a hop park sits just before its meal there', () => {
+  const included = new Map([['Hollywood Studios|2027-01-07', true]]);
+  const dining = [{ restaurantId: 2, date: '2027-01-07T18:00', meal: 'Dinner', adults: 4 }];
+  const day = build({ included }, { dining }).days[1];
+  assert.deepEqual(rows(day), [['8:30 AM', 'Hollywood Studios'], ['', 'Lightning Lane'], ['', 'Magic Kingdom'], ['6:00 PM', 'Be Our Guest']]);
+});
