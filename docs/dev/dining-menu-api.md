@@ -370,6 +370,8 @@ Both take an optional path to a dining JSON file and print only what differs plu
 left for a person: a line marked "needs a person" (a meal or option on one side only, or a character lineup to re-verify), `unpriced`,
 `missing` or `error`. A second run straight after finds nothing.
 
+`check_dining_urls.py` checks the menu links in `data/dining-data.json` against Disney's menu API (the menu pages themselves return 200 for any slug); on a 404 it takes a slug part off the end, then the front, and retries.
+
 ## Publishing
 
 `.github/workflows/scrape-dining.yml` (Mondays 8:30 UTC, after the events scrape, and by hand) publishes the checked data the same way

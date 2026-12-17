@@ -21,7 +21,7 @@ const phoneGlobals = {
 // feedback-model.js (pure) names used by calendar.js's load().
 const feedbackGlobals = { createScheduleCache: 'readonly', resolveSchedule: 'readonly', rangeKey: 'readonly', loadErrorCopy: 'readonly' };
 // Desktop layout: desk-model.js / desk-render.js are pure; desk.js and desk-settings.js are the DOM side.
-const deskGlobals = { renderDesktop: 'readonly', renderDeskBudget: 'readonly' };
+const deskGlobals = { renderDesktop: 'readonly', renderDeskBudget: 'readonly', renderItinerary: 'readonly' };
 const sheetsGlobals = { markDirty: 'readonly', refreshSheetsTabName: 'readonly' };
 const sheetsModelGlobals = {
   stateToRows: 'readonly', rowsToState: 'readonly', staleRowsRange: 'readonly', sheetRange: 'readonly',
@@ -173,7 +173,15 @@ export default [
     ...apiGlobals, ...readonly('phoneMode', 'recalcTotals', 'renderPhoneAgenda', 'renderPlanner', 'lastPlannerData', 'datesInRange', 'formatDayHeading', 'skeletonHtml', 'loadErrorHtml', 'eventsNoteHtml',
       'loadErrorCopy', 'LOADING_COPY', 'EVENTS_FAILED_COPY'),
   }),
-  scriptFile('js/planner/phone.js', { ...readonly('payingGuests', 'renderKeyDates'),
+  // Itinerary (phone tab, desktop view): itinerary-model.js / itinerary-render.js are pure (Node tests, hence `module`); itinerary.js is the DOM side,
+  // loaded before phone.js (which calls renderItinerary) and reading phone.js's names only when called.
+  scriptFile('js/planner/itinerary-model.js', { module: 'writable' }),
+  scriptFile('js/planner/itinerary-render.js', { module: 'writable' }),
+  scriptFile('js/planner/itinerary.js', {
+    ...readonly('buildItinerary', 'itineraryHtml', 'itineraryNoteHtml', 'itineraryText', 'agendaDays', 'phoneMode', 'setPhoneTab', 'phoneLoad', 'load', 'budget', 'diningData',
+      'lastPlannerData', 'payingGuests', 'localDate', 'formatTripRange'),
+  }),
+  scriptFile('js/planner/phone.js', { ...readonly('payingGuests', 'renderKeyDates', 'renderItinerary', 'revealItineraryToday'),
     ...apiGlobals, ...readonly('openTripSettings', 'phoneLoad', 'loadingHtml', 'phoneNoticesHtml', 'retryEvents', 'load'), ...readonly('buildAgenda', 'phoneStrip', 'keepParkName', 'keepSelectedDate', 'adjacentDate', 'tripWideEvents', 'tripWideHtml', 'countdownInfo', 'formatTripRange', 'agendaHtml', 'emptyAgendaHtml', 'noDataHtml', 'openBudgetPanel', 'closeBudgetPanel', 'showPhoneBudget',
       'setLlspRiders', 'setLlmpIncluded', 'setLlppIncluded', 'renderPlanner', 'budget', 'llspRiders', 'llmpIncluded', 'llppIncluded', 'showPremierPass', 'activeParkFilters', 'lastPlannerData', 'hotelTierOnDate',
       'addEventExtra', 'removeExtra', 'openExtrasEditor',

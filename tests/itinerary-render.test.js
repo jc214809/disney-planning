@@ -1,0 +1,78 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { itineraryHtml, itineraryNoteHtml, itineraryText, itinLlParts } = require('../js/planner/itinerary-render.js');
+
+const item = (kind, time, title, detail = '', extra = {}) => ({ kind, min: 0, time, title, detail, ...extra });
+
+const MODEL = {
+  empty: false,
+  days: [
+    { date: '2027-01-06', heading: 'Wed, Jan 6', label: 'Arrival', today: false, items: [item('flight', '10:05 AM', 'Flight lands'), item('hotel', 'Check-in', 'Polynesian', '3 nights')] },
+    {
+      date: '2027-01-07', heading: 'Thu, Jan 7', label: 'Magic Kingdom', today: true, items: [
+        item('park', '8:30 AM', 'Magic Kingdom', 'Early Entry · open 9:00 AM – 10:00 PM'),
+        item('ll', '', 'Lightning Lane', '', { ll: { premier: false, multi: true, rides: [{ name: 'TRON', riders: 2 }] } }),
+        item('event', '7:00 PM', "Mickey's <Party>"),
+      ],
+    },
+    { date: '2027-01-08', heading: 'Fri, Jan 8', label: '', today: false, items: [] },
+  ],
+};
+
+test('one card per day with its heading, label and Today mark', () => {
+  const html = itineraryHtml(MODEL, { range: 'Jan 6 – 8' });
+  assert.equal((html.match(/class="it-day[" ]/g) || []).length, 3);
+  assert.match(html, /<span class="it-dt">Wed, Jan 6<\/span><span class="it-dl">Arrival<\/span>/);
+  assert.match(html, /class="it-day is-today" data-date="2027-01-07"/);
+  assert.equal((html.match(/class="it-today"/g) || []).length, 1);
+  assert.match(html, /<p class="it-range">Jan 6 – 8 · 3 days<\/p>/);
+});
+
+test('rows: a time is a clock, a label like Check-in is marked, and each row has its kind', () => {
+  const html = itineraryHtml(MODEL, {});
+  assert.match(html, /<li class="it-row is-flight"><span class="it-time">10:05 AM<\/span>/);
+  assert.match(html, /<li class="it-row is-hotel"><span class="it-time is-label">Check-in<\/span>/);
+  assert.match(html, /<span class="it-detail">3 nights<\/span>/);
+});
+
+test('the Lightning Lane line shows the passes in their colours and a partial ride party', () => {
+  const html = itineraryHtml(MODEL, {});
+  assert.match(html, /<span class="it-mp">Multi Pass<\/span> · <span class="it-sp">TRON \(2 riders\)<\/span>/);
+  assert.deepEqual(itinLlParts({ premier: true, multi: false, rides: [{ name: 'A', riders: 0 }, { name: 'B', riders: 1 }] }).map(p => p.text), ['Premier Pass', 'A', 'B (1 rider)']);
+});
+
+test('text from the data is escaped', () => {
+  const html = itineraryHtml(MODEL, {});
+  assert.match(html, /Mickey&#39;s &lt;Party&gt;/);
+  assert.doesNotMatch(html, /<Party>/);
+});
+
+test('a day with nothing planned says so; Copy text shows when something is planned', () => {
+  const html = itineraryHtml(MODEL, {});
+  assert.match(html, /<p class="it-none">Nothing planned yet<\/p>/);
+  assert.match(html, /data-act="copy-itin"/);
+});
+
+test('an empty trip shows one message and Go to Plan, with no Copy text', () => {
+  const html = itineraryHtml({ empty: true, days: MODEL.days.map(d => ({ ...d, items: [] })) }, {});
+  assert.match(html, /class="it-empty"/);
+  assert.match(html, /data-act="itin-plan"/);
+  assert.doesNotMatch(html, /copy-itin/);
+  assert.doesNotMatch(html, /class="it-day[" ]/);
+});
+
+test('a note (loading, no trip, failed) with an optional button', () => {
+  assert.match(itineraryNoteHtml('Loading your itinerary…'), /<p>Loading your itinerary…<\/p><\/div>$/);
+  const html = itineraryNoteHtml('Failed', { act: 'retry-load', text: 'Try again' });
+  assert.match(html, /<button type="button" class="it-btn" data-act="retry-load">Try again<\/button>/);
+  assert.doesNotMatch(html, /copy-itin/);
+});
+
+test('Copy text: trip name and dates, then each day with its rows', () => {
+  assert.equal(itineraryText(MODEL, { name: 'Jan trip', range: 'Jan 6 – 8' }), [
+    'Jan trip · Jan 6 – 8',
+    'Wed, Jan 6 · Arrival\n10:05 AM  Flight lands\nCheck-in  Polynesian · 3 nights',
+    "Thu, Jan 7 · Magic Kingdom\n8:30 AM  Magic Kingdom · Early Entry · open 9:00 AM – 10:00 PM\nLightning Lane: Multi Pass, TRON (2 riders)\n7:00 PM  Mickey's <Party>",
+    'Fri, Jan 8\nNothing planned yet',
+  ].join('\n\n'));
+});

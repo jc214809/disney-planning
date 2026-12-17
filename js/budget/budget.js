@@ -279,4 +279,5 @@ function recalcTotals() {
   renderPhoneSummary(costs);
   renderPhoneBudget(costs);
   renderDeskBudget(costs);
+  renderItinerary(); // itinerary.js: dining, hotels, flights and extras show there
 }
