@@ -831,12 +831,15 @@ inside it a row per item: the time (or a muted label: "Check-in", "Check-out") i
   of the earliest meal; else none. The app stores no park per day, so this is a guess. The main park's row is at its opening time (the Early Entry time when Plan
   shows Early Entry), "Open 9:00 AM – 10:00 PM". Every other park with a plan is a park hop: no time, "Park hop · open …", just before its first meal or Lightning Lane
   return time there (owner feedback 2026-12-17), else at 1 PM, no Early Entry (a Guardians ride at EPCOT had taken the Early Entry of a Hollywood Studios Multi Pass day). With no main park every park shows
-  "Open …" with no time and no Early Entry. The day's label lists the parks in the order you get to them.
+  "Open …" with no time and no Early Entry. The day's label lists the parks in the order you get to them. A park row shows the park's logo before its
+  name (`.it-picon`, the Plan's park-tab SVGs, `alt=""`; owner request 2026-12-17).
 - Fly-in day (owner feedback 2026-12-16): Early Entry shows only when the flight lands before it starts, and a park already open when you land comes right after
   "Flight lands" with no time.
 - Lightning Lane: one untimed row right after the park: Premier, Multi Pass, then the Single Pass rides without a time, in the pass colours
   (`--c-ll-premier` / `-multi` / `-single`), "(2 riders)" when not the whole party. No prices: money stays on Budget. A ride with a saved return time is its own row at
-  that time (title in its pass colour, detail "Multi Pass · back 2:35 – 3:35 PM", the window is one hour), so the untimed row only lists what has no time; the Multi Pass
+  that time (title in its pass colour, then the pass logo (`icons/ll-multi-source.png` / `ll-single-source.png`, alt text the pass name) and the window
+  in full, "2:35 PM – 3:35 PM", on one line (`.it-when`, nowrap; the name above may wrap; owner's pick 2026-12-17, "back …" read as unclear); a Single Pass ride
+  not the whole party rides shows "2 riders" under the time; the window is one hour), so the untimed row only lists what has no time; the Multi Pass
   stays on it until one of its rides has a time (owner feedback 2026-12-17; add more rides from a timed row's sheet). Both kinds of row are buttons that open the Return time sheet (below). The untimed row is not tappable while only a Premier
   Pass is picked (nothing to time).
 - Dining reservations by time ("Dinner · Polynesian · 4 guests"); a reservation with no time sorts by meal with a blank time.
@@ -867,7 +870,7 @@ brings it back; it is not pruned (a few small entries cost nothing, and pruning 
   calls `markDirty()` and `renderItinerary()`, then the whole-trip `saveToSheet()` runs 2 s after the last change, and at once when the sheet closes with a save pending.
   A save already in flight (`saveInFlight`) is retried after 1 s, never dropped; signed out, the change stays an unsaved edit like any other. The status line shows Saving…,
   Saved, the failure text or the sign-in hint. The readout updates on every `input` event; state, dirty tracking and the Itinerary redraw happen on `change`.
-- Copy text lists a timed ride at its time ("2:35 PM  TRON · Single Pass · back 2:35 – 3:35 PM"). Tests: `tests/ll-times-model.test.js`, `tests/ll-times-render.test.js`,
+- Copy text lists a timed ride at its time ("2:35 PM  TRON · Single Pass · 2 riders · 2:35 PM – 3:35 PM", the pass in words). Tests: `tests/ll-times-model.test.js`, `tests/ll-times-render.test.js`,
   and the return-time cases in `tests/itinerary-model.test.js` / `tests/itinerary-render.test.js`.
 
 **States**: loading ("Loading your itinerary…", `aria-busy`), a failed first load (Try again: `load()`), no trip yet ("Go to Trips" on the phone), no schedule,

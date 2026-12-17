@@ -70,8 +70,8 @@ test('a note (loading, no trip, failed) with an optional button', () => {
 
 const TIMED = [
   item('ll', '', 'Lightning Lane', '', { ll: { premier: false, multi: true, rides: [] }, llTap: { date: '2027-01-07', park: 'Magic Kingdom', ride: '', pass: '' } }),
-  item('ll', '2:35 PM', 'TRON', 'Single Pass · 2 riders · back 2:35 – 3:35 PM', { llPass: 'single', llTap: { date: '2027-01-07', park: 'Magic Kingdom', ride: 'TRON', pass: 'single' } }),
-  item('ll', '11:30 AM', 'Space <Mountain>', 'Multi Pass · back 11:30 AM – 12:30 PM', { llPass: 'multi', llTap: { date: '2027-01-07', park: 'Magic Kingdom', ride: 'Space <Mountain>', pass: 'multi' } }),
+  item('ll', '2:35 PM', 'TRON', 'Single Pass · 2 riders · 2:35 PM – 3:35 PM', { llPass: 'single', llWindow: '2:35 PM – 3:35 PM', llRiders: 2, llTap: { date: '2027-01-07', park: 'Magic Kingdom', ride: 'TRON', pass: 'single' } }),
+  item('ll', '11:30 AM', 'Space <Mountain>', 'Multi Pass · 11:30 AM – 12:30 PM', { llPass: 'multi', llWindow: '11:30 AM – 12:30 PM', llRiders: 0, llTap: { date: '2027-01-07', park: 'Magic Kingdom', ride: 'Space <Mountain>', pass: 'multi' } }),
   item('park', '', 'EPCOT', 'Open 9:00 AM'),
 ];
 
@@ -79,16 +79,22 @@ test('Lightning Lane rows are buttons carrying their day, park, ride and pass; o
   const html = itineraryHtml({ empty: false, days: [{ date: '2027-01-07', heading: 'Thu, Jan 7', label: '', today: false, items: TIMED }] });
   assert.equal((html.match(/data-act="ll-time"/g) || []).length, 3);
   assert.match(html, /<button type="button" class="it-what it-tap" data-act="ll-time" data-date="2027-01-07" data-park="Magic Kingdom" data-ride="" data-pass="">/);
-  assert.match(html, /data-ride="TRON" data-pass="single"><span class="it-name it-sp">TRON<\/span><span class="it-detail">Single Pass · 2 riders · back 2:35 – 3:35 PM<\/span>/);
+  // Owner's pick 2026-12-17: the pass logo and the window in full on one line (no "back"); riders under the time.
+  assert.match(html, /data-ride="TRON" data-pass="single"><span class="it-name it-sp">TRON<\/span><span class="it-detail"><span class="it-when"><img class="it-logo" src="icons\/ll-single-source.png" alt="Single Pass" width="16" height="16">2:35 PM – 3:35 PM<\/span><\/span>/);
+  assert.match(html, /<img class="it-logo" src="icons\/ll-multi-source.png" alt="Multi Pass" width="16" height="16">11:30 AM – 12:30 PM/);
+  assert.match(html, /<span class="it-time">2:35 PM<small class="it-riders">2 riders<\/small><\/span>/);
+  assert.match(html, /<span class="it-time">11:30 AM<\/span>/);
+  assert.doesNotMatch(html, /back /);
   assert.match(html, /<span class="it-name it-mp">Space &lt;Mountain&gt;<\/span>/);
   assert.match(html, /data-ride="Space &lt;Mountain&gt;"/);
-  assert.match(html, /<span class="it-time">2:35 PM<\/span>/);
-  assert.match(html, /<span class="it-what"><span class="it-name">EPCOT<\/span>/);
+  // Owner request 2026-12-17: the park's logo before its name (decorative, alt="").
+  assert.match(html, /<span class="it-what"><span class="it-name"><img class="it-picon" src="icons\/epcot.svg" alt="" width="20" height="20">EPCOT<\/span>/);
+  assert.doesNotMatch(html, /it-picon[^>]*>TRON/, 'only park rows get a park logo');
 });
 
 test('Copy text includes a timed ride at its time', () => {
   const text = itineraryText({ empty: false, days: [{ date: '2027-01-07', heading: 'Thu, Jan 7', label: '', today: false, items: TIMED }] });
-  assert.match(text, /\n2:35 PM {2}TRON · Single Pass · 2 riders · back 2:35 – 3:35 PM\n/);
+  assert.match(text, /\n2:35 PM {2}TRON · Single Pass · 2 riders · 2:35 PM – 3:35 PM\n/);
   assert.match(text, /\nLightning Lane: Multi Pass\n/);
 });
 

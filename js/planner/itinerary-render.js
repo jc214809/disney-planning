@@ -15,7 +15,26 @@ function itinLlParts(ll) {
   return parts;
 }
 
+// A timed ride's second line: its pass logo (alt text names the pass) and the return window, kept on one line (css/itinerary.css .it-when).
+const ITIN_LL_LOGOS = { multi: ['icons/ll-multi-source.png', 'Multi Pass'], single: ['icons/ll-single-source.png', 'Single Pass'] };
+
+function itinWhenHtml(item) {
+  const [src, alt] = ITIN_LL_LOGOS[item.llPass] || ITIN_LL_LOGOS.multi;
+  return `<span class="it-when"><img class="it-logo" src="${src}" alt="${alt}" width="16" height="16">${itinEsc(item.llWindow)}</span>`;
+}
+
+// A park row's logo before its name (decorative: the name says it); the same files as the Plan's park tabs.
+const ITIN_PARK_ICONS = {
+  'Magic Kingdom': 'icons/magic-kingdom.svg', 'EPCOT': 'icons/epcot.svg', 'Hollywood Studios': 'icons/hollywood-studios.svg', 'Animal Kingdom': 'icons/animal-kingdom.svg',
+};
+
+function itinParkIconHtml(item) {
+  const src = item.kind === 'park' ? ITIN_PARK_ICONS[item.title] : '';
+  return src ? `<img class="it-picon" src="${src}" alt="" width="20" height="20">` : '';
+}
+
 function itinDetailHtml(item) {
+  if (item.llWindow) return itinWhenHtml(item);
   if (item.ll) return itinLlParts(item.ll).map(p => `<span class="${p.cls}">${itinEsc(p.text)}</span>`).join(' · ');
   return itinEsc(item.detail);
 }
@@ -29,11 +48,12 @@ function itinRowHtml(item) {
   const isLabel = item.time && !/\d/.test(item.time);
   const detail = itinDetailHtml(item);
   const nameCls = item.llPass ? ` ${item.llPass === 'multi' ? 'it-mp' : 'it-sp'}` : '';
-  const what = `<span class="it-name${nameCls}">${itinEsc(item.title)}</span>${detail ? `<span class="it-detail">${detail}</span>` : ''}`;
+  const what = `<span class="it-name${nameCls}">${itinParkIconHtml(item)}${itinEsc(item.title)}</span>${detail ? `<span class="it-detail">${detail}</span>` : ''}`;
   const body = item.llTap
     ? `<button type="button" class="it-what it-tap" ${itinTapAttrs(item.llTap)}>${what}</button>`
     : `<span class="it-what">${what}</span>`;
-  return `<li class="it-row is-${item.kind}"><span class="it-time${isLabel ? ' is-label' : ''}">${itinEsc(item.time)}</span>`
+  const riders = item.llRiders ? `<small class="it-riders">${item.llRiders} rider${item.llRiders === 1 ? '' : 's'}</small>` : '';
+  return `<li class="it-row is-${item.kind}"><span class="it-time${isLabel ? ' is-label' : ''}">${itinEsc(item.time)}${riders}</span>`
     + `<span class="it-dot" aria-hidden="true"></span>${body}</li>`;
 }
 
