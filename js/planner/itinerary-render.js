@@ -20,12 +20,21 @@ function itinDetailHtml(item) {
   return itinEsc(item.detail);
 }
 
+// A Lightning Lane row opens the return-time sheet: its text is a button carrying the day, park and ride (ride '' = the untimed row).
+function itinTapAttrs(tap) {
+  return `data-act="ll-time" data-date="${itinEsc(tap.date)}" data-park="${itinEsc(tap.park)}" data-ride="${itinEsc(tap.ride)}" data-pass="${itinEsc(tap.pass)}"`;
+}
+
 function itinRowHtml(item) {
   const isLabel = item.time && !/\d/.test(item.time);
   const detail = itinDetailHtml(item);
+  const nameCls = item.llPass ? ` ${item.llPass === 'multi' ? 'it-mp' : 'it-sp'}` : '';
+  const what = `<span class="it-name${nameCls}">${itinEsc(item.title)}</span>${detail ? `<span class="it-detail">${detail}</span>` : ''}`;
+  const body = item.llTap
+    ? `<button type="button" class="it-what it-tap" ${itinTapAttrs(item.llTap)}>${what}</button>`
+    : `<span class="it-what">${what}</span>`;
   return `<li class="it-row is-${item.kind}"><span class="it-time${isLabel ? ' is-label' : ''}">${itinEsc(item.time)}</span>`
-    + '<span class="it-dot" aria-hidden="true"></span>'
-    + `<span class="it-what"><span class="it-name">${itinEsc(item.title)}</span>${detail ? `<span class="it-detail">${detail}</span>` : ''}</span></li>`;
+    + `<span class="it-dot" aria-hidden="true"></span>${body}</li>`;
 }
 
 function itinDayHtml(day) {

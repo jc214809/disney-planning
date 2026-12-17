@@ -127,7 +127,7 @@ export default [
       'deskBudgetLines', 'getParkDays', 'trapDialogTab', 'PHONE_QUERY', 'phoneMode', 'DB_ITEMS', 'dbRailRows', 'dbShownItem', 'dbDiningGroups', 'dbNextOpen', 'dbRailHtml', 'dbReservationHtml',
       'dbAddHtml', 'dbDiningHtml', 'pbResPlanView', 'pbSearchTrip', 'pbRefreshResults', 'PB_FILTER_ACTS', 'pbFilterField', 'pbFieldSelector', 'pbDiningChrome', 'dpPlanView', 'onDiningTabKey'),
   }),
-  scriptFile('js/app/app-state.js', { ...readonly('normalizeGuests', 'guestTotal', 'guestsFromTravelers', 'transportCost', 'normalizeTransportItems', 'normalizeExtras', 'normalizeDiningPlan'), ...apiGlobals, ...sheetsGlobals, STATE_VERSION: 'readonly', ...fromApp('activeParkFilters', 'budget', 'llmpIncluded', 'llppIncluded', 'llspRiders', 'load', 'nextDiningId', 'nextHotelId', 'recalcTotals', 'renderDining', 'renderHotels', 'showPremierPass', 'updateCruiseNote', 'updateResortTier') }),
+  scriptFile('js/app/app-state.js', { ...readonly('normalizeGuests', 'guestTotal', 'guestsFromTravelers', 'transportCost', 'normalizeTransportItems', 'normalizeExtras', 'normalizeDiningPlan', 'lltNormalize'), llTimes: 'writable', ...apiGlobals, ...sheetsGlobals, STATE_VERSION: 'readonly', ...fromApp('activeParkFilters', 'budget', 'llmpIncluded', 'llppIncluded', 'llspRiders', 'load', 'nextDiningId', 'nextHotelId', 'recalcTotals', 'renderDining', 'renderHotels', 'showPremierPass', 'updateCruiseNote', 'updateResortTier') }),
   scriptFile('js/app/app-init.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('recalcTotals') }),
   // sheets.js was split by area (docs/CODE-HEALTH-PLAN.md 2e); each file declares the names it takes from the others.
   scriptFile('js/sheets/sheets-model.js', { module: 'writable' }),
@@ -175,11 +175,19 @@ export default [
   }),
   // Itinerary (phone tab, desktop view): itinerary-model.js / itinerary-render.js are pure (Node tests, hence `module`); itinerary.js is the DOM side,
   // loaded before phone.js (which calls renderItinerary) and reading phone.js's names only when called.
-  scriptFile('js/planner/itinerary-model.js', { module: 'writable' }),
+  scriptFile('js/planner/itinerary-model.js', { module: 'writable', require: 'readonly', ...readonly('lltToMin', 'lltClock', 'lltWindow') }),
   scriptFile('js/planner/itinerary-render.js', { module: 'writable' }),
+  // ll-times-model.js / ll-times-render.js (manual return times) are pure (Node tests); ll-times.js is the DOM side of the "Return time" sheet.
+  scriptFile('js/planner/ll-times-model.js', { module: 'writable' }),
+  scriptFile('js/planner/ll-times-render.js', { module: 'writable' }),
+  scriptFile('js/planner/ll-times.js', {
+    ...readonly('lltCreateAutosave', 'lltNormalize', 'lltFind', 'lltSet', 'lltClear', 'lltToMin', 'lltToTime', 'lltClock', 'lltBounds', 'lltDefaultMin', 'lltClamp', 'lltTicks', 'lltRideOptions',
+      'lltParseReturnRides', 'LLT_STEP', 'LLT_WINDOW', 'lltSheetHtml', 'lltStatusText', 'LLT_TYPED', 'itinDayHeading', 'agendaDays', 'lastPlannerData', 'PARKS', 'BASE', 'PHONE_QUERY',
+      'markDirty', 'renderItinerary', 'saveToSheet', 'signedIn', 'currentSpreadsheetId', 'currentSheetName', 'saveInFlight', 'trapDialogTab'),
+  }),
   scriptFile('js/planner/itinerary.js', {
-    ...readonly('buildItinerary', 'itineraryHtml', 'itineraryNoteHtml', 'itineraryText', 'agendaDays', 'phoneMode', 'setPhoneTab', 'phoneLoad', 'load', 'budget', 'diningData',
-      'lastPlannerData', 'payingGuests', 'localDate', 'formatTripRange'),
+    ...readonly('openLlTime', 'buildItinerary', 'itineraryHtml', 'itineraryNoteHtml', 'itineraryText', 'agendaDays', 'phoneMode', 'setPhoneTab', 'phoneLoad', 'load', 'budget', 'diningData',
+      'lastPlannerData', 'payingGuests', 'localDate', 'formatTripRange', 'llTimes'),
   }),
   scriptFile('js/planner/phone.js', { ...readonly('payingGuests', 'renderKeyDates', 'renderItinerary', 'revealItineraryToday'),
     ...apiGlobals, ...readonly('openTripSettings', 'phoneLoad', 'loadingHtml', 'phoneNoticesHtml', 'retryEvents', 'load'), ...readonly('buildAgenda', 'phoneStrip', 'keepParkName', 'keepSelectedDate', 'adjacentDate', 'tripWideEvents', 'tripWideHtml', 'countdownInfo', 'formatTripRange', 'agendaHtml', 'emptyAgendaHtml', 'noDataHtml', 'openBudgetPanel', 'closeBudgetPanel', 'showPhoneBudget',

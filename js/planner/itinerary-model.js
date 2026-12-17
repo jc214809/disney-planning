@@ -5,7 +5,7 @@
  * See docs/dev/redesign.md "Itinerary".
  *
  * What shows: flights, hotel check-in / check-out (on those days only), the day's park with its hours, that park's Lightning Lane picks
- * (one line, no time: the app has no return times), dining reservations, paid events in the budget and extras with a date. Free park
+ * (one untimed row, plus one row per ride with a saved return time: ll-times-model.js), dining reservations, paid events in the budget and extras with a date. Free park
  * shows stay on Plan. Money stays on Budget.
  */
 
@@ -137,7 +137,7 @@ function landingOn(date, isFirst, ctx) {
   return isFirst && arrive && ctx.arriveAt.startsWith(date) ? arrive : null;
 }
 
-// A park's row and, right after, its Lightning Lane line. The main park opens the day; with a main park, any other is a park hop (no time, just
+// A park's row and, right after, its Lightning Lane rows. The main park opens the day; with a main park, any other is a park hop (no time, just
 // before its first meal there, else after lunch); with none, every park shows its hours with no time.
 function parkItems(name, day, data, ctx, opts) {
   const rec = data?.[day.date]?.[name];
@@ -145,7 +145,37 @@ function parkItems(name, day, data, ctx, opts) {
   const agendaPark = (day.parks || []).find(p => p.name === name) || null;
   const row = parkRowFor(name, rec, Boolean(agendaPark?.earlyEntry), opts);
   const ll = agendaPark ? llPicks(agendaPark, ctx.travelers) : null;
-  return ll ? [row, itinItem('ll', row.min + 0.05, '', 'Lightning Lane', '', { ll })] : [row];
+  return ll ? [row, ...llItems(row.min, day.date, name, ll, ctx.llTimes)] : [row];
+}
+
+// The park's Lightning Lane rows. A ride with a saved return time (js/planner/ll-times-model.js) is its own row at that time, back-window in the
+// detail; a time whose pick is gone (Single Pass ride dropped, Multi Pass unticked) is not shown. Everything else stays on one untimed row, which
+// is tappable (it opens the return-time sheet) while there is an untimed Multi Pass or Single Pass ride to put a time on. Once any Multi Pass ride
+// has a time the Multi Pass leaves that row (more rides are added from a timed row's sheet).
+// The saved times that show for a park on a day: those whose pick is still there.
+function llShownTimes(date, park, ll, times) {
+  return (times || []).filter(t => t.date === date && t.park === park && (t.pass === 'multi' ? ll.multi : ll.rides.some(r => r.name === t.ride)));
+}
+
+function llItems(parkMin, date, park, ll, times) {
+  const timed = llShownTimes(date, park, ll, times);
+  const multi = ll.multi && !timed.some(t => t.pass === 'multi');
+  const left = { ...ll, multi, rides: ll.rides.filter(r => !timed.some(t => t.pass === 'single' && t.ride === r.name)) };
+  const rows = timed.map(t => timedLlItem(t, ll)).sort((a, b) => a.min - b.min);
+  if (!(left.premier || left.multi || left.rides.length)) return rows;
+  const tap = left.multi || left.rides.length ? { date, park, ride: '', pass: '' } : null;
+  return [itinItem('ll', parkMin + 0.05, '', 'Lightning Lane', '', { ll: left, llTap: tap }), ...rows];
+}
+
+// The clock helpers are browser globals from ll-times-model.js, and a require() under Node.
+const itinLlFns = () => (typeof require === 'function' ? require('./ll-times-model.js') : { lltToMin, lltClock, lltWindow });
+
+function timedLlItem(t, ll) {
+  const { lltToMin: toMin, lltClock: clock, lltWindow: span } = itinLlFns();
+  const min = toMin(t.time);
+  const rider = t.pass === 'single' ? ll.rides.find(r => r.name === t.ride)?.riders : 0;
+  const pass = t.pass === 'multi' ? 'Multi Pass' : `Single Pass${rider ? ` · ${itinPlural(rider, 'rider')}` : ''}`;
+  return itinItem('ll', min + 0.02, clock(min), t.ride, `${pass} · back ${span(min)}`, { llPass: t.pass, llTap: { date: t.date, park: t.park, ride: t.ride, pass: t.pass } });
 }
 
 // The Early Entry opening time, when the hotel gets it that day and you are not still in the air; else null.
@@ -189,14 +219,22 @@ function llPicks(park, travelers) {
   return premier || multi || rides.length ? { premier, multi, rides } : null;
 }
 
+// The start minutes of the return times that show at a park that day.
+function firstLlMins(day, name, ctx) {
+  const agendaPark = (day.parks || []).find(p => p.name === name);
+  const ll = agendaPark ? llPicks(agendaPark, ctx.travelers) : null;
+  return ll ? llShownTimes(day.date, name, ll, ctx.llTimes).map(t => itinLlFns().lltToMin(t.time)) : [];
+}
+
 function itinDay(day, index, count, data, ctx) {
   const dining = diningOn(day.date, ctx);
   const events = extraItems(day.date, day, data, ctx.extras);
   const planned = plannedParks(day, dining, events);
   const main = itinMainPark(day, planned, dining);
   const landing = landingOn(day.date, index === 0, ctx);
+  // A park hop goes just before the first thing planned there: a meal or a Lightning Lane return time.
   const firstMeal = name => {
-    const mins = dining.filter(d => d.restaurant?.location === name).map(d => diningItem(d).min);
+    const mins = [...dining.filter(d => d.restaurant?.location === name).map(d => diningItem(d).min), ...firstLlMins(day, name, ctx)];
     return mins.length ? Math.min(...mins) : null;
   };
   const items = [
@@ -216,7 +254,7 @@ function itinDay(day, index, count, data, ctx) {
 
 /**
  * days: buildAgenda's days. data: the date -> park -> record map they came from. ctx: { dining, restaurantFor(id), hotels, extras,
- * arriveAt, departAt, travelers, today ('YYYY-MM-DD') }.
+ * arriveAt, departAt, travelers, llTimes (saved return times, optional), today ('YYYY-MM-DD') }.
  * Returns { days: [{ date, heading, label, today, items }], empty (nothing planned on any day) }.
  */
 function buildItinerary(days, data, ctx) {

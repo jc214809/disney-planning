@@ -18,12 +18,13 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 21. Live Lightning Lane return times. Blocked: Disney's itinerary API refuses browser requests, so it needs a small server-side fetch.
 22. Use the MouseTools library for more park data (`docs/MOUSETOOLS.md`).
-27. Itinerary: tap a row to open what it came from (a reservation in Budget, a Lightning Lane pick in Plan).
+27. Itinerary: tap a row to open what it came from (a reservation in Budget, a Lightning Lane pick in Plan). Lightning Lane rows already open the return-time sheet; the other rows are still plain.
 28. Itinerary: a print layout, and adding dining reservations to your calendar (the Key dates already have add-to-calendar).
 29. Itinerary: a "park for this day" choice, if guessing the park from your Lightning Lane picks and dining is often wrong.
 
 ## Done recently
 
+- Itinerary return times: tap a Lightning Lane row on the Itinerary (phone and desktop) to set when a ride's return window starts. Pick the ride (your Single Pass picks, or the park's Multi Pass rides from Disney's live data, or type a name if that can't load), drag the time or nudge it 5 minutes, and the ride gets its own row at that time with its one-hour window. Every change saves to your trip by itself a couple of seconds later (when you are signed in). "Copy text" includes the times.
 - Itinerary: a new tab on the phone (Plan · Itinerary · Budget · Trips) and a "Day by day | Itinerary" switch on desktop show every trip day as a timeline: flights, hotel check-in and check-out, the day's park and its hours (Early Entry when your hotel gets it), your Lightning Lane picks, dining reservations by time, and paid events and extras in your budget. During the trip it opens on today. "Copy text" puts the whole plan on the clipboard to paste into a message.
 - Dining plan credits by age: once a child is on the plan, each credit chip shows adult and child credits left on their own lines ("3 adult left", "2 child left"), as Disney counts them apart; the over-the-plan warning says which group ran out. Adults-only plans look as before.
 - Dining and Lightning Lane editors: the "Booking open now" badge and the totals ("$0 meals + $0 plan") share one line.
