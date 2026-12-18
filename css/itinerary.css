@@ -41,6 +41,8 @@
 .it-when { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .it-logo { width: 16px; height: 16px; flex: none; }
 .it-picon { width: 20px; height: 20px; margin-right: 6px; vertical-align: -4px; }
+/* Leave-by line under a timed return or reservation (leave-by-model.js) */
+.it-leave { display: block; font-size: 12px; font-weight: 600; line-height: 1.35; color: var(--c-primary); }
 .it-riders { display: block; font-size: 12px; font-weight: 600; color: var(--c-muted); }
 .it-mp { color: var(--c-ll-multi); }
 .it-sp { color: var(--c-ll-single); }

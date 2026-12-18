@@ -55,7 +55,8 @@ function hotelItems(date, hotels) {
     const out = [];
     if (h.checkIn === date) {
       const nights = h.checkOut && h.checkOut > h.checkIn ? itinNights(h.checkIn, h.checkOut) : 0;
-      out.push(itinItem('hotel', ITIN_CHECK_IN_MIN, 'Check-in', name, nights ? itinPlural(nights, 'night') : ''));
+      const place = itinLeaveFns().LB_RESORT_PLACE[h.resort] || '';
+      out.push(itinItem('hotel', ITIN_CHECK_IN_MIN, 'Check-in', name, nights ? itinPlural(nights, 'night') : '', { place, anchor: true }));
     }
     if (h.checkOut === date) out.push(itinItem('hotel', ITIN_CHECK_OUT_MIN, 'Check-out', name));
     return out;
@@ -79,12 +80,15 @@ function diningDetail(res, restaurant) {
   return [res.meal, restaurant?.location, guests ? itinPlural(guests, 'guest') : ''].filter(Boolean).join(' · ');
 }
 
+// A timed reservation fixes where you are and gets a leave-by line (leave-by-model.js); one with no time does neither.
+const diningLeaveFields = (clock, restaurant) => (clock ? { place: restaurant?.location || '', anchor: true, leaveKind: 'dining' } : {});
+
 // A reservation with no time sorts by its meal; its time column stays blank.
 function diningItem({ res, restaurant }) {
   const clock = itinClock(res.date);
   const name = restaurant?.name || res._nameInput || 'Dining reservation';
   const min = clock ? clock.min : (ITIN_MEAL_MIN[res.meal] ?? ITIN_LATE_MIN);
-  return itinItem('dining', min, clock?.text ?? '', name, diningDetail(res, restaurant));
+  return itinItem('dining', min, clock?.text ?? '', name, diningDetail(res, restaurant), diningLeaveFields(clock, restaurant));
 }
 
 // The day's paid events by name (from the agenda day), so an event in the budget can say which park it is at.
@@ -97,13 +101,16 @@ function eventStart(data, date, park) {
   return itinClock(entry?.openTime);
 }
 
+// A paid event with a start time fixes where you are (its park) for the leave-by times after it.
+const eventAt = (start, ev) => (start ? { place: ev.park, anchor: true } : {});
+
 function extraItems(date, day, data, extras) {
   const events = dayEventsByName(day);
   return (extras || []).filter(x => x.date === date).map(x => {
     const ev = x.kind === 'event' ? events.get(x.name) : null;
     const start = ev?.park ? eventStart(data, date, ev.park) : null;
     const kind = x.kind === 'event' ? 'event' : 'extra';
-    return itinItem(kind, start ? start.min : ITIN_LATE_MIN, start ? start.text : '', x.name || 'Extra', ev?.park || '');
+    return itinItem(kind, start ? start.min : ITIN_LATE_MIN, start ? start.text : '', x.name || 'Extra', ev?.park || '', eventAt(start, ev));
   });
 }
 
@@ -143,7 +150,9 @@ function parkItems(name, day, data, ctx, opts) {
   const rec = data?.[day.date]?.[name];
   if (!rec) return [];
   const agendaPark = (day.parks || []).find(p => p.name === name) || null;
-  const row = parkRowFor(name, rec, Boolean(agendaPark?.earlyEntry), opts);
+  // Only a park row with a time (the main park's opening) fixes where you are; a park hop or an untimed row does not.
+  const row = { ...parkRowFor(name, rec, Boolean(agendaPark?.earlyEntry), opts), place: name };
+  row.anchor = Boolean(row.time);
   const ll = agendaPark ? llPicks(agendaPark, ctx.travelers) : null;
   return ll ? [row, ...llItems(row.min, day.date, name, ll, ctx.llTimes)] : [row];
 }
@@ -169,6 +178,8 @@ function llItems(parkMin, date, park, ll, times) {
 
 // The clock helpers are browser globals from ll-times-model.js, and a require() under Node.
 const itinLlFns = () => (typeof require === 'function' ? require('./ll-times-model.js') : { lltToMin, lltClock, lltWindow });
+// The leave-by rules (leave-by-model.js), the same way.
+const itinLeaveFns = () => (typeof require === 'function' ? require('./leave-by-model.js') : { lbAddLeaveTimes, lbStartPlace, LB_RESORT_PLACE });
 
 // A timed ride's row. llWindow: the return window in full ("10:30 AM – 11:30 AM"; the screen shows it after the pass logo, on one line);
 // llRiders: the Single Pass riders when not the whole party (shown under the time), else 0. detail: the same in words, for Copy text.
@@ -179,7 +190,8 @@ function timedLlItem(t, ll) {
   const window = `${clock(min)} – ${clock(min + 60)}`;
   const pass = t.pass === 'multi' ? 'Multi Pass' : `Single Pass${riders ? ` · ${itinPlural(riders, 'rider')}` : ''}`;
   const tap = { date: t.date, park: t.park, ride: t.ride, pass: t.pass };
-  return itinItem('ll', min + 0.02, clock(min), t.ride, `${pass} · ${window}`, { llPass: t.pass, llWindow: window, llRiders: riders, llTap: tap });
+  const at = { place: t.park, anchor: true, leaveKind: 'll' };
+  return itinItem('ll', min + 0.02, clock(min), t.ride, `${pass} · ${window}`, { llPass: t.pass, llWindow: window, llRiders: riders, llTap: tap, ...at });
 }
 
 // The Early Entry opening time, when the hotel gets it that day and you are not still in the air; else null.
@@ -250,6 +262,8 @@ function itinDay(day, index, count, data, ctx) {
   ].map((item, order) => ({ item, order }))
     .sort((a, b) => a.item.min - b.item.min || a.order - b.order)
     .map(({ item }) => item);
+  const { lbAddLeaveTimes: addLeave, lbStartPlace: startPlace } = itinLeaveFns();
+  addLeave(items, startPlace(day.date, ctx.hotels)); // "Leave 9:15 AM · Skyliner, ~25 min" on timed returns and reservations
   let label = items.filter(i => i.kind === 'park').map(i => i.title).join(' · '); // the parks in the order you get to them
   if (!label && index === 0) label = 'Arrival';
   else if (!label && index === count - 1) label = 'Departure';

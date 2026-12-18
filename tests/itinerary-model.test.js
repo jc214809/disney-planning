@@ -308,3 +308,40 @@ test('no times at all (older trips, no llTimes in the context) leaves the single
   assert.deepEqual(day.items.map(i => i.title), ['Magic Kingdom', 'Lightning Lane']);
   assert.equal(day.items[1].llTap.ride, '');
 });
+
+// ── Leave-by times (leave-by-model.js) ──
+const POLY = [{ resort: 'Polynesian Village Resort', checkIn: '2027-01-06', checkOut: '2027-01-08' }];
+const leaves = day => day.items.map(i => [i.title, i.leave ? `${i.leave.time} ${i.leave.mode} ${i.leave.mins}` : '']);
+
+test('leave-by: a return time and a dinner in the open park are a walk from it', () => {
+  const dining = [{ restaurantId: 2, date: '2027-01-07T18:00', meal: 'Dinner', adults: 4 }];
+  const day = build(LL_PICKS(), { hotels: POLY, dining, llTimes: [T('TRON', 'single', '10:00')] }).days[1];
+  assert.deepEqual(leaves(day), [
+    ['Magic Kingdom', ''], ['Lightning Lane', ''], ['TRON', '9:45 AM Walk 15'], ['Be Our Guest', '5:35 PM Walk 15'],
+  ]);
+});
+
+test('leave-by: a hop ride leaves from the main park, not the hop row; dinner at your own hotel has no line', () => {
+  const included = new Map([['Hollywood Studios|2027-01-07', true]]);
+  const riders = new Map([['TRON|2027-01-07', 4]]);
+  const dining = [{ restaurantId: 1, date: '2027-01-07T19:00', meal: 'Dinner', adults: 4 }];
+  const day = build({ included, riders }, { hotels: POLY, dining, llTimes: [T('TRON', 'single', '12:50')] }).days[1];
+  assert.deepEqual(leaves(day), [
+    ['Hollywood Studios', ''], ['Lightning Lane', ''], ['Magic Kingdom', ''], ['TRON', '12:10 PM Bus 40'], ["'Ohana", '6:30 PM Monorail 20'],
+  ]);
+});
+
+test('leave-by: on the day you fly in, nothing before check-in; after it, from the hotel', () => {
+  const dining = [
+    { restaurantId: 2, date: '2027-01-06T12:00', meal: 'Lunch', adults: 4 },
+    { restaurantId: 2, date: '2027-01-06T18:00', meal: 'Dinner', adults: 4 },
+  ];
+  const day = build({}, { hotels: POLY, dining, arriveAt: '2027-01-06T10:05' }).days[0];
+  assert.deepEqual(leaves(day), [['Flight lands', ''], ['Magic Kingdom', ''], ['Be Our Guest', ''], ['Polynesian Village Resort', ''], ['Be Our Guest', '5:30 PM Monorail 20']]);
+});
+
+test('leave-by: a reservation with no time gets no line', () => {
+  const dining = [{ restaurantId: 2, date: '2027-01-07', meal: 'Dinner', adults: 4 }];
+  const day = build({}, { hotels: POLY, dining }).days[1];
+  assert.ok(day.items.every(i => !i.leave));
+});

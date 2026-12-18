@@ -553,6 +553,7 @@ Three light themes, picked per device (localStorage `theme`): `castle` (default)
 | `js/planner/key-dates-model.js`, `key-dates-render.js`, `key-dates.js`, `css/key-dates.css` | Key booking dates: pure windows and text (`keyDates`, `KD_KINDS`, `.ics`), pure markup, DOM side (phone banner, desktop pill, Key dates dialog, editor badge); Node-tested ("Key booking dates" below) |
 | `js/planner/itinerary-model.js`, `itinerary-render.js`, `itinerary.js`, `css/itinerary.css` | Itinerary (phone tab, desktop view): pure model (`buildItinerary`), pure markup and Copy text, DOM side (`renderItinerary`, the desktop switch); Node-tested ("Itinerary" below) |
 | `js/planner/ll-times-model.js`, `ll-times-render.js`, `ll-times.js` (styles in `css/itinerary.css`) | Return times: pure rules (`llTimes` list, slider range, live-ride parser, `lltCreateAutosave`), the sheet's markup, the sheet's DOM side and the `llTimes` global; Node-tested ("Itinerary" below) |
+| `js/planner/leave-by-model.js` (styles in `css/itinerary.css`, `.it-leave`) | Leave-by times on the Itinerary: the Disney transport table (`LB_TRAVEL`, `LB_PARK_TO_PARK`, `LB_IN_PARK`, `LB_RESORT_GROUPS`), hotel name to place (`LB_RESORT_PLACE`), `lbTravel`, `lbAddLeaveTimes`; pure, Node-tested ("Leave-by times" below) |
 | `css/theme.css` | `--c-*` colour roles for the three themes (`castle` default, `main-street`, `park-day`); linked first |
 | `js/app/theme.js` | `THEMES`, `resolveTheme`, `setTheme` (Node-testable); `index.html`'s head script sets `data-theme` before paint from a copy of this list |
 | `tests/theme.test.js` | Themes define the same roles, WCAG contrast of text pairs, head-script list matches `THEMES`, `resolveTheme`/`setTheme` |
@@ -872,6 +873,22 @@ brings it back; it is not pruned (a few small entries cost nothing, and pruning 
   Saved, the failure text or the sign-in hint. The readout updates on every `input` event; state, dirty tracking and the Itinerary redraw happen on `change`.
 - Copy text lists a timed ride at its time ("2:35 PM  TRON · Single Pass · 2 riders · 2:35 PM – 3:35 PM", the pass in words). Tests: `tests/ll-times-model.test.js`, `tests/ll-times-render.test.js`,
   and the return-time cases in `tests/itinerary-model.test.js` / `tests/itinerary-render.test.js`.
+
+**Leave-by times** (decided 2026-12-17: Disney transport only in v1; `js/planner/leave-by-model.js`): each timed Lightning Lane return and each dining reservation
+with a time gets a third line, "Leave 9:15 AM · Skyliner, ~25 min" (`.it-leave`, `--c-primary`, 12px; Copy text appends it after " · ").
+- Aim: a return at its window's start, a reservation 10 minutes early (`LB_EARLY`); rounded down to 5 minutes; none when it would be before midnight.
+- From: the hotel slept in the night before (`lbStartPlace`: check-in before the day, check-out that day or later), then each *fixed* row moves you to its place: the main
+  park's timed opening row, a timed return, a timed reservation (restaurant `location`), a check-in, a paid event with a start time. Untimed rows (a park hop, an
+  untimed park, the untimed Lightning Lane row, a meal with no time) do not move you, so a hop ride leaves from the main park. A flight leaves you nowhere known: no
+  line until a check-in or a park opening. The park opening itself gets no line (ROADMAP #30).
+- Places: the four parks, Disney Springs, and resort places named as the dining data names restaurant locations ("Polynesian", "Swan and Dolphin"); villas share
+  their resort's place. Off-site and Lakeshore Lodge (transport not announced) have no place. `tests/leave-by-model.test.js` fails when a picker hotel or a dining
+  `location` has no place (water parks and Four Seasons are left out on purpose).
+- Legs (`lbTravel`): resort ↔ park or Disney Springs from `LB_TRAVEL` (the usual best mode + door-to-door minutes, either way); park ↔ park from `LB_PARK_TO_PARK`;
+  the same park is a flat walk (`LB_IN_PARK`, MK 15 / EPCOT 20 / HS 10 / AK 15, until rides and restaurants have coordinates); resort ↔ resort only inside
+  `LB_RESORT_GROUPS` (EPCOT-area walk, monorail loop, Skyliner) or `LB_RESORT_PAIRS`; anything else (a park ↔ Disney Springs: Disney runs nothing; your own
+  hotel) has no line. Minutes = ride time (MagicGuides, Mar 2025) + a wait allowance: bus +20, monorail +10, boat +10, Skyliner +5, walk +0. Tune from real trips.
+- `buildItinerary` sets `place`, `anchor` and `leaveKind` on its rows and calls `lbAddLeaveTimes` on each sorted day; the row gets `leave: { min, time, mode, mins }`.
 
 **States**: loading ("Loading your itinerary…", `aria-busy`), a failed first load (Try again: `load()`), no trip yet ("Go to Trips" on the phone), no schedule,
 nothing planned on any day (one message and "Go to Plan"), a day with nothing ("Nothing planned yet").

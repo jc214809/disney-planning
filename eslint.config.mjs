@@ -175,8 +175,12 @@ export default [
   }),
   // Itinerary (phone tab, desktop view): itinerary-model.js / itinerary-render.js are pure (Node tests, hence `module`); itinerary.js is the DOM side,
   // loaded before phone.js (which calls renderItinerary) and reading phone.js's names only when called.
-  scriptFile('js/planner/itinerary-model.js', { module: 'writable', require: 'readonly', ...readonly('lltToMin', 'lltClock', 'lltWindow') }),
-  scriptFile('js/planner/itinerary-render.js', { module: 'writable' }),
+  scriptFile('js/planner/itinerary-model.js', {
+    module: 'writable', require: 'readonly', ...readonly('lltToMin', 'lltClock', 'lltWindow', 'lbAddLeaveTimes', 'lbStartPlace', 'LB_RESORT_PLACE'),
+  }),
+  scriptFile('js/planner/itinerary-render.js', { module: 'writable', require: 'readonly', ...readonly('lbText') }),
+  // leave-by-model.js: leave-by times on the Itinerary (Disney transport table), pure (Node tests).
+  scriptFile('js/planner/leave-by-model.js', { module: 'writable' }),
   // ll-times-model.js / ll-times-render.js (manual return times) are pure (Node tests); ll-times.js is the DOM side of the "Return time" sheet.
   scriptFile('js/planner/ll-times-model.js', { module: 'writable' }),
   scriptFile('js/planner/ll-times-render.js', { module: 'writable' }),
