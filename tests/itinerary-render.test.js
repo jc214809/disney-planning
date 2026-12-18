@@ -106,3 +106,17 @@ test('Copy text: trip name and dates, then each day with its rows', () => {
     'Fri, Jan 8\nNothing planned yet',
   ].join('\n\n'));
 });
+
+test('a row with a leave-by time shows it on its own line, and Copy text adds it', () => {
+  const leave = { min: 555, time: '9:15 AM', mode: 'Skyliner', mins: 25 };
+  const model = { empty: false, days: [{ date: '2027-01-07', heading: 'Thu, Jan 7', label: 'EPCOT', today: false, items: [
+    item('dining', '9:50 AM', 'Topolino’s <Terrace>', 'Breakfast · Riviera', { leave }),
+    item('dining', '6:00 PM', 'Space 220', 'Dinner · EPCOT'),
+  ] }] };
+  const html = itineraryHtml(model);
+  assert.match(html, /<span class="it-detail">Breakfast · Riviera<\/span><span class="it-leave">Leave 9:15 AM · Skyliner, ~25 min<\/span>/);
+  assert.equal((html.match(/class="it-leave"/g) || []).length, 1);
+  const text = itineraryText(model);
+  assert.match(text, /9:50 AM {2}Topolino’s <Terrace> · Breakfast · Riviera · Leave 9:15 AM · Skyliner, ~25 min/);
+  assert.match(text, /6:00 PM {2}Space 220 · Dinner · EPCOT$/m);
+});

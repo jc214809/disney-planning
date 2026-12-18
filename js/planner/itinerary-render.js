@@ -39,6 +39,9 @@ function itinDetailHtml(item) {
   return itinEsc(item.detail);
 }
 
+// "Leave 9:15 AM · Skyliner, ~25 min" (leave-by-model.js; a require() under Node, the browser global otherwise).
+const itinLeaveText = leave => (typeof require === 'function' ? require('./leave-by-model.js').lbText : lbText)(leave);
+
 // A Lightning Lane row opens the return-time sheet: its text is a button carrying the day, park and ride (ride '' = the untimed row).
 function itinTapAttrs(tap) {
   return `data-act="ll-time" data-date="${itinEsc(tap.date)}" data-park="${itinEsc(tap.park)}" data-ride="${itinEsc(tap.ride)}" data-pass="${itinEsc(tap.pass)}"`;
@@ -48,7 +51,8 @@ function itinRowHtml(item) {
   const isLabel = item.time && !/\d/.test(item.time);
   const detail = itinDetailHtml(item);
   const nameCls = item.llPass ? ` ${item.llPass === 'multi' ? 'it-mp' : 'it-sp'}` : '';
-  const what = `<span class="it-name${nameCls}">${itinParkIconHtml(item)}${itinEsc(item.title)}</span>${detail ? `<span class="it-detail">${detail}</span>` : ''}`;
+  const leave = item.leave ? `<span class="it-leave">${itinEsc(itinLeaveText(item.leave))}</span>` : '';
+  const what = `<span class="it-name${nameCls}">${itinParkIconHtml(item)}${itinEsc(item.title)}</span>${detail ? `<span class="it-detail">${detail}</span>` : ''}${leave}`;
   const body = item.llTap
     ? `<button type="button" class="it-what it-tap" ${itinTapAttrs(item.llTap)}>${what}</button>`
     : `<span class="it-what">${what}</span>`;
@@ -97,7 +101,7 @@ function itineraryText(model, opts = {}) {
     const title = [day.heading, day.label].filter(Boolean).join(' · ');
     const rows = day.items.map(item => {
       const detail = item.ll ? itinLlParts(item.ll).map(p => p.text).join(', ') : item.detail;
-      const what = [item.title, detail].filter(Boolean).join(item.ll ? ': ' : ' · ');
+      const what = [item.title, detail].filter(Boolean).join(item.ll ? ': ' : ' · ') + (item.leave ? ` · ${itinLeaveText(item.leave)}` : '');
       return item.time ? `${item.time}  ${what}` : what;
     });
     return [title, ...(rows.length ? rows : ['Nothing planned yet'])].join('\n');
