@@ -313,11 +313,11 @@ test('no times at all (older trips, no llTimes in the context) leaves the single
 const POLY = [{ resort: 'Polynesian Village Resort', checkIn: '2027-01-06', checkOut: '2027-01-08' }];
 const leaves = day => day.items.map(i => [i.title, i.leave ? `${i.leave.time} ${i.leave.mode} ${i.leave.mins}` : '']);
 
-test('leave-by: a return time and a dinner in the open park are a walk from it', () => {
+test('leave-by: a return time and a dinner in the open park get no line (only a change of place does, owner 2026-12-17)', () => {
   const dining = [{ restaurantId: 2, date: '2027-01-07T18:00', meal: 'Dinner', adults: 4 }];
   const day = build(LL_PICKS(), { hotels: POLY, dining, llTimes: [T('TRON', 'single', '10:00')] }).days[1];
   assert.deepEqual(leaves(day), [
-    ['Magic Kingdom', ''], ['Lightning Lane', ''], ['TRON', '9:45 AM Walk 15'], ['Be Our Guest', '5:35 PM Walk 15'],
+    ['Magic Kingdom', ''], ['Lightning Lane', ''], ['TRON', ''], ['Be Our Guest', ''],
   ]);
 });
 

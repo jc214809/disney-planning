@@ -21,7 +21,7 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 27. Itinerary: tap a row to open what it came from (a reservation in Budget, a Lightning Lane pick in Plan). Lightning Lane rows already open the return-time sheet; the other rows are still plain.
 28. Itinerary: a print layout, and adding dining reservations to your calendar (the Key dates already have add-to-calendar).
 29. Itinerary: a "park for this day" choice, if guessing the park from your Lightning Lane picks and dining is often wrong.
-30. Leave-by times, next steps: a leave-by for the park opening; a trip-wide choice of how you get around (own car, rideshare) with driving times; walking times inside a park from ride and restaurant coordinates; tune the table after a real trip; a leave-by alarm in the calendar export (#28).
+30. Leave-by times, next steps: a leave-by for the park opening; a trip-wide choice of how you get around (own car, rideshare) with driving times; tune the table after a real trip; a leave-by alarm in the calendar export (#28).
 
 ## Done recently
 

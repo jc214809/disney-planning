@@ -59,9 +59,6 @@ const LB_PARK_TO_PARK = {
   'Magic Kingdom|Animal Kingdom': ['Bus', 45], 'EPCOT|Animal Kingdom': ['Bus', 40], 'Hollywood Studios|Animal Kingdom': ['Bus', 40],
 };
 
-// Inside one park: a walk, a flat allowance per park until rides and restaurants have coordinates.
-const LB_IN_PARK = { 'Magic Kingdom': 15, 'EPCOT': 20, 'Hollywood Studios': 10, 'Animal Kingdom': 15 };
-
 // Resort to resort, only where Disney connects them directly; any other pair has no line.
 const LB_RESORT_GROUPS = [
   { mode: 'Walk', mins: 10, places: ['BoardWalk', 'Yacht Club', 'Beach Club', 'Swan and Dolphin'] },
@@ -90,10 +87,12 @@ function lbResortToSpot(resort, spot) {
   return cell ? lbLeg(...cell) : null;
 }
 
-/** The Disney transport leg from one place to another -> { mode, mins }, or null when you are already there or there is none we know. */
+/**
+ * The Disney transport leg from one place to another -> { mode, mins }, or null when there is none we know. Staying in the same place (two rides in one
+ * park, dinner at your own hotel) is null: a leave-by shows only when you change places (owner's call 2026-12-17).
+ */
 function lbTravel(from, to) {
-  if (!from || !to) return null;
-  if (from === to) return LB_IN_PARK[to] ? lbLeg('Walk', LB_IN_PARK[to]) : null;
+  if (!from || !to || from === to) return null;
   const spot = p => LB_PARKS.includes(p) || p === LB_DS;
   if (spot(from) && spot(to)) { const leg = lbPair(LB_PARK_TO_PARK, from, to); return leg ? lbLeg(...leg) : null; }
   if (spot(to)) return lbResortToSpot(from, to);
