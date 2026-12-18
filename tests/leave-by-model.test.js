@@ -34,21 +34,21 @@ test('the resort groups only name resort places', () => {
   for (const g of LB_RESORT_GROUPS) for (const p of g.places) assert.ok(LB_TRAVEL[p], p);
 });
 
-test('lbTravel: resort and park either way, park to park, inside a park, resort to resort', () => {
+test('lbTravel: resort and park either way, park to park, resort to resort', () => {
   assert.deepEqual(lbTravel('Polynesian', 'Magic Kingdom'), { mode: 'Monorail', mins: 20 });
   assert.deepEqual(lbTravel('Magic Kingdom', 'Polynesian'), { mode: 'Monorail', mins: 20 });
   assert.deepEqual(lbTravel('Riviera', 'EPCOT'), { mode: 'Skyliner', mins: 15 });
   assert.deepEqual(lbTravel('Saratoga Springs', 'Disney Springs'), { mode: 'Walk', mins: 15 });
   assert.deepEqual(lbTravel('EPCOT', 'Magic Kingdom'), { mode: 'Monorail', mins: 40 });
   assert.deepEqual(lbTravel('Hollywood Studios', 'EPCOT'), { mode: 'Skyliner', mins: 30 });
-  assert.deepEqual(lbTravel('EPCOT', 'EPCOT'), { mode: 'Walk', mins: 20 });
   assert.deepEqual(lbTravel('BoardWalk', 'Swan and Dolphin'), { mode: 'Walk', mins: 10 });
   assert.deepEqual(lbTravel('Art of Animation', 'Pop Century'), { mode: 'Walk', mins: 10 });
   assert.deepEqual(lbTravel('Contemporary', 'Grand Floridian'), { mode: 'Monorail', mins: 20 });
 });
 
-test('lbTravel: no line when you are already there or Disney runs nothing direct', () => {
+test('lbTravel: no line when you stay in the same place or Disney runs nothing direct', () => {
   assert.equal(lbTravel('Polynesian', 'Polynesian'), null, 'dinner at your own hotel');
+  assert.equal(lbTravel('EPCOT', 'EPCOT'), null, 'two stops in the same park: no change of place, no line');
   assert.equal(lbTravel('Magic Kingdom', 'Disney Springs'), null, 'no park to Disney Springs transport');
   assert.equal(lbTravel('Disney Springs', 'EPCOT'), null);
   assert.equal(lbTravel('All-Star Music', 'Polynesian'), null, 'resort to resort across property');
@@ -72,14 +72,14 @@ test('lbStartPlace is the hotel slept in the night before; none on the day you a
 
 const row = (kind, min, extra = {}) => ({ kind, min, ...extra });
 
-test('lbAddLeaveTimes: a reservation 10 minutes early, a return at its start, each from where the last fixed row left you', () => {
+test('lbAddLeaveTimes: a reservation 10 minutes early, each from where the last fixed row left you; none without a change of place', () => {
   const items = lbAddLeaveTimes([
     row('park', 540, { place: 'Magic Kingdom', anchor: true }),
     row('ll', 630.02, { place: 'Magic Kingdom', anchor: true, leaveKind: 'll' }),
     row('dining', 1080, { place: 'EPCOT', anchor: true, leaveKind: 'dining' }),
   ], 'Pop Century');
   assert.equal(items[0].leave, undefined, 'the park opening gets no line');
-  assert.deepEqual(items[1].leave, { min: 615, time: '10:15 AM', mode: 'Walk', mins: 15 });
+  assert.equal(items[1].leave, undefined, 'a return in the park you are already in: no change of place, no line');
   assert.deepEqual(items[2].leave, { min: 1030, time: '5:10 PM', mode: 'Monorail', mins: 40 });
   assert.equal(lbText(items[2].leave), 'Leave 5:10 PM · Monorail, ~40 min');
 });
