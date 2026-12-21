@@ -3041,8 +3041,8 @@
     "id": "nomad-lounge",
     "name": "Nomad Lounge",
     "location": "Animal Kingdom",
-    "type": "Lounge",
-    "cuisine": "Global",
+    "type": "Table Service",
+    "cuisine": "Asian",
     "characters": false,
     "reservations": true,
     "priceRange": "$$",
@@ -3058,15 +3058,22 @@
     "disney": {
       "name": "Nomad Lounge",
       "location": "Disney's Animal Kingdom Theme Park, Discovery Island",
-      "cuisine": "International",
+      "cuisine": "Asian",
       "experiences": [
-        "Bar/Lounge"
+        "Casual Dining"
       ],
       "serviceStyles": [
-        "Quick Service"
+        "A la Carte"
       ]
     },
-    "lastUpdated": "2026-12-06"
+    "lastUpdated": "2026-12-21",
+    "diningPlan": {
+      "credit": "table",
+      "meals": {
+        "lunch": 1,
+        "dinner": 1
+      }
+    }
   },
   {
     "id": "victoria-alberts",
