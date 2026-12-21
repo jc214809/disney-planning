@@ -1,59 +1,7 @@
 {
-  "scrapedAt": "2026-12-15T04:44:01Z",
+  "scrapedAt": "2026-12-21T17:43:05Z",
   "source": "https://www.mousesavers.com/walt-disney-world-vacation-discounts-and-deals/disney-world-special-events-festivals-and-parties/",
   "byDate": {
-    "2026-10-16": [
-      {
-        "name": "Mickey's Not-So-Scary Halloween Party",
-        "park": "Magic Kingdom",
-        "requiresTicket": true,
-        "priceAdult": 233.24,
-        "priceChild": 222.59,
-        "priceNote": null
-      },
-      {
-        "name": "Epcot International Food & Wine Festival",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      },
-      {
-        "name": "Eat to the Beat: Jaclyn Hayden",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      }
-    ],
-    "2026-10-18": [
-      {
-        "name": "Mickey's Not-So-Scary Halloween Party",
-        "park": "Magic Kingdom",
-        "requiresTicket": true,
-        "priceAdult": 233.24,
-        "priceChild": 222.59,
-        "priceNote": null
-      },
-      {
-        "name": "Epcot International Food & Wine Festival",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      },
-      {
-        "name": "Eat to the Beat: Jaclyn Hayden",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      }
-    ],
     "2026-10-22": [
       {
         "name": "Mickey's Not-So-Scary Halloween Party",
@@ -2120,32 +2068,6 @@
         "priceNote": "Included with Epcot admission"
       }
     ],
-    "2026-10-17": [
-      {
-        "name": "Puzzlehop Hollywood Studios",
-        "park": "Hollywood Studios",
-        "requiresTicket": true,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "$266.25/team (up to 4)"
-      },
-      {
-        "name": "Epcot International Food & Wine Festival",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      },
-      {
-        "name": "Eat to the Beat: Jaclyn Hayden",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      }
-    ],
     "2027-03-10": [
       {
         "name": "Epcot International Flower & Garden Festival",
@@ -3272,60 +3194,6 @@
         "priceNote": "Included with Epcot admission"
       }
     ],
-    "2026-10-19": [
-      {
-        "name": "Epcot International Food & Wine Festival",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      },
-      {
-        "name": "Eat to the Beat: Ben Rector",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      }
-    ],
-    "2026-10-20": [
-      {
-        "name": "Epcot International Food & Wine Festival",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      },
-      {
-        "name": "Eat to the Beat: Ben Rector",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      }
-    ],
-    "2026-10-21": [
-      {
-        "name": "Epcot International Food & Wine Festival",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      },
-      {
-        "name": "Eat to the Beat: Allen Stone",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      }
-    ],
     "2026-10-24": [
       {
         "name": "Epcot International Food & Wine Festival",
@@ -3883,16 +3751,6 @@
       "perDatePricing": true,
       "dates": [
         {
-          "date": "2026-10-16",
-          "priceAdult": 233.24,
-          "priceChild": 222.59
-        },
-        {
-          "date": "2026-10-18",
-          "priceAdult": 233.24,
-          "priceChild": 222.59
-        },
-        {
           "date": "2026-10-22",
           "priceAdult": 233.24,
           "priceChild": 222.59
@@ -4312,18 +4170,6 @@
       ]
     },
     {
-      "name": "Puzzlehop Hollywood Studios",
-      "park": "Hollywood Studios",
-      "requiresTicket": true,
-      "perDatePricing": false,
-      "priceNote": "$266.25/team (up to 4)",
-      "dates": [
-        {
-          "date": "2026-10-17"
-        }
-      ]
-    },
-    {
       "name": "Disney Princess Half Marathon Weekend",
       "park": null,
       "requiresTicket": true,
@@ -4633,24 +4479,6 @@
       "perDatePricing": false,
       "priceNote": "Included with Epcot admission",
       "dates": [
-        {
-          "date": "2026-10-16"
-        },
-        {
-          "date": "2026-10-17"
-        },
-        {
-          "date": "2026-10-18"
-        },
-        {
-          "date": "2026-10-19"
-        },
-        {
-          "date": "2026-10-20"
-        },
-        {
-          "date": "2026-10-21"
-        },
         {
           "date": "2026-10-22"
         },
@@ -5152,30 +4980,6 @@
       "perDatePricing": false,
       "priceNote": "Included with Epcot admission",
       "dates": [
-        {
-          "date": "2026-10-16",
-          "act": "Jaclyn Hayden"
-        },
-        {
-          "date": "2026-10-17",
-          "act": "Jaclyn Hayden"
-        },
-        {
-          "date": "2026-10-18",
-          "act": "Jaclyn Hayden"
-        },
-        {
-          "date": "2026-10-19",
-          "act": "Ben Rector"
-        },
-        {
-          "date": "2026-10-20",
-          "act": "Ben Rector"
-        },
-        {
-          "date": "2026-10-21",
-          "act": "Allen Stone"
-        },
         {
           "date": "2026-10-22",
           "act": "Allen Stone"
