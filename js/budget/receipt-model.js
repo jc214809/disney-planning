@@ -9,9 +9,10 @@ const RC_AMOUNT = /(^|[^\d.,-])(\d{1,3}(?:,\d{3})+|\d+)\.(\d{2})(?![.,]?\d)/g;
 const RC_TOTAL = /\b(total|amount due|balance due|amount paid)\b/i;
 const RC_NOT_TOTAL = /\bsub[\s-]*total|\btotal\s+(tax|savings?|saved|discounts?|items?|qty|quantity|tips?|before)\b|\b(tax|savings?|discount|items?|tip|gratuity)\s+total\b|%/i;
 const RC_SUBTOTAL = /\bsub[\s-]*total\b/i;
+const RC_MONEY_LABEL = /\b(sub[\s-]*total|total|tax|tips?|gratuity|discount|amount|balance)\b/i; // a bare line that has its own amount in the other column
 const RC_SUGGESTED = /\bsuggest(ed|ions?)?\b.*\b(tips?|gratuit(y|ies))\b|\b(tip|gratuity) (guide|suggestions?|calculat)/i;
 const RC_MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-const RC_NOT_NAME = /walt disney world|guest (receipt|copy|check)|customer copy|receipt|welcome|thank|www\.|\.com|\b(tel|phone|date|time|server|cashier|table|check|order|store|reg|register|trans|total)\b\s*[:#]?/i;
+const RC_NOT_NAME = /walt disney world|guest (receipt|copy|check)|customer copy|receipt|welcome|thank|www\.|\.com|\b(tel|phone|date|time|server|cashier|table|check|order|store|reg|register|trans|total|cash|change|visa|mastercard|amex|discover)\b\s*[:#]?/i;
 
 // Every amount on a line, in cents (whole numbers, so sums compare exactly).
 const rcAmounts = line => [...line.matchAll(RC_AMOUNT)].map(m => Number(m[2].replaceAll(',', '')) * 100 + Number(m[3]));
@@ -31,21 +32,22 @@ function rcAmountRun(lines, from) {
   return lines.slice(from, stop < 0 ? lines.length : stop).map(l => rcAmounts(l).at(-1));
 }
 
-// The amount for the bare label at `index` when OCR put it on a later line: "Total / 48.21", or the label column as one run of lines and the
-// amounts as the next ("Subtotal / Tax / Total / 45.00 / 3.21 / 48.21"). null unless there is exactly one amount per label.
+// The amount for the bare label at `index` when OCR put it on a later line: "Total / 48.21", or a run of labels and then their amounts
+// ("Tip / Total / 40.00 / 248.74"). null unless there is exactly one amount per label and nothing else in between: one line too many
+// ("Customer copy") would pair every label with its neighbour's amount.
 function rcColumnAmount(lines, index) {
-  const next = lines.findIndex((l, i) => i > index && rcAmounts(l).length > 0);
+  const isLabel = l => RC_MONEY_LABEL.test(l) && !rcAmounts(l).length;
+  const next = lines.findIndex((l, i) => i > index && !isLabel(l));
   if (next < 0) return null;
+  let first = index;
+  while (first > 0 && isLabel(lines[first - 1])) first--;
   const amounts = rcAmountRun(lines, next);
-  const before = lines.slice(0, index).reduce((at, l, i) => (rcAmounts(l).length ? i + 1 : at), 0); // where this run of bare lines starts
-  const subtotal = lines.findIndex((l, i) => i >= before && i < index && RC_SUBTOTAL.test(l));
-  const first = subtotal < 0 ? index : subtotal;
   return amounts.length === next - first ? amounts[index - first] : null;
 }
 
 // Three amounts in a row where the first two make the third (subtotal + tax = total): the last such sum, else null.
 function rcSummedAmount(lines) {
-  const all = lines.flatMap(rcAmounts);
+  const all = lines.filter(l => !/%.*\b(tip|total)|\b(tip|gratuity)\b.*%/i.test(l)).flatMap(rcAmounts); // not "20% tip = 9.64 total = 57.85"
   let found = null;
   for (let i = 2; i < all.length; i++) if (all[i - 1] > 0 && all[i - 2] > 0 && all[i - 2] + all[i - 1] === all[i]) found = all[i];
   return found;
@@ -59,11 +61,32 @@ function rcSubtotalPlusTax(lines) {
   return subtotal && tax ? subtotal + tax : null;
 }
 
-// { total (dollars, or null), sure }. The largest total wins: with a tip written in, the receipt has a total before it and one after.
+// A total was printed but not paired: the largest amount, when it is there twice (the total, then the card payment). Else null.
+function rcRepeatedLargest(lines) {
+  const all = lines.flatMap(rcAmounts);
+  const largest = Math.max(0, ...all);
+  return all.filter(a => a === largest).length > 1 ? largest : null;
+}
+
+// Paid in cash: total, cash, change in a row, where total + change = cash. Else null.
+function rcCashTotal(lines) {
+  if (!lines.some(l => /\bchange\b/i.test(l))) return null;
+  const all = lines.flatMap(rcAmounts);
+  return all.find((a, i) => a > 0 && all[i + 2] > 0 && a + all[i + 2] === all[i + 1]) ?? null;
+}
+
+// The total worked out from the amounts alone, when no total line has a usable one. Else null.
+const rcGuess = (lines, summed, hasTotalLine) => summed || rcSubtotalPlusTax(lines) || rcCashTotal(lines) || (hasTotalLine ? rcRepeatedLargest(lines) : null);
+
+// { total (dollars, or null), sure }. The largest total wins: with a tip added, the receipt has a total before it and one after. Not sure when
+// a total line's amount could not be read (a handwritten one may be the real total), when the amounts add up to more than the total read, or
+// when there are two subtotals (two receipts in one photo).
 function rcTotal(lines) {
-  const labelled = lines.flatMap((line, i) => (rcIsTotal(line) ? [rcAmounts(line).at(-1) ?? rcColumnAmount(lines, i)] : [])).filter(Boolean);
-  if (labelled.length) return { total: Math.max(...labelled) / 100, sure: true };
-  const guess = rcSummedAmount(lines) || rcSubtotalPlusTax(lines);
+  const totals = lines.flatMap((line, i) => (rcIsTotal(line) ? [rcAmounts(line).at(-1) ?? rcColumnAmount(lines, i)] : []));
+  const read = Math.max(0, ...totals);
+  const summed = rcSummedAmount(lines);
+  if (read >= (summed || 1)) return { total: read / 100, sure: !totals.includes(null) && lines.filter(l => RC_SUBTOTAL.test(l)).length < 2 };
+  const guess = rcGuess(lines, summed, totals.length > 0);
   return { total: guess ? guess / 100 : null, sure: false };
 }
 
@@ -88,10 +111,26 @@ function rcDate(lines, today) {
   return found.map(([, y, m, d]) => rcIso(y, m, d, today)).find(Boolean) || '';
 }
 
-// The shop: the first of the top lines that is a name, not an address, a phone number, a price or a heading. All capitals become Title Case.
-function rcName(lines) {
-  const name = lines.slice(0, 8).find(l => (l.match(/[a-z]/gi) || []).length >= 3 && !/^\d/.test(l) && !/\d{4}/.test(l) && !rcAmounts(l).length && !RC_NOT_NAME.test(l));
-  if (!name) return 'Receipt';
+const rcIsName = l => (l.match(/[a-z]/gi) || []).length >= 3 && !/^\d/.test(l) && !/\d{4}/.test(l) && !rcAmounts(l).length && !RC_NOT_NAME.test(l);
+
+// OCR can return the whole label column before the heading ("Hot Dog / Total / Cash / CASEY'S CORNER / 12/24/2026 / 12.49"): the lines between
+// the last label and the date are the heading then. [] for a receipt in normal order.
+function rcLateHeading(lines, today) {
+  const dateAt = lines.findIndex(l => rcDate([l], today));
+  const head = lines.slice(0, Math.max(0, dateAt));
+  if (head.some(l => rcAmounts(l).length)) return [];
+  const lastLabel = head.reduce((at, l, i) => (RC_MONEY_LABEL.test(l) ? i : at), -1);
+  return lastLabel < 0 ? [] : head.slice(lastLabel + 1);
+}
+
+// The shop: the first of the top lines that is a name, not an address, a phone number, a price or a heading.
+function rcName(lines, today) {
+  const name = [...rcLateHeading(lines, today), ...lines.slice(0, 8)].find(rcIsName);
+  return name ? rcTidyName(name.replace(/[\s.,:;]+$/, '')) : 'Receipt';
+}
+
+// All capitals become Title Case.
+function rcTidyName(name) {
   return name === name.toUpperCase() ? name.toLowerCase().replace(/(^|[\s&/-])([a-z])/g, (_, before, c) => before + c.toUpperCase()) : name;
 }
 
@@ -99,7 +138,7 @@ function rcName(lines) {
 function parseReceipt(text, today) {
   const lines = rcLines(text);
   if (!lines.some(l => /[a-z\d]/i.test(l))) return null;
-  return { name: rcName(lines), date: rcDate(lines, today), ...rcTotal(lines) };
+  return { name: rcName(lines, today), date: rcDate(lines, today), ...rcTotal(lines) };
 }
 
 /** What the scan says once the card is added ("You spent $48.21 at Emporium…"). */

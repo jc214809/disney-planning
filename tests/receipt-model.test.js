@@ -71,3 +71,35 @@ test('the message says what was spent, or that it needs checking or typing', () 
   assert.match(receiptMessage({ name: 'Emporium', total: 47.9, sure: false }), /hard to read.*please check/);
   assert.match(receiptMessage({ name: 'Emporium', total: null, sure: false }), /couldn't find the total/);
 });
+
+// What Google Drive really returned for test receipts (2026-12-24): it reads the label and amount columns in whatever order it likes.
+const DRIVE_READS = [
+  ['tip and total split into columns', '________________\r\n\r\nLIBERTY TREE TAVERN\r\n12/23/2026 6:12 PM\r\nServer: Pat Table 12\r\n4 Dinner Adult\r\n196.00\r\nSubtotal\r\n196.00\r\nTax\r\n12.74\r\nTotal\r\n208.74\r\nTip\r\nTotal\r\n40.00\r\n248.74\r\nSuggested Gratuity.\r\n18% 35.28 Total\r\n244.02\r\n20% 39.20 Total\r\n247.94',
+    { name: 'Liberty Tree Tavern', date: '2026-12-23', total: 248.74, sure: true }],
+  ['total and tip split into columns', 'LIBERTY TREE TAVERN\n12/23/2026 6:12 PM\n4 Dinner Adult\n196.00\nSubtotal\n196.00\nTax\n12.74\nTotal\nTip\n208.74\n40.00\nTotal\n248.74\nSuggested Gratuity\n18% 35.28 Total\n20% 39.20 Total\n244.02\n247.94',
+    { name: 'Liberty Tree Tavern', date: '2026-12-23', total: 248.74, sure: true }],
+  ['faded, the tax misread', '________________\n\nWalt Disney World.\nEMPORIUM.\nMagic Kingdom Park\n12/24/2026 9:41 AM\nMickey Ear Headband.\n34.99\nTrading Pin\n999\nSubtotal\n$44.98\nTax\nTotal\nVisa ****1234\nThank you\n2792\n$47.90\n47.90',
+    { name: 'Emporium', date: '2026-12-24', total: 47.9, sure: false }],
+  ['a discount and change', 'PECOS BILL TALL TALE INN\nAND CAFE\nDate: Dec 24, 2026 12:20 PM\n1 Beef Nachos\n13.49\n2 Fountain Drink\n9.98\nAP Discount\n-2.35\nSubtotal\n21.12\nSales Tax 6.5%\n1.37\nTotal Due\n$22.49\nAmount Paid\n$22.49\nChange Due\n0.00',
+    { name: 'Pecos Bill Tall Tale Inn', date: '2026-12-24', total: 22.49, sure: true }],
+  ['items out of order', 'WORLD OF DISNEY\nDisney Springs\n12/22/26 8:05 PM\nSpirit Jersey\n79.99.\nPlush Stitch\n29.99\n$19.99\nMug\n19.99\nMug\n24.99\nTote\nMerchandise Total\n174.95\n11.37.\nTax\nOrder Total\n186.32\nMastercard\n186.32\nYou saved\n0.00',
+    { name: 'World Of Disney', date: '2026-12-22', total: 186.32 }],
+  ['crumpled, handwritten tip, a line between labels and amounts', 'CHEF MICKEYS\n12/23/2026 6:12 PM\n3 Dinner Buffet\nSubtotal\nTax\nTotal\nTip\nTotal\nCustomer Copy\n201.00\n201.00\n13.07\n214.07\n43.00\n257.07',
+    { name: 'Chef Mickeys', date: '2026-12-23', total: 257.07, sure: false }],
+  ['cash and change, the heading after the labels', 'Hot Dog\nTotal\nCash\nChange\nCASEYS CORNER\n12/24/2026\n12.49\n13.30\n100.00\n86.70', { name: 'Caseys Corner', total: 13.3, sure: false }],
+  ['upside down, all columns split', 'EMPORIUM\n12/24/2026 9:41 AM\nMickey Ear Headband\nTrading Pin\nSubtotal\nTax\nTotal\nVisa\n34.99\n9.99\n44.98\n2.92\n47.90\n47.90', { name: 'Emporium', total: 47.9, sure: false }],
+  ['two receipts in one photo', 'EMPORIUM\n12/24/2026 9:41 AM\nMickey Ear Headband\nTrading Pin\nSubtotal\nTax\n34.99\nNachos\n9.99\nSubtotal\n44.98\nTax\nPECOS BILL\n12/24/2026 1:10 PM\n13.49\n13.49\n0.88\n2.92\nTotal\n14.37\nTotal\n47.90\nVisa\n47.90', { sure: false }],
+  ['a refund', 'EMPORIUM\n12/24/2026\nReturn Ears\n-34.99\nSubtotal\n-34.99\nTax\n-2.27\nTotal\n-37.26\nRefund Visa\n37.26', { name: 'Emporium', total: null }],
+  ['a free meal', 'Dinner\nDining Plan\nTotal\nBE OUR GUEST\n12/24/2026\n70.00\n-70.00\n0.00', { name: 'Be Our Guest', total: null }],
+];
+for (const [what, text, want] of DRIVE_READS) {
+  test(`a real Drive reading: ${what}`, () => {
+    const got = parse(text);
+    for (const [key, value] of Object.entries(want)) assert.equal(got[key], value, key);
+  });
+}
+
+test('a total line with no readable amount (a handwritten one) makes the result not sure', () => {
+  const r = parse('Cafe\nTotal 48.21\nTip\nTotal\nThank you');
+  assert.deepEqual([r.total, r.sure], [48.21, false]);
+});

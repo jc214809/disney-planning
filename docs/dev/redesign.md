@@ -678,10 +678,10 @@ A budget item for paid special events (Mickey's Very Merry Christmas Party, Joll
 - **Scan a receipt** (`receipt-model.js` pure, `receipt-scan.js` DOM + Drive; phone and desktop): the button opens the iPhone's back camera (`capture="environment"`; a file picker on a computer). The photo is
   redrawn as an upright JPEG of at most 2400px (which drops its location data), uploaded to the user's own Drive as a Google Doc (Drive reads the text of an image it converts; the existing `drive.file` scope
   allows it), exported as plain text and the Doc is deleted, also when reading fails. `parseReceipt` finds the shop, date and total (the largest total line, so a tip counts; not subtotals, savings or
-  suggested gratuities; label and amount columns that OCR split are paired, else subtotal + tax = total, marked not sure). The result is an ordinary custom extra to check and edit; no photo and no new saved field.
+  suggested gratuities; label and amount columns that OCR split are paired, only when there is exactly one amount per label with nothing in between; else subtotal + tax = total, cash minus change or a largest amount printed twice, marked not sure). Also not sure: a total line whose amount was not read, amounts that add up to more than the total, two receipts in one photo. US amounts only; refunds and $0 totals count as not found. The result is an ordinary custom extra to check and edit; no photo and no new saved field.
   No total: the card is added at $0 with focus on the amount. Nothing is added if another trip was opened meanwhile. An expired sign-in is renewed on the tap, before the camera (Safari allows Google's pop-up only
   from a tap). If the delete fails or the upload times out after Drive made the Doc, "Receipt scan (temporary)" can stay in the user's Drive. Handwritten tips are the weak spot of OCR.
-  Tests: `tests/receipt-model.test.js`, `tests/receipt-scan.test.js` (the Drive flow, sandboxed). Why Drive: the app has no server to keep an AI key on, and it is free.
+  Tests: `tests/receipt-model.test.js` (with real Drive readings: Drive returns the label and amount columns in varying order), `tests/receipt-scan.test.js` (the Drive flow, sandboxed). Why Drive: the app has no server to keep an AI key on, and it is free.
 - **Harness**: `extras` (desktop) / `extras@phone` assert the whole flow (`scripts/screenshot-extras.js`; it installs its own events fixture); `extras:card`, `extras:added`, `extras:editor` are the screenshots.
 
 ## Getting around (ROADMAP #11)
