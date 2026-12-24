@@ -98,8 +98,11 @@ export default [
   // the model's budget-costs functions and the render's shared pieces are browser globals there and a require() under Node.
   scriptFile('js/budget/dining-plan-model.js', { module: 'writable', require: 'readonly', ...readonly('diningPlanBalance', 'diningPlanCost', 'diningSubtotal', 'isPlanPaid', 'reservationCredit', 'reservationCredits', 'reservationHeads', 'reservationRestaurant', 'restaurantPlanData', 'planHasCredit', 'DINING_PLAN_PEOPLE_MAX', 'DINING_PLAN_NIGHTS_MAX') }),
   scriptFile('js/budget/dining-plan-render.js', { module: 'writable', require: 'readonly', ...readonly('prEsc', 'prMoney', 'prCard', 'prField', 'prMoneyIn', 'prOption', 'prSeg') }),
+  // receipt-model.js (pure, Node-tested) and receipt-scan.js (Scan a receipt in Events & extras: camera, Google Drive OCR).
+  scriptFile('js/budget/receipt-model.js', { module: 'writable' }),
+  scriptFile('js/budget/receipt-scan.js', { ...readonly('parseReceipt', 'receiptMessage', 'addExtra', 'renderPhoneBudget', 'pbRender', 'pbActive', 'pbState', 'dbIsOpen', 'dbItem', 'gapi', 'signedIn', 'loadedSheetName', 'tokenExpired', 'ensureToken'), tokenExpiresAt: 'writable' }),
   // phone-budget.js: the phone Budget tab's DOM side; it calls the pure model/render files and the shared setters.
-  scriptFile('js/budget/phone-budget.js', { ...readonly('keyDatesBadge', 'dbSelect', 'pbGuestsText', 'pbGuestsHtml', 'pbGuestRows', 'pbGuestUses', 'payingGuests', 'stepGuests'),
+  scriptFile('js/budget/phone-budget.js', { ...readonly('scanReceipt', 'rcView', 'keyDatesBadge', 'dbSelect', 'pbGuestsText', 'pbGuestsHtml', 'pbGuestRows', 'pbGuestUses', 'payingGuests', 'stepGuests'),
     ...readonly('addExtra', 'addEventExtra', 'updateExtra', 'removeExtra', 'getEventsForDate', 'openDeskBudget', 'pbExtrasHtml', 'pbEventParty', 'pbExtraGroups', 'pbExtraSuggestions'),
     ...readonly('trapDialogTab', 'phoneMode', 'PHONE_QUERY', 'setPhoneTab', 'openTripSettings', 'getParkDays', 'deskBudgetLines', 'budget', 'lastPlannerData', 'llspRiders', 'llmpIncluded', 'llppIncluded', 'showPremierPass',
       'diningData', 'overlappingHotelIds', 'diningSubtotal', 'resortTier', 'hotelTier', 'resortSelectHtml', 'toDateTimeInputValue', 'addHotel', 'removeHotel', 'removeDining',

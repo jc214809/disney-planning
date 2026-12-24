@@ -391,13 +391,19 @@ function prExtraCardHtml(x) {
 
 const prExtraSection = (label, items) => (items.length ? `<span class="pb-lab pb-pad pb-caps">${prEsc(label)}</span>${items.join('')}` : '');
 
-/** v: { head, party ("2 adults"), suggestions (pbExtraSuggestions), groups: { events, custom } (pbExtraGroups) }. */
+// "Scan a receipt" (receipt-scan.js) and what it last said: { text, error }. The status is refreshed in place, so it is a live region.
+const PR_CAMERA = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const prReceiptHtml = receipt => `<button type="button" class="pb-add pb-scan" data-act="receipt-scan">${PR_CAMERA}Scan a receipt</button>`
+  + `<div role="status" data-live="receipt">${receipt?.text ? `<p class="pb-scan-msg${receipt.error ? ' is-error' : ''}">${prEsc(receipt.text)}</p>` : ''}</div>`
+  + '<span class="pb-hint pb-pad">Take a photo and the total is added as an extra. Your own Google Drive reads the photo, then the copy is deleted.</span>';
+
+/** v: { head, party ("2 adults"), suggestions (pbExtraSuggestions), groups: { events, custom } (pbExtraGroups), receipt (rcView) }. */
 function pbExtrasHtml(v) {
   const body = prExtraSection('ON YOUR DATES · NOT ADDED', v.suggestions.map(x => prSuggestionHtml(x, v.party)))
     + prExtraSection('EVENTS IN YOUR BUDGET', v.groups.events.map(prExtraCardHtml))
     + prExtraSection('YOUR EXTRAS', v.groups.custom.map(prExtraCardHtml));
   const empty = body ? '' : '<p class="pb-empty-card">No ticketed events fall on your dates yet. Add a dessert party, a tour or souvenirs below.</p>';
-  return prEditor('extras', v.head, `${empty}${body}<button type="button" class="pb-add" data-act="extra-add-custom">+ Add your own extra</button>`
+  return prEditor('extras', v.head, `${empty}${body}${prReceiptHtml(v.receipt)}<button type="button" class="pb-add" data-act="extra-add-custom">+ Add your own extra</button>`
     + '<span class="pb-hint pb-pad">For a dessert party, tour or souvenirs: a name and an amount.</span>');
 }
 
