@@ -675,6 +675,13 @@ A budget item for paid special events (Mickey's Very Merry Christmas Party, Joll
 - **Editor** (`pbExtrasHtml`, `PB_SCREENS.extras`, shared by the phone and the desktop dialog; rail / tile `extras`, between Getting around and Cruise, always listed): "ON YOUR DATES · NOT ADDED"
   (`pbExtraSuggestions`: the ticketed events on the trip dates that are not in the budget, each with "Add $X" for the party), "EVENTS IN YOUR BUDGET" and "YOUR EXTRAS" cards (name, date (optional for a custom
   extra), amount, Remove), "+ Add your own extra". Typing writes on `input` (`extra-name`, `extra-amount`), the date on `change`. Not built: the mockup's "INCLUDED WITH ADMISSION" list of free events.
+- **Scan a receipt** (`receipt-model.js` pure, `receipt-scan.js` DOM + Drive; phone and desktop): the button opens the iPhone's back camera (`capture="environment"`; a file picker on a computer). The photo is
+  redrawn as an upright JPEG of at most 2400px (which drops its location data), uploaded to the user's own Drive as a Google Doc (Drive reads the text of an image it converts; the existing `drive.file` scope
+  allows it), exported as plain text and the Doc is deleted, also when reading fails. `parseReceipt` finds the shop, date and total (the largest total line, so a tip counts; not subtotals, savings or
+  suggested gratuities; label and amount columns that OCR split are paired, else subtotal + tax = total, marked not sure). The result is an ordinary custom extra to check and edit; no photo and no new saved field.
+  No total: the card is added at $0 with focus on the amount. Nothing is added if another trip was opened meanwhile. An expired sign-in is renewed on the tap, before the camera (Safari allows Google's pop-up only
+  from a tap). If the delete fails or the upload times out after Drive made the Doc, "Receipt scan (temporary)" can stay in the user's Drive. Handwritten tips are the weak spot of OCR.
+  Tests: `tests/receipt-model.test.js`, `tests/receipt-scan.test.js` (the Drive flow, sandboxed). Why Drive: the app has no server to keep an AI key on, and it is free.
 - **Harness**: `extras` (desktop) / `extras@phone` assert the whole flow (`scripts/screenshot-extras.js`; it installs its own events fixture); `extras:card`, `extras:added`, `extras:editor` are the screenshots.
 
 ## Getting around (ROADMAP #11)

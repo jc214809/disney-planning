@@ -263,6 +263,12 @@ test('with nothing to show the editor says so and still offers "Add your own ext
   assert.match(html, /data-act="extra-add-custom"/);
 });
 
+test('Events & extras offers "Scan a receipt"; its status is a live region with escaped text', () => {
+  const html = receipt => r.pbExtrasHtml({ head: head({ title: 'Events & extras', amount: 0, math: '' }), party: '', suggestions: [], groups: { events: [], custom: [] }, receipt });
+  assert.match(html({ text: '' }), /data-act="receipt-scan">.*Scan a receipt<\/button><div role="status" data-live="receipt"><\/div>/);
+  assert.match(html({ text: 'At <b>', error: true }), /<p class="pb-scan-msg is-error">At &lt;b&gt;<\/p>/);
+});
+
 test('Annual Pass: the overview tile shows the logo for the amount; the editor header shows "$0" with the logo as a badge beside the title', () => {
   const tile = r.pbOverviewHtml({ rows: [{ key: 'tickets', name: 'Tickets', amount: 0, sub: 'Annual Pass', logo: true }], bar: [], barLabel: '', guests: '' });
   assert.match(tile, /<b><img src="icons\/annual-pass.png" class="ap-logo" alt="Annual Pass"><\/b>/);

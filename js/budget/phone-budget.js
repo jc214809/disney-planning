@@ -118,6 +118,7 @@ function pbExtrasScreen() {
   return pbExtrasHtml({
     head: pbHead('extras'), party: pbEventParty(budget.guests), groups: pbExtraGroups(budget.extras),
     suggestions: pbExtraSuggestions(dates, getEventsForDate, budget.extras, budget.guests),
+    receipt: rcView(), // receipt-scan.js
   });
 }
 
@@ -422,6 +423,7 @@ const PB_CLICKS = {
   'cruise-remove': pbCruiseRemove,
   'extra-suggest': pbExtraSuggest,
   'extra-add-custom': pbExtraAddCustom,
+  'receipt-scan': () => scanReceipt(), // receipt-scan.js
   'extra-remove': btn => { removeExtra(Number(btn.dataset.id)); pbRender('[data-act="extra-add-custom"]'); },
 };
 

@@ -555,4 +555,4 @@ This means:
 - **`config.js` is gitignored and must never be committed.** It contains your real Google OAuth client ID and API key. If you accidentally commit it, rotate your credentials immediately in the Google Cloud Console.
 - The Google API key is restricted to Sheets and Drive APIs only. Even if someone got it, they couldn't use it for anything else.
 - The OAuth token lives in memory only — it's never stored in `localStorage`. Only the spreadsheet ID and user email are stored locally (to enable auto-reconnect).
-- All data stays in your own Google Drive. Nothing is sent to any third-party server except the themeparks.wiki API (for park schedules) and mousesavers.com (for the scraper).
+- All data stays in your own Google Drive. A receipt photo (Events & extras, "Scan a receipt") is uploaded there as a temporary Google Doc to read its text, then deleted. Nothing is sent to any third-party server except the themeparks.wiki API (for park schedules) and mousesavers.com (for the scraper).
