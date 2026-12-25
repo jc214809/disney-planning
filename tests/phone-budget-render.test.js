@@ -155,6 +155,9 @@ test('dining edit: every field names its reservation, the restaurant list marks 
   assert.match(withLink, /<\/svg>Times<\/a><\/span><\/div>/, 'the phone says "Times"');
   assert.equal((withLink.match(/pb-times-pill/g) || []).length, 1, 'only in the header, not the form');
   assert.match(edit({ id: 5, url: '' }), /<span class="pb-times" data-live="times-5"><\/span>/, 'no link yet: an empty live slot, so a date picked later fills it');
+  const menu = 'https://disneyworld.disney.go.com/dining/contemporary-resort/chef-mickeys/menus/';
+  assert.match(edit({ id: 5, url: link, menu }), new RegExp(`data-live="times-5"><a class="pb-times-pill" href="${menu}" target="_blank" rel="noopener"[^>]*>Menu</a><a [^]*Times</a></span>`), 'Menu, then Times');
+  assert.match(edit({ id: 5, url: '', menu }), />Menu<\/a><\/span>/, 'a place without reservations still links its menu');
 });
 
 const addView = (over = {}) => ({

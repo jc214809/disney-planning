@@ -326,3 +326,13 @@ test('Check times: Disney booking page with the menu link slug, the party (adult
   ]) assert.equal(m.pbCheckTimesUrl(r, p, 2), '', why);
   assert.equal(m.pbDiningDays(['2026-12-24'], [res], [place], 2).days[0].items[0].checkTimes, m.pbCheckTimesUrl(res, place, 2), 'on the card view for the desktop form');
 });
+
+test('Menu link: the restaurant\'s menu page, with or without reservations or a date', () => {
+  const place = { id: 'a', reservations: false, menuUrl: 'https://disneyworld.disney.go.com/dining/magic-kingdom/caseys-corner/menus/' };
+  assert.equal(m.pbMenuUrl(place), place.menuUrl);
+  for (const [why, p] of [['no restaurant', undefined], ['no link', { id: 'a' }], ['closed', { ...place, closed: true }], ['not https', { ...place, menuUrl: 'javascript:alert(1)' }]]) {
+    assert.equal(m.pbMenuUrl(p), '', why);
+  }
+  const res = { id: 1, restaurantId: 'a', date: '', adults: 2, children: 0 };
+  assert.equal(m.pbDiningDays(['2026-12-24'], [res], [place], 2).other[0].menu, place.menuUrl, 'on the card view for the desktop form');
+});
