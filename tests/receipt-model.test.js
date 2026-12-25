@@ -162,3 +162,16 @@ test('real Disney shop receipts: the shop, the date, the total and the items aft
   assert.deepEqual([trading.name, trading.date, trading.total], ['Discovery Trading Company', '2026-12-24', 48.53]);
   assert.deepEqual(trading.items.map(i => [i.qty, i.amount]), [[1, 6.99], [2, -11.4], [2, 49.98]]);
 });
+
+test('the shop is the store line wherever the heading\'s lines end up, never the employee; the store line is not an item', () => {
+  const tail = 'CHRS LGHTS\nHD2026 WB\nSubtotal\n45.57\nTax\n2.96\nTotal\n48.53';
+  const late = parse(`Date: 2026.12.24\nEmp: Renato RafaelZ\n6113-Discovery Trading Company\n${tail}`);
+  assert.equal(late.name, 'Discovery Trading Company');
+  assert.deepEqual(late.items.map(i => i.name), ['Chrs Lghts', 'Hd2026 Wb']);
+  const filler = Array(12).fill('Visa').join('\n');
+  const loc = parse(`${filler}\nEmp: Renato RafaelZ\nLoc: 6113-Discovery Trading Company\n6113-Discovery Trading Company\n${tail}`);
+  assert.equal(loc.name, 'Discovery Trading Company');
+  assert.deepEqual(loc.items.map(i => i.name), ['Chrs Lghts', 'Hd2026 Wb']);
+  assert.equal(parse('Emp: Renato RafaelZ\nTotal 9.00').name, 'Receipt');
+  assert.equal(parse('8320-The Art Store\nTotal 9.00').name, 'The Art Store');
+});

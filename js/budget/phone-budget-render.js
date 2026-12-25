@@ -381,12 +381,13 @@ function prSuggestionHtml(x, party) {
     + `<div class="pb-ev-foot"><span>${x.amount == null ? 'Nothing to add until it has a price' : prEsc(party)}</span>${add}</div></section>`;
 }
 
-// What was on a scanned receipt: "3 items" opens the list. A discount (negative) is listed but not counted.
+// What was on a scanned receipt: "3 items" opens the list. Discounts (negative) are listed last and not counted.
 function prReceiptItemsHtml(items) {
   if (!items?.length) return '';
   const count = items.filter(i => !(i.amount < 0)).reduce((sum, i) => sum + i.qty, 0);
   const price = n => `<b>${n < 0 ? '−' : ''}${prCents(Math.abs(n))}</b>`;
-  const rows = items.map(i => `<li><span>${i.qty > 1 && !(i.amount < 0) ? `${i.qty} × ` : ''}${prEsc(i.name)}</span>${i.amount == null ? '' : price(i.amount)}</li>`).join('');
+  const discountsLast = [...items.filter(i => !(i.amount < 0)), ...items.filter(i => i.amount < 0)];
+  const rows = discountsLast.map(i => `<li><span>${i.qty > 1 && !(i.amount < 0) ? `${i.qty} × ` : ''}${prEsc(i.name)}</span>${i.amount == null ? '' : price(i.amount)}</li>`).join('');
   const note = items.some(i => i.amount != null) ? '' : '<small>Prices are left out: they could not be matched to the subtotal.</small>';
   return `<details class="pb-items"><summary>${count} ${count === 1 ? 'item' : 'items'}</summary><ul>${rows}</ul>${note}</details>`;
 }

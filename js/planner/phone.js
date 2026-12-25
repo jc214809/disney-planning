@@ -108,6 +108,7 @@ function renderPhoneSummary(costs) {
   const root = phoneEl('.phone-summary');
   if (!root) return;
   for (const [name, text] of Object.entries(summaryTexts())) summaryText(root, name, text);
+  phoneEl('.ps-number')?.classList.toggle('is-word', /[a-z]/i.test(summaryWhen().count.number)); // "Day 1", "Done": smaller than "19", so it stays on one line
   renderKeyDates(); // the Key dates banner under the card (key-dates.js)
 }
 
