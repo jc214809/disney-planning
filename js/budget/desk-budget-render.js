@@ -40,12 +40,12 @@ const dbToggleButton = (r, open) => dbShared().prChevronButton(`${r.name} detail
 /**
  * The header, in both states: line 1 the name (+ mark) and the price slot ("$138", or "8 table credits" while a plan pays), line 2 the toggle at
  * its end. Collapsed, line 2 is the compact one (time · meal · park, guests, Annual Pass, minis); open, the time-first line, the Annual Pass icon
- * and the "Check times" pill.
+ * and the "Menu" and "Check times" pills.
  */
 function dbHeaderHtml(r, open) {
   const { prEsc, prApHtml, prResLine1Html, prResLine2Html, prCheckTimesHtml } = dbShared();
   const toggle = dbToggleButton(r, open);
-  const line2 = open ? `<div class="pb-res-l2"><small>${prEsc(r.deskSub ?? r.sub)}</small>${prApHtml(r.ap)}${prCheckTimesHtml(r.id, r.checkTimes)}${toggle}</div>` : prResLine2Html(r, toggle);
+  const line2 = open ? `<div class="pb-res-l2"><small>${prEsc(r.deskSub ?? r.sub)}</small>${prApHtml(r.ap)}${prCheckTimesHtml(r.id, r.checkTimes, 'Check times', r.menu)}${toggle}</div>` : prResLine2Html(r, toggle);
   return `<div class="db-res-top">${prResLine1Html(r, false, `res-${r.id}`)}${line2}</div>`;
 }
 

@@ -185,8 +185,8 @@ const DB_CLICKS = {
 };
 
 function onDbClick(e) {
-  const top = e.target.closest('.db-res-top'); // a click on the card's header (not on its faces, Annual Pass note or toggle) toggles it too
-  if (top && !e.target.closest('details, [data-act]')) { dbToggleCard(Number(top.querySelector('[data-act="db-res-toggle"]').dataset.id)); return; }
+  const top = e.target.closest('.db-res-top'); // a click on the card's header (not on its faces, Annual Pass note, links or toggle) toggles it too
+  if (top && !e.target.closest('details, a, [data-act]')) { dbToggleCard(Number(top.querySelector('[data-act="db-res-toggle"]').dataset.id)); return; }
   const btn = e.target.closest('[data-act]');
   if (!btn || btn.disabled) return;
   (DB_CLICKS[btn.dataset.act] || PB_CLICKS[btn.dataset.act])?.(btn);

@@ -199,14 +199,14 @@
 .pb-scan-msg { margin: 0; padding: 12px 14px; border: 1px solid var(--c-border); border-radius: 14px; background: var(--c-raised); color: var(--c-ink); font-size: 14px; font-weight: 700; }
 .pb-scan-msg.is-error { border-color: var(--c-accent); }
 
-/* A reservation's "Check times" pill (prCheckTimesHtml) at the end of header line 2: the phone edit screen's math line, the open desktop
+/* A reservation's "Menu" and "Check times" pills (prCheckTimesHtml) at the end of header line 2: the phone edit screen's math line, the open desktop
    card. The slot is empty without a link. The 30px pill gets a 44px tap height from ::after. */
 .pb-math-row { display: flex; align-items: center; gap: 8px; }
 .pb-math-row .pb-math { min-width: 0; }
 /* The booking badge, then the math text on the same row (prMathWithBooking); it wraps on a narrow screen. */
 .pb-booking-row { flex-wrap: wrap; margin-top: 4px; }
 .pb-booking-row .kd-badges { margin-top: 0; }
-.pb-times { flex: none; margin-left: auto; }
+.pb-times { display: flex; gap: 6px; flex: none; margin-left: auto; }
 .pb-times:empty { display: none; }
 .pb-res-l2 .pb-times ~ .pb-chev { margin-left: 0; } /* the pill takes the free space, so the chevron sits right after it */
 .pb-times-pill {

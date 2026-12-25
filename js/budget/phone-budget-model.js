@@ -281,6 +281,9 @@ function pbResGuestsText(res, travelers) {
 // link, or the reservation has no date. Signed out, the page asks for a Disney sign-in first and keeps the party and date.
 const pbBookingSlug = restaurant => (restaurant?.reservations && !restaurant.closed ? /\/([^/]+)\/menus\/?$/.exec(restaurant.menuUrl || '')?.[1] : '') || '';
 
+// The restaurant's menu page on Disney's site (the "Menu" link). '' without a restaurant, for a closed one, or when the data has no https link.
+const pbMenuUrl = restaurant => (!restaurant?.closed && /^https:\/\//.test(restaurant?.menuUrl || '') ? restaurant.menuUrl : '');
+
 function pbCheckTimesUrl(res, restaurant, travelers) {
   const slug = pbBookingSlug(restaurant);
   const date = (res.date || '').slice(0, 10);
@@ -310,7 +313,7 @@ function pbReservation(res, restaurant, travelers, plan, annualPass = false) {
     time: pbTimeText(res.date), mealPark: [res.meal, restaurant?.location].filter(Boolean).join(' · '), guests: pbResGuestsText(res, travelers),
     amount: diningCashCost(res, plan, restaurant), credits: pbCardCredits(res, plan, restaurant),
     party: pbReservationParty(res, travelers, plan, restaurant), ap: pbApDiscount(restaurant, annualPass), characters: Boolean(restaurant?.characters),
-    chars: pbCharFns().cdReservationView(restaurant, res.meal), chosen: Boolean(restaurant), checkTimes: pbCheckTimesUrl(res, restaurant, travelers),
+    chars: pbCharFns().cdReservationView(restaurant, res.meal), chosen: Boolean(restaurant), checkTimes: pbCheckTimesUrl(res, restaurant, travelers), menu: pbMenuUrl(restaurant),
   };
 }
 
@@ -461,6 +464,6 @@ if (typeof module !== 'undefined') {
     pbParkDays, pbTicketsMath, pbGuestsText, pbGuestRows, pbGuestUses,
     pbMoney, pbPlural, pbDatesBetween, pbDayLabel, pbNightLabel, pbRuns, pbRunText, pbPickCount, pbOverviewRows, pbBarSegments, pbBarLabel,
     pbExtrasMath, pbEventParty, pbExtraSuggestions, pbExtraGroups,
-    pbHeader, pbLlPasses, pbNightCoverage, pbLlGroups, pbTimeText, pbReservationWhen, pbPartyText, pbReservationParty, pbCheckTimesUrl, pbDiningDays, pbPickableRestaurants, pbIsMinorStop, pbDiningSearch, pbDiningMatches, pbMearsRows, PB_MEALS, PB_SEARCH_LIMIT,
+    pbHeader, pbLlPasses, pbNightCoverage, pbLlGroups, pbTimeText, pbReservationWhen, pbPartyText, pbReservationParty, pbCheckTimesUrl, pbMenuUrl, pbDiningDays, pbPickableRestaurants, pbIsMinorStop, pbDiningSearch, pbDiningMatches, pbMearsRows, PB_MEALS, PB_SEARCH_LIMIT,
   };
 }
