@@ -47,7 +47,7 @@ test('a scan uploads the photo as a Doc, reads its text, deletes it and adds the
   assert.match(body, /"mimeType":"application\/vnd\.google-apps\.document"/);
   assert.match(body, /Content-Type: image\/jpeg\r\n\r\njpeg-bytes\r\n--receipt-scan-boundary--$/);
   assert.match(s.calls[2].url, /\/files\/doc1$/);
-  assert.deepEqual({ ...s.added[0] }, { kind: 'custom', name: 'Emporium', date: '2020-12-24', amount: 47.9 });
+  assert.deepEqual(JSON.parse(JSON.stringify(s.added[0])), { kind: 'custom', name: 'Emporium', date: '2020-12-24', amount: 47.9, items: [] });
   assert.match(view.text, /You spent \$47\.90 at Emporium/);
   assert.deepEqual([view.busy, view.error], [false, false]);
 });

@@ -198,6 +198,15 @@
 .pb-scan { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .pb-scan-msg { margin: 0; padding: 12px 14px; border: 1px solid var(--c-border); border-radius: 14px; background: var(--c-raised); color: var(--c-ink); font-size: 14px; font-weight: 700; }
 .pb-scan-msg.is-error { border-color: var(--c-accent); }
+.pb-items summary { display: flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700; color: var(--c-primary); cursor: pointer; list-style: none; border-radius: 10px; }
+.pb-items summary::-webkit-details-marker { display: none; }
+.pb-items summary::after { content: '▸'; margin-left: 6px; }
+.pb-items[open] summary::after { content: '▾'; }
+.pb-items summary:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+.pb-items ul { margin: 0; padding: 0; list-style: none; }
+.pb-items li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--c-border); font-size: 14px; }
+.pb-items li span { min-width: 0; overflow-wrap: anywhere; }
+.pb-items small { display: block; padding-top: 8px; font-size: 13px; color: var(--c-muted); }
 
 /* A reservation's "Menu" and "Check times" pills (prCheckTimesHtml) at the end of header line 2: the phone edit screen's math line, the open desktop
    card. The slot is empty without a link. The 30px pill gets a 44px tap height from ::after. */

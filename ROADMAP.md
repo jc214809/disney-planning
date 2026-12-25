@@ -25,6 +25,7 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 ## Done recently
 
+- Scan a receipt reads more: the date in every printed form (and it says when it can't find one), the shop's name on Disney shop receipts, and what you bought. The card says "3 items"; tap it for the list, with prices when they add up to the subtotal.
 - Menu link: an opened dining reservation (phone and desktop) has a "Menu" button that opens the restaurant's menu on Disney's site.
 - Scan a receipt: in Events & extras, take a photo of a receipt (or pick one on a computer) and the app reads the shop, date and total and adds it as an extra, saying how much you spent. Your own Google Drive reads the photo, then the copy is deleted; you need to be signed in.
 - Itinerary leave-by times: each timed Lightning Lane return and dining reservation says when to leave and how, by Disney transport ("Leave 9:15 AM · Skyliner, ~25 min"), counted from your hotel or the stop before it. Aim: a return at its window's start, a meal 10 minutes early. Times come from our own resort-to-park table (ride time plus a wait allowance per bus, monorail, boat, Skyliner or walk). No line where Disney runs nothing direct (a park to Disney Springs, most resort to resort trips) or when you're off-site. "Copy text" includes them.

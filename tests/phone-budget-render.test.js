@@ -272,6 +272,14 @@ test('Events & extras offers "Scan a receipt"; its status is a live region with 
   assert.match(html({ text: 'At <b>', error: true }), /<p class="pb-scan-msg is-error">At &lt;b&gt;<\/p>/);
 });
 
+test('a scanned receipt: "N items" opens the list; discounts are not counted; names only says why; other extras have no list', () => {
+  const html = items => r.pbExtrasHtml({ head: head({ title: 'Events & extras', amount: 0, math: '' }), party: '', suggestions: [], groups: { events: [], custom: [{ id: 1, kind: 'custom', name: 'Shop', amount: 9, items }] } });
+  const priced = html([{ name: 'Mug <b>', qty: 2, amount: 39.98 }, { name: 'AP', qty: 2, amount: -4 }]);
+  assert.match(priced, /<details class="pb-items"><summary>2 items<\/summary><ul><li><span>2 × Mug &lt;b&gt;<\/span><b>\$39\.98<\/b><\/li><li><span>AP<\/span><b>−\$4\.00<\/b><\/li><\/ul><\/details>/);
+  assert.match(html([{ name: 'Mug', qty: 1 }]), /1 item<\/summary><ul><li><span>Mug<\/span><\/li><\/ul><small>Prices are left out/);
+  assert.doesNotMatch(html(undefined), /pb-items/);
+});
+
 test('Annual Pass: the overview tile shows the logo for the amount; the editor header shows "$0" with the logo as a badge beside the title', () => {
   const tile = r.pbOverviewHtml({ rows: [{ key: 'tickets', name: 'Tickets', amount: 0, sub: 'Annual Pass', logo: true }], bar: [], barLabel: '', guests: '' });
   assert.match(tile, /<b><img src="icons\/annual-pass.png" class="ap-logo" alt="Annual Pass"><\/b>/);

@@ -95,7 +95,7 @@ async function rcReadText(photo) {
 const rcExtrasShown = () => (dbIsOpen() ? dbItem() === 'extras' : pbActive() && pbState.screen === 'extras');
 
 function rcAddExtra(receipt) {
-  const extra = addExtra({ kind: 'custom', name: receipt.name, date: receipt.date, amount: receipt.total ?? 0 });
+  const extra = addExtra({ kind: 'custom', name: receipt.name, date: receipt.date, amount: receipt.total ?? 0, items: receipt.items });
   rcSay(receiptMessage(receipt));
   // The new card shows; focus stays where it was, unless there is an amount to type.
   if (rcExtrasShown()) pbRender(receipt.total === null ? `[data-field="extra-amount"][data-id="${extra.id}"]` : undefined);

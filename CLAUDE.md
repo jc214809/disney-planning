@@ -44,7 +44,7 @@ Read before changing that area.
 | `js/budget/transport-model.js`, `transport-render.js` | Getting around: a list of items (Mears, Uber / Lyft, rental, own car, parking, other) in one budget line, parking suggestions from the stays and park days, Disney's parking prices; pure, shared by the phone and desktop editors (`docs/dev/redesign.md` "Getting around") |
 | `js/budget/character-dining-model.js`, `character-dining-render.js`, `css/character-dining.css` | Character faces on the Dining cards, plus the AP discount badge and dining-plan credit warnings (`docs/dev/redesign.md` "Character dining faces") |
 | `js/budget/dining-filter-model.js`, `dining-filter-render.js` | Add a meal's Filters, phone + desktop |
-| `js/budget/receipt-model.js`, `receipt-scan.js` | Scan a receipt: text -> total, camera + Drive OCR |
+| `js/budget/receipt-model.js`, `receipt-scan.js` | Scan a receipt: text -> total, items; Drive OCR |
 | `js/app/app-state.js` | `getAppState` / `blankAppState` / `applyAppState` (a table of one small apply function per state section) |
 | `js/app/app-init.js` | Initial dates and first render |
 | `js/planner/api.js` | Disney API fetches + special-events JSON (raw.githubusercontent `data` branch) |
