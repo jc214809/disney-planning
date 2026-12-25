@@ -12,7 +12,7 @@ const RC_SUBTOTAL = /\bsub[\s-]*total/i; // no word end: "Subtotala1" is a real 
 const RC_MONEY_LABEL = /\b(sub[\s-]*total|total|tax|tips?|gratuity|discount|amount|balance)\b/i; // a bare line that has its own amount in the other column
 const RC_SUGGESTED = /\bsuggest(ed|ions?)?\b.*\b(tips?|gratuit(y|ies))\b|\b(tip|gratuity) (guide|suggestions?|calculat)/i;
 const RC_MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-const RC_NOT_NAME = /walt disney world|most magical place|^disney ?parks?$|official way|guest (receipt|copy|check)|customer copy|receipt|welcome|thank|www\.|\.com|\b(tel|phone|date|time|server|cashier|table|check|order|store|reg|register|trans|total|cash|change|visa|mastercard|amex|discover)\b\s*[:#]?/i;
+const RC_NOT_NAME = /^(emp|trn|loc|print)\b|walt disney world|most magical place|^disney ?parks?$|official way|guest (receipt|copy|check)|customer copy|receipt|welcome|thank|www\.|\.com|\b(tel|phone|date|time|server|cashier|table|check|order|store|reg|register|trans|total|cash|change|visa|mastercard|amex|discover)\b\s*[:#]?/i;
 
 // Every amount on a line, in cents (whole numbers, so sums compare exactly).
 const rcAmounts = line => [...line.matchAll(RC_AMOUNT)].map(m => Number(m[2].replaceAll(',', '')) * 100 + Number(m[3]));
@@ -167,11 +167,18 @@ function rcLateHeading(lines, today) {
 }
 
 // The shop's line: the first of the top lines that is a name, not an address, a phone number, a price, a date or a heading. undefined when none is.
-const rcNoStoreNumber = l => l.replace(/^\d{3,5} ?[-–] ?(?=[a-z])/i, ''); // "8320-Sport Goofy Gifts and Sundries"
-// A numbered store line wins: the logos above it are read as anything ("VAlr DiENEp Worl").
+// A store line: "8320-Sport Goofy Gifts and Sundries", "Loc: 8320-Sport Goofy Gifts and Sundries". rcNoStoreNumber leaves the name.
+const RC_STORE = /^(?:loc ?: ?(?:(\d{3,5}) ?[-–—]? ?)?|(\d{3,5}) ?[-–—] ?)(?=[a-z])/i;
+const rcNoStoreNumber = l => l.replace(RC_STORE, '');
+const rcStoreNumber = l => { const m = l.match(RC_STORE); return m?.[1] || m?.[2] || ''; };
+const rcIsStoreLine = l => RC_STORE.test(l) && rcLetters(l) >= 3 && !rcAmounts(l).length;
+
+// A store line wins: the logos above it are read as anything ("VAlr DiENEp Worl"). A numbered one counts near the top only (lower down it can be
+// an item with its stock number); "Loc:" counts anywhere, because OCR can put the heading's lines in any order.
 function rcNameLine(lines, today) {
-  const names = [...rcLateHeading(lines, today), ...lines.slice(0, 12)].filter(l => rcIsName(rcNoStoreNumber(l)) && !rcDate([l], today));
-  return names.find(l => rcNoStoreNumber(l) !== l) || names[0];
+  const top = lines.slice(0, 12);
+  return top.find(rcIsStoreLine) || lines.find(l => /^loc ?:/i.test(l) && rcIsStoreLine(l))
+    || [...rcLateHeading(lines, today), ...top].find(l => rcIsName(l) && !rcDate([l], today));
 }
 
 // All capitals become Title Case.
@@ -285,7 +292,8 @@ function rcCombine(rows) {
 function rcItems(lines, today, total) {
   if (lines.filter(l => RC_SUBTOTAL.test(l)).length > 1) return [];
   const [start, end] = rcItemRange(lines, today);
-  const rows = rcItemRows(lines.slice(start, end), today);
+  const store = rcStoreNumber(rcNameLine(lines, today) || '');
+  const rows = rcItemRows(lines.slice(start, end).filter(l => !store || rcStoreNumber(l) !== store), today); // not the shop's own line
   const loose = lines.slice(start).filter(rcIsLoosePrice).map(l => rcSigned(l).at(-1));
   const priced = rcPricedRows(rows, loose, lines, total);
   if (priced) return rcCombine(priced).map(r => ({ ...r, amount: r.amount / 100 }));
