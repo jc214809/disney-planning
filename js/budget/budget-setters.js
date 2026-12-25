@@ -273,17 +273,19 @@ function setReservationPlan(res, choice) {
 // The one write path for budget.extras. An event extra shows on Plan (the event card says "In budget"), so Plan is re-rendered after a
 // change to one; a custom extra only moves the totals.
 const EXTRA_NAME_MAX = 80;
+const EXTRAS_MAX_CHARS = 40000; // all extras are saved in one sheet cell, and Google refuses a save with a cell over 50,000 characters
 
 function extrasChanged(extra) {
   if (extra.kind === 'event' && lastPlannerData) renderPlanner(lastPlannerData);
   budgetChanged();
 }
 
-// Adds { kind, name, date?, amount }; returns the new extra. An event already added for the same date comes back as it is (never twice).
-function addExtra({ kind, name = '', date = '', amount = 0 }) {
+// Adds { kind, name, date?, amount, items? (a scanned receipt's; left out once the extras are near the cell limit) }; returns the new extra. An event already added for the same date comes back as it is (never twice).
+function addExtra({ kind, name = '', date = '', amount = 0, items = [] }) {
   const existing = kind === 'event' ? findEventExtra(budget.extras, name, date) : null;
   if (existing) return existing;
-  const extra = normalizeExtra({ id: nextExtraId(budget.extras), kind, name: String(name).slice(0, EXTRA_NAME_MAX), date, amount });
+  const extra = normalizeExtra({ id: nextExtraId(budget.extras), kind, name: String(name).slice(0, EXTRA_NAME_MAX), date, amount, items });
+  if (JSON.stringify([...budget.extras, extra]).length > EXTRAS_MAX_CHARS) delete extra.items;
   budget.extras.push(extra);
   extrasChanged(extra);
   return extra;

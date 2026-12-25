@@ -381,6 +381,16 @@ function prSuggestionHtml(x, party) {
     + `<div class="pb-ev-foot"><span>${x.amount == null ? 'Nothing to add until it has a price' : prEsc(party)}</span>${add}</div></section>`;
 }
 
+// What was on a scanned receipt: "3 items" opens the list. A discount (negative) is listed but not counted.
+function prReceiptItemsHtml(items) {
+  if (!items?.length) return '';
+  const count = items.filter(i => !(i.amount < 0)).reduce((sum, i) => sum + i.qty, 0);
+  const price = n => `<b>${n < 0 ? '−' : ''}${prCents(Math.abs(n))}</b>`;
+  const rows = items.map(i => `<li><span>${i.qty > 1 && !(i.amount < 0) ? `${i.qty} × ` : ''}${prEsc(i.name)}</span>${i.amount == null ? '' : price(i.amount)}</li>`).join('');
+  const note = items.some(i => i.amount != null) ? '' : '<small>Prices are left out: they could not be matched to the subtotal.</small>';
+  return `<details class="pb-items"><summary>${count} ${count === 1 ? 'item' : 'items'}</summary><ul>${rows}</ul>${note}</details>`;
+}
+
 // One saved extra: name, date (optional for a custom extra), amount (a snapshot for an event: edit it if the price changed) and Remove.
 function prExtraCardHtml(x) {
   const id = `data-id="${x.id}"`;
@@ -388,7 +398,7 @@ function prExtraCardHtml(x) {
   const name = prField(isEvent ? 'Event' : 'Name', `<input class="pb-in" type="text" maxlength="80" placeholder="Souvenirs, spa, tour" data-field="extra-name" ${id} value="${prEsc(x.name)}">`);
   const date = prField(isEvent ? 'Date' : 'Date (optional)', `<input class="pb-in" type="date" data-field="extra-date" ${id} value="${prEsc(x.date || '')}">`);
   const amount = prField('Amount', prMoneyIn(`data-field="extra-amount" ${id}`, x.amount, `Amount for ${x.name || 'this extra'}`, '0.01'));
-  return prCard(`${isEvent ? '<span class="pb-badge">Ticketed event · price when added</span>' : ''}${name}<div class="pb-two">${date}${amount}</div>`
+  return prCard(`${isEvent ? '<span class="pb-badge">Ticketed event · price when added</span>' : ''}${name}<div class="pb-two">${date}${amount}</div>${prReceiptItemsHtml(x.items)}`
     + `<button type="button" class="pb-danger" data-act="extra-remove" ${id} aria-label="Remove ${prEsc(x.name || 'extra')}">Remove</button>`);
 }
 
@@ -398,7 +408,7 @@ const prExtraSection = (label, items) => (items.length ? `<span class="pb-lab pb
 const PR_CAMERA = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 const prReceiptHtml = receipt => `<button type="button" class="pb-add pb-scan" data-act="receipt-scan">${PR_CAMERA}Scan a receipt</button>`
   + `<div role="status" data-live="receipt">${receipt?.text ? `<p class="pb-scan-msg${receipt.error ? ' is-error' : ''}">${prEsc(receipt.text)}</p>` : ''}</div>`
-  + '<span class="pb-hint pb-pad">Take a photo and the total is added as an extra. Your own Google Drive reads the photo, then the copy is deleted.</span>';
+  + '<span class="pb-hint pb-pad">Take a photo and the total and items are added as an extra. Your own Google Drive reads the photo, then the copy is deleted.</span>';
 
 /** v: { head, party ("2 adults"), suggestions (pbExtraSuggestions), groups: { events, custom } (pbExtraGroups), receipt (rcView) }. */
 function pbExtrasHtml(v) {

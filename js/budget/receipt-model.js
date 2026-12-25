@@ -1,5 +1,5 @@
 /**
- * Reads a receipt's text (what Google Drive's OCR made of the photo, receipt-scan.js) into { name, date, total, sure }. Pure, Node-testable.
+ * Reads a receipt's text (what Google Drive's OCR made of the photo, receipt-scan.js) into { name, date, total, sure, items }. Pure, Node-testable.
  * The text is untrusted: OCR misreads digits, drops lines and often returns the label column and the amount column one after the other,
  * so every result is only a suggestion that fills an editable card. See docs/dev/redesign.md ("Scan a receipt").
  */
@@ -8,11 +8,11 @@
 const RC_AMOUNT = /(^|[^\d.,-])(\d{1,3}(?:,\d{3})+|\d+)\.(\d{2})(?![.,]?\d)/g;
 const RC_TOTAL = /\b(total|amount due|balance due|amount paid)\b/i;
 const RC_NOT_TOTAL = /\bsub[\s-]*total|\btotal\s+(tax|savings?|saved|discounts?|items?|qty|quantity|tips?|before)\b|\b(tax|savings?|discount|items?|tip|gratuity)\s+total\b|%/i;
-const RC_SUBTOTAL = /\bsub[\s-]*total\b/i;
+const RC_SUBTOTAL = /\bsub[\s-]*total/i; // no word end: "Subtotala1" is a real reading
 const RC_MONEY_LABEL = /\b(sub[\s-]*total|total|tax|tips?|gratuity|discount|amount|balance)\b/i; // a bare line that has its own amount in the other column
 const RC_SUGGESTED = /\bsuggest(ed|ions?)?\b.*\b(tips?|gratuit(y|ies))\b|\b(tip|gratuity) (guide|suggestions?|calculat)/i;
 const RC_MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-const RC_NOT_NAME = /walt disney world|guest (receipt|copy|check)|customer copy|receipt|welcome|thank|www\.|\.com|\b(tel|phone|date|time|server|cashier|table|check|order|store|reg|register|trans|total|cash|change|visa|mastercard|amex|discover)\b\s*[:#]?/i;
+const RC_NOT_NAME = /walt disney world|most magical place|^disney ?parks?$|official way|guest (receipt|copy|check)|customer copy|receipt|welcome|thank|www\.|\.com|\b(tel|phone|date|time|server|cashier|table|check|order|store|reg|register|trans|total|cash|change|visa|mastercard|amex|discover)\b\s*[:#]?/i;
 
 // Every amount on a line, in cents (whole numbers, so sums compare exactly).
 const rcAmounts = line => [...line.matchAll(RC_AMOUNT)].map(m => Number(m[2].replaceAll(',', '')) * 100 + Number(m[3]));
@@ -99,19 +99,62 @@ function rcIso(year, month, day, today) {
   return y >= 2000 && iso <= today ? iso : '';
 }
 
-// The first date on the receipt: 12/24/2026, 12-24-26, 2026-12-24 or Dec 24, 2026 (US order).
-function rcDate(lines, today) {
-  const text = lines.join('\n');
-  const found = [
-    ...[...text.matchAll(/\b(\d{1,2})([/.-])(\d{1,2})\2(\d{4}|\d{2})\b/g)].map(m => [m.index, m[4], m[1], m[3]]),
-    ...[...text.matchAll(/\b(20\d{2})-(\d{2})-(\d{2})\b/g)].map(m => [m.index, m[1], m[2], m[3]]),
-    ...[...text.matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (\d{1,2}),? (20\d{2})\b/gi)]
-      .map(m => [m.index, m[3], RC_MONTHS.indexOf(m[1].toLowerCase()) + 1, m[2]]),
-  ].sort((a, b) => a[0] - b[0]);
-  return found.map(([, y, m, d]) => rcIso(y, m, d, today)).find(Boolean) || '';
+// Date patterns, tried in this order: with a year first, then without one. Spaces may be missing or stray ("12 /24/ 26", "Dec24'26",
+// "12/24/2606:12PM"). A year or day may run into a time, but is never part of one ("Dec 24 06:12" has no year). No lookbehind: older iPhones
+// would refuse the whole file.
+const RC_MONTH = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?![a-z])';
+const RC_BEFORE_MONTH = '(?:^|[^a-z]|sun|mon|tue|wed|thu|fri|sat)';
+const RC_ENDS = '(?=\\d{1,2}:\\d{2}|:(?!\\d)|[^\\d:]|$)';
+const RC_YEAR = `(20\\d{2}|\\d{2})${RC_ENDS}`;
+const RC_DAY = '(\\d{2}|\\d)(?=\\d{2}:|\\D|$)';
+const RC_NTH = '(?:st|nd|rd|th)?';
+const RC_GAP = '[ ,.\'’‘`´"/-]*'; // between the parts of a date with a month name
+const RC_NO_YEAR = `(?!${RC_GAP}\\d{2,4}(?![\\d:]))`; // "Dec 24, 2028" has a year (a misread one), so it is not "Dec 24"
+const rcDatePattern = (source, order) => ({ re: new RegExp(source, 'gim'), order });
+const RC_DATES = [
+  rcDatePattern(`(?:^|\\D)(20\\d{2}) ?([/.-]) ?(\\d{1,2}) ?\\2 ?(\\d{2}|\\d)${RC_ENDS}`, { y: 1, m: 3, d: 4 }),
+  rcDatePattern(`(?:^|\\D)(\\d{1,2}) ?([/.-]) ?(\\d{1,2}) ?\\2 ?${RC_YEAR}`, { m: 1, d: 3, y: 4 }),
+  rcDatePattern(`${RC_BEFORE_MONTH}${RC_MONTH}${RC_GAP}(\\d{1,2})${RC_NTH}${RC_GAP}(20\\d{2})${RC_ENDS}`, { m: 1, d: 2, y: 3 }),
+  rcDatePattern(`${RC_BEFORE_MONTH}${RC_MONTH}${RC_GAP}(\\d{1,2})${RC_NTH} ?[,'’‘\`´"/-] ?(\\d{2})${RC_ENDS}`, { m: 1, d: 2, y: 3 }),
+  rcDatePattern(`${RC_BEFORE_MONTH}${RC_MONTH}${RC_GAP}(\\d{1,2})${RC_NTH} (\\d{2})(?= ?\\d{1,2}:\\d{2}| ?$)`, { m: 1, d: 2, y: 3 }), // the ' was not read
+  rcDatePattern(`(?:^|\\D)(\\d{1,2})${RC_NTH}${RC_GAP}${RC_MONTH}${RC_GAP}${RC_YEAR}`, { d: 1, m: 2, y: 3 }),
+];
+const RC_DATES_NO_YEAR = [
+  rcDatePattern(`(?:^|[^\\d/.-])(\\d{1,2}) ?/ ?${RC_DAY}(?! ?[/.-] ?\\d{2}(?!:))`, { m: 1, d: 2 }),
+  rcDatePattern(`${RC_BEFORE_MONTH}${RC_MONTH}${RC_GAP}${RC_DAY}${RC_NTH}${RC_NO_YEAR}`, { m: 1, d: 2 }),
+  rcDatePattern(`(?:^|\\D)(\\d{1,2})${RC_NTH}${RC_GAP}${RC_MONTH}${RC_NO_YEAR}`, { d: 1, m: 2 }),
+];
+const RC_TIME = /\d{1,2} ?: ?\d{2}/;
+const RC_MAX_AGE_DAYS = 183; // a date without a year is only believed this far back
+
+const rcMonthNumber = m => (/\d/.test(m) ? Number(m) : RC_MONTHS.indexOf(m.slice(0, 3).toLowerCase()) + 1);
+
+// A line where a date without a year is a date, not a fraction or a card's expiry ("1/2 Chicken", "EXP 12/24"): it also has a time, "date" or a
+// weekday, or nothing else.
+const rcIsDateLine = l => !/\b(exp|valid|thru)/i.test(l)
+  && (RC_TIME.test(l) || /\bdate|\b(sun|mon|tue|wed|thu|fri|sat)/i.test(l) || /^(\d{1,2} ?\/ ?\d{1,2}|[a-z]{3,9}[ .-]*\d{1,2}|\d{1,2}[ .-]*[a-z]{3,9})$/i.test(l));
+
+// The last time that day came round, as 'YYYY-MM-DD'; '' when that is over half a year ago.
+function rcIsoNoYear(month, day, today) {
+  const year = Number(today.slice(0, 4));
+  const iso = rcIso(year, month, day, today) || rcIso(year - 1, month, day, today);
+  return iso && Date.parse(today) - Date.parse(iso) <= RC_MAX_AGE_DAYS * 86400000 ? iso : '';
 }
 
-const rcIsName = l => (l.match(/[a-z]/gi) || []).length >= 3 && !/^\d/.test(l) && !/\d{4}/.test(l) && !rcAmounts(l).length && !RC_NOT_NAME.test(l);
+// The date on the receipt (US order) as 'YYYY-MM-DD', or ''.
+function rcDate(lines, today) {
+  const read = (patterns, text, toIso) => {
+    for (const { re, order } of patterns) {
+      const iso = [...text.matchAll(re)].map(m => toIso(m[order.y], rcMonthNumber(m[order.m]), m[order.d])).find(Boolean);
+      if (iso) return iso;
+    }
+    return '';
+  };
+  return read(RC_DATES, lines.join('\n'), (y, m, d) => rcIso(y, m, d, today))
+    || read(RC_DATES_NO_YEAR, lines.filter(rcIsDateLine).join('\n'), (_, m, d) => rcIsoNoYear(m, d, today));
+}
+
+const rcIsName = l => (l.match(/[a-z]/gi) || []).length >= 3 && !/^\d/.test(l) && !/\d{4}/.test(l) && !rcAmounts(l).length && !RC_TIME.test(l) && !RC_NOT_NAME.test(l);
 
 // OCR can return the whole label column before the heading ("Hot Dog / Total / Cash / CASEY'S CORNER / 12/24/2026 / 12.49"): the lines between
 // the last label and the date are the heading then. [] for a receipt in normal order.
@@ -123,10 +166,12 @@ function rcLateHeading(lines, today) {
   return lastLabel < 0 ? [] : head.slice(lastLabel + 1);
 }
 
-// The shop: the first of the top lines that is a name, not an address, a phone number, a price or a heading.
-function rcName(lines, today) {
-  const name = [...rcLateHeading(lines, today), ...lines.slice(0, 8)].find(rcIsName);
-  return name ? rcTidyName(name.replace(/[\s.,:;]+$/, '')) : 'Receipt';
+// The shop's line: the first of the top lines that is a name, not an address, a phone number, a price, a date or a heading. undefined when none is.
+const rcNoStoreNumber = l => l.replace(/^\d{3,5} ?[-–] ?(?=[a-z])/i, ''); // "8320-Sport Goofy Gifts and Sundries"
+// A numbered store line wins: the logos above it are read as anything ("VAlr DiENEp Worl").
+function rcNameLine(lines, today) {
+  const names = [...rcLateHeading(lines, today), ...lines.slice(0, 12)].filter(l => rcIsName(rcNoStoreNumber(l)) && !rcDate([l], today));
+  return names.find(l => rcNoStoreNumber(l) !== l) || names[0];
 }
 
 // All capitals become Title Case.
@@ -134,20 +179,137 @@ function rcTidyName(name) {
   return name === name.toUpperCase() ? name.toLowerCase().replace(/(^|[\s&/-])([a-z])/g, (_, before, c) => before + c.toUpperCase()) : name;
 }
 
-/** text: the OCR text; today: 'YYYY-MM-DD'. Returns { name, date ('' when not found), total (null when not found), sure }, or null for no text. */
+// ── The items ─────────────────────────────────────────────────────────────────
+// The same rules for every shop: the lines between the heading and the first subtotal / tax / total / payment line are the items.
+const RC_SIGNED = /(^|[^\d.,-])(-|\()?\$?(\d{1,3}(?:,\d{3})+|\d+)\.(\d{2})(?![.,]?\d)([-)])?/g; // as RC_AMOUNT, with -2.35, (2.35) and 2.35-
+const RC_PAYMENT = /^(tips?|gratuity|amount|balance|cash|change|visa|vis|master ?card|amex|american express|discover|gift card|payment|tender)\b/i;
+const RC_NOT_ITEM = new RegExp([
+  '\\btotal\\b', 'walt disney world', 'most magical place', '^disney ?parks?$', 'official way', 'return value', 'you saved', 'guest (receipt|copy|check)', '(customer|merchant) copy', '\\breceipt\\b', '^welcome', '^thank', 'www\\.', '\\.com\\b', 'dining plan',
+  '^(dine|eat)[ -]?in$', '^(take|carry)[ -]?out$', '^to[ -]?go$', '^mobile order', '^(server|cashier|cast member)\\b',
+  '^(tel|phone|date|time|trn|loc|emp|print|table|tbl|check|chk|order|store|reg|register|trans|transaction|guests?|gst|covers|party|terminal|till|host|ref|auth|invoice|card|item count)\\b[^a-z]*[\\d:#]',
+  '\\d{3}[ .)-]+\\d{4}\\b', '\\b[a-z]{2} \\d{5}\\b', '^\\d+ .*\\b(st|street|ave|avenue|blvd|dr|drive|rd|road|ln|lane|hwy|pkwy)\\.?$',
+].join('|'), 'i');
+const RC_DISCOUNT = /\b(discount|coupon|promo|savings?|saved|off)\b|\d%/i;
+const RC_UNIT_LINE = /^(\d{1,2}) ?[@x] ?\$?\d/i; // "2 @ 34.99 69.98", under or over the item's name
+
+const rcLetters = text => (text.match(/[a-z]/gi) || []).length;
+const rcSigned = line => [...line.matchAll(RC_SIGNED)].map(m => (m[2] || m[5] === '-' ? -1 : 1) * (Number(m[3].replaceAll(',', '')) * 100 + Number(m[4])));
+const rcIsUnitLine = line => RC_UNIT_LINE.test(line) && rcLetters(line) < 3;
+// A price with no name ("34.99", "34.99 T"); not "19.99)", the end of a note like "(Return Value: 19.99)".
+const rcIsLoosePrice = line => rcSigned(line).length > 0 && rcLetters(line) < 3 && !rcIsUnitLine(line) && !/^[^(]*\)$/.test(line);
+
+// "2 Fountain Drink", "2x Mug", "Mug x2", "Mug 2 @" -> { name, qty }. "12 oz Coke" is a size, not 12 of them.
+function rcNameAndQty(text) {
+  const bare = text.replace(/\b\d{5,}\b/g, ' ').replace(/^\(\d+ (?=\d+%)/, '').replace(/[$*]+|^\(|\)$/g, ' ').replace(/\s+/g, ' ').trim(); // no stock numbers or discount codes
+  const lead = bare.match(/^(\d{1,2}) ?[x@]? +(?!(?:oz|in|inch|pc|pcs|pk|ct|pack|piece)\b)(?=[a-z])/i) || bare.match(/^(\d{1,2})[x@] ?(?=[a-z])/i);
+  const rest = lead ? bare.slice(lead[0].length) : bare;
+  const tail = rest.match(/ (?:x ?(\d{1,2})|(\d{1,2}) ?@)$/i);
+  const name = rcTidyName((tail ? rest.slice(0, tail.index) : rest).replace(/^[\s.,:;-]+|[\s.,:;-]+$/g, ''));
+  return { name, qty: Number(lead?.[1] || tail?.[1] || tail?.[2]) || 1 };
+}
+
+// One item line -> [{ name, qty, amount (cents, undefined when the line has none) }], or [] when there is no name in it.
+function rcItemRow(line) {
+  const amounts = rcSigned(line);
+  const before = line.slice(0, amounts.length ? line.search(new RegExp(RC_SIGNED.source)) : line.length);
+  const row = rcNameAndQty(rcLetters(before) >= 3 ? before : line.replace(RC_SIGNED, ' '));
+  if (rcLetters(row.name) < 3) return [];
+  const onlyUnitPrice = amounts.length === 1 && /@ ?\$?$/.test(before);
+  return [{ ...row, amount: onlyUnitPrice ? undefined : amounts.at(-1) }];
+}
+
+// "2 @ 34.99 69.98" under an item gives that item its quantity, and its price when it has none yet.
+function rcAddUnitLine(row, line) {
+  const amounts = rcSigned(line);
+  row.qty = Number(line.match(RC_UNIT_LINE)[1]) || 1;
+  if (amounts.length > 1) row.amount ??= amounts.at(-1);
+}
+
+const rcIsHeadingLine = (line, today) => RC_NOT_ITEM.test(line) || RC_TIME.test(line) || Boolean(rcDate([line], today));
+
+function rcItemRows(lines, today) {
+  const rows = [];
+  for (const line of lines) {
+    if (rcIsUnitLine(line) && rows.length) rcAddUnitLine(rows.at(-1), line);
+    else if (!rcIsHeadingLine(line, today)) rows.push(...rcItemRow(line));
+  }
+  return rows;
+}
+
+// Where the items are: [start, end). The heading ends at the shop's name or the last date / server / address line before the first price.
+function rcItemRange(lines, today) {
+  const label = lines.findIndex(l => RC_SUBTOTAL.test(l) || /\btax\b/i.test(l) || rcIsTotal(l));
+  const last = label < 0 ? lines.findIndex(l => RC_PAYMENT.test(l)) : label; // only then: Disney prints "Visa - The Official Way to Pay" at the top
+  const end = last < 0 ? lines.length : last;
+  const priced = lines.findIndex(l => rcSigned(l).length > 0);
+  const head = lines.slice(0, priced < 0 ? end : Math.min(priced, end));
+  const meta = head.reduce((at, l, i) => (rcIsHeadingLine(l, today) ? i : at), -1);
+  return [Math.max(head.indexOf(rcNameLine(lines, today)), meta) + 1, end];
+}
+
+// What the items must add up to, in cents: the printed subtotal; else, with `next` the amounts that follow the items', the first of "subtotal, tax,
+// total" where the first two make the third; else the total, on a receipt with no subtotal or tax at all. null when there is nothing to check against.
+function rcItemsSubtotal(lines, next, total) {
+  const at = lines.findIndex(l => RC_SUBTOTAL.test(l));
+  const printed = at < 0 ? null : rcAmounts(lines[at]).at(-1) ?? rcColumnAmount(lines, at);
+  if (printed) return printed;
+  const [subtotal, tax, sum] = next;
+  if (subtotal > 0 && tax > 0 && subtotal + tax === sum) return subtotal;
+  return total === null || lines.some(l => RC_SUBTOTAL.test(l) || /\btax\b/i.test(l)) ? null : Math.round(total * 100);
+}
+
+// The rows with their prices (cents), or null unless they add up to the subtotal. First the rows with a price on their own line (the others are
+// notes, like "no ice"); then the rows without one take the loose prices in order (OCR read the names and the prices as two columns).
+function rcPricedRows(rows, loose, lines, total) {
+  const queue = [...loose];
+  const own = rows.filter(r => r.amount !== undefined);
+  const paired = rows.map(r => (r.amount === undefined ? { ...r, amount: queue.shift() } : r));
+  const addsUp = (list, next) => list.length > 0 && list.reduce((sum, r) => sum + r.amount, 0) === rcItemsSubtotal(lines, next, total);
+  if (addsUp(own, loose)) return own;
+  return addsUp(paired, queue) ? paired : null;
+}
+
+// The same name twice is one row: quantities and prices added together.
+function rcCombine(rows) {
+  const byName = new Map();
+  for (const row of rows) {
+    const key = row.name.toLowerCase();
+    const same = byName.get(key);
+    byName.set(key, same ? { ...same, qty: same.qty + row.qty, amount: same.amount + row.amount } : row);
+  }
+  return [...byName.values()];
+}
+
+// [{ name, qty, amount (dollars) }], a discount as a negative amount; without prices ({ name, qty }, no discounts) when they don't add up to the
+// subtotal. [] for two receipts in one photo.
+function rcItems(lines, today, total) {
+  if (lines.filter(l => RC_SUBTOTAL.test(l)).length > 1) return [];
+  const [start, end] = rcItemRange(lines, today);
+  const rows = rcItemRows(lines.slice(start, end), today);
+  const loose = lines.slice(start).filter(rcIsLoosePrice).map(l => rcSigned(l).at(-1));
+  const priced = rcPricedRows(rows, loose, lines, total);
+  if (priced) return rcCombine(priced).map(r => ({ ...r, amount: r.amount / 100 }));
+  return rcCombine(rows.filter(r => !RC_DISCOUNT.test(r.name))).map(({ name, qty }) => ({ name, qty }));
+}
+
+/** text: the OCR text; today: 'YYYY-MM-DD'. Returns { name, date ('' when not found), total (null when not found), sure, items (rcItems) }, or null for no text. */
 function parseReceipt(text, today) {
   const lines = rcLines(text);
   if (!lines.some(l => /[a-z\d]/i.test(l))) return null;
-  return { name: rcName(lines, today), date: rcDate(lines, today), ...rcTotal(lines) };
+  const name = rcNameLine(lines, today);
+  const { total, sure } = rcTotal(lines);
+  return { name: name ? rcTidyName(rcNoStoreNumber(name).replace(/[\s.,:;]+$/, '')) : 'Receipt', date: rcDate(lines, today), total, sure, items: rcItems(lines, today, total) };
 }
 
 /** What the scan says once the card is added ("You spent $48.21 at Emporium…"). */
 function receiptMessage(receipt) {
-  if (receipt.total === null) return 'I couldn\'t find the total. I added a card to your extras: type the amount there.';
+  const noDate = receipt.date ? '' : ' I couldn\'t find the date: add it on the card.';
+  if (receipt.total === null) return `I couldn't find the total. I added a card to your extras: type the amount there.${noDate}`;
   const amount = `$${receipt.total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const where = receipt.name === 'Receipt' ? '' : ` at ${receipt.name}`;
-  return receipt.sure ? `You spent ${amount}${where}. Added to your extras; check it against the receipt.`
+  const spent = receipt.sure ? `You spent ${amount}${where}. Added to your extras; check it against the receipt.`
     : `It looks like ${amount}${where}, but the total was hard to read. Added to your extras; please check it.`;
+  return spent + noDate;
 }
 
 if (typeof module !== 'undefined') module.exports = { parseReceipt, receiptMessage };

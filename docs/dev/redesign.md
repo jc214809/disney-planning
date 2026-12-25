@@ -657,7 +657,7 @@ assert; `trips:switcher-open`, `trips:avatar-open` leave a menu open for screens
 
 A budget item for paid special events (Mickey's Very Merry Christmas Party, Jollywood Nights) and custom extras (souvenirs, a spa day).
 
-- **State**: `budget.extras = [{ id, kind: 'event' | 'custom', name, date?, amount }]`, saved as `extras` (`getAppState` / `blankAppState` `[]` / `applyAppState` through `normalizeExtras`, which drops
+- **State**: `budget.extras = [{ id, kind: 'event' | 'custom', name, date?, amount, items? }]` (`items`: a scanned receipt's `[{ name, qty, amount? }]`), saved as `extras` (`getAppState` / `blankAppState` `[]` / `applyAppState` through `normalizeExtras`, which drops
   bad entries, defaults an unknown kind to `custom`, makes `amount` a number >= 0 and gives every extra a unique id). An **event extra's amount is a snapshot** taken when it is added: adult price x
   guests aged 10+ + child price x ages 3-9 from that day's event data (`eventExtraAmount` in `budget-costs.js`; under 3 are free; an event with no child price charges children the adult price). A later price
   change in the data never touches it (edit the amount, or remove and add again to re-price). The scraped events do carry `priceAdult` and `priceChild`; an event with only a `priceNote` has no
@@ -678,10 +678,15 @@ A budget item for paid special events (Mickey's Very Merry Christmas Party, Joll
 - **Scan a receipt** (`receipt-model.js` pure, `receipt-scan.js` DOM + Drive; phone and desktop): the button opens the iPhone's back camera (`capture="environment"`; a file picker on a computer). The photo is
   redrawn as an upright JPEG of at most 2400px (which drops its location data), uploaded to the user's own Drive as a Google Doc (Drive reads the text of an image it converts; the existing `drive.file` scope
   allows it), exported as plain text and the Doc is deleted, also when reading fails. `parseReceipt` finds the shop, date and total (the largest total line, so a tip counts; not subtotals, savings or
-  suggested gratuities; label and amount columns that OCR split are paired, only when there is exactly one amount per label with nothing in between; else subtotal + tax = total, cash minus change or a largest amount printed twice, marked not sure). Also not sure: a total line whose amount was not read, amounts that add up to more than the total, two receipts in one photo. US amounts only; refunds and $0 totals count as not found. The result is an ordinary custom extra to check and edit; no photo and no new saved field.
+  suggested gratuities; label and amount columns that OCR split are paired, only when there is exactly one amount per label with nothing in between; else subtotal + tax = total, cash minus change or a largest amount printed twice, marked not sure). Also not sure: a total line whose amount was not read, amounts that add up to more than the total, two receipts in one photo. US amounts only; refunds and $0 totals count as not found. The result is an ordinary custom extra to check and edit; no photo is kept.
+  **Date** (`rcDate`): US order, with a year in any printed form (`2026.12.24`, `Dec24'26`, `24-Dec-26`, stray or missing spaces, a time run onto it), else without one (`12/24`, `Dec 24`; only on a line that also has a time, "date" or a weekday, or nothing else, and only up to
+  half a year back). Not found: the message says so. **Shop**: a line with a store number ("8320-Sport Goofy...") wins over the logo lines.
+  **Items** (`rcItems`, saved as the extra's `items`; one set of rules for all shops): the lines between the heading and the first subtotal / tax / total. Same name = one row. Prices show only when the items and discounts add up to the subtotal (`rcPricedRows`; names and prices
+  that OCR split into columns are paired in order), else names only, without discounts. Two receipts in one photo: no items. The card's "N items" (a `<details>`) opens the read-only list; the cost is always the extra's own amount. All extras share one sheet cell (Google's limit: 50,000
+  characters), so `addExtra` leaves the items out past `EXTRAS_MAX_CHARS`.
   No total: the card is added at $0 with focus on the amount. Nothing is added if another trip was opened meanwhile. An expired sign-in is renewed on the tap, before the camera (Safari allows Google's pop-up only
   from a tap). If the delete fails or the upload times out after Drive made the Doc, "Receipt scan (temporary)" can stay in the user's Drive. Handwritten tips are the weak spot of OCR.
-  Tests: `tests/receipt-model.test.js` (with real Drive readings: Drive returns the label and amount columns in varying order), `tests/receipt-scan.test.js` (the Drive flow, sandboxed). Why Drive: the app has no server to keep an AI key on, and it is free.
+  Tests: `tests/receipt-model.test.js` (with real Drive readings, and two real Disney shop receipts read by macOS: Drive returns the label and amount columns in varying order), `tests/receipt-scan.test.js` (the Drive flow, sandboxed). Why Drive: the app has no server to keep an AI key on, and it is free.
 - **Harness**: `extras` (desktop) / `extras@phone` assert the whole flow (`scripts/screenshot-extras.js`; it installs its own events fixture); `extras:card`, `extras:added`, `extras:editor` are the screenshots.
 
 ## Getting around (ROADMAP #11)

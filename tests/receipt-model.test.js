@@ -9,7 +9,9 @@ const total = text => parse(text).total;
 
 test('a clean receipt gives the shop, the date and the total', () => {
   const text = '\uFEFFWalt Disney World\nEMPORIUM\n12/24/2026 3:41 PM\nMickey Ears 34.99\nPin 9.99\nSubtotal $44.98\nTax 2.92\nTotal $47.90\nVisa 47.90\n';
-  assert.deepEqual(parse(text), { name: 'Emporium', date: '2026-12-24', total: 47.9, sure: true });
+  assert.deepEqual(parse(text), {
+    name: 'Emporium', date: '2026-12-24', total: 47.9, sure: true, items: [{ name: 'Mickey Ears', qty: 1, amount: 34.99 }, { name: 'Pin', qty: 1, amount: 9.99 }],
+  });
 });
 
 test('a tip written in: the total after it wins, not the one before', () => {
@@ -44,7 +46,7 @@ test('thousands separators are read; dates, negatives and whole numbers are not 
 });
 
 test('no total found is null, never a guess from a single price; no text is null', () => {
-  assert.deepEqual(parse('Shop\nEars 34.99'), { name: 'Shop', date: '', total: null, sure: false });
+  assert.deepEqual(parse('Shop\nEars 34.99'), { name: 'Shop', date: '', total: null, sure: false, items: [{ name: 'Ears', qty: 1 }] });
   for (const text of ['', '\uFEFF \n\n', '____\n--', null, undefined]) assert.equal(parse(text), null);
 });
 
@@ -63,6 +65,12 @@ test('the shop skips headings, addresses and numbers; "Receipt" when nothing fit
   assert.equal(parse('Welcome to\nGuest Receipt\n1180 Seven Seas Dr\n407-555-0100\nSunshine Seasons\nTotal 9.00').name, 'Sunshine Seasons');
   assert.equal(parse('CASEY\'S CORNER\nTotal 9.00').name, 'Casey\'s Corner');
   assert.equal(parse('Total 9.00').name, 'Receipt');
+});
+
+test('the message says when no date was found', () => {
+  assert.match(receiptMessage({ name: 'Emporium', date: '', total: 9, sure: true }), /couldn't find the date/);
+  assert.match(receiptMessage({ name: 'Emporium', date: '', total: null, sure: false }), /couldn't find the total.*couldn't find the date/);
+  assert.doesNotMatch(receiptMessage({ name: 'Emporium', date: '2026-12-24', total: 9, sure: true }), /date/);
 });
 
 test('the message says what was spent, or that it needs checking or typing', () => {
@@ -102,4 +110,55 @@ for (const [what, text, want] of DRIVE_READS) {
 test('a total line with no readable amount (a handwritten one) makes the result not sure', () => {
   const r = parse('Cafe\nTotal 48.21\nTip\nTotal\nThank you');
   assert.deepEqual([r.total, r.sure], [48.21, false]);
+});
+
+// ── More date formats ─────────────────────────────────────────────────────────
+const dateOf = text => parse(`Shop\n${text}`).date;
+
+test('dates in every printed form, with stray or missing spaces', () => {
+  for (const text of ['Dec24\'26 06:12PM', '24-Dec-26', 'Dec 24 \'26', '2026/12/24', '2026.12.24', '12 / 24 / 2026', '12/24/202606:12PM', '12/24/2606:12PM', 'Dec24’2606:12PM',
+    'FriDec24\'26', '24DEC26', 'Dec 24 26 6:12PM', 'Dec. 24th, 2026', 'Table 12 Dec 24 2026', 'Date12/24/26', '24 December 2026']) assert.equal(dateOf(text), '2026-12-24', text);
+});
+
+test('a date without a year is the last time that day came round, within half a year', () => {
+  for (const text of ['12/24', '12/24 06:12PM', '12/2406:12PM', 'Date: 12/24', 'Thu Dec 24', 'Dec 24 06:12PM', 'Dec 2406:12PM', '24 Dec']) assert.equal(dateOf(text), '2026-12-24', text);
+  assert.equal(parseReceipt('Shop\n12/31 6:12PM', '2027-01-02').date, '2026-12-31');
+  assert.equal(dateOf('12/28 6:12PM'), '', 'almost a year ago');
+});
+
+test('fractions, card expiries, item names and misread years are not dates', () => {
+  for (const text of ['1/2 Chicken 9.99', 'EXP 12/24', 'Table 12/3', 'Decaf 12 24', 'Mark 12 26', 'Mayo 12', '6:12PM', '407-555-0100', 'Dec 24, 2028 06:12PM', 'Dec 24 \'28 6:12PM']) assert.equal(dateOf(text), '', text);
+});
+
+// ── The items ─────────────────────────────────────────────────────────────────
+const items = text => parse(text).items.map(i => [i.qty, i.name, i.amount]);
+
+test('repeats are one row; quantities in front, behind and on their own line; stock numbers and tax flags are dropped', () => {
+  assert.deepEqual(items('Shop\n12/24/2026\nMUG 19.99 T\nMug 19.99 T\n400912464028\n2x Pin 9.98\nTote x3 30.00\nEars\n2 @ 34.99 69.98\n12 oz Coke 5.00\nSubtotal 154.94\nTax 1.00\nTotal 155.94'),
+    [[2, 'Mug', 39.98], [2, 'Pin', 9.98], [3, 'Tote', 30], [2, 'Ears', 69.98], [1, '12 oz Coke', 5]]);
+});
+
+test('prices only when they add up to the subtotal; else names only, without discounts', () => {
+  const text = subtotal => `Cafe\n12/24/2026\nSteak 52.00\nNo salt\nCoke 5.00\nAP Discount -5.00\nSubtotal ${subtotal}\nTax 1.00\nTotal 53.00`;
+  assert.deepEqual(items(text('52.00')), [[1, 'Steak', 52], [1, 'Coke', 5], [1, 'AP Discount', -5]], 'a note without a price is left out');
+  assert.deepEqual(items(text('51.00')), [[1, 'Steak', undefined], [1, 'No salt', undefined], [1, 'Coke', undefined]]);
+  assert.deepEqual(items('Shop\nPin 9.99\nTotal 9.99'), [[1, 'Pin', 9.99]], 'no subtotal or tax printed: the total');
+});
+
+test('names and prices split into columns are paired in order; two receipts in one photo give no items', () => {
+  assert.deepEqual(items(DRIVE_READS.find(([what]) => what === 'items out of order')[1]), [[1, 'Spirit Jersey', 79.99], [1, 'Plush Stitch', 29.99], [2, 'Mug', 39.98], [1, 'Tote', 24.99]]);
+  assert.deepEqual(items(DRIVE_READS.find(([what]) => what === 'faded, the tax misread')[1]), [[1, 'Mickey Ear Headband', undefined], [1, 'Trading Pin', undefined]]);
+  assert.deepEqual(items(DRIVE_READS.find(([what]) => what === 'two receipts in one photo')[1]), []);
+});
+
+// Two real Disney shop receipts (2026-12-24), as macOS text recognition read the photo: a garbled logo, a store number before the name, discounts
+// under each item, "Return Value" notes, and names and prices in separate columns.
+test('real Disney shop receipts: the shop, the date, the total and the items after the Annual Pass discount', () => {
+  const goofy = parse('VAlr DiENEp Worl\nTHE MOST MAGICAL PLACE ON EARTH\nDISNEY +:VISA\nVisa - The Official Way to Pay\nof Walt Disney World. Resort\n8320-Sport Goofy Gifts and Sundries\nLake Buena Vista, FL 32830\nDate: 2026.12.24\nTime: 21:08:24\nLoc: 8320-Sport Goufy Gifts and Sundries\n400912464028\nBIC CMFT 3 SHVR MEN\n(64 20% AP Merch)\n(Return Value: 2.79)\n401060655887\nHD2026 WB WDW OEPN\n(64 20% AP Merch)\n(Return Value: 19.99)\n×1\n3.49 T\n-0.70\nГx1\n24.99 îł\n-5.00\nSubtotala1\nTax:\nTotal:\n22.78\n1.71\nTotal Paid:\n$ 24.49\n$ 24.49\n24.49\nGUEST COPY\nPrint:\n2026.12.24 21:08:24\nYou saved $5.70 today! E\nSold Item Count: 2');
+  assert.deepEqual([goofy.name, goofy.date, goofy.total], ['Sport Goofy Gifts and Sundries', '2026-12-24', 24.49]);
+  assert.deepEqual(goofy.items.map(i => [i.qty, i.amount]), [[1, 3.49], [2, -5.7], [1, 24.99]]);
+  assert.equal(goofy.items[1].name, '20% AP Merch');
+  const trading = parse('WALT DiSNEpWorld\nTHE MOST MAGICAL PLACE ON EARTH\nDiSNEp + VISA\nVisa - The Official Way to Pay\nat Wallt Disney World Resort\n6113-Discovery Trading Company\nLake Buena Vista, FL 32830\nTime: 20:32:03\nDate: 2026.12.24\nLoc: 6113-Discovery Trading Company\n401060715826\nCHRS LGHTS YDCAL W\n(64 20% AP Merch)\n×1\n(Return Value:, 5.59)\n401060655887\nHD2026 WB WDW OEPN\n2 @ 24.99\nx2\n(64 20% AP Merch)\n(Return Value: 19.99)\n(Return Value:\n19.99)\n6.99 T\n-1.40\n49.98 ŚîłŚ\n-10.00\nSubtotal:\nTax:\nTotal:\n45.57\n2.96\n$ 48.53\n$ 48.53\nTotal Paid:\n48.53\nGUEST COPY\nPrint:\n2026.12.24 20:32:03\nYou saved $11.40 today!\nSold Item Count: 3');
+  assert.deepEqual([trading.name, trading.date, trading.total], ['Discovery Trading Company', '2026-12-24', 48.53]);
+  assert.deepEqual(trading.items.map(i => [i.qty, i.amount]), [[1, 6.99], [2, -11.4], [2, 49.98]]);
 });
