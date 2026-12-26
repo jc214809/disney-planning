@@ -112,7 +112,7 @@ const RC_GAP = '[ ,.\'’‘`´"/-]*'; // between the parts of a date with a mon
 const RC_NO_YEAR = `(?!${RC_GAP}\\d{2,4}(?![\\d:]))`; // "Dec 24, 2028" has a year (a misread one), so it is not "Dec 24"
 const rcDatePattern = (source, order) => ({ re: new RegExp(source, 'gim'), order });
 const RC_DATES = [
-  rcDatePattern(`(?:^|\\D)(20\\d{2}) ?([/.-]) ?(\\d{1,2}) ?\\2 ?(\\d{2}|\\d)${RC_ENDS}`, { y: 1, m: 3, d: 4 }),
+  rcDatePattern(`(?:^|\\D)(20\\d{2}) ?([/.-]) ?(\\d{1,2}) ?[/.-] ?(\\d{2}|\\d)${RC_ENDS}`, { y: 1, m: 3, d: 4 }),
   rcDatePattern(`(?:^|\\D)(\\d{1,2}) ?([/.-]) ?(\\d{1,2}) ?\\2 ?${RC_YEAR}`, { m: 1, d: 3, y: 4 }),
   rcDatePattern(`${RC_BEFORE_MONTH}${RC_MONTH}${RC_GAP}(\\d{1,2})${RC_NTH}${RC_GAP}(20\\d{2})${RC_ENDS}`, { m: 1, d: 2, y: 3 }),
   rcDatePattern(`${RC_BEFORE_MONTH}${RC_MONTH}${RC_GAP}(\\d{1,2})${RC_NTH} ?[,'’‘\`´"/-] ?(\\d{2})${RC_ENDS}`, { m: 1, d: 2, y: 3 }),
@@ -168,7 +168,8 @@ function rcLateHeading(lines, today) {
 
 // The shop's line: the first of the top lines that is a name, not an address, a phone number, a price, a date or a heading. undefined when none is.
 // A store line: "8320-Sport Goofy Gifts and Sundries", "Loc: 8320-Sport Goofy Gifts and Sundries". rcNoStoreNumber leaves the name.
-const RC_STORE = /^(?:loc ?: ?(?:(\d{3,5}) ?[-–—]? ?)?|(\d{3,5}) ?[-–—] ?)(?=[a-z])/i;
+// "Loc" is also read as "Lc" or "luc", without its colon: then only with the number and the dash.
+const RC_STORE = /^(?:loc ?: ?(?:(\d{3,5}) ?[-–—]? ?)?|(?:[l1i|][a-z0]{0,2} ?[:.;]? ?)?(\d{3,5}) ?[-–—] ?)(?=[a-z])/i;
 const rcNoStoreNumber = l => l.replace(RC_STORE, '');
 const rcStoreNumber = l => { const m = l.match(RC_STORE); return m?.[1] || m?.[2] || ''; };
 const rcIsStoreLine = l => RC_STORE.test(l) && rcLetters(l) >= 3 && !rcAmounts(l).length;
@@ -191,7 +192,7 @@ function rcTidyName(name) {
 const RC_SIGNED = /(^|[^\d.,-])(-|\()?\$?(\d{1,3}(?:,\d{3})+|\d+)\.(\d{2})(?![.,]?\d)([-)])?/g; // as RC_AMOUNT, with -2.35, (2.35) and 2.35-
 const RC_PAYMENT = /^(tips?|gratuity|amount|balance|cash|change|visa|vis|master ?card|amex|american express|discover|gift card|payment|tender)\b/i;
 const RC_NOT_ITEM = new RegExp([
-  '\\btotal\\b', 'walt disney world', 'most magical place', '^disney ?parks?$', 'official way', 'return value', 'you saved', 'guest (receipt|copy|check)', '(customer|merchant) copy', '\\breceipt\\b', '^welcome', '^thank', 'www\\.', '\\.com\\b', 'dining plan',
+  '\\btotal\\b', 'walt disney world', 'most magical place', '^disney ?parks?$', 'official way', '\\bretu\\w* ?val', 'you saved', 'guest (receipt|copy|check)', '(customer|merchant) copy', '\\breceipt\\b', '^welcome', '^thank', 'www\\.', '\\.com\\b', 'dining plan',
   '^(dine|eat)[ -]?in$', '^(take|carry)[ -]?out$', '^to[ -]?go$', '^mobile order', '^(server|cashier|cast member)\\b',
   '^(tel|phone|date|time|trn|loc|emp|print|table|tbl|check|chk|order|store|reg|register|trans|transaction|guests?|gst|covers|party|terminal|till|host|ref|auth|invoice|card|item count)\\b[^a-z]*[\\d:#]',
   '\\d{3}[ .)-]+\\d{4}\\b', '\\b[a-z]{2} \\d{5}\\b', '^\\d+ .*\\b(st|street|ave|avenue|blvd|dr|drive|rd|road|ln|lane|hwy|pkwy)\\.?$',
@@ -202,8 +203,9 @@ const RC_UNIT_LINE = /^(\d{1,2}) ?[@x] ?\$?\d/i; // "2 @ 34.99 69.98", under or 
 const rcLetters = text => (text.match(/[a-z]/gi) || []).length;
 const rcSigned = line => [...line.matchAll(RC_SIGNED)].map(m => (m[2] || m[5] === '-' ? -1 : 1) * (Number(m[3].replaceAll(',', '')) * 100 + Number(m[4])));
 const rcIsUnitLine = line => RC_UNIT_LINE.test(line) && rcLetters(line) < 3;
-// A price with no name ("34.99", "34.99 T"); not "19.99)", the end of a note like "(Return Value: 19.99)".
-const rcIsLoosePrice = line => rcSigned(line).length > 0 && rcLetters(line) < 3 && !rcIsUnitLine(line) && !/^[^(]*\)$/.test(line);
+const RC_SIZE = /^\d{0,2}x{0,4}[sml]$/i; // "3XL", the end of a long name, on its own line with the price
+// A price with no name ("34.99", "34.99 T", "3XL x1 69.99 T"); not "19.99)", the end of a note like "(Return Value: 19.99)".
+const rcIsLoosePrice = line => rcSigned(line).length > 0 && !rcItemRow(line).length && !rcIsUnitLine(line) && !/^[^(]*\)$/.test(line);
 
 // "2 Fountain Drink", "2x Mug", "Mug x2", "Mug 2 @" -> { name, qty }. "12 oz Coke" is a size, not 12 of them.
 function rcNameAndQty(text) {
@@ -220,7 +222,7 @@ function rcItemRow(line) {
   const amounts = rcSigned(line);
   const before = line.slice(0, amounts.length ? line.search(new RegExp(RC_SIGNED.source)) : line.length);
   const row = rcNameAndQty(rcLetters(before) >= 3 ? before : line.replace(RC_SIGNED, ' '));
-  if (rcLetters(row.name) < 3) return [];
+  if (rcLetters(row.name) < 3 || RC_SIZE.test(row.name)) return [];
   const onlyUnitPrice = amounts.length === 1 && /@ ?\$?$/.test(before);
   return [{ ...row, amount: onlyUnitPrice ? undefined : amounts.at(-1) }];
 }
@@ -265,6 +267,9 @@ function rcItemsSubtotal(lines, next, total) {
   return total === null || lines.some(l => RC_SUBTOTAL.test(l) || /\btax\b/i.test(l)) ? null : Math.round(total * 100);
 }
 
+// A faded "-14.00" is read as 14.00: the same rows with every discount taken off.
+const rcMinusDiscounts = rows => rows.map(r => (RC_DISCOUNT.test(r.name) ? { ...r, amount: -Math.abs(r.amount) } : r));
+
 // The rows with their prices (cents), or null unless they add up to the subtotal. First the rows with a price on their own line (the others are
 // notes, like "no ice"); then the rows without one take the loose prices in order (OCR read the names and the prices as two columns).
 function rcPricedRows(rows, loose, lines, total) {
@@ -272,8 +277,8 @@ function rcPricedRows(rows, loose, lines, total) {
   const own = rows.filter(r => r.amount !== undefined);
   const paired = rows.map(r => (r.amount === undefined ? { ...r, amount: queue.shift() } : r));
   const addsUp = (list, next) => list.length > 0 && list.reduce((sum, r) => sum + r.amount, 0) === rcItemsSubtotal(lines, next, total);
-  if (addsUp(own, loose)) return own;
-  return addsUp(paired, queue) ? paired : null;
+  const tries = [[own, loose], [paired, queue], [rcMinusDiscounts(own), loose], [rcMinusDiscounts(paired), queue]];
+  return tries.find(([list, next]) => addsUp(list, next))?.[0] ?? null;
 }
 
 // The same name twice is one row: quantities and prices added together.
@@ -291,8 +296,11 @@ function rcCombine(rows) {
 // subtotal. [] for two receipts in one photo.
 function rcItems(lines, today, total) {
   if (lines.filter(l => RC_SUBTOTAL.test(l)).length > 1) return [];
-  const [start, end] = rcItemRange(lines, today);
   const store = rcStoreNumber(rcNameLine(lines, today) || '');
+  const [afterHeading, end] = rcItemRange(lines, today);
+  // A numbered store prints a 12-digit stock number above each item: nothing before the first one is an item ("Emo: AlexanderM").
+  const stock = store ? lines.findIndex(l => /^\d{12}$/.test(l)) : -1;
+  const start = stock < end ? Math.max(afterHeading, stock) : afterHeading;
   const rows = rcItemRows(lines.slice(start, end).filter(l => !store || rcStoreNumber(l) !== store), today); // not the shop's own line
   const loose = lines.slice(start).filter(rcIsLoosePrice).map(l => rcSigned(l).at(-1));
   const priced = rcPricedRows(rows, loose, lines, total);
