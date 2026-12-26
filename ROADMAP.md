@@ -8,6 +8,10 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 15. **Lightning Lane logo, one colour per pass.** Sources: `icons/lightning-lane-source.png` (blue-to-green; has stray speckles from background removal) and the flat 90px versions `icons/ll-multi-source.png`, `ll-single-source.png`, `ll-premier-source.png`. Redraw once as a clean `icons/lightning-lane.svg` (three simple shapes, `fill="currentColor"`) so one file serves every colour and stays sharp at 16–20px. Colours: Multi Pass #00BF91 (green), Single Pass #287BD1 (blue), Premier Pass #C6A052 (gold), as theme colour roles (`--c-ll-multi` / `-single` / `-premier` in `css/theme.css`), not hard-coded. **Started:** the roles exist (darkened for text: `#00694f`, `#1f5fa3`, `#735a1f`) and the Lightning Lane editor header shows a tile per pass with the 90px PNGs; swap them for the SVG once it is drawn. Contrast on white: blue 4.3:1 is fine; green 2.4:1 and gold 2.5:1 fall under the 3:1 an icon needs, so pick darker shades per theme (keep the hue) and check them in all three themes. Where: next to the Multi Pass and Premier Pass rows (phone and desktop park cards, price by day), and once as a heading for the Single Pass rides, not on every ride. The budget's Lightning Lane item (desktop rail, phone tile and editor header) covers all passes: use the gradient or the blue. No other budget item has an icon today, so either LL is the only one or every item gets one; mock it first.
 
+### Dining
+
+31. **"No kids' menu" on the dining plan.** With a child on the plan, restaurants with no kids' menu (Casey's Corner, Ronto Roasters and 31 more) say so in Add a meal and on the reservation; a quick-service one also says a child can order an adult meal for a child credit. Built on the branch `feat/kids-menu-badge`; left to do: check it on screen, merge, then run the dining update so the live site gets the data.
+
 ## Later
 
 16. Premier Pass in the "price by day" dialog.
@@ -26,6 +30,7 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 ## Done recently
 
 - App version: the bottom of the Trips tab (phone) and of the account menu (desktop) show the version you are on and whether it is the latest, with an Update button when a newer one is out.
+- Scan a receipt copes with faded Disney receipts: discounts whose minus sign can't be read, a price printed on the size line ("3XL"), and a misread "Loc" line.
 - Scan a receipt reads more: the date in every printed form (and it says when it can't find one), the shop's name on Disney shop receipts, and what you bought. The card says "3 items"; tap it for the list, with prices when they add up to the subtotal.
 - Menu link: an opened dining reservation (phone and desktop) has a "Menu" button that opens the restaurant's menu on Disney's site.
 - Scan a receipt: in Events & extras, take a photo of a receipt (or pick one on a computer) and the app reads the shop, date and total and adds it as an extra, saying how much you spent. Your own Google Drive reads the photo, then the copy is deleted; you need to be signed in.
