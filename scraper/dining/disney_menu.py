@@ -74,6 +74,20 @@ def disney_meals(data):
     return meals
 
 
+KIDS = re.compile(r'\b(?:kids?|child(?:ren)?)\b', re.I)
+
+
+def has_kids_menu(data):
+    """Whether any meal period lists kids' food: a group Disney types "Kids", or "kid" / "child" in a group's name or an item's title
+    ("Kids' Meals", "$45 per child", "Turkey Sandwich Kid's Pack"). None when the menu lists nothing at all."""
+    groups = [g for p in data.get('mealPeriods') or [] if isinstance(p, dict) for g in p.get('groups') or [] if isinstance(g, dict)]
+    if not groups:
+        return None
+    titles = [i.get('title') for g in groups for i in g.get('items') or [] if isinstance(i, dict)]
+    texts = [str(g.get(k) or '') for g in groups for k in ('type', 'name')] + [str(t or '') for t in titles]
+    return any(KIDS.search(t) for t in texts)
+
+
 def first_seo(data):
     seo = data.get('seoMenu')
     return seo[0] if isinstance(seo, list) and seo and isinstance(seo[0], dict) else {}

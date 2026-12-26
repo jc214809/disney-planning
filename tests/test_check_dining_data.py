@@ -241,6 +241,38 @@ class Identity(unittest.TestCase):
                 self.assertEqual(cdp.compare_identity(flat('X', 'x', {}), data), [])
 
 
+class KidsMenu(unittest.TestCase):
+    ADULT = ('Entrées', [item('All-Beef Hot Dog', 11.79, 'Not for a child under 3')])
+
+    def menu(self, *groups):
+        return json.loads(body({'Lunch': [self.ADULT], 'Dinner': list(groups) or [self.ADULT]}))
+
+    def test_kids_food_by_group_type_group_name_or_item_title(self):
+        self.assertIs(cdp.menu.has_kids_menu(self.menu()), False)
+        self.assertIs(cdp.menu.has_kids_menu(self.menu(("Kids' Meals", [item('Nuggets')]))), True)
+        self.assertIs(cdp.menu.has_kids_menu(self.menu(('Buffet', [item('$45 per child, plus tax and gratuity')]))), True)
+        self.assertIs(cdp.menu.has_kids_menu(self.menu(('Bites', [item("Turkey Sandwich Kid's Pack")]))), True)
+        typed = {'mealPeriods': [{'name': 'Lunch', 'groups': [{'name': 'Little ones', 'type': 'Entree|Kids', 'items': []}]}]}
+        self.assertIs(cdp.menu.has_kids_menu(typed), True)
+
+    def test_an_empty_or_odd_menu_says_nothing(self):
+        for data in ({}, {'mealPeriods': None}, {'mealPeriods': ['x', {'groups': None}]}, {'mealPeriods': [{'groups': ['x']}]}):
+            self.assertIsNone(cdp.menu.has_kids_menu(data))
+
+    def test_only_restaurants_on_the_plan_and_only_a_change_is_written(self):
+        def sets(restaurant, data):
+            return [s for c in cdp.compare_kids_menu(restaurant, data) for s in c['sets']]
+
+        quick, kids = {'diningPlan': {'credit': 'quick'}}, self.menu(("Kids' Meals", []))
+        self.assertEqual(sets(quick, self.menu()), [(('kidsMenu',), False)])
+        self.assertEqual(sets(quick, kids), [], 'a kids menu is the normal case: nothing recorded')
+        self.assertEqual(sets({**quick, 'kidsMenu': False}, self.menu()), [])
+        self.assertEqual(sets({**quick, 'kidsMenu': False}, kids), [(('kidsMenu',), True)])
+        self.assertEqual(sets({**quick, 'kidsMenu': False}, {}), [])
+        for other in ({}, {'diningPlan': None}, {'diningPlan': {'credit': 'none'}}):
+            self.assertEqual(sets(other, self.menu()), [])
+
+
 class Apply(unittest.TestCase):
     def test_applies_prices_options_and_new_meals_and_stamps_last_updated(self):
         r = flat('T', 't', {'dinner': {'adult': 1, 'options': [{'name': 'A', 'adult': 1}]}}) | {'lastUpdated': '2026-07-21'}

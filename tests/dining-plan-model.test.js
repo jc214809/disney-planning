@@ -352,3 +352,36 @@ test('over the plan by age: names only an age group the reservation has, adults-
   assert.equal(m.dpReservationView(family, p, [family]).over, '', 'credits left in both groups');
   assert.equal(m.dpReservationView(adultsDinner, plan(), [adultsDinner, meal({ id: 2, credit: 'table' })]).over, '2 table-service credits over the plan', 'adults-only plan');
 });
+
+// ── No kids' menu ─────────────────────────────────────────────────────────────
+const hotDogs = { id: 'k', name: 'Hot dogs', location: 'Magic Kingdom', type: 'Quick Service', diningPlan: { credit: 'quick' }, kidsMenu: false };
+const smallPlates = { id: 's', name: 'Small plates', diningPlan: { credit: 'table', meals: { dinner: 1 } }, kidsMenu: false };
+const family = plan({ children: 1 });
+
+test('"No kids\' menu" needs a child on the plan and a restaurant that takes its credits and has no kids\' food', () => {
+  assert.equal(m.dpNoKidsMenu(hotDogs, family), true);
+  assert.equal(m.dpNoKidsMenu(smallPlates, family), true);
+  for (const [restaurant, p, why] of [
+    [hotDogs, plan(), 'no child on the plan'], [hotDogs, null, 'no plan'], [counter, family, 'the data says nothing'], [{ ...hotDogs, kidsMenu: true }, family, 'has one'],
+    [{ ...hotDogs, diningPlan: { credit: 'none' } }, family, 'not on the plan'], [smallPlates, plan({ type: 'quick', children: 1 }), 'a table place on the Quick-Service plan'], [undefined, family, 'no restaurant'],
+  ]) assert.ok(!m.dpNoKidsMenu(restaurant, p), why);
+});
+
+test('the badge is on the search result and the card (a party with children only); the note says what a child credit buys, quick service only', () => {
+  const search = pb.pbDiningSearch([hotDogs], { query: 'hot', meal: 'Lunch', characters: false }, { ages10plus: 2, ages3to9: 1 }, { plan: family });
+  assert.deepEqual(search[0].badges, ['No kids\' menu']);
+  const card = children => pb.pbDiningDays(['2026-12-24'], [at('k', { children })], [hotDogs], 3, family).days[0].items[0];
+  assert.match(pr.prReservationHtml(card(1)), /<span class="pb-badge pb-nokids">No kids&#39; menu<\/span>/);
+  assert.doesNotMatch(pr.prReservationHtml(card(0)), /pb-nokids/);
+  const note = (restaurant, children) => m.dpReservationView(at(restaurant.id, { children }), family, [], [restaurant]).kidsNote;
+  assert.match(note(hotDogs, 1), /a child can order an adult meal for a child credit/);
+  assert.equal(note(smallPlates, 1), 'Disney\'s menu shows no kids\' meals here.');
+  assert.equal(note(hotDogs, 0), '');
+  assert.match(r.dpResPlanHtml(m.dpReservationView(at('k', { children: 1 }), family, [], [hotDogs])), /adult meal for a child credit/);
+});
+
+test('dining-data.json: kidsMenu false is only on restaurants that take credits; Casey\'s Corner and Les Halles have it', () => {
+  const flagged = require('../data/dining-data.json').filter(x => x.kidsMenu === false);
+  assert.ok(flagged.every(x => ['quick', 'table'].includes(x.diningPlan?.credit)));
+  for (const name of ['Casey\'s Corner', 'Les Halles Boulangerie-Patisserie', 'Ronto Roasters']) assert.ok(flagged.some(x => x.name === name), name);
+});

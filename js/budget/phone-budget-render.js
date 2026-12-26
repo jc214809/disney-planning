@@ -260,10 +260,10 @@ function prResLine1Html(r, short, live = '') {
   return `<div class="pb-res-l1"><b class="pb-res-name">${prNameHtml(name, r.characters)}</b><b class="pb-res-amt${r.credits ? ' is-credits' : ''}"${live ? ` data-live="${live}"` : ''}>${prEsc(prResAmountText(r, short))}</b></div>`;
 }
 
-/** Line 2 of a compact card: time · meal · park · guests (only when the party isn't the whole trip), the Annual Pass icon, the minis, then the chevron. */
+/** Line 2 of a compact card: time · meal · park · guests (only when the party isn't the whole trip), the "No kids' menu" badge, the Annual Pass icon, the minis, then the chevron. */
 function prResLine2Html(r, chevron) {
   const when = [r.time, r.mealPark, r.guests].filter(Boolean).join(' · ');
-  return `<div class="pb-res-l2"><small>${prEsc(when)}</small>${prApHtml(r.ap)}${prChars().cdCompactHtml(r.chars)}${chevron}</div>`;
+  return `<div class="pb-res-l2"><small>${prEsc(when)}</small>${r.noKids ? `<span class="pb-badge pb-nokids">${prEsc(r.noKids)}</span>` : ''}${prApHtml(r.ap)}${prChars().cdCompactHtml(r.chars)}${chevron}</div>`;
 }
 
 // The phone's compact card: always two rows; a tap anywhere on it (or its chevron) opens the edit screen. A left swipe uncovers the Delete

@@ -82,8 +82,8 @@ function dpPlanTabHtml(v) {
 // ── "Pay with" on a reservation ───────────────────────────────────────────────
 /**
  * view: dpReservationView's result (null while the trip has no plan: nothing is shown). A restaurant that takes no credits shows no control; one
- * with its own credit offers Cash or that credit; one with no plan data keeps the full dropdown and the 2-credit box. The one line under it
- * is the over-the-plan warning (empty otherwise), a live piece so typing the party refreshes it.
+ * with its own credit offers Cash or that credit; one with no plan data keeps the full dropdown and the 2-credit box. The line under it
+ * is the over-the-plan warning and the "No kids' menu" note (empty otherwise), a live piece so typing the party refreshes it.
  */
 function dpResPlanHtml(view) {
   if (!view || view.mode === 'none') return '';
@@ -91,7 +91,7 @@ function dpResPlanHtml(view) {
   const id = `data-id="${view.id}"`;
   const pay = prField('Pay with', `<select class="pb-in" data-field="res-pay" ${id}>${view.options.map(([k, text]) => prOption(k, text, k === view.credit)).join('')}</select>`);
   const two = view.showTwo ? `<label class="pb-check"><input type="checkbox" data-field="res-two" ${id}${view.twoCredits ? ' checked' : ''}> Signature or dinner show: 2 credits each</label>` : '';
-  const line = `<p class="pb-hint" data-live="rescr-${view.id}">${view.over ? `<span class="pb-over">${dpEsc(view.over)}</span>` : ''}</p>`;
+  const line = `<p class="pb-hint" data-live="rescr-${view.id}">${view.over ? `<span class="pb-over">${dpEsc(view.over)}</span>` : ''}${view.over && view.kidsNote ? '<br>' : ''}${dpEsc(view.kidsNote || '')}</p>`;
   return `<div class="pb-plan-pay">${pay}${two}${line}</div>`;
 }
 

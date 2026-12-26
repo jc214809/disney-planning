@@ -760,6 +760,8 @@ party is NOT Who's going: a new plan starts from Who's going, the adults and the
   "Cash value $138" (`pbReservationParty`); the reservation card's price slot shows the credits ("8 table credits" on desktop, "8 credits" on the phone) instead of $0.
 - **Harness**: `dining-plan` / `dining-plan@phone` assert the whole flow (`scripts/screenshot-dining-plan.js`); `dining-plan:reservations`, `dining-plan:editor` and `dining-plan:reservation` (also `@phone`) are the
   screenshots; `sheets:load-v2-guests` also loads a v4 tab with two per-room plans and asserts the fold. Pure tests: `tests/dining-plan-costs.test.js`, `tests/dining-plan-model.test.js`, `tests/sheets-model.test.js`.
+- **"No kids' menu"** (`dpNoKidsMenu`; data: `kidsMenu: false`, `docs/dev/dining-menu-api.md`): with a child on the plan and a restaurant that takes its credits but has no kids' food, a badge on add-a-meal results and on line 2 of a card whose party has
+  children (`noKids`; the time text shortens so the card stays two lines), and a note under Pay with (`dpKidsNote`). The adult-meal-for-a-child-credit rule is from TouringPlans and MouseSavers and is for quick service, so a table-service place only says the menu shows no kids' meals.
 - **Search badge** (`dpSearchBadge`; data: `diningPlan` in `data/dining-data.json`): while the trip has a plan, add-a-meal results show "2 credits" (the meal searched for, or "2 credits at lunch and dinner") or
   "Not on plan". Reservation cards have no credit warnings any more: the data decides the credit and the count, so nothing can disagree with it.
 

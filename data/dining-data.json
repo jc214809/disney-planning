@@ -2118,7 +2118,7 @@
         "A la Carte"
       ]
     },
-    "lastUpdated": "2026-12-06",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "table",
       "meals": {
@@ -2128,7 +2128,8 @@
     "annualPassDiscount": {
       "percent": 10,
       "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "takumi-tei",
@@ -2211,10 +2212,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-06",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "teppan-edo",
@@ -4852,10 +4854,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-06",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "pinocchio-haus",
@@ -4921,10 +4924,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-06",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "sunshine-tree-terrace",
@@ -4989,10 +4993,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-06",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "trail-end",
@@ -5440,10 +5445,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-06",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "karamell-kuche",
@@ -5494,10 +5500,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-06",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "la-cava-tequila",
@@ -5665,10 +5672,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-06",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "yorkshire-fish",
@@ -5699,10 +5707,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-06",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "katsaka-kettle",
@@ -5767,10 +5776,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-06",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "milk-stand",
@@ -6062,10 +6072,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-06",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "belle-vue-lounge",
@@ -7444,10 +7455,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "silver-screen-spirits-pool-bar",
@@ -7477,10 +7489,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "siestas-cantina",
@@ -7576,10 +7589,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "turtle-shack-poolside-snacks",
@@ -7769,10 +7783,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "abc-commissary",
@@ -7870,10 +7885,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "tune-in-lounge",
@@ -8163,10 +8179,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "astrofizz",
@@ -8813,10 +8830,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "the-artist-s-palette",
@@ -8912,10 +8930,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "block-and-hans",
@@ -9012,10 +9031,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "three-bridges-bar-and-grill-to-go",
@@ -9106,10 +9126,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "b-b-wolf-s-sausage-co",
@@ -9139,10 +9160,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "todd-english-s-bluezoo-lounge",
@@ -9483,14 +9505,15 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
     },
     "annualPassDiscount": {
       "percent": 10,
       "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity); not valid for sushi bar or on holidays. Special events excluded."
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "spyglass-grill",
@@ -9658,10 +9681,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "the-basket-at-wine-bar-george",
@@ -9756,10 +9780,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "geo-82",
@@ -9992,14 +10017,15 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
     },
     "annualPassDiscount": {
       "percent": 10,
       "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded."
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "yak-and-yeti-quality-beverages",
@@ -10062,10 +10088,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "lottawatta-lodge",
@@ -10367,10 +10394,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "swirled-showcase",
@@ -10461,10 +10489,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "funnel-cake",
@@ -10731,10 +10760,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "the-daily-poutine",
@@ -10764,10 +10794,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "pizza-al-taglio",
@@ -10797,10 +10828,11 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-25",
     "diningPlan": {
       "credit": "quick"
-    }
+    },
+    "kidsMenu": false
   },
   {
     "id": "energy-bytes",
@@ -10834,5 +10866,39 @@
     "diningPlan": {
       "credit": "none"
     }
+  },
+  {
+    "id": "les-halles-boulangerie-patisserie",
+    "name": "Les Halles Boulangerie-Patisserie",
+    "location": "EPCOT",
+    "type": "Quick Service",
+    "cuisine": "French",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/les-halles-boulangerie-patisserie/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/les-halles-boulangerie-patisserie/menus/"
+    },
+    "disneyId": "90001328",
+    "disney": {
+      "name": "Les Halles Boulangerie-Patisserie",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "French",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-25",
+    "diningPlan": {
+      "credit": "quick"
+    },
+    "kidsMenu": false
   }
 ]

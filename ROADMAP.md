@@ -25,6 +25,7 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 ## Done recently
 
+- Dining plan with a child on it: restaurants with no kids' menu (Casey's Corner, Ronto Roasters and 31 more) say "No kids' menu" in Add a meal and on the reservation, and a quick-service one says a child can order an adult meal for a child credit. Les Halles in EPCOT is now in the dining list.
 - Scan a receipt reads more: the date in every printed form (and it says when it can't find one), the shop's name on Disney shop receipts, and what you bought. The card says "3 items"; tap it for the list, with prices when they add up to the subtotal.
 - Menu link: an opened dining reservation (phone and desktop) has a "Menu" button that opens the restaurant's menu on Disney's site.
 - Scan a receipt: in Events & extras, take a photo of a receipt (or pick one on a computer) and the app reads the shop, date and total and adds it as an extra, saying how much you spent. Your own Google Drive reads the photo, then the copy is deleted; you need to be signed in.

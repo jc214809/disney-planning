@@ -91,6 +91,20 @@ function dpDiningMath(costs, plan, fallback, short = false) {
 const DP_KIND_WORDS = { table: 'table-service', quick: 'quick-service', snack: 'snack' };
 const dpCreditWords = (n, kind) => `${n} ${DP_KIND_WORDS[kind]} ${n === 1 ? 'credit' : 'credits'}`;
 
+// Whether to say "No kids' menu": the plan has a child on it and the restaurant takes the plan's credits but has no kids' food at any meal
+// (`kidsMenu: false` in dining-data.json, from Disney's menu; missing = it has some, or we don't know).
+function dpNoKidsMenu(restaurant, plan) {
+  const credit = restaurant?.diningPlan?.credit;
+  return restaurant?.kidsMenu === false && plan?.children > 0 && ['table', 'quick'].includes(credit) && dpCosts().planHasCredit(plan, credit);
+}
+
+// The line under "Pay with" for a reservation with children there. Ages 3-9 must order from the kids' menu where there is one; without one, a
+// quick-service place takes a child credit for an adult meal. Nobody states that for table service, so there it only says what the menu shows.
+function dpKidsNote(res, restaurant, plan) {
+  if (!dpNoKidsMenu(restaurant, plan) || !(res.children > 0)) return '';
+  return restaurant.diningPlan.credit === 'quick' ? 'No kids\' menu here: a child can order an adult meal for a child credit.' : 'Disney\'s menu shows no kids\' meals here.';
+}
+
 // The "Pay with" choices: a restaurant that takes a kind of credit offers cash and that credit; one with no plan data keeps all of them.
 const DP_PAY_LABELS = { '': 'Cash', table: 'Table-service credit', quick: 'Quick-service credit', snack: 'Snack credit' };
 const dpPayOptions = kinds => kinds.map(k => [k, DP_PAY_LABELS[k]]);
@@ -108,7 +122,7 @@ function dpPayMode(data, plan) {
  * dining-data.json list.
  * { id, mode ('none': the restaurant takes no credits, nothing to choose; 'credit': cash or its own credit; 'free': no plan data, the full
  *   dropdown + the 2-credit box), options ([[value, label]]), credit ('' = cash; the restaurant's own kind when a wrong one was saved),
- *   paying, twoCredits, showTwo ('free' mode with a table credit), over ('' or "2 table-service credits over the plan"), cashValue }.
+ *   paying, twoCredits, showTwo ('free' mode with a table credit), over ('' or "2 table-service credits over the plan"), kidsNote ('' or dpKidsNote), cashValue }.
  */
 function dpReservationView(res, plan, dining, restaurants = []) {
   if (!plan) return null;
@@ -119,7 +133,7 @@ function dpReservationView(res, plan, dining, restaurants = []) {
   const { mode, kinds } = dpPayMode(data, plan);
   const view = {
     id: res.id, mode, options: dpPayOptions(kinds), credit, paying: Boolean(credit), twoCredits: mode === 'free' && Boolean(res.twoCredits),
-    showTwo: mode === 'free' && credit === 'table', over: '', cashValue: costs.diningSubtotal(res),
+    showTwo: mode === 'free' && credit === 'table', over: '', kidsNote: dpKidsNote(res, restaurant, plan), cashValue: costs.diningSubtotal(res),
   };
   if (credit) view.over = dpOverText(res, plan, dining, restaurants, credit);
   return view;
@@ -166,6 +180,6 @@ function dpTwoCreditBadge(meals, meal) {
 if (typeof module !== 'undefined') {
   module.exports = {
     DP_KINDS, DP_TYPES, dpTabs, dpLeftText, dpChipState, dpCreditChips, dpPlanView, dpDiningMath, dpReservationView, dpMoney,
-    dpSearchBadge,
+    dpSearchBadge, dpNoKidsMenu,
   };
 }
