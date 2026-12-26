@@ -25,6 +25,7 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 ## Done recently
 
+- App version: the bottom of the Trips tab (phone) and of the account menu (desktop) show the version you are on and whether it is the latest, with an Update button when a newer one is out.
 - Scan a receipt reads more: the date in every printed form (and it says when it can't find one), the shop's name on Disney shop receipts, and what you bought. The card says "3 items"; tap it for the list, with prices when they add up to the subtotal.
 - Menu link: an opened dining reservation (phone and desktop) has a "Menu" button that opens the restaurant's menu on Disney's site.
 - Scan a receipt: in Events & extras, take a photo of a receipt (or pick one on a computer) and the app reads the shop, date and total and adds it as an extra, saying how much you spent. Your own Google Drive reads the photo, then the copy is deleted; you need to be signed in.

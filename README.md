@@ -80,6 +80,7 @@ icons/              — Park logo SVGs (Magic Kingdom, EPCOT, etc.), the favicon
 manifest.webmanifest — Home-screen name ("Trip Planner") and icon PNGs; regenerate the PNGs with `node scripts/build-app-icons.js`
 docs/MOUSETOOLS.md  — Reference doc for the MouseTools Python library (future use)
 .github/workflows/  — GitHub Actions automation (events scrape and dining check weekly, tests, deploy)
+scripts/stamp-version.js — run by the deploy: writes the app version into the published page (js/app/version.js shows it)
 ```
 
 ---

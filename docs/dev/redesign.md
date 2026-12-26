@@ -596,6 +596,15 @@ panel are gone.** All Google flows stay in the existing modules (`sheets-auth.js
 
 **Roadmap link**: the avatar menu has a Roadmap item after Trip settings and the phone Trips tab a `.tr-roadmap` card under Theme, both an `<a target="_blank">` to `ROADMAP.md` on GitHub (`main`). Menu arrow keys cover `a[href]` too (`trMenuItems`); `trips:menu` asserts both.
 
+### App version
+
+The bottom of the phone Trips tab (`.tr-version`) and of the desktop account menu (`.dk-version`) say "Version 127 · Dec 25, 2026" and whether it is the latest. `js/app/version.js`
+compares the page's `app-version` meta tag with the site's `version.json` (past the caches) on load, when the app comes back to the front, and on "Check again". A newer one shows
+"Version 128 is available" and an Update button, which fetches the fresh page and reloads; it asks first when there are unsaved changes or you are signed out, and waits for a running save. Offline it says
+it couldn't check, never "latest". The deploy fills both in with `scripts/stamp-version.js`: the number is `git rev-list --count --first-parent` on `main` (needs `fetch-depth: 0`), the date the
+commit's. It also adds `?v=<number>` to every local script and stylesheet link, so a page never runs with another version's cached files. In the repo the tag stays empty: a local
+copy says "Development copy". Tests: `tests/version.test.js`.
+
 **Files**: `js/sheets/trips-model.js` (pure: `tripInitials`, `tripsPhase`, `tripSaveState`, `tripSaveBarShown`, `tripStep`), `trips-render.js` (pure strings:
 `phoneAccountHtml`, `phoneTripListHtml`, `deskTripMenuHtml`, `deskSaveHtml`, `saveBarHtml`), `trips-ui.js` (DOM side: `refreshTripsUi()` redraws every
 piece from the shared state and is called wherever it changes; menus; the Rename dialog; the sheet helpers `showTrSheet` / `hideTrSheet`), `new-trip.js` (the

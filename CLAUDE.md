@@ -12,8 +12,8 @@ Personal WDW trip-planning web app: park hours, Lightning Lane prices, and speci
 - `config.js` (gitignored) holds `GOOGLE_CLIENT_ID` / `GOOGLE_API_KEY`; copy from `config.example.js`.
 - Scraper: `EVENT_URL=<url> python3 scraper/events/scrape-events.py` → writes `events-data.json`. Runs weekly via `.github/workflows/scrape-events.yml`, output published on the `data` branch.
 - Dining: `.github/workflows/scrape-dining.yml` runs `check_dining_data.py --out` weekly and publishes `dining-data.json` on the `data` branch (`docs/dev/dining-menu-api.md` "Publishing"). Both workflows publish with `scraper/publish-data.sh` (one file, on top of `origin/data`, never force-push).
-- Folders: `scraper/` holds the scripts that pull data for the app (what workflows run), one folder per job: `scraper/events/`, `scraper/dining/`; a new job gets its own folder. `scripts/` is dev tooling only (screenshot harness, icon build). Keep the two apart.
-- Deploy: `.github/workflows/deploy.yml` publishes `main` to GitHub Pages on every push; PRs target `main` (the old `develop` beta branch merged in and is retired).
+- Folders: `scraper/` holds the scripts that pull data for the app (what workflows run), one folder per job: `scraper/events/`, `scraper/dining/`; a new job gets its own folder. `scripts/` is dev and deploy tooling (screenshots, icons, version). Keep the two apart.
+- Deploy: `.github/workflows/deploy.yml` publishes `main` to GitHub Pages on every push and stamps the version; PRs target `main`.
 
 ## Topic notes
 
@@ -70,13 +70,14 @@ Read before changing that area.
 | `icons/characters/`, `tests/character-icons.test.js` | Character faces (128px Emoji Blitz heads) for `characterDining.characters[].emoji`; the test fails on a missing or unused file. The full 622-image set in `assets/emoji-blitz/` stays out of git (`.git/info/exclude`) |
 | `docs/MOUSETOOLS.md` | Reference for the MouseTools Python library (future use) |
 | `css/theme.css`, `js/app/theme.js`, `tests/theme.test.js` | Themes: `--c-*` colour roles, `THEMES`, `resolveTheme`, `setTheme` |
-| `css/logo.css`, `fonts/waltograph.otf`, `tests/logo.test.js` | App logo: the inline `#app-logo-mark` symbol in `index.html` takes theme colours; desktop top bar before the trip name, phone summary card inside the trip pill (`docs/dev/redesign.md` "Logo") |
+| `css/logo.css`, `fonts/waltograph.otf`, `tests/logo.test.js` | App logo: the inline `#app-logo-mark` symbol in `index.html` takes theme colours; desktop top bar, phone trip pill (`docs/dev/redesign.md` "Logo") |
 | `css/*.css` | All styling, linked in `index.html` in cascade order (`theme` first); per-file list in `docs/dev/redesign.md` |
 | `pyproject.toml`, `eslint.config.mjs` | Ruff and ESLint config (tool settings only) |
 | `tests/stylesheets.test.js` | Every tracked `css/*.css` is linked exactly once in `index.html`; every linked stylesheet exists |
 | `tests/file-length.test.js` | 600-line source-file cap (the allowlist is empty) |
 | `css/startup.css`, `tests/startup-loading.test.js` | "Opening your trip" screen on page load: the head script in `index.html` shows it when a workbook is remembered (15 s timeout), `endStartupLoading` (`sheets-auth.js`) hides it (`docs/dev/redesign.md` step 4c) |
-| `manifest.webmanifest`, `scripts/build-app-icons.js`, `tests/app-icon.test.js` | Home-screen name and icon: the head tags in `index.html` (the viewport's `maximum-scale=1.0` stops tap-to-zoom on inputs everywhere); the PNGs in `icons/` are rendered from `icons/icon-512.svg` by the script (rerun it after changing the SVG) |
+| `manifest.webmanifest`, `scripts/build-app-icons.js`, `tests/app-icon.test.js` | Home-screen name and icon: the head tags in `index.html` (the viewport's `maximum-scale=1.0` stops tap-to-zoom on inputs); the script renders the PNGs from `icons/icon-512.svg` |
+| `js/app/version.js`, `scripts/stamp-version.js` | App version, Update button (`docs/dev/redesign.md` "App version") |
 | `scripts/screenshot*.js`, `scripts/phone-common.js` | Playwright UI-state screenshots and `--dump` (`docs/dev/screenshot-harness.md`) |
 | `.github/workflows/checks.yml` | CI: `npm ci`, `npm test`, `npm run lint` on PRs and pushes to `main` |
 | `ROADMAP.md` | What's planned (next / later / ideas / done); linked from the desktop avatar menu and the phone Trips tab (GitHub `main` copy). Update it when a roadmap item ships or is decided |
