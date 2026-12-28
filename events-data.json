@@ -1,135 +1,7 @@
 {
-  "scrapedAt": "2026-12-21T17:43:05Z",
+  "scrapedAt": "2026-12-28T18:46:36Z",
   "source": "https://www.mousesavers.com/walt-disney-world-vacation-discounts-and-deals/disney-world-special-events-festivals-and-parties/",
   "byDate": {
-    "2026-10-22": [
-      {
-        "name": "Mickey's Not-So-Scary Halloween Party",
-        "park": "Magic Kingdom",
-        "requiresTicket": true,
-        "priceAdult": 233.24,
-        "priceChild": 222.59,
-        "priceNote": null
-      },
-      {
-        "name": "Epcot International Food & Wine Festival",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      },
-      {
-        "name": "Disney Wine & Dine Half Marathon Weekend",
-        "park": null,
-        "requiresTicket": true,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Registration required"
-      },
-      {
-        "name": "Eat to the Beat: Allen Stone",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      }
-    ],
-    "2026-10-23": [
-      {
-        "name": "Mickey's Not-So-Scary Halloween Party",
-        "park": "Magic Kingdom",
-        "requiresTicket": true,
-        "priceAdult": 238.56,
-        "priceChild": 227.91,
-        "priceNote": null
-      },
-      {
-        "name": "Epcot International Food & Wine Festival",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      },
-      {
-        "name": "Disney Wine & Dine Half Marathon Weekend",
-        "park": null,
-        "requiresTicket": true,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Registration required"
-      },
-      {
-        "name": "Eat to the Beat: SoundUp",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      }
-    ],
-    "2026-10-25": [
-      {
-        "name": "Mickey's Not-So-Scary Halloween Party",
-        "park": "Magic Kingdom",
-        "requiresTicket": true,
-        "priceAdult": 238.56,
-        "priceChild": 227.91,
-        "priceNote": null
-      },
-      {
-        "name": "Epcot International Food & Wine Festival",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      },
-      {
-        "name": "Disney Wine & Dine Half Marathon Weekend",
-        "park": null,
-        "requiresTicket": true,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Registration required"
-      },
-      {
-        "name": "Eat to the Beat: SoundUp",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      }
-    ],
-    "2026-10-27": [
-      {
-        "name": "Mickey's Not-So-Scary Halloween Party",
-        "park": "Magic Kingdom",
-        "requiresTicket": true,
-        "priceAdult": 238.56,
-        "priceChild": 227.91,
-        "priceNote": null
-      },
-      {
-        "name": "Epcot International Food & Wine Festival",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      },
-      {
-        "name": "Eat to the Beat: Lauren Alaina",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      }
-    ],
     "2026-10-29": [
       {
         "name": "Mickey's Not-So-Scary Halloween Party",
@@ -3194,68 +3066,6 @@
         "priceNote": "Included with Epcot admission"
       }
     ],
-    "2026-10-24": [
-      {
-        "name": "Epcot International Food & Wine Festival",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      },
-      {
-        "name": "Disney Wine & Dine Half Marathon Weekend",
-        "park": null,
-        "requiresTicket": true,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Registration required"
-      },
-      {
-        "name": "Eat to the Beat: SoundUp",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      }
-    ],
-    "2026-10-26": [
-      {
-        "name": "Epcot International Food & Wine Festival",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      },
-      {
-        "name": "Eat to the Beat: Lauren Alaina",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      }
-    ],
-    "2026-10-28": [
-      {
-        "name": "Epcot International Food & Wine Festival",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      },
-      {
-        "name": "Eat to the Beat: Bowling For Soup",
-        "park": "EPCOT",
-        "requiresTicket": false,
-        "priceAdult": null,
-        "priceChild": null,
-        "priceNote": "Included with Epcot admission"
-      }
-    ],
     "2026-10-30": [
       {
         "name": "Epcot International Food & Wine Festival",
@@ -3750,26 +3560,6 @@
       "requiresTicket": true,
       "perDatePricing": true,
       "dates": [
-        {
-          "date": "2026-10-22",
-          "priceAdult": 233.24,
-          "priceChild": 222.59
-        },
-        {
-          "date": "2026-10-23",
-          "priceAdult": 238.56,
-          "priceChild": 227.91
-        },
-        {
-          "date": "2026-10-25",
-          "priceAdult": 238.56,
-          "priceChild": 227.91
-        },
-        {
-          "date": "2026-10-27",
-          "priceAdult": 238.56,
-          "priceChild": 227.91
-        },
         {
           "date": "2026-10-29",
           "priceAdult": 238.56,
@@ -4480,27 +4270,6 @@
       "priceNote": "Included with Epcot admission",
       "dates": [
         {
-          "date": "2026-10-22"
-        },
-        {
-          "date": "2026-10-23"
-        },
-        {
-          "date": "2026-10-24"
-        },
-        {
-          "date": "2026-10-25"
-        },
-        {
-          "date": "2026-10-26"
-        },
-        {
-          "date": "2026-10-27"
-        },
-        {
-          "date": "2026-10-28"
-        },
-        {
           "date": "2026-10-29"
         },
         {
@@ -4571,27 +4340,6 @@
         },
         {
           "date": "2026-11-21"
-        }
-      ]
-    },
-    {
-      "name": "Disney Wine & Dine Half Marathon Weekend",
-      "park": null,
-      "requiresTicket": true,
-      "perDatePricing": false,
-      "priceNote": "Registration required",
-      "dates": [
-        {
-          "date": "2026-10-22"
-        },
-        {
-          "date": "2026-10-23"
-        },
-        {
-          "date": "2026-10-24"
-        },
-        {
-          "date": "2026-10-25"
         }
       ]
     },
@@ -4980,34 +4728,6 @@
       "perDatePricing": false,
       "priceNote": "Included with Epcot admission",
       "dates": [
-        {
-          "date": "2026-10-22",
-          "act": "Allen Stone"
-        },
-        {
-          "date": "2026-10-23",
-          "act": "SoundUp"
-        },
-        {
-          "date": "2026-10-24",
-          "act": "SoundUp"
-        },
-        {
-          "date": "2026-10-25",
-          "act": "SoundUp"
-        },
-        {
-          "date": "2026-10-26",
-          "act": "Lauren Alaina"
-        },
-        {
-          "date": "2026-10-27",
-          "act": "Lauren Alaina"
-        },
-        {
-          "date": "2026-10-28",
-          "act": "Bowling For Soup"
-        },
         {
           "date": "2026-10-29",
           "act": "Bowling For Soup"
