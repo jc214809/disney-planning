@@ -327,13 +327,12 @@
       }
     },
     "disneyId": "16660079",
-    "lastUpdated": "2026-12-06",
+    "lastUpdated": "2026-12-28",
     "disney": {
       "name": "Be Our Guest Restaurant",
       "location": "Magic Kingdom Park, Fantasyland",
       "cuisine": "French",
       "experiences": [
-        "Casual Dining",
         "Special and Unique Dining"
       ],
       "serviceStyles": [
@@ -574,7 +573,7 @@
       }
     },
     "disneyId": "90002464",
-    "lastUpdated": "2026-12-06",
+    "lastUpdated": "2026-12-28",
     "disney": {
       "name": "Cinderella's Royal Table",
       "location": "Magic Kingdom Park, Fantasyland",
@@ -602,8 +601,7 @@
       "meals": [
         "breakfast",
         "lunch",
-        "dinner",
-        "special"
+        "dinner"
       ],
       "theme": "Royal attire",
       "rotatingLineup": true,
@@ -646,8 +644,9 @@
           "costumeMatch": false
         }
       ],
-      "disneyText": "During your time inside the castle, enjoy a visit with Disney Princesses. Character appearances are subject to change. Delight in a regal banquet as Disney Princesses visit for photos and autographs. Elves of all ages are welcome, but a valid party ticket is the only way to enter the park and join the flurry of festivities!",
-      "lastVerified": "2026-12-06"
+      "disneyText": "During your time inside the castle, enjoy a visit with Disney Princesses. Character appearances are subject to change. Delight in a regal banquet as Disney Princesses visit for photos and autographs.",
+      "lastVerified": "2026-12-06",
+      "disneyTextChanged": "2026-12-28"
     }
   },
   {
@@ -4714,10 +4713,11 @@
         "A la Carte"
       ]
     },
-    "lastUpdated": "2026-12-06",
+    "lastUpdated": "2026-12-28",
     "diningPlan": {
       "credit": "table",
       "meals": {
+        "brunch": 1,
         "lunch": 1,
         "dinner": 1
       }
@@ -4902,7 +4902,7 @@
     "id": "sleepy-hollow",
     "name": "Sleepy Hollow",
     "location": "Magic Kingdom",
-    "type": "Quick Service",
+    "type": "Snack",
     "cuisine": "American",
     "characters": false,
     "reservations": false,
@@ -4921,14 +4921,13 @@
       "location": "Magic Kingdom Park, Liberty Square",
       "cuisine": "American",
       "experiences": [
-        "Quick Service Kiosk",
-        "Quick Service Restaurant"
+        "Quick Service Kiosk"
       ],
       "serviceStyles": [
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-06",
+    "lastUpdated": "2026-12-28",
     "diningPlan": {
       "credit": "quick"
     }
@@ -6990,7 +6989,7 @@
     "disney": {
       "name": "Beach Club Marketplace",
       "location": "Disney's Yacht and Beach Club Resorts, Disney's Beach Club Resort",
-      "cuisine": "American",
+      "cuisine": null,
       "experiences": [
         "Quick Service Restaurant"
       ],
@@ -6998,7 +6997,7 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-28",
     "diningPlan": {
       "credit": "quick"
     }
@@ -7770,14 +7769,13 @@
       "location": "Magic Kingdom Park, Fantasyland",
       "cuisine": "American",
       "experiences": [
-        "Quick Service Kiosk",
-        "Quick Service Restaurant"
+        "Quick Service Kiosk"
       ],
       "serviceStyles": [
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-28",
     "diningPlan": {
       "credit": "quick"
     }
