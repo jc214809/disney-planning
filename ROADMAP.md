@@ -22,10 +22,20 @@ What's planned for the Disney Trip Planner. The app links here from the account 
 
 21. Live Lightning Lane return times. Blocked: Disney's itinerary API refuses browser requests, so it needs a small server-side fetch.
 22. Use the MouseTools library for more park data (`docs/MOUSETOOLS.md`).
+23. Save without Google: keep the trip on the device, plus Export / Import as a file. Today saving needs a Google sign-in and Sheets, the biggest hurdle for new users. Effort M; reuses `getAppState` / `applyAppState` / `migrateState`; needs a decision on the signed-out Trips tab.
+24. First-run guide: an empty trip walks you through dates → hotel → park days. Effort S; best after #23.
+25. Paid vs still owed: deposit and paid-in-full per budget item, a "still owed" total, and the package's final-payment date among the key booking dates. Effort M; new saved field (`STATE_VERSION` bump).
+26. Weather on Plan days: high / low and rain chance per trip day (Open-Meteo, free, no key, non-commercial use). Effort S. Decided (2026-12-13, mock-up "Weather on Plan days"): every day shows a sky icon and the high (phone strip pill under the date; desktop day card, high / low on its own line under the date); the open day's heading has the full line ("Storms after 2 PM · 81° / 64° · 60% rain"); grey icon, ink temperatures, no new colour role. Days past the ~16-day forecast show "Typical for late December: 72° / 52°", no icon. Each park's latitude / longitude go in the `PARKS` table in `js/planner/api.js` (from themeparks.wiki `/entity/<id>` `location`; the schedule response has none): Magic Kingdom 28.4160, −81.5812; EPCOT 28.3762, −81.5494; Hollywood Studios 28.3584, −81.5587; Animal Kingdom 28.3554, −81.5901. Cache the forecast on the device for ~3 hours. Open: one forecast for the day (midpoint) or per park (follows the park tab).
 27. Itinerary: tap a row to open what it came from (a reservation in Budget, a Lightning Lane pick in Plan). Lightning Lane rows already open the return-time sheet; the other rows are still plain.
 28. Itinerary: a print layout, and adding dining reservations to your calendar (the Key dates already have add-to-calendar).
 29. Itinerary: a "park for this day" choice, if guessing the park from your Lightning Lane picks and dining is often wrong.
 30. Leave-by times, next steps: a leave-by for the park opening; a trip-wide choice of how you get around (own car, rideshare) with driving times; tune the table after a real trip; a leave-by alarm in the calendar export (#28).
+32. Printable itinerary: a clean print / save-as-PDF of the plan and reservations, to send to family. Effort S (print stylesheet); a shared link would be L (needs hosting).
+33. Split the cost between families: who pays for which room, meals and tickets, and what each family owes. Effort M; builds on Who's going and the hotel stays; pairs with #25.
+34. Ride closures on your dates: flag a Lightning Lane pick or park with a ride closed for refurbishment. Effort L; needs a new weekly scraper and source (themeparks.wiki only has today's status).
+35. Ticket prices filled in by date, so total cost can be compared across date options. Effort L; needs a ticket-price source, not yet checked.
+36. Fix the GitHub Pages deploy flake (about 1 in 3 fail) by splitting build and publish into two jobs. Effort S.
+37. Fix the Getting around screenshot checks: the transport states still drive the removed Mears switch and fail (`docs/dev/redesign.md` "Getting around"). Effort S–M.
 
 ## Done recently
 
