@@ -574,7 +574,7 @@
       }
     },
     "disneyId": "90002464",
-    "lastUpdated": "2026-12-06",
+    "lastUpdated": "2026-12-31",
     "disney": {
       "name": "Cinderella's Royal Table",
       "location": "Magic Kingdom Park, Fantasyland",
@@ -602,8 +602,7 @@
       "meals": [
         "breakfast",
         "lunch",
-        "dinner",
-        "special"
+        "dinner"
       ],
       "theme": "Royal attire",
       "rotatingLineup": true,
@@ -646,8 +645,9 @@
           "costumeMatch": false
         }
       ],
-      "disneyText": "During your time inside the castle, enjoy a visit with Disney Princesses. Character appearances are subject to change. Delight in a regal banquet as Disney Princesses visit for photos and autographs. Elves of all ages are welcome, but a valid party ticket is the only way to enter the park and join the flurry of festivities!",
-      "lastVerified": "2026-12-06"
+      "disneyText": "During your time inside the castle, enjoy a visit with Disney Princesses. Character appearances are subject to change. Delight in a regal banquet as Disney Princesses visit for photos and autographs.",
+      "lastVerified": "2026-12-31",
+      "disneyTextChanged": "2026-12-31"
     }
   },
   {
@@ -10833,6 +10833,800 @@
     "lastUpdated": "2026-12-08",
     "diningPlan": {
       "credit": "none"
+    }
+  },
+  {
+    "id": "auntie-gravity-s-galactic-goodies",
+    "name": "Auntie Gravity's Galactic Goodies",
+    "location": "Magic Kingdom",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/auntie-gravitys-galactic-goodies/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/auntie-gravitys-galactic-goodies/menus/"
+    },
+    "disneyId": "90002444",
+    "disney": {
+      "name": "Auntie Gravity's Galactic Goodies",
+      "location": "Magic Kingdom Park, Tomorrowland",
+      "cuisine": "American",
+      "experiences": [
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "storybook-treats",
+    "name": "Storybook Treats",
+    "location": "Magic Kingdom",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/storybook-treats/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/storybook-treats/menus/"
+    },
+    "disneyId": "90002602",
+    "disney": {
+      "name": "Storybook Treats",
+      "location": "Magic Kingdom Park, Fantasyland",
+      "cuisine": "American",
+      "experiences": [
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "plaza-ice-cream-parlor",
+    "name": "Plaza Ice Cream Parlor",
+    "location": "Magic Kingdom",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/plaza-ice-cream-parlor/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/plaza-ice-cream-parlor/menus/"
+    },
+    "disneyId": "91955",
+    "disney": {
+      "name": "Plaza Ice Cream Parlor",
+      "location": "Magic Kingdom Park, Main Street, U.S.A.",
+      "cuisine": "American",
+      "experiences": [
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "epic-eats",
+    "name": "Epic Eats",
+    "location": "Hollywood Studios",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/epic-eats/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/epic-eats/menus/"
+    },
+    "disneyId": "15494775",
+    "disney": {
+      "name": "Epic Eats",
+      "location": "Disney's Hollywood Studios, Echo Lake",
+      "cuisine": "American",
+      "experiences": [
+        "Cart/Kiosk",
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "neighborhood-bakery",
+    "name": "Neighborhood Bakery",
+    "location": "Hollywood Studios",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/neighborhood-bakery/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/neighborhood-bakery/menus/"
+    },
+    "disneyId": "19259564",
+    "disney": {
+      "name": "Neighborhood Bakery",
+      "location": "Disney's Hollywood Studios, Pixar Plaza",
+      "cuisine": "American",
+      "experiences": [
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "kusafiri-coffee-shop-and-bakery",
+    "name": "Kusafiri Coffee Shop & Bakery",
+    "location": "Animal Kingdom",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/kusafiri-coffee-shop-and-bakery/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/kusafiri-coffee-shop-and-bakery/menus/"
+    },
+    "disneyId": "90001796",
+    "disney": {
+      "name": "Kusafiri Coffee Shop & Bakery",
+      "location": "Disney's Animal Kingdom Theme Park, Africa",
+      "cuisine": "American",
+      "experiences": [
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "caravan-road",
+    "name": "Caravan Road",
+    "location": "Animal Kingdom",
+    "type": "Snack",
+    "cuisine": "Asian",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/caravan-road/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/caravan-road/menus/"
+    },
+    "disneyId": "90002456",
+    "disney": {
+      "name": "Caravan Road",
+      "location": "Disney's Animal Kingdom Theme Park, Asia",
+      "cuisine": "Asian",
+      "experiences": [
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "the-trolley-car-cafe",
+    "name": "The Trolley Car Café",
+    "location": "Hollywood Studios",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/trolley-car-cafe/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/trolley-car-cafe/menus/"
+    },
+    "disneyId": "17928418",
+    "disney": {
+      "name": "The Trolley Car Café",
+      "location": "Disney's Hollywood Studios, Hollywood Boulevard",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service – Coffee"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "kringla-bakeri-og-kafe",
+    "name": "Kringla Bakeri Og Kafé",
+    "location": "EPCOT",
+    "type": "Snack",
+    "cuisine": "Norwegian",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/kringla-bakeri-og-kafe/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/kringla-bakeri-og-kafe/menus/"
+    },
+    "disneyId": "90001794",
+    "disney": {
+      "name": "Kringla Bakeri Og Kafé",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "Norwegian",
+      "experiences": [
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "geyser-point-bar-and-grill",
+    "name": "Geyser Point Bar & Grill",
+    "location": "Wilderness Lodge",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/wilderness-lodge-resort/geyser-point/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/wilderness-lodge-resort/geyser-point/menus/"
+    },
+    "disneyId": "18663158",
+    "disney": {
+      "name": "Geyser Point Bar & Grill",
+      "location": "Disney's Wilderness Lodge, Disney's Wilderness Lodge",
+      "cuisine": "American",
+      "experiences": [
+        "Casual Dining"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "yak-and-yeti-local-food-cafes",
+    "name": "Yak & Yeti™ Local Food Cafes",
+    "location": "Animal Kingdom",
+    "type": "Quick Service",
+    "cuisine": "Asian",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/yak-and-yeti-local-foods-cafe/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/animal-kingdom/yak-and-yeti-local-foods-cafe/menus/"
+    },
+    "disneyId": "241676",
+    "disney": {
+      "name": "Yak & Yeti™ Local Food Cafes",
+      "location": "Disney's Animal Kingdom Theme Park, Asia",
+      "cuisine": "Asian",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "prince-eric-s-village-market",
+    "name": "Prince Eric's Village Market",
+    "location": "Magic Kingdom",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/prince-eric-village-market/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/prince-eric-village-market/menus/"
+    },
+    "disneyId": "17517004",
+    "disney": {
+      "name": "Prince Eric's Village Market",
+      "location": "Magic Kingdom Park, Fantasyland",
+      "cuisine": "American",
+      "experiences": [
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "aloha-isle",
+    "name": "Aloha Isle",
+    "location": "Magic Kingdom",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/aloha-isle/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/aloha-isle/menus/"
+    },
+    "disneyId": "90002426",
+    "disney": {
+      "name": "Aloha Isle",
+      "location": "Magic Kingdom Park, Adventureland",
+      "cuisine": "American",
+      "experiences": [
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "lotus-blossom-cafe",
+    "name": "Lotus Blossom Café",
+    "location": "EPCOT",
+    "type": "Quick Service",
+    "cuisine": "Chinese",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/lotus-blossom-cafe/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/lotus-blossom-cafe/menus/"
+    },
+    "disneyId": "90001829",
+    "disney": {
+      "name": "Lotus Blossom Café",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "Chinese",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "les-halles-boulangerie-patisserie",
+    "name": "Les Halles Boulangerie-Patisserie",
+    "location": "EPCOT",
+    "type": "Quick Service",
+    "cuisine": "French",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/les-halles-boulangerie-patisserie/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/les-halles-boulangerie-patisserie/menus/"
+    },
+    "disneyId": "90001328",
+    "disney": {
+      "name": "Les Halles Boulangerie-Patisserie",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "French",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "katsura-grill",
+    "name": "Katsura Grill",
+    "location": "EPCOT",
+    "type": "Quick Service",
+    "cuisine": "Japanese",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/katsura-grill/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/katsura-grill/menus/"
+    },
+    "disneyId": "16300748",
+    "disney": {
+      "name": "Katsura Grill",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "Japanese",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "cheshire-cafe",
+    "name": "Cheshire Café",
+    "location": "Magic Kingdom",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/cheshire-cafe/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/cheshire-cafe/menus/"
+    },
+    "disneyId": "90002484",
+    "disney": {
+      "name": "Cheshire Café",
+      "location": "Magic Kingdom Park, Fantasyland",
+      "cuisine": "American",
+      "experiences": [
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "hollywood-scoops",
+    "name": "Hollywood Scoops",
+    "location": "Hollywood Studios",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/hollywood-scoops/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/hollywood-scoops/menus/"
+    },
+    "disneyId": "90001748",
+    "disney": {
+      "name": "Hollywood Scoops",
+      "location": "Disney's Hollywood Studios, Sunset Boulevard",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant",
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "main-street-bakery",
+    "name": "Main Street Bakery",
+    "location": "Magic Kingdom",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/main-street-bakery/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/main-street-bakery/menus/"
+    },
+    "disneyId": "90002590",
+    "disney": {
+      "name": "Main Street Bakery",
+      "location": "Magic Kingdom Park, Main Street, U.S.A.",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service – Coffee"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "sunshine-seasons",
+    "name": "Sunshine Seasons",
+    "location": "EPCOT",
+    "type": "Quick Service",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/sunshine-seasons/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/sunshine-seasons/menus/"
+    },
+    "disneyId": "90002190",
+    "disney": {
+      "name": "Sunshine Seasons",
+      "location": "EPCOT, World Nature",
+      "cuisine": "American",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "liberty-square-market",
+    "name": "Liberty Square Market",
+    "location": "Magic Kingdom",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/liberty-square-market/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/magic-kingdom/liberty-square-market/menus/"
+    },
+    "disneyId": "90001815",
+    "disney": {
+      "name": "Liberty Square Market",
+      "location": "Magic Kingdom Park, Liberty Square",
+      "cuisine": "American",
+      "experiences": [
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "la-cantina-de-san-angel",
+    "name": "La Cantina de San Angel",
+    "location": "EPCOT",
+    "type": "Quick Service",
+    "cuisine": "Mexican",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/epcot/cantina-de-san-angel/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/epcot/cantina-de-san-angel/menus/"
+    },
+    "disneyId": "90001345",
+    "disney": {
+      "name": "La Cantina de San Angel",
+      "location": "EPCOT, World Showcase",
+      "cuisine": "Mexican",
+      "experiences": [
+        "Quick Service Restaurant"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "quick"
+    }
+  },
+  {
+    "id": "f-d-by-swedish-chef",
+    "name": "FØØD by Swedish Chef",
+    "location": "Hollywood Studios",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/food-by-swedish-chef/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/hollywood-studios/food-by-swedish-chef/menus/"
+    },
+    "disneyId": "412628225",
+    "disney": {
+      "name": "FØØD by Swedish Chef",
+      "location": "Disney's Hollywood Studios, Sunset Boulevard",
+      "cuisine": "American",
+      "experiences": [
+        "Cart/Kiosk"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "none"
+    }
+  },
+  {
+    "id": "the-beignet-cafe",
+    "name": "The Beignet Café",
+    "location": "Port Orleans",
+    "type": "Snack",
+    "cuisine": "American",
+    "characters": false,
+    "reservations": false,
+    "priceRange": "$",
+    "menuUrl": "https://disneyworld.disney.go.com/dining/port-orleans-resort-french-quarter/beignet-cafe/menus/",
+    "pricing": {
+      "mode": "sharedAverage",
+      "currency": "USD",
+      "averageKey": "$",
+      "sourceUrl": "https://disneyworld.disney.go.com/dining/port-orleans-resort-french-quarter/beignet-cafe/menus/"
+    },
+    "disneyId": "412984003",
+    "disney": {
+      "name": "The Beignet Café - Now Open!",
+      "location": "Disney's Port Orleans Resort, Disney's Port Orleans Resort - French Quarter",
+      "cuisine": "American",
+      "experiences": [
+        "Snack"
+      ],
+      "serviceStyles": [
+        "Quick Service"
+      ]
+    },
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "quick"
     }
   }
 ]
