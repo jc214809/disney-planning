@@ -18,6 +18,16 @@ async function openSheet(page, chip) {
   await page.waitForSelector('.pc:not([hidden])');
 }
 
+// Done sits on the footer's right edge, with or without the (phone-hidden) "Go to" link before it.
+const doneAtRight = (page) => page.evaluate(() => {
+  const foot = document.querySelector('.pc-foot'), done = foot.querySelector('.pc-done');
+  const gap = () => Math.abs(foot.getBoundingClientRect().right - done.getBoundingClientRect().right);
+  const link = foot.querySelector('.pc-go') || done.insertAdjacentElement('beforebegin', Object.assign(document.createElement('button'), { className: 'pc-go' }));
+  const withLink = gap();
+  link.remove();
+  return withLink < 1 && gap() < 1;
+});
+
 async function openedCheck(page) {
   return page.evaluate(() => {
     const el = document.querySelector('.pc');
@@ -115,6 +125,7 @@ function phoneCompareStates({ applyTripFixture }) {
         ['banner names the cheapest day and the saving', r.banner.startsWith('Cheapest: Fri Dec 25, $15. $2 less than Tue.')],
         ['eyebrow names the pass and the park', r.eyebrow === 'LIGHTNING LANE SINGLE PASS · MAGIC KINGDOM'], ['trip total = the 2 picked riders on Tue ($17 x 2)', r.total === '$34'],
         ['"Go to" is desktop only', !r.goShown],
+        ['Done is at the right edge, with or without the hidden "Go to"', await doneAtRight(page)],
       ]);
     },
     async 'compare:pick'(page) {
