@@ -2,6 +2,7 @@
 //   plan            a December trip (Dec 22-26, 2 guests, a Yacht Club stay, one Multi Pass + one Single Pass pick) loaded, Plan tab
 //   plan:scrolled   the same, scrolled so the summary card has collapsed to one line
 //   plan:header     asserts the summary card scrolls into its one-line bar with only a small gap under it, even on a short day
+//   plan:hours      asserts the longest park hours fit on one line of a tile at 375, 390 and 430px
 //   plan:pick       asserts a pick made on the phone agenda (stepper + Multi Pass box) reaches getAppState(), markDirty, the budget
 //                   total and the desktop grid's controls, and that Multi Pass stays one per day (exits 1 on mismatch)
 //   tab:budget      the same trip, Budget tab (the phone Budget overview, step 7a)
@@ -209,6 +210,23 @@ function phoneStates({ applyTripFixture }) {
         ['bar is one line tall at the top of the screen', Math.abs(end.card - 56) < 3],
       ]);
     },
+    async 'plan:hours'(page) {
+      await loadPhoneTrip(page, applyTripFixture);
+      const checks = [];
+      for (const width of [375, 390, 430]) {
+        await page.setViewportSize({ width, height: 844 });
+        const fit = await page.evaluate(() => [...document.querySelectorAll('.ph-tile')].map((tile) => {
+          const pill = tile.querySelector('.ph-tile-hours'), was = pill.textContent;
+          pill.textContent = '10:00 AM – 12:00 AM'; // the longest hours a park can have
+          const r = { spare: tile.clientWidth - pill.getBoundingClientRect().width, lines: pill.getClientRects().length };
+          pill.textContent = was;
+          return r;
+        }));
+        checks.push([`longest hours fit one line at ${width}px (spare ${Math.min(...fit.map((f) => f.spare)).toFixed(1)}px)`, fit.every((f) => f.spare >= 0 && f.lines === 1)]);
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+      report('park tiles show full hours on one line', checks);
+    },
     async 'plan:pick'(page) {
       await loadPhoneTrip(page, applyTripFixture);
       const { before, after } = await pickOnPhone(page);
@@ -305,6 +323,6 @@ function phoneStates({ applyTripFixture }) {
   };
 }
 
-const PHONE_STATES = ['plan', 'plan:scrolled', 'plan:header', 'plan:pick', 'tab:budget', 'tab:trips', 'settings', 'settings:error', 'settings:dates', 'settings:controls', 'settings:name', 'theme:pick', ...PHONE_FEEDBACK_STATES, ...PHONE_COMPARE_STATES, ...PHONE_BUDGET_STATES];
+const PHONE_STATES = ['plan', 'plan:scrolled', 'plan:header', 'plan:hours', 'plan:pick', 'tab:budget', 'tab:trips', 'settings', 'settings:error', 'settings:dates', 'settings:controls', 'settings:name', 'theme:pick', ...PHONE_FEEDBACK_STATES, ...PHONE_COMPARE_STATES, ...PHONE_BUDGET_STATES];
 
 module.exports = { phoneStates, PHONE_STATES, PHONE_TRIP };
