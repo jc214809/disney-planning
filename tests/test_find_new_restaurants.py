@@ -223,7 +223,7 @@ class Report(unittest.TestCase):
         ]
         text = fnr.report_markdown({'rows': rows, 'failed': [('3', 'Gone', 'menu API: not found')]}, added=False)
         self.assertIn('## New restaurants: 2 not in data/dining-data.json', text)
-        self.assertIn('--add', text)
+        self.assertIn('Approve them in the pull request', text)
         self.assertLess(text.index('### Table Service (1)'), text.index('### Lounge (1)'))
         self.assertIn(
             '- A Very Long Restaurant Name Indeed (2): EPCOT · $$ · plan: table · AP 10% · reservations · characters **[long name', text

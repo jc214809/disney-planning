@@ -175,3 +175,20 @@ test('the shop is the store line wherever the heading\'s lines end up, never the
   assert.equal(parse('Emp: Renato RafaelZ\nTotal 9.00').name, 'Receipt');
   assert.equal(parse('8320-The Art Store\nTotal 9.00').name, 'The Art Store');
 });
+
+// A faded, creased receipt (2026-12-25), as macOS text recognition read the photo: no minus signs, "Lc" for "Loc:", "Emo" for "Emp:", and an item whose
+// size and price are on its second line.
+test('a faded Disney receipt: discounts without their minus, a price on the size line, misread labels', () => {
+  const faded = parse('WALT DiENEpWorkl\nTHE MOST MAGICAL PLACE DN EARTH\nDiSNEP. +. VISA\nVsa The Offidal Way to Pay\nof Walt Dangy Wadd Reson\n2124 star Iraders\nFake Juena Vista: fL 3263)\nitale: 2026-12.25\n7T2A: 12:12:36\nTre\n02124000526122517114878šŚ\nLc 2124-Star Traders\nEmo: Alexande:N\n401060650158\nMVC127 SNTAMM POHD W\n3YL\n(64 20% AP Merch)\n(Returi Value: 55.90)\n461060655887\nND2026 HB WON DEPN\n(64 20% AP Mercb)\n(Return Value: 19 ¼ 99)\n69.99 1\n14.00\n24.99 T\n5.00\nSubtotal\nTax\n75.98\n4.94\nTotal:\n$ 80.92\nVTS ****\n*****1470\n1 80.92\nTotal Paid:\n80.92\nPrint\nGUEST CARK\n2026.12.25 17:12:36\nYou saved $19.00 today!');
+  assert.deepEqual([faded.name, faded.date, faded.total], ['Star Traders', '2026-12-25', 80.92]);
+  assert.deepEqual(faded.items.map(i => [i.name, i.amount]), [['Mvc127 Sntamm Pohd W', 69.99], ['20% AP Merch', -14], ['Nd2026 Hb Won Depn', 24.99], ['20% AP Mercb', -5]]);
+  const inRows = minus => parse(`2124-Star Traders\nDate: 2026-12.25\nEmo: AlexanderM\n401060650158\nMVL127 SNTAMN\n3XL x1 69.99 T\n(64 20% AP Merch) ${minus}14.00\n(Return Value: 55.99)\n401060655887\nHD2026 WB x1 24.99 T\n(64 20% AP Merch) ${minus}5.00\n(Return Value: 19.99)\nSubtotal: 75.98\nTax 4.94\nTotal: $ 80.92`);
+  for (const minus of ['', '-']) {
+    assert.equal(inRows(minus).date, '2026-12-25');
+    assert.deepEqual(inRows(minus).items.map(i => [i.name, i.amount]), [['Mvl127 Sntamn', 69.99], ['20% AP Merch', -19], ['Hd2026 Wb', 24.99]]);
+  }
+});
+
+test('a product with a number and a dash is not the shop', () => {
+  assert.equal(parse('EMPORIUM\nLego 1000-Piece Set 9.99\nTotal 9.99').name, 'Emporium');
+});

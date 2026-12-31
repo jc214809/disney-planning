@@ -11,6 +11,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Trip Planner">
 <meta name="application-name" content="Trip Planner">
+<!-- Filled in by the deploy (scripts/stamp-version.js); keep it empty here. js/app/version.js shows it -->
+<meta name="app-version" content="">
 <script>
 // Sets the saved theme before first paint. Keep this list in sync with THEMES in js/app/theme.js (tests/theme.test.js checks).
 (function () {
@@ -343,6 +345,8 @@
         <hr>
         <button type="button" role="menuitem" class="dk-item" data-tr="sign-in" hidden>Sign in with Google</button>
         <button type="button" role="menuitem" class="dk-item" data-tr="sign-out" hidden>Sign out</button>
+        <hr>
+        <div class="dk-version" data-version><span><b></b><small role="status"></small></span><button type="button" role="menuitem" hidden></button></div>
       </div>
     </span>
   </span>
@@ -418,6 +422,7 @@
     <p class="pt-note">Saved on this device.</p>
   </div>
   <a class="tr-roadmap" href="https://github.com/jc214809/disney-planning/blob/main/ROADMAP.md" target="_blank" rel="noopener">Roadmap<small>What's coming next · opens GitHub</small></a>
+  <div class="tr-version" data-version><span><b></b><small role="status"></small></span><button type="button" class="tr-btn tr-ghost" hidden></button></div>
 </section>
 
 <div class="desk">
@@ -738,6 +743,7 @@
 <script src="js/sheets/trips-render.js"></script>
 <script src="js/sheets/new-trip.js"></script>
 <script src="js/sheets/trips-ui.js"></script>
+<script src="js/app/version.js"></script>
 <!-- Google Identity Services and gapi — loaded async; callbacks wired in sheets-auth.js -->
 <script async defer src="https://accounts.google.com/gsi/client" onload="gisLoaded()"></script>
 <script async defer src="https://apis.google.com/js/api.js" onload="gapiLoaded()"></script>

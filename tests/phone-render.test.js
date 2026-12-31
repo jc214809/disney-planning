@@ -16,7 +16,7 @@ test('escHtml escapes markup and quotes', () => {
 test('ride and event names are escaped, so scraped or API text cannot inject markup', () => {
   const evil = '<img src=x onerror=alert(1)>';
   const html = agendaHtml([day({ featured: { name: evil, park: 'EPCOT', price: '' }, parks: [park({ singles: [{ name: evil, key: `${evil}|2026-12-22`, price: '$10', available: true, riders: 0 }] })] })], ctx());
-  assert.ok(!html.includes('<img'));
+  assert.ok(!html.includes('<img src=x'));
   assert.ok(html.includes('&lt;img'));
 });
 
@@ -44,17 +44,18 @@ test('multi pass checkbox reflects the pick and shows price x travelers', () => 
   assert.ok(html.includes('$26 × 2'));
 });
 
-test('park tabs: a tile per park with its LL spend, one park shown at a time', () => {
+test('park tabs: a tile per park with its hours and Multi Pass price, one park shown at a time', () => {
   const single = { name: 'Ride', key: 'Ride|2026-12-22', price: '$17', available: true, riders: 2 };
-  const parks = [park({ icon: 'icons/magic-kingdom.svg', llTotal: 34, singles: [single] }), park({ name: 'EPCOT', slug: 'epcot', hours: '10 AM – 9 PM' })];
+  const multi = { key: 'Magic Kingdom|2026-12-22', date: '2026-12-22', price: '$39', available: true, included: false };
+  const parks = [park({ icon: 'icons/magic-kingdom.svg', hours: '8:30 AM – 12:00 AM', multi, singles: [single] }), park({ name: 'EPCOT', slug: 'epcot', hours: '10:00 AM – 9:00 PM' })];
   const html = agendaHtml([day({ parks })], ctx({ park: 'EPCOT' }));
   assert.match(html, /<div class="ph-tiles" role="group" aria-label="Parks">/);
-  assert.match(html, /<button type="button" class="ph-tile" data-act="park" data-date="2026-12-22" data-name="Magic Kingdom" aria-pressed="false" aria-label="Magic Kingdom, Lightning Lane \$34"><img class="ph-icon" src="icons\/magic-kingdom.svg" alt="">/);
-  assert.match(html, /<span class="ph-tile-ll" aria-hidden="true">\$34<\/span>/);
-  assert.match(html, /class="ph-tile is-on" data-act="park" data-date="2026-12-22" data-name="EPCOT" aria-pressed="true" aria-label="EPCOT">(?:(?!<\/button>).)*>—<\/span><\/button>/);
+  assert.match(html, /<button type="button" class="ph-tile" data-act="park" data-date="2026-12-22" data-name="Magic Kingdom" aria-pressed="false" aria-label="Magic Kingdom, 8:30 AM – 12:00 AM, Multi Pass \$39"><img class="ph-icon" src="icons\/magic-kingdom.svg" alt="">/);
+  assert.match(html, /<span class="ph-tile-hours">8:30a–12a<\/span><span class="ph-tile-mp"><img src="icons\/ll-multi-source.png" alt="">\$39<\/span>/);
+  assert.match(html, /class="ph-tile is-on" data-act="park" data-date="2026-12-22" data-name="EPCOT" aria-pressed="true" aria-label="EPCOT, 10:00 AM – 9:00 PM">(?:(?!<\/button>).)*>10a–9p<\/span>(?:(?!<\/button>).)*>—<\/span><\/button>/);
   // Only EPCOT's panel: its hours, not Magic Kingdom's ride.
   assert.match(html, /<section class="ph-park" data-park="epcot" aria-label="EPCOT">/);
-  assert.ok(html.includes('10 AM – 9 PM') && !html.includes('data-act="riders"'));
+  assert.ok(html.includes('10:00 AM – 9:00 PM') && !html.includes('data-act="riders"'));
   // No park asked for (or one not on the day): the first park.
   assert.match(agendaHtml([day({ parks })], ctx({ park: 'Animal Kingdom' })), /data-park="mk" aria-label="Magic Kingdom"/);
   // A park with no Lightning Lane data shows its hours and no rows (the not-available message instead: its own test below).
@@ -124,7 +125,7 @@ test('the shown park leads with its hours (clock, no park name), Early Entry bes
   assert.ok(panel.startsWith('<section class="ph-park" data-park="mk" aria-label="Magic Kingdom">'));
   assert.ok(!panel.slice(panel.indexOf('>')).includes('Magic Kingdom'), 'the panel does not repeat the park name');
   // The tile of a park with events has a sparkle and says so; a park without has neither.
-  assert.match(html, /aria-label="Magic Kingdom, has events"><span class="ph-tile-ev">/);
+  assert.match(html, /aria-label="Magic Kingdom, [^"]*, has events"><span class="ph-tile-ev">/);
   const plain = agendaHtml([day({ parks: [park({ earlyEntry: true })] })], ctx({ lastSeen: true }));
   assert.ok(!plain.includes('ph-pevs') && !plain.includes('ph-tile-ev') && !plain.includes('has events'));
   assert.ok(plain.includes('<span class="ph-hours-text">Hours unavailable</span></span>'));
@@ -232,8 +233,8 @@ test('an event already in the budget shows a green "In budget" pill that opens E
 test('a paid event puts the events sparkle on its park\'s tile', () => {
   const parks = [park(), park({ name: 'EPCOT', slug: 'epcot' })];
   const html = agendaHtml([day({ parks, featured: party() })], ctx());
-  assert.match(html, /data-name="Magic Kingdom" aria-pressed="true" aria-label="Magic Kingdom, has events"><span class="ph-tile-ev">/);
-  assert.match(html, /data-name="EPCOT" aria-pressed="false" aria-label="EPCOT">/);
+  assert.match(html, /data-name="Magic Kingdom" aria-pressed="true" aria-label="Magic Kingdom, [^"]*, has events"><span class="ph-tile-ev">/);
+  assert.match(html, /data-name="EPCOT" aria-pressed="false" aria-label="EPCOT, [^"]*">/);
 });
 
 test('above the parks a day lists only paid events, then events at no park (holidays); none means no list', () => {
@@ -256,4 +257,10 @@ test('tripWideHtml lists every-day events once as rows (name, then park · Every
   assert.ok(html.includes('<b>Marathon &lt;Weekend&gt;</b><small>Every day of your trip</small>'));
   assert.ok(html.includes('<b>Festival</b><small>EPCOT · Every day of your trip</small>'));
   assert.equal((html.match(/class="ph-ev is-trip"/g) || []).length, 2);
+});
+
+test('a park tile says "Sold out" for a sold-out Multi Pass and drops the hours on stale data', () => {
+  const multi = { key: 'k', date: '2026-12-22', price: '$39', available: false, included: false };
+  assert.ok(agendaHtml([day({ parks: [park({ multi })] })], ctx()).includes('alt="">Sold out</span></button>'));
+  assert.ok(!agendaHtml([day()], ctx({ lastSeen: true })).includes('ph-tile-hours'));
 });

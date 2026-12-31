@@ -255,6 +255,7 @@ export default [
   scriptFile('js/planner/planner-data.js', { module: 'writable' }),
   // theme.js also runs under Node's require (tests), hence `module`.
   scriptFile('js/app/theme.js', { module: 'writable' }),
+  scriptFile('js/app/version.js', { module: 'writable', stateDirty: 'readonly', saveInFlight: 'readonly', signedIn: 'readonly' }),
   scriptFile('config.example.js', {}),
   {
     // Playwright's page.evaluate callbacks run in the page, so they see the browser and app globals.

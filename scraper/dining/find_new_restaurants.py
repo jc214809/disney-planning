@@ -11,7 +11,7 @@ character meals) and the details page (reservations, dining plan, Annual Pass di
     python3 scraper/dining/find_new_restaurants.py --add               # also add them to data/dining-data.json (review the diff)
     python3 scraper/dining/find_new_restaurants.py --report new.md     # the Markdown report (written only when there is news)
 
-The weekly workflow runs the report form; it never writes the curated file. A person runs --add locally and commits the diff.
+The weekly workflow runs the report form, and propose_review.py opens a pull request with the rows for a person to merge.
 Added rows are thin: no notes, character lineup, shortName or child prices. The report marks the ones that need a look:
 "plan unknown" (Disney's page says nothing about the dining plan, so the app offers every Pay with choice) and "long name"
 (may wrap on the phone's compact card: consider a shortName). Exits 1 when the list could not be fetched or a restaurant could
@@ -209,7 +209,7 @@ def report_markdown(found, added):
     verb = 'added to data/dining-data.json' if added else 'not in data/dining-data.json'
     lines = [f'## New restaurants: {len(rows)} {verb}', '']
     if not added and rows:
-        lines += ['Add them with `python3 scraper/dining/find_new_restaurants.py --add` and commit the diff.', '']
+        lines += ['Approve them in the pull request labelled "Dining data: changes to approve" (opened by the same workflow run).', '']
     for kind in sorted({r['type'] for r in rows}, key=type_rank):
         group = sorted((r for r in rows if r['type'] == kind), key=lambda r: r['name'])
         lines += [f'### {kind} ({len(group)})', ''] + [row_line(r) for r in group] + ['']

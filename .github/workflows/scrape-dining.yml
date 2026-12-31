@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: '30 8 * * 1'  # Every Monday at 8:30am UTC (after the events scrape)
   workflow_dispatch:        # Allow manual trigger
+  push:                     # a curated change (merging the review pull request) publishes at once
+    branches: [main]
+    paths: [data/dining-data.json]
 
 permissions:
   contents: write
@@ -47,7 +50,7 @@ jobs:
         run: scraper/publish-data.sh dining-data.json "Update dining-data.json"
 
       # Restaurants Disney lists that data/dining-data.json lacks (themeparks.wiki's list): added to the review issue for a person to
-      # add locally with --add. Never writes the curated file. 1 list call + 2 Disney calls per new restaurant (0 most weeks).
+      # approve in the pull request below. Never writes the curated file. 1 list call + 2 Disney calls per new restaurant (0 most weeks).
       # Exits 1 when the list or a restaurant could not be read; that never blocks publishing.
       - name: Find new restaurants
         if: always() && steps.check.outcome != 'skipped'
@@ -105,3 +108,48 @@ jobs:
             --form-string "message=The weekly dining check failed. Dining data was NOT updated." \
             --form-string "url=$RUN_URL" \
             https://api.pushover.net/1/messages.json
+
+  # Opens a pull request with the changes a person has to approve (new restaurants, character lineups to re-verify): merging it
+  # is the approval. An open one is left alone, so edits made in it are never overwritten. Needs the repo setting
+  # "Allow GitHub Actions to create and approve pull requests" (Settings > Actions > General).
+  propose:
+    needs: check
+    if: always() && needs.check.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: dining/review
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Open the review pull request
+        run: |
+          open=$(gh pr list --head "$BRANCH" --state open --json url --jq '.[0].url // empty')
+          if [ -n "$open" ]; then
+            echo "Left alone until it is merged or closed: $open" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python3 scraper/dining/propose_review.py --body "$RUNNER_TEMP/body.md"
+          if git diff --quiet -- data/dining-data.json; then exit 0; fi
+          node --test tests/*.test.js
+          python3 -B -m unittest discover -s tests
+          git checkout -q -B "$BRANCH"
+          git -c user.name='github-actions[bot]' -c user.email='github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "data(dining): changes to approve" data/dining-data.json
+          git push -q --force origin "$BRANCH"  # the bot's own branch; no pull request is open on it
+          gh pr create --base main --head "$BRANCH" --title "Dining data: changes to approve" --body-file "$RUNNER_TEMP/body.md"

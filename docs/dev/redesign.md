@@ -70,8 +70,9 @@ https://claude.ai/artifact/UndhwRkYukJhYd672H4ajo): Plan shows one day at a time
 "Every day of your trip" events (below), the **day strip** (`.ph-strip`: every trip day as a pill in a sideways-scrolling row, five visible, scroll-snap, so a
 swipe moves it; each pill has weekday, date, that day's LL total or "—", and a small drawn star `.ph-sev` (accent colour, beside the weekday: the ★ character fell back to another font and sat oddly in the corner) when the day has a ticketed event or a note; `data-act="day"`;
 arrows either side step one day, `data-act="step-day"` `data-dir`, disabled at the ends), then the selected day: heading, flights, events, and the **park tabs**
-(`.ph-tiles`: a tile per park with its icon, name and its own LL spend, `park.llTotal` from `llTotalFor` on that park's record, so the tiles add up to the
-day's total; `data-act="park"` `data-date` `data-name`), and the shown park's panel (`.ph-park`: hours, events, its Single / Multi / Premier rows; a park with no Lightning Lane data that day says "Lightning Lane prices aren't available yet. Check back closer to your trip.", or "couldn't load" after a failed load, `.ph-ll-none`).
+(`.ph-tiles`: a tile per park with its icon, name (room for two lines, a one-line name centred), its hours in a pill on one line (`.ph-tile-hours`,
+"8:30a–12a", `phShortHours`; left out on stale data) and the Multi Pass price per guest beside its logo (`.ph-tile-mp`; "Sold out", or "—" with no price).
+`data-act="park"` `data-date` `data-name`; the per-park LL spend is no longer on the tile, the strip and day heading have the total), and the shown park's panel (`.ph-park`: hours, events, its Single / Multi / Premier rows; a park with no Lightning Lane data that day says "Lightning Lane prices aren't available yet. Check back closer to your trip.", or "couldn't load" after a failed load, `.ph-ll-none`).
 State lives in `phone.js`: `phoneSelected` (the day; `keepSelectedDate` / `adjacentDate` from `desk-model.js`, so it starts on today during the trip, else
 day 1, and survives picks and reloads while it is a trip day) and `phonePark` (date -> park shown). A day opens on its first park with picks, else the
 featured event's park, else the first park (`defaultParkName`); once shown, that park stays (`keepParkName`), so removing its last pick does not switch parks.
@@ -596,6 +597,15 @@ panel are gone.** All Google flows stay in the existing modules (`sheets-auth.js
 
 **Roadmap link**: the avatar menu has a Roadmap item after Trip settings and the phone Trips tab a `.tr-roadmap` card under Theme, both an `<a target="_blank">` to `ROADMAP.md` on GitHub (`main`). Menu arrow keys cover `a[href]` too (`trMenuItems`); `trips:menu` asserts both.
 
+### App version
+
+The bottom of the phone Trips tab (`.tr-version`) and of the desktop account menu (`.dk-version`) say "Version 127 · Dec 25, 2026" and whether it is the latest. `js/app/version.js`
+compares the page's `app-version` meta tag with the site's `version.json` (past the caches) on load, when the app comes back to the front, and on "Check again". A newer one shows
+"Version 128 is available" and an Update button, which fetches the fresh page and reloads; it asks first when there are unsaved changes or you are signed out, and waits for a running save. Offline it says
+it couldn't check, never "latest". The deploy fills both in with `scripts/stamp-version.js`: the number is `git rev-list --count --first-parent` on `main` (needs `fetch-depth: 0`), the date the
+commit's. It also adds `?v=<number>` to every local script and stylesheet link, so a page never runs with another version's cached files. In the repo the tag stays empty: a local
+copy says "Development copy". Tests: `tests/version.test.js`.
+
 **Files**: `js/sheets/trips-model.js` (pure: `tripInitials`, `tripsPhase`, `tripSaveState`, `tripSaveBarShown`, `tripStep`), `trips-render.js` (pure strings:
 `phoneAccountHtml`, `phoneTripListHtml`, `deskTripMenuHtml`, `deskSaveHtml`, `saveBarHtml`), `trips-ui.js` (DOM side: `refreshTripsUi()` redraws every
 piece from the shared state and is called wherever it changes; menus; the Rename dialog; the sheet helpers `showTrSheet` / `hideTrSheet`), `new-trip.js` (the
@@ -682,11 +692,11 @@ A budget item for paid special events (Mickey's Very Merry Christmas Party, Joll
   **Date** (`rcDate`): US order, with a year in any printed form (`2026.12.24`, `Dec24'26`, `24-Dec-26`, stray or missing spaces, a time run onto it), else without one (`12/24`, `Dec 24`; only on a line that also has a time, "date" or a weekday, or nothing else, and only up to
   half a year back). Not found: the message says so. **Shop**: a line with a store number ("8320-Sport Goofy...") or "Loc:" wins over the logo lines; the employee line ("Emp:") is never the shop.
   **Items** (`rcItems`, saved as the extra's `items`; one set of rules for all shops): the lines between the heading and the first subtotal / tax / total. Same name = one row. Prices show only when the items and discounts add up to the subtotal (`rcPricedRows`; names and prices
-  that OCR split into columns are paired in order), else names only, without discounts. Two receipts in one photo: no items. The card's "N items" (a `<details>`) opens the read-only list, discounts last; the cost is always the extra's own amount. All extras share one sheet cell (Google's limit: 50,000
+  that OCR split into columns are paired in order), else names only, without discounts. Discounts whose minus sign was not read (faded paper) are taken off when that makes the sum right. A numbered store's items start at the first 12-digit stock number; a size on its own line ("3XL x1 69.99") gives its price to the item above. Two receipts in one photo: no items. The card's "N items" (a `<details>`) opens the read-only list, discounts last; the cost is always the extra's own amount. All extras share one sheet cell (Google's limit: 50,000
   characters), so `addExtra` leaves the items out past `EXTRAS_MAX_CHARS`.
   No total: the card is added at $0 with focus on the amount. Nothing is added if another trip was opened meanwhile. An expired sign-in is renewed on the tap, before the camera (Safari allows Google's pop-up only
   from a tap). If the delete fails or the upload times out after Drive made the Doc, "Receipt scan (temporary)" can stay in the user's Drive. Handwritten tips are the weak spot of OCR.
-  Tests: `tests/receipt-model.test.js` (with real Drive readings, and two real Disney shop receipts read by macOS: Drive returns the label and amount columns in varying order), `tests/receipt-scan.test.js` (the Drive flow, sandboxed). Why Drive: the app has no server to keep an AI key on, and it is free.
+  Tests: `tests/receipt-model.test.js` (with real Drive readings, and three real Disney shop receipts read by macOS: Drive returns the label and amount columns in varying order), `tests/receipt-scan.test.js` (the Drive flow, sandboxed). Why Drive: the app has no server to keep an AI key on, and it is free.
 - **Harness**: `extras` (desktop) / `extras@phone` assert the whole flow (`scripts/screenshot-extras.js`; it installs its own events fixture); `extras:card`, `extras:added`, `extras:editor` are the screenshots.
 
 ## Getting around (ROADMAP #11)
