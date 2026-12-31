@@ -5063,7 +5063,7 @@
         "A la Carte"
       ]
     },
-    "lastUpdated": "2026-12-06",
+    "lastUpdated": "2026-12-31",
     "diningPlan": {
       "credit": "table",
       "meals": {
@@ -5072,7 +5072,7 @@
     },
     "annualPassDiscount": {
       "percent": 10,
-      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded. Day/time/holiday exclusions."
+      "terms": "Discount applies to food and nonalcoholic beverages only (excluding applicable tax and gratuity). Discount applies to dinner only."
     }
   },
   {
@@ -6229,7 +6229,7 @@
         "A la Carte"
       ]
     },
-    "lastUpdated": "2026-12-08",
+    "lastUpdated": "2026-12-31",
     "diningPlan": {
       "credit": "table",
       "meals": {
@@ -6240,7 +6240,7 @@
     },
     "annualPassDiscount": {
       "percent": 10,
-      "terms": "Discount applies to the regular price of food and nonalcoholic beverages (excluding applicable tax and gratuity). Special events and dining packages excluded. Day/time/holiday exclusions."
+      "terms": "Discount applies to food and nonalcoholic beverages only (excluding applicable tax and gratuity). Discount applies to breakfast, lunch and dinner."
     }
   },
   {
@@ -6989,7 +6989,7 @@
     "disney": {
       "name": "Beach Club Marketplace",
       "location": "Disney's Yacht and Beach Club Resorts, Disney's Beach Club Resort",
-      "cuisine": null,
+      "cuisine": "American",
       "experiences": [
         "Quick Service Restaurant"
       ],
@@ -6997,7 +6997,7 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-28",
+    "lastUpdated": "2026-12-31",
     "diningPlan": {
       "credit": "quick"
     }
@@ -10404,7 +10404,10 @@
         "Quick Service"
       ]
     },
-    "lastUpdated": "2026-12-08"
+    "lastUpdated": "2026-12-31",
+    "diningPlan": {
+      "credit": "none"
+    }
   },
   {
     "id": "let-s-go-slurpin",
