@@ -28,6 +28,7 @@ function getAppState() {
     llspRiders:            [...llspRiders.entries()],
     llmpIncluded:          [...llmpIncluded.entries()],
     llppIncluded:          [...llppIncluded.entries()],
+    llTimes:               llTimes.map(t => ({ ...t })), // manual Lightning Lane return times (ll-times-model.js)
   };
 }
 
@@ -49,7 +50,7 @@ function blankAppState() {
     cruise: { enabled: false, ship: '', sailDate: '', nights: 0, cabinCost: 0, portFees: 0, onboard: 0 },
     dining: [], diningPlan: null, extras: [],
     showPremierPass: false,
-    llspRiders: [], llmpIncluded: [], llppIncluded: [],
+    llspRiders: [], llmpIncluded: [], llppIncluded: [], llTimes: [],
   };
 }
 
@@ -200,6 +201,7 @@ const APP_STATE_SECTIONS = [
   ['llspRiders',            isArray,  entries => replaceMapEntries(llspRiders, entries)],
   ['llmpIncluded',          isArray,  entries => replaceMapEntries(llmpIncluded, entries)],
   ['llppIncluded',          isArray,  entries => replaceMapEntries(llppIncluded, entries)],
+  ['llTimes',               () => true, value => { llTimes = lltNormalize(value); }], // always applied: a trip without the key clears the last trip's times
 ];
 
 function applyAppState(saved) {

@@ -40,6 +40,7 @@ function renderPhoneAgenda(data = lastPlannerData) {
     revealSelectedDay(el, stripScroll);
   }
   renderPhoneSummary();
+  renderItinerary(); // itinerary.js: the Itinerary tab / desktop view follows every load and loading state
 }
 
 // The strip was re-created: put it back where it was, then scroll just enough to show the selected day.
@@ -107,6 +108,7 @@ function renderPhoneSummary(costs) {
   const root = phoneEl('.phone-summary');
   if (!root) return;
   for (const [name, text] of Object.entries(summaryTexts())) summaryText(root, name, text);
+  phoneEl('.ps-number')?.classList.toggle('is-word', /[a-z]/i.test(summaryWhen().count.number)); // "Day 1", "Done": smaller than "19", so it stays on one line
   renderKeyDates(); // the Key dates banner under the card (key-dates.js)
 }
 
@@ -121,7 +123,7 @@ function updateSummaryCollapse() {
 // ── Tabs ──────────────────────────────────────────────────────────────────────
 const phoneMode = () => window.matchMedia(PHONE_QUERY).matches;
 
-// Plan: the agenda. Budget: the phone Budget screens (phone-budget.js). Trips: the existing header/Sheets controls.
+// Plan: the agenda. Itinerary: the trip's timeline (itinerary.js). Budget: the phone Budget screens (phone-budget.js). Trips: the Trips tab.
 function setPhoneTab(tab) {
   document.body.dataset.phoneTab = tab;
   for (const btn of document.querySelectorAll('.phone-tab')) {
@@ -130,7 +132,9 @@ function setPhoneTab(tab) {
   }
   if (tab === 'budget') showPhoneBudget(); // js/budget/phone-budget.js
   else closeBudgetPanel();
+  renderItinerary(); // itinerary.js: paints only when the Itinerary tab is the one shown
   window.scrollTo(0, 0);
+  if (tab === 'itinerary') revealItineraryToday(); // itinerary.js: during the trip, today's card
   updateSummaryCollapse();
 }
 

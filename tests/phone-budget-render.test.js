@@ -23,7 +23,8 @@ test('the overview has the bar (with its text alternative) and one tile button p
 
 test('every editor has a Back button, a heading to focus and live amount/math', () => {
   const html = r.pbTicketsHtml({ head: head({ title: 'Tickets' }), annualPass: false, price: 150, parkDays: PARK_DAYS });
-  assert.match(html, /data-act="back"/);
+  assert.match(html, /^<div class="pb-editor" data-screen="tickets"><div class="pb-backbar"><button type="button" class="pb-back" data-act="back">.*Budget<\/button><\/div><header class="pb-head">/, 'Back in its own (sticky) bar, before the header');
+  assert.equal((html.match(/data-act="back"/g) || []).length, 1, 'one Back');
   assert.match(html, /<h1 class="pb-title" tabindex="-1">Tickets<\/h1>/);
   assert.match(html, /data-live="amount">\$1,560</);
   assert.match(html, /data-live="math">4 nights/);
@@ -154,6 +155,9 @@ test('dining edit: every field names its reservation, the restaurant list marks 
   assert.match(withLink, /<\/svg>Times<\/a><\/span><\/div>/, 'the phone says "Times"');
   assert.equal((withLink.match(/pb-times-pill/g) || []).length, 1, 'only in the header, not the form');
   assert.match(edit({ id: 5, url: '' }), /<span class="pb-times" data-live="times-5"><\/span>/, 'no link yet: an empty live slot, so a date picked later fills it');
+  const menu = 'https://disneyworld.disney.go.com/dining/contemporary-resort/chef-mickeys/menus/';
+  assert.match(edit({ id: 5, url: link, menu }), new RegExp(`data-live="times-5"><a class="pb-times-pill" href="${menu}" target="_blank" rel="noopener"[^>]*>Menu</a><a [^]*Times</a></span>`), 'Menu, then Times');
+  assert.match(edit({ id: 5, url: '', menu }), />Menu<\/a><\/span>/, 'a place without reservations still links its menu');
 });
 
 const addView = (over = {}) => ({
@@ -206,6 +210,7 @@ test('cruise: fields for ship, dates, nights and the three amounts, the live tot
 test('a head with back === null is the desktop editor: a dialog heading, no Back and no Close (the dialog has its own), same live pieces and body', () => {
   const html = r.pbTicketsHtml({ head: head({ title: 'Tickets', back: null }), annualPass: false, price: 150, parkDays: PARK_DAYS });
   assert.ok(!/data-act="back"/.test(html));
+  assert.ok(!/pb-backbar/.test(html), 'no Back bar on desktop');
   assert.ok(!/data-act="close"/.test(html), 'the Close is the dialog\'s static .db-x, not part of each editor');
   assert.match(html, /<h2 class="pb-title" tabindex="-1">Tickets<\/h2>/);
   assert.match(html, /data-live="amount">\$1,560</);
@@ -259,6 +264,20 @@ test('with nothing to show the editor says so and still offers "Add your own ext
   const html = r.pbExtrasHtml({ head: head({ title: 'Events & extras', amount: 0, math: 'Nothing added yet' }), party: '2 adults', suggestions: [], groups: { events: [], custom: [] } });
   assert.ok(html.includes('pb-empty-card'));
   assert.match(html, /data-act="extra-add-custom"/);
+});
+
+test('Events & extras offers "Scan a receipt"; its status is a live region with escaped text', () => {
+  const html = receipt => r.pbExtrasHtml({ head: head({ title: 'Events & extras', amount: 0, math: '' }), party: '', suggestions: [], groups: { events: [], custom: [] }, receipt });
+  assert.match(html({ text: '' }), /data-act="receipt-scan">.*Scan a receipt<\/button><div role="status" data-live="receipt"><\/div>/);
+  assert.match(html({ text: 'At <b>', error: true }), /<p class="pb-scan-msg is-error">At &lt;b&gt;<\/p>/);
+});
+
+test('a scanned receipt: "N items" opens the list; discounts are last and not counted; names only says why; other extras have no list', () => {
+  const html = items => r.pbExtrasHtml({ head: head({ title: 'Events & extras', amount: 0, math: '' }), party: '', suggestions: [], groups: { events: [], custom: [{ id: 1, kind: 'custom', name: 'Shop', amount: 9, items }] } });
+  const priced = html([{ name: 'AP', qty: 2, amount: -4 }, { name: 'Mug <b>', qty: 2, amount: 39.98 }]);
+  assert.match(priced, /<details class="pb-items"><summary>2 items<\/summary><ul><li><span>2 × Mug &lt;b&gt;<\/span><b>\$39\.98<\/b><\/li><li><span>AP<\/span><b>−\$4\.00<\/b><\/li><\/ul><\/details>/);
+  assert.match(html([{ name: 'Mug', qty: 1 }]), /1 item<\/summary><ul><li><span>Mug<\/span><\/li><\/ul><small>Prices are left out/);
+  assert.doesNotMatch(html(undefined), /pb-items/);
 });
 
 test('Annual Pass: the overview tile shows the logo for the amount; the editor header shows "$0" with the logo as a badge beside the title', () => {

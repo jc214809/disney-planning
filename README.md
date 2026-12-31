@@ -80,6 +80,7 @@ icons/              — Park logo SVGs (Magic Kingdom, EPCOT, etc.), the favicon
 manifest.webmanifest — Home-screen name ("Trip Planner") and icon PNGs; regenerate the PNGs with `node scripts/build-app-icons.js`
 docs/MOUSETOOLS.md  — Reference doc for the MouseTools Python library (future use)
 .github/workflows/  — GitHub Actions automation (events scrape and dining check weekly, tests, deploy)
+scripts/stamp-version.js — run by the deploy: writes the app version into the published page (js/app/version.js shows it)
 ```
 
 ---
@@ -532,7 +533,7 @@ A GitHub Actions workflow runs the scraper automatically every Monday. The workf
 2. Writes `events-data.json` (dates more than 60 days in the past are dropped; the scraper fails instead of writing if it finds fewer than 8 events)
 3. Commits just that one JSON file on top of the `data` branch (separate from your code on `main`) with `scraper/publish-data.sh`, which leaves the branch's other file alone and never force-pushes
 
-A second workflow, `scrape-dining.yml` (Mondays 8:30 UTC), checks `data/dining-data.json` against Disney's dining APIs and publishes the checked copy as `dining-data.json` on the same branch; the app loads it on the live site and falls back to the repo copy. Restaurants that need a person go to one open GitHub issue labelled `dining-review`. Details: [docs/dev/dining-menu-api.md](docs/dev/dining-menu-api.md#publishing). The two workflows share a concurrency group so they never push at the same time.
+A second workflow, `scrape-dining.yml` (Mondays 8:30 UTC), checks `data/dining-data.json` against Disney's dining APIs and publishes the checked copy as `dining-data.json` on the same branch; the app loads it on the live site and falls back to the repo copy. Restaurants that need a person go to one open GitHub issue labelled `dining-review`; new restaurants and character lineups to re-verify also arrive as a pull request, and merging it approves and publishes them. Details: [docs/dev/dining-menu-api.md](docs/dev/dining-menu-api.md#publishing). The two workflows share a concurrency group so they never push at the same time.
 
 The app fetches this file directly from GitHub's raw content CDN:
 ```
@@ -555,4 +556,4 @@ This means:
 - **`config.js` is gitignored and must never be committed.** It contains your real Google OAuth client ID and API key. If you accidentally commit it, rotate your credentials immediately in the Google Cloud Console.
 - The Google API key is restricted to Sheets and Drive APIs only. Even if someone got it, they couldn't use it for anything else.
 - The OAuth token lives in memory only — it's never stored in `localStorage`. Only the spreadsheet ID and user email are stored locally (to enable auto-reconnect).
-- All data stays in your own Google Drive. Nothing is sent to any third-party server except the themeparks.wiki API (for park schedules) and mousesavers.com (for the scraper).
+- All data stays in your own Google Drive. A receipt photo (Events & extras, "Scan a receipt") is uploaded there as a temporary Google Doc to read its text, then deleted. Nothing is sent to any third-party server except the themeparks.wiki API (for park schedules) and mousesavers.com (for the scraper).

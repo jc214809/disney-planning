@@ -83,7 +83,7 @@ function pbDiningEditScreen() {
   const subtotal = diningCashCost(res, budget.diningPlan, restaurant); // 0 while the dining plan pays for it
   const when = pbReservationWhen(res, restaurant);
   return pbDiningEditHtml({
-    head: { title: restaurant?.name || 'Reservation', amount: subtotal, math: when, times: { id: res.id, url: pbCheckTimesUrl(res, restaurant, budget.travelers) } }, res: { ...res, date: toDateTimeInputValue(res.date || '', '18:00') },
+    head: { title: restaurant?.name || 'Reservation', amount: subtotal, math: when, times: { id: res.id, url: pbCheckTimesUrl(res, restaurant, budget.travelers), menu: pbMenuUrl(restaurant) } }, res: { ...res, date: toDateTimeInputValue(res.date || '', '18:00') },
     restaurants: pbPickableRestaurants(diningData, [res.restaurantId]), meals: PB_MEALS, subtotal, party: pbReservationParty(res, budget.travelers, budget.diningPlan, restaurant), note: restaurant?.notes || '', plan: pbResPlanView(res),
     min: toDateTimeInputValue(start, '00:00'), max: toDateTimeInputValue(end, '23:59'),
   });
@@ -118,6 +118,7 @@ function pbExtrasScreen() {
   return pbExtrasHtml({
     head: pbHead('extras'), party: pbEventParty(budget.guests), groups: pbExtraGroups(budget.extras),
     suggestions: pbExtraSuggestions(dates, getEventsForDate, budget.extras, budget.guests),
+    receipt: rcView(), // receipt-scan.js
   });
 }
 
@@ -422,6 +423,7 @@ const PB_CLICKS = {
   'cruise-remove': pbCruiseRemove,
   'extra-suggest': pbExtraSuggest,
   'extra-add-custom': pbExtraAddCustom,
+  'receipt-scan': () => scanReceipt(), // receipt-scan.js
   'extra-remove': btn => { removeExtra(Number(btn.dataset.id)); pbRender('[data-act="extra-add-custom"]'); },
 };
 

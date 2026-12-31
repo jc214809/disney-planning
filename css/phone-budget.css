@@ -83,6 +83,22 @@
   cursor: pointer;
 }
 
+/* Phone editors: Back gets its own bar above the header, sticky at the top of the screen, so it stays in reach on a long editor while the
+   title and amount scroll away. Opaque page colour, bleeding over .phone-budget's side padding so text never shows beside it; under the
+   sheets (650+) and the tab bar (600). The desktop editor renders no bar. */
+@media (max-width: 999px) {
+  body[data-phone-tab="budget"] .pb-backbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    margin: 0 -16px;
+    padding: 0 16px;
+    background: var(--c-bg);
+  }
+
+  body[data-phone-tab="budget"] .phone-budget .pb-backbar + .pb-head { padding-top: 4px; }
+}
+
 .pb-title-row { display: flex; align-items: baseline; gap: 10px; }
 /* The base h1 style is a gradient clipped to the text: undo it here. */
 .pb-title { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: normal; background: none; -webkit-text-fill-color: currentColor; color: var(--c-ink); }

@@ -50,6 +50,12 @@
   .dk-danger { color: var(--c-accent); }
   .dk-menu button:focus-visible, .dk-item:focus-visible { outline: 2px solid var(--c-primary); outline-offset: -2px; }
 
+  .dk-version { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; color: var(--c-ink); font-size: 13px; }
+  .dk-version span { display: flex; flex-direction: column; min-width: 0; }
+  .dk-version small { color: var(--c-muted); font-size: 12px; }
+  .dk-version.has-update small { color: var(--c-primary); font-weight: 700; }
+  .dk-version button { flex: none; padding: 6px 8px; border: 0; border-radius: 9px; background: none; color: var(--c-primary); font: inherit; font-weight: 700; cursor: pointer; }
+
   .dk-theme > summary::after { content: '▸'; color: var(--c-muted); }
   .dk-theme[open] > summary::after { content: '▾'; }
   .dk-theme-pop { padding: 4px 10px 10px; }

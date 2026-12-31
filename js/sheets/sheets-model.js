@@ -24,7 +24,7 @@ function rowsToState(rows) {
 }
 
 // Saved-trip format version. A tab saved without `stateVersion` is v1.
-const STATE_VERSION = 7;
+const STATE_VERSION = 8;
 
 // Who's going for a trip saved before `guests` existed (v2): the Mears ages when Mears is on and has any (they were the only age data),
 // else every traveler as ages 10+. (budget-costs.js has the browser-side helpers; this file stays standalone for Node.)
@@ -97,6 +97,8 @@ const MIGRATIONS = {
   // v6 lets a stay be a typed-in hotel ("Other hotel…"): `custom` and `earlyEntry` on each hotel; every older stay is a listed resort.
   5: state => ({ ...state, ...(Array.isArray(state.hotels) ? { hotels: state.hotels.map(migrateHotelV6) } : {}) }),
   6: migrateTransportV7,
+  // v8 adds `llTimes`: manual Lightning Lane return times from the Itinerary (js/planner/ll-times-model.js).
+  7: state => ({ ...state, llTimes: state.llTimes ?? [] }),
 };
 
 // Upgrade a loaded state to STATE_VERSION. Pure; never mutates its input; a current-version state comes back equal.
@@ -155,6 +157,11 @@ function stateFingerprint(state) {
   }
   for (const k of FINGERPRINT_PICK_KEYS) {
     if (Array.isArray(canon[k])) canon[k] = canon[k].filter(([, v]) => v).sort(([a], [b]) => String(a).localeCompare(String(b)));
+  }
+  // Return times: one per date + park + ride, so their order is not a change (clearing a time and setting it again is no change).
+  if (Array.isArray(canon.llTimes)) {
+    const id = t => `${t?.date}|${t?.park}|${t?.ride}`;
+    canon.llTimes = [...canon.llTimes].sort((a, b) => id(a).localeCompare(id(b)));
   }
   return JSON.stringify(canon);
 }

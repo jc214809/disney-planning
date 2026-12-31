@@ -336,3 +336,28 @@ test('normalizeTransportItems drops bad entries and gives every item a unique id
   assert.deepEqual(normalizeTransportItems('nope'), []);
   assert.deepEqual(normalizeTransportItems(undefined), []);
 });
+
+test('a scanned receipt\'s items are saved cleaned, survive a round trip and never change the cost', () => {
+  const extra = normalizeExtra({ id: 1, kind: 'custom', name: 'Shop', amount: 9, items: [{ name: 'Mug', qty: '2', amount: 39.98 }, { name: 'AP', qty: 1, amount: -4 }, { name: 'Pin', qty: 0, amount: 'x' }, { name: ' ' }, null] });
+  assert.deepEqual(extra.items, [{ name: 'Mug', qty: 2, amount: 39.98 }, { name: 'AP', qty: 1, amount: -4 }, { name: 'Pin', qty: 1 }]);
+  assert.deepEqual(normalizeExtras(JSON.parse(JSON.stringify([extra]))), [extra]);
+  assert.equal(extrasCost([extra]), 9);
+  for (const items of [undefined, [], 'nope', {}]) assert.equal('items' in normalizeExtra({ id: 1, name: 'Spa', amount: 9, items }), false);
+  assert.equal(normalizeExtra({ id: 1, items: Array(500).fill({ name: 'x'.repeat(500) }) }).items.length, 60);
+});
+
+test('addExtra leaves the items out once the extras near Google\'s limit for one cell, and keeps the extra', () => {
+  const fs = require('node:fs');
+  const vm = require('node:vm');
+  const read = file => fs.readFileSync(require('node:path').join(__dirname, '..', 'js/budget', file), 'utf8');
+  const ctx = vm.createContext({ budget: { extras: [] }, budgetChanged() {}, lastPlannerData: null });
+  vm.runInContext(read('budget-costs.js'), ctx);
+  const setters = read('budget-setters.js');
+  vm.runInContext(setters.slice(setters.indexOf('const EXTRA_NAME_MAX'), setters.indexOf('// Adds the paid event')), ctx);
+  const items = Array(60).fill({ name: 'x'.repeat(60), qty: 1, amount: 1 });
+  for (let i = 0; i < 20; i++) ctx.addExtra({ kind: 'custom', name: 'Shop', amount: 5, items });
+  assert.equal(ctx.budget.extras.length, 20);
+  assert.equal(ctx.budget.extras[0].items.length, 60);
+  assert.equal(ctx.budget.extras[19].items, undefined);
+  assert.ok(JSON.stringify(ctx.budget.extras).length < 50000);
+});

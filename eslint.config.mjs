@@ -21,7 +21,7 @@ const phoneGlobals = {
 // feedback-model.js (pure) names used by calendar.js's load().
 const feedbackGlobals = { createScheduleCache: 'readonly', resolveSchedule: 'readonly', rangeKey: 'readonly', loadErrorCopy: 'readonly' };
 // Desktop layout: desk-model.js / desk-render.js are pure; desk.js and desk-settings.js are the DOM side.
-const deskGlobals = { renderDesktop: 'readonly', renderDeskBudget: 'readonly' };
+const deskGlobals = { renderDesktop: 'readonly', renderDeskBudget: 'readonly', renderItinerary: 'readonly' };
 const sheetsGlobals = { markDirty: 'readonly', refreshSheetsTabName: 'readonly' };
 const sheetsModelGlobals = {
   stateToRows: 'readonly', rowsToState: 'readonly', staleRowsRange: 'readonly', sheetRange: 'readonly',
@@ -98,15 +98,18 @@ export default [
   // the model's budget-costs functions and the render's shared pieces are browser globals there and a require() under Node.
   scriptFile('js/budget/dining-plan-model.js', { module: 'writable', require: 'readonly', ...readonly('diningPlanBalance', 'diningPlanCost', 'diningSubtotal', 'isPlanPaid', 'reservationCredit', 'reservationCredits', 'reservationHeads', 'reservationRestaurant', 'restaurantPlanData', 'planHasCredit', 'DINING_PLAN_PEOPLE_MAX', 'DINING_PLAN_NIGHTS_MAX') }),
   scriptFile('js/budget/dining-plan-render.js', { module: 'writable', require: 'readonly', ...readonly('prEsc', 'prMoney', 'prCard', 'prField', 'prMoneyIn', 'prOption', 'prSeg') }),
+  // receipt-model.js (pure, Node-tested) and receipt-scan.js (Scan a receipt in Events & extras: camera, Google Drive OCR).
+  scriptFile('js/budget/receipt-model.js', { module: 'writable' }),
+  scriptFile('js/budget/receipt-scan.js', { ...readonly('parseReceipt', 'receiptMessage', 'addExtra', 'renderPhoneBudget', 'pbRender', 'pbActive', 'pbState', 'dbIsOpen', 'dbItem', 'gapi', 'signedIn', 'loadedSheetName', 'tokenExpired', 'ensureToken'), tokenExpiresAt: 'writable' }),
   // phone-budget.js: the phone Budget tab's DOM side; it calls the pure model/render files and the shared setters.
-  scriptFile('js/budget/phone-budget.js', { ...readonly('keyDatesBadge', 'dbSelect', 'pbGuestsText', 'pbGuestsHtml', 'pbGuestRows', 'pbGuestUses', 'payingGuests', 'stepGuests'),
+  scriptFile('js/budget/phone-budget.js', { ...readonly('scanReceipt', 'rcView', 'keyDatesBadge', 'dbSelect', 'pbGuestsText', 'pbGuestsHtml', 'pbGuestRows', 'pbGuestUses', 'payingGuests', 'stepGuests'),
     ...readonly('addExtra', 'addEventExtra', 'updateExtra', 'removeExtra', 'getEventsForDate', 'openDeskBudget', 'pbExtrasHtml', 'pbEventParty', 'pbExtraGroups', 'pbExtraSuggestions'),
     ...readonly('trapDialogTab', 'phoneMode', 'PHONE_QUERY', 'setPhoneTab', 'openTripSettings', 'getParkDays', 'deskBudgetLines', 'budget', 'lastPlannerData', 'llspRiders', 'llmpIncluded', 'llppIncluded', 'showPremierPass',
       'diningData', 'overlappingHotelIds', 'diningSubtotal', 'resortTier', 'hotelTier', 'resortSelectHtml', 'toDateTimeInputValue', 'addHotel', 'removeHotel', 'removeDining',
       'setCruiseEnabled', 'setChecked', 'setHotelRateMode', 'setHotelRate', 'setHotelResort', 'setHotelCustom', 'setHotelName', 'setHotelEarlyEntry', 'setHotelDate', 'setTicketPrice', 'setChildTicketPrice', 'setParkDay', 'pbParkDays', 'setFlights', 'setFlightsMode', 'setFlightTime',
       'setAnnualPass', 'setParkHopper', 'setDiningField', 'addDiningPlan', 'updateDiningPlan', 'stepDiningPlan', 'removeDiningPlan', 'setReservationPlan', 'dpReservationView', 'dpPlanView', 'dpTabs', 'dpCreditChips', 'diningCashCost', 'setCruiseField', 'selectDiningRestaurant', 'changeDiningMeal',
       'refreshDining', 'addDiningFor', 'budgetChanged', 'syncBudgetPanelFromState', 'pbHeader', 'pbOverviewRows', 'pbPickCount', 'pbBarSegments', 'pbBarLabel', 'pbNightCoverage',
-      'pbLlGroups', 'pbDiningDays', 'pbDatesBetween', 'pbDiningSearch', 'pbDiningMatches', 'pbPickableRestaurants', 'pbMearsRows', 'dfBlank', 'dfPills', 'dfKindCounts', 'dfResorts', 'dfToggleKind', 'dfSetArea', 'dfTogglePrice', 'dfClear', 'prPricedHtml', 'pbDayLabel', 'pbTimeText', 'pbReservationWhen', 'pbPartyText', 'pbReservationParty', 'pbCheckTimesUrl', 'pbPlural', 'PB_MEALS', 'pbOverviewHtml', 'pbHotelsHtml',
+      'pbLlGroups', 'pbDiningDays', 'pbDatesBetween', 'pbDiningSearch', 'pbDiningMatches', 'pbPickableRestaurants', 'pbMearsRows', 'dfBlank', 'dfPills', 'dfKindCounts', 'dfResorts', 'dfToggleKind', 'dfSetArea', 'dfTogglePrice', 'dfClear', 'prPricedHtml', 'pbDayLabel', 'pbTimeText', 'pbReservationWhen', 'pbPartyText', 'pbReservationParty', 'pbCheckTimesUrl', 'pbMenuUrl', 'pbPlural', 'PB_MEALS', 'pbOverviewHtml', 'pbHotelsHtml',
       'pbTicketsHtml', 'pbFlightsHtml', 'pbLlHtml', 'pbDiningHtml', 'pbDiningEditHtml', 'pbDiningAddHtml', 'pbDiningResultsHtml', 'pbCruiseHtml',
       'txTransportHtml', 'tmCards', 'tmParkingSuggestions', 'tmNewItem', 'isoDatesBetween', 'addTransportItem', 'updateTransportItem', 'removeTransportItem', 'dbNextOpen',
       'dbIsOpen', 'dbRender', 'dbRefresh', 'dbClose', 'dbAddOpen', 'openDeskSettings'),
@@ -127,7 +130,7 @@ export default [
       'deskBudgetLines', 'getParkDays', 'trapDialogTab', 'PHONE_QUERY', 'phoneMode', 'DB_ITEMS', 'dbRailRows', 'dbShownItem', 'dbDiningGroups', 'dbNextOpen', 'dbRailHtml', 'dbReservationHtml',
       'dbAddHtml', 'dbDiningHtml', 'pbResPlanView', 'pbSearchTrip', 'pbRefreshResults', 'PB_FILTER_ACTS', 'pbFilterField', 'pbFieldSelector', 'pbDiningChrome', 'dpPlanView', 'onDiningTabKey'),
   }),
-  scriptFile('js/app/app-state.js', { ...readonly('normalizeGuests', 'guestTotal', 'guestsFromTravelers', 'transportCost', 'normalizeTransportItems', 'normalizeExtras', 'normalizeDiningPlan'), ...apiGlobals, ...sheetsGlobals, STATE_VERSION: 'readonly', ...fromApp('activeParkFilters', 'budget', 'llmpIncluded', 'llppIncluded', 'llspRiders', 'load', 'nextDiningId', 'nextHotelId', 'recalcTotals', 'renderDining', 'renderHotels', 'showPremierPass', 'updateCruiseNote', 'updateResortTier') }),
+  scriptFile('js/app/app-state.js', { ...readonly('normalizeGuests', 'guestTotal', 'guestsFromTravelers', 'transportCost', 'normalizeTransportItems', 'normalizeExtras', 'normalizeDiningPlan', 'lltNormalize'), llTimes: 'writable', ...apiGlobals, ...sheetsGlobals, STATE_VERSION: 'readonly', ...fromApp('activeParkFilters', 'budget', 'llmpIncluded', 'llppIncluded', 'llspRiders', 'load', 'nextDiningId', 'nextHotelId', 'recalcTotals', 'renderDining', 'renderHotels', 'showPremierPass', 'updateCruiseNote', 'updateResortTier') }),
   scriptFile('js/app/app-init.js', { ...apiGlobals, ...sheetsGlobals, ...fromApp('recalcTotals') }),
   // sheets.js was split by area (docs/CODE-HEALTH-PLAN.md 2e); each file declares the names it takes from the others.
   scriptFile('js/sheets/sheets-model.js', { module: 'writable' }),
@@ -173,7 +176,27 @@ export default [
     ...apiGlobals, ...readonly('phoneMode', 'recalcTotals', 'renderPhoneAgenda', 'renderPlanner', 'lastPlannerData', 'datesInRange', 'formatDayHeading', 'skeletonHtml', 'loadErrorHtml', 'eventsNoteHtml',
       'loadErrorCopy', 'LOADING_COPY', 'EVENTS_FAILED_COPY'),
   }),
-  scriptFile('js/planner/phone.js', { ...readonly('payingGuests', 'renderKeyDates'),
+  // Itinerary (phone tab, desktop view): itinerary-model.js / itinerary-render.js are pure (Node tests, hence `module`); itinerary.js is the DOM side,
+  // loaded before phone.js (which calls renderItinerary) and reading phone.js's names only when called.
+  scriptFile('js/planner/itinerary-model.js', {
+    module: 'writable', require: 'readonly', ...readonly('lltToMin', 'lltClock', 'lltWindow', 'lbAddLeaveTimes', 'lbStartPlace', 'LB_RESORT_PLACE'),
+  }),
+  scriptFile('js/planner/itinerary-render.js', { module: 'writable', require: 'readonly', ...readonly('lbText') }),
+  // leave-by-model.js: leave-by times on the Itinerary (Disney transport table), pure (Node tests).
+  scriptFile('js/planner/leave-by-model.js', { module: 'writable' }),
+  // ll-times-model.js / ll-times-render.js (manual return times) are pure (Node tests); ll-times.js is the DOM side of the "Return time" sheet.
+  scriptFile('js/planner/ll-times-model.js', { module: 'writable' }),
+  scriptFile('js/planner/ll-times-render.js', { module: 'writable' }),
+  scriptFile('js/planner/ll-times.js', {
+    ...readonly('lltCreateAutosave', 'lltNormalize', 'lltFind', 'lltSet', 'lltClear', 'lltToMin', 'lltToTime', 'lltClock', 'lltBounds', 'lltDefaultMin', 'lltClamp', 'lltTicks', 'lltRideOptions',
+      'lltParseReturnRides', 'LLT_STEP', 'LLT_WINDOW', 'lltSheetHtml', 'lltStatusText', 'LLT_TYPED', 'itinDayHeading', 'agendaDays', 'lastPlannerData', 'PARKS', 'BASE', 'PHONE_QUERY',
+      'markDirty', 'renderItinerary', 'saveToSheet', 'signedIn', 'currentSpreadsheetId', 'currentSheetName', 'saveInFlight', 'trapDialogTab'),
+  }),
+  scriptFile('js/planner/itinerary.js', {
+    ...readonly('openLlTime', 'buildItinerary', 'itineraryHtml', 'itineraryNoteHtml', 'itineraryText', 'agendaDays', 'phoneMode', 'setPhoneTab', 'phoneLoad', 'load', 'budget', 'diningData',
+      'lastPlannerData', 'payingGuests', 'localDate', 'formatTripRange', 'llTimes'),
+  }),
+  scriptFile('js/planner/phone.js', { ...readonly('payingGuests', 'renderKeyDates', 'renderItinerary', 'revealItineraryToday'),
     ...apiGlobals, ...readonly('openTripSettings', 'phoneLoad', 'loadingHtml', 'phoneNoticesHtml', 'retryEvents', 'load'), ...readonly('buildAgenda', 'phoneStrip', 'keepParkName', 'keepSelectedDate', 'adjacentDate', 'tripWideEvents', 'tripWideHtml', 'countdownInfo', 'formatTripRange', 'agendaHtml', 'emptyAgendaHtml', 'noDataHtml', 'openBudgetPanel', 'closeBudgetPanel', 'showPhoneBudget',
       'setLlspRiders', 'setLlmpIncluded', 'setLlppIncluded', 'renderPlanner', 'budget', 'llspRiders', 'llmpIncluded', 'llppIncluded', 'showPremierPass', 'activeParkFilters', 'lastPlannerData', 'hotelTierOnDate',
       'addEventExtra', 'removeExtra', 'openExtrasEditor',
@@ -223,12 +246,16 @@ export default [
   }),
   // phone-unsaved.js: the save-failed toast and the phone unsaved-changes sheet; Retry calls the Sheets save.
   scriptFile('js/planner/phone-unsaved.js', { ...readonly('SAVE_FAILED_COPY', 'unsavedCopy', 'PHONE_QUERY', 'phoneMode', 'saveToSheet') }),
+  // viewport-model.js (pure, Node-tested) and viewport-nudge.js (re-pins a shifted iOS page so the tab bar sits at the bottom, the DOM side).
+  scriptFile('js/planner/viewport-model.js', { module: 'writable' }),
+  scriptFile('js/planner/viewport-nudge.js', { ...readonly('vnShifted', 'vnEditing', 'phoneMode') }),
   // trip-sort.js also runs under Node's require (tests), hence `module`.
   scriptFile('js/sheets/trip-sort.js', { module: 'writable' }),
   // planner-data.js also runs under Node's require (tests), hence `module`.
   scriptFile('js/planner/planner-data.js', { module: 'writable' }),
   // theme.js also runs under Node's require (tests), hence `module`.
   scriptFile('js/app/theme.js', { module: 'writable' }),
+  scriptFile('js/app/version.js', { module: 'writable', stateDirty: 'readonly', saveInFlight: 'readonly', signedIn: 'readonly' }),
   scriptFile('config.example.js', {}),
   {
     // Playwright's page.evaluate callbacks run in the page, so they see the browser and app globals.

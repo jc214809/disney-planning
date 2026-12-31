@@ -23,6 +23,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # the version number counts the whole history
 
       - name: Run tests
         run: node --test tests/*.test.js && python3 -B -m unittest discover -s tests
@@ -38,6 +40,10 @@ jobs:
           const GOOGLE_CLIENT_ID = '${{ secrets.GOOGLE_CLIENT_ID }}';
           const GOOGLE_API_KEY   = '${{ secrets.GOOGLE_API_KEY }}';
           EOF
+
+      # Version = how many merges / pushes main has had, so every release gets the next number and a re-run keeps its own.
+      - name: Stamp the version
+        run: node scripts/stamp-version.js "$(git rev-list --count --first-parent HEAD)" "$(git log -1 --format=%cs)"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5

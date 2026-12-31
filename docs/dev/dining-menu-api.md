@@ -353,8 +353,21 @@ python3 scraper/dining/find_new_restaurants.py --add            # also append th
   (over 30 characters: may wrap on the phone's compact card; consider a `shortName`). A restaurant Disney cannot describe (404, still
   500, no name/location/cuisine/price band) stays out and is listed, as is one whose name matches one of ours (Karamell-Küche was
   closed with no `disneyId`; it got 19624456 and stays closed). Exits 1 when anything could not be described or the list failed.
-- **Weekly**: `scrape-dining.yml` runs the report form after publishing (never `--add`, never blocking the publish) and appends new
-  finds to the `dining-review` issue and the run summary. 1 list call a week when nothing is new.
+- **Weekly**: `scrape-dining.yml` runs the report form after publishing (never blocking the publish) and appends new finds to the
+  `dining-review` issue and the run summary. Its `propose` job then offers them for approval (next section).
+
+### Approving changes: the review pull request
+
+The `propose` job runs `scraper/dining/propose_review.py` on `main` and, when it changes the file, runs the tests and opens a pull
+request from `dining/review`. **Merging it is the approval**; the merge (a push to `main` touching `data/dining-data.json`) publishes.
+
+- It proposes new restaurants, and for a curated character restaurant left for a person: Disney's meals and wording with
+  `characterDining.lastVerified` set to today. A name Disney mentions that the lineup lacks is marked **Edit needed**.
+- Edit rows in the pull request (`shortName`, deletions). While one is open the job leaves it alone, so newer finds wait.
+- Skipping a restaurant takes an `IGNORED_IDS` entry; deleting its row (or closing the pull request) only lasts until the next run.
+- Needs the repo setting "Allow GitHub Actions to create and approve pull requests". The Checks workflow does not run on a pull
+  request made with the workflow's token, which is why the job tests first.
+- Calls per run: 2 per curated character restaurant (13), 1 list call, 2 per new restaurant; none while a pull request is open.
 
 ## Running the checks
 
@@ -370,11 +383,13 @@ Both take an optional path to a dining JSON file and print only what differs plu
 left for a person: a line marked "needs a person" (a meal or option on one side only, or a character lineup to re-verify), `unpriced`,
 `missing` or `error`. A second run straight after finds nothing.
 
+`check_dining_urls.py` checks the menu links in `data/dining-data.json` against Disney's menu API (the menu pages themselves return 200 for any slug); on a 404 it takes a slug part off the end, then the front, and retries.
+
 ## Publishing
 
-`.github/workflows/scrape-dining.yml` (Mondays 8:30 UTC, after the events scrape, and by hand) publishes the checked data the same way
+`.github/workflows/scrape-dining.yml` (Mondays 8:30 UTC, after the events scrape, by hand, and when the file changes on `main`) publishes the checked data the same way
 events are published: to `dining-data.json` on the `data` branch. The repo's `data/dining-data.json` stays the **curated source** and is
-never written by the workflow; a person edits it (or runs `--apply` locally and commits).
+never committed to `main` by the workflow; a person edits it (or merges the review pull request, or runs `--apply` locally and commits).
 
 ```sh
 python3 scraper/dining/check_dining_data.py data/dining-data.json --out dining-data.json \

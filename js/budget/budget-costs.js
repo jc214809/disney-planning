@@ -351,7 +351,8 @@ function llppCost(llppIncluded, plannerData, travelers) {
 
 // ── Events & extras ───────────────────────────────────────────────────────────
 // `extras` is [{ id, kind: 'event' | 'custom', name, date?, amount }]. An event extra's amount is a snapshot taken when it was added (prices
-// change), so it is data here, not recomputed; a custom extra's amount is typed.
+// change), so it is data here, not recomputed; a custom extra's amount is typed. A scanned receipt's extra also has `items` (receipt-model.js):
+// [{ name, qty, amount? }], shown on its card only; the cost is always the extra's own amount.
 const EXTRA_KINDS = ['event', 'custom'];
 
 const priceOrNull = value => (value == null || !Number.isFinite(Number(value)) ? null : Number(value));
@@ -372,12 +373,24 @@ const findEventExtra = (extras, name, date) => (extras || []).find(e => e.kind =
 
 const nextExtraId = extras => (extras || []).reduce((max, e) => Math.max(max, Number(e.id) || 0), 0) + 1;
 
+// A receipt's saved items, cleaned: entries with a name, a whole quantity of at least 1 and a price when there is one (negative for a discount).
+const EXTRA_ITEMS_MAX = 60;
+const EXTRA_ITEM_NAME_MAX = 60;
+function normalizeExtraItems(list) {
+  const named = (Array.isArray(list) ? list : []).filter(i => typeof i?.name === 'string' && i.name.trim());
+  return named.slice(0, EXTRA_ITEMS_MAX).map(i => ({
+    name: i.name.slice(0, EXTRA_ITEM_NAME_MAX), qty: Math.max(1, Math.round(Number(i.qty)) || 1), ...(Number.isFinite(i.amount) ? { amount: i.amount } : {}),
+  }));
+}
+
 // One saved entry, cleaned up: a known kind, text name, a date only when there is one, a number amount of at least 0. null for a non-object.
 function normalizeExtra(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const extra = { id: Number(raw.id) || 0, kind: EXTRA_KINDS.includes(raw.kind) ? raw.kind : 'custom', name: typeof raw.name === 'string' ? raw.name : '' };
   if (typeof raw.date === 'string' && raw.date) extra.date = raw.date;
   extra.amount = Math.max(0, Number(raw.amount) || 0);
+  const items = normalizeExtraItems(raw.items);
+  if (items.length) extra.items = items;
   return extra;
 }
 

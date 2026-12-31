@@ -49,6 +49,7 @@ ids**, so the desktop `--dump` (`.fields.html` lists every id) stays identical.
 - `js/planner/agenda-model.js` (pure): `buildAgenda(data, ctx)`, `phoneStrip`, `defaultParkName` / `keepParkName`, `countdownInfo`, `formatTripRange`. `js/planner/phone-render.js`
   (pure): `agendaHtml` (strip + the selected day), `dayStripHtml`, `parksHtml`, empty states, `escHtml`. `js/planner/phone.js`: DOM side. Tests: `tests/agenda-model.test.js`,
   `tests/phone-render.test.js`. Load order: after `calendar.js`, before `budget-events.js`.
+- **Tab bar re-pin (iOS)**: `js/planner/viewport-model.js` (pure: `vnShifted(visualViewport, innerHeight, editing)`, `vnEditing(el)`; `tests/viewport-model.test.js`) and `js/planner/viewport-nudge.js` (DOM, loaded after `phone-unsaved.js`). iOS sometimes leaves its visible area offset from the page, so the fixed `.phone-tabs` floats about 200pt up with the page under it (Joel's iPhone, Home Screen app, Lightning Lane screen, Dec 2026; no keyboard or picker involved, trigger unknown). After a tab switch (`data-phone-tab`), a Budget screen render (`.pb-screen` children), a `focusout` or a `visualViewport` resize / scroll, it checks once a frame and, when shifted and nothing editable has focus, scrolls 1px and back and repaints the bar (logs `viewport-nudge:` to the console). **Not confirmed on a device**: if the bar still floats, the trigger is something else.
 
 **Data in**: `renderPlanner(data)` (and its empty path) calls `renderPhoneAgenda(data)` right after setting `lastPlannerData`, so
 the grid and the agenda always come from the same `load()` result (the `loadSeq` stale guard applies to both). `load()` shows the
@@ -61,7 +62,7 @@ on)` in `budget-events.js`, the same functions the desktop grid's `change` handl
 pick the phone calls `renderPlanner(lastPlannerData)`, which rebuilds both the grid and the agenda from the maps; crossing the
 breakpoint does the same, so neither layout shows stale picks. Focus is restored to the control that was used.
 
-**Tabs**: Plan = summary + agenda. Budget = the phone Budget screens (step 7a, below; before 7a it re-hosted the old dark panel). Trips =
+**Tabs**: Plan = summary + agenda. Itinerary = the trip's timeline ("Itinerary" below). Budget = the phone Budget screens (step 7a, below; before 7a it re-hosted the old dark panel). Trips =
 the Trips tab (account, trips by year, Theme; step 14, "Trips and account" below). Plan and Trips get the light page.
 
 **Phone Plan: day strip and park tabs** (December 2026, option B + strip 1 of the mock-ups https://claude.ai/artifact/4PGP9eLtKZqn8CAKor1Acd and
@@ -69,8 +70,9 @@ https://claude.ai/artifact/UndhwRkYukJhYd672H4ajo): Plan shows one day at a time
 "Every day of your trip" events (below), the **day strip** (`.ph-strip`: every trip day as a pill in a sideways-scrolling row, five visible, scroll-snap, so a
 swipe moves it; each pill has weekday, date, that day's LL total or "—", and a small drawn star `.ph-sev` (accent colour, beside the weekday: the ★ character fell back to another font and sat oddly in the corner) when the day has a ticketed event or a note; `data-act="day"`;
 arrows either side step one day, `data-act="step-day"` `data-dir`, disabled at the ends), then the selected day: heading, flights, events, and the **park tabs**
-(`.ph-tiles`: a tile per park with its icon, name and its own LL spend, `park.llTotal` from `llTotalFor` on that park's record, so the tiles add up to the
-day's total; `data-act="park"` `data-date` `data-name`), and the shown park's panel (`.ph-park`: hours, events, its Single / Multi / Premier rows; a park with no Lightning Lane data that day says "Lightning Lane prices aren't available yet. Check back closer to your trip.", or "couldn't load" after a failed load, `.ph-ll-none`).
+(`.ph-tiles`: a tile per park with its icon, name (room for two lines, a one-line name centred), its hours in a pill on one line (`.ph-tile-hours`,
+"8:30a–12a", `phShortHours`; left out on stale data) and the Multi Pass price per guest beside its logo (`.ph-tile-mp`; "Sold out", or "—" with no price).
+`data-act="park"` `data-date` `data-name`; the per-park LL spend is no longer on the tile, the strip and day heading have the total), and the shown park's panel (`.ph-park`: hours, events, its Single / Multi / Premier rows; a park with no Lightning Lane data that day says "Lightning Lane prices aren't available yet. Check back closer to your trip.", or "couldn't load" after a failed load, `.ph-ll-none`).
 State lives in `phone.js`: `phoneSelected` (the day; `keepSelectedDate` / `adjacentDate` from `desk-model.js`, so it starts on today during the trip, else
 day 1, and survives picks and reloads while it is a trip day) and `phonePark` (date -> park shown). A day opens on its first park with picks, else the
 featured event's park, else the first park (`defaultParkName`); once shown, that park stays (`keepParkName`), so removing its last pick does not switch parks.
@@ -244,7 +246,7 @@ it would otherwise show stale values). The old rules are kept as they were; turn
 Getting around, Cruise only when on). The tiles reuse `deskBudgetLines` (desk-model.js) for name / sub-line / amount, which are `computeCosts` results, so a
 tile always equals the cost bar's figure. Item colours are role colours chosen in `css/phone-budget.css` by `data-key`.
 
-**Editors**: header (Back; title, amount; then the one-line math from `pbHeader` under them) then the item's fields. Hotels: nights-covered bar (gap / overlap), a card per stay
+**Editors**: header (Back; title, amount; then the one-line math from `pbHeader` under them) then the item's fields. On phone the Back sits in its own bar above the header (`.pb-backbar`, `prBackBar`), sticky at the top of the screen, so a long editor gets back without scrolling up while the title and amount scroll away; the desktop editor (`head.back === null`) has none. Hotels: nights-covered bar (gap / overlap), a card per stay
 (resort, dates, per night / whole stay, rate, overlap note), add / remove. The Resort picker ends with "Other hotel…" (`resortSelectHtml(name, custom)`, value `other`; only the phone and desktop editor pass `custom`, the old panel does not): it makes the stay a typed-in hotel (`custom: true`, `setHotelCustom`), shows a "Hotel name" box (`hotel-name`, typed, saved in `resort`, escaped wherever it shows, focus moves to it) and a "Gets Early Entry" box (`hotel-early`, `earlyEntry`). Its tier (`hotelTier`, `budget-costs.js`) is `'early'` when the box is ticked (Early Entry on Plan, no Extended Evening Hours), else none; picking a listed resort again clears both fields (`setHotelResort`). Tickets: Annual Pass switch, a Park days card (one toggle per trip day, step 11), price per guest per day ("per adult" plus a child price once Who's going has ages 3-9). Flights: per person / whole
 party, fare, a Seats row that opens Who's going, arrival / departure (through `setFlightTime`, which re-renders Plan so the times show on its first and last day). Lightning Lane: the picks made on Plan by day (priced with
 `llspCost` / `llmpCost` on one entry each; every row the same shape, `pbLlItem`: pass logo, what was picked (park or ride), "Multi Pass · 4 riders × $35", amount; the name is 13px semi-bold (bold 700 wraps at 375px) and the row spacing tight (16px logo, 8px gaps, 10px list padding) so "Guardians of the Galaxy: Cosmic Rewind" + "$100" fits on one line from 375px up, `tests/ll-row-fit.test.js`), a link to Plan; read only. Its header shows a tinted tile per pass with a cost (logo, "Multi" over "$140"; `pbLlPasses` + `prPassTiles`; icon `icons/ll-<kind>-source.png`, colour the theme roles `--c-ll-multi` / `-single` / `-premier`, tint = 12% of it over `--c-surface`; equal grid columns that fill the row, so two passes split it in half), or "Nothing picked yet"; no "Picked on Plan" (the Plan button says it). Dining: one group per trip day with "+ Add", compact reservation cards (see "Reservation cards" under Dining plan); "+ Add" opens
@@ -469,10 +471,10 @@ Premier Pass price gets a **pick** (the first `llpp` price x guests, guests = `b
 
 ## Saved-trip versions
 
-Trips are key/value rows in a Google Sheet tab. `getAppState()` / `blankAppState()` write `stateVersion: 6` (`STATE_VERSION` in
+Trips are key/value rows in a Google Sheet tab. `getAppState()` / `blankAppState()` write `stateVersion: 8` (`STATE_VERSION` in
 `js/sheets/sheets-model.js`); a tab without the key is v1. `loadFromSheet` applies
 `{ ...blankAppState(), ...migrateState(rowsToState(rows)) }`. `migrateState` (pure, Node-tested) runs the `MIGRATIONS` table: `MIGRATIONS[n]`
-upgrades vN to v(N+1), is pure, and a current-version state comes back deep-equal. v1 trips go 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7. `applyAppState` has no section for `stateVersion`, so it ignores it.
+upgrades vN to v(N+1), is pure, and a current-version state comes back deep-equal. v1 trips go 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8. `applyAppState` has no section for `stateVersion`, so it ignores it.
 To add a field, add its default to the v1 step (and to `blankAppState`), then a test, then the UI. Theme is NOT trip state (it is per device).
 
 Fields and the default an older trip gets (each implemented by its own PR; the table lists what is still planned plus what is done):
@@ -484,6 +486,7 @@ Fields and the default an older trip gets (each implemented by its own PR; the t
 | `ticketChildPerDay` | `0` (**implemented in step 11**, same way: `0` means children pay the adult price) |
 | `otherTransport` | `0` if `mears.enabled`, else the old `transport`. **Implemented in step 12 as `MIGRATIONS[3]` (v3 -> v4)**: in v3 the one `transport` amount was Mears' computed price while Mears was on, else a hand-entered amount. v4: Mears' cost is never stored, it is computed (`mearsTotal`, `transportCost` in `budget-costs.js`) from the Mears ages and ways while `mears.enabled`; `computeCosts`' transport line = Mears + `otherTransport`. `transport` is still saved, as that sum, so an older app version reads a sensible total (it ignores `otherTransport`, and with Mears on it re-derives Mears alone, dropping the other amount); `applyAppState` ignores the saved `transport`. **Replaced in v7** by `transportItems` (next row) |
 | `transportItems []` (`{id, kind, name, ways, rate, count, amount, unit}`; replaces `mears` and `otherTransport`) | **Implemented as `MIGRATIONS[6]` (v6 -> v7)**: Mears on becomes `{ kind: 'mears', ways }` (one way kept, anything else round trip), an `otherTransport` above 0 becomes `{ kind: 'other', name: 'Other transport', amount }`; `mears` and `otherTransport` are dropped; a state that already has the list keeps it. `transport` is still saved as the Getting around total. `applyAppState` cleans the list with `normalizeTransportItems`; a tab without the key loads `blankAppState()`'s `[]` |
+| `llTimes []` (`{date, park, ride, pass: 'multi' \| 'single', time: 'HH:MM'}`, one per date + park + ride) | **Implemented as `MIGRATIONS[7]` (v7 -> v8)**: adds `[]`. Manual Lightning Lane return times from the Itinerary ("Itinerary" below). `applyAppState` always applies it through `lltNormalize` (a trip without the key clears the last trip's times); `stateFingerprint` sorts it, so setting a time again is no change |
 | `llppIncluded []` | `[]` (Premier picks; **implemented in step 8**: the v1 step adds it, `blankAppState` has it) |
 | `diningPlan` (`null`, or `{type: 'quick' \| 'standard', adults, children, nights, adultPerNight, childPerNight}`; replaces the per-room `diningPlans []`) | `null`. **Implemented as `MIGRATIONS[4]` (v4 -> v5)**: a non-empty `diningPlans` list folds into one plan (adults and children summed and clamped like a saved plan, the largest nights, the first plan's type and prices); a reservation keeps `credit` / `twoCredits` only if its `planId` named one of those plans, every other reservation goes back to cash, `planId` is removed everywhere and the `diningPlans` key is dropped; no list gives `diningPlan: null` (an existing `diningPlan` is kept). `applyAppState` always runs the `diningPlan` section (a tab without the key clears the previous trip's plan) and cleans it with `normalizeDiningPlan` |
 | `hotels[].custom`, `hotels[].earlyEntry` (a typed-in "Other hotel…" and its Early Entry box) | `false`, `false`. **Implemented as `MIGRATIONS[5]` (v5 -> v6)**: every stay saved before is a listed resort; a non-object entry is left alone and no `hotels` list is invented. `applyHotels` (`app-state.js`) also defaults both to `false` |
@@ -549,6 +552,9 @@ Three light themes, picked per device (localStorage `theme`): `castle` (default)
 | `js/planner/price-compare.js` | Price-by-day dialog DOM side (phone sheet / desktop popover): `openPriceCompare`, `closePriceCompare`; picks use `setLlspRiders` / `setLlmpIncluded` |
 | `js/planner/dialog-focus.js` | `dialogFocusable` / `trapDialogTab`: the Tab trap shared by the settings dialogs, price-by-day and Key dates |
 | `js/planner/key-dates-model.js`, `key-dates-render.js`, `key-dates.js`, `css/key-dates.css` | Key booking dates: pure windows and text (`keyDates`, `KD_KINDS`, `.ics`), pure markup, DOM side (phone banner, desktop pill, Key dates dialog, editor badge); Node-tested ("Key booking dates" below) |
+| `js/planner/itinerary-model.js`, `itinerary-render.js`, `itinerary.js`, `css/itinerary.css` | Itinerary (phone tab, desktop view): pure model (`buildItinerary`), pure markup and Copy text, DOM side (`renderItinerary`, the desktop switch); Node-tested ("Itinerary" below) |
+| `js/planner/ll-times-model.js`, `ll-times-render.js`, `ll-times.js` (styles in `css/itinerary.css`) | Return times: pure rules (`llTimes` list, slider range, live-ride parser, `lltCreateAutosave`), the sheet's markup, the sheet's DOM side and the `llTimes` global; Node-tested ("Itinerary" below) |
+| `js/planner/leave-by-model.js` (styles in `css/itinerary.css`, `.it-leave`) | Leave-by times on the Itinerary: the Disney transport table (`LB_TRAVEL`, `LB_PARK_TO_PARK`, `LB_RESORT_GROUPS`), hotel name to place (`LB_RESORT_PLACE`), `lbTravel`, `lbAddLeaveTimes`; pure, Node-tested ("Leave-by times" below) |
 | `css/theme.css` | `--c-*` colour roles for the three themes (`castle` default, `main-street`, `park-day`); linked first |
 | `js/app/theme.js` | `THEMES`, `resolveTheme`, `setTheme` (Node-testable); `index.html`'s head script sets `data-theme` before paint from a copy of this list |
 | `tests/theme.test.js` | Themes define the same roles, WCAG contrast of text pairs, head-script list matches `THEMES`, `resolveTheme`/`setTheme` |
@@ -561,7 +567,7 @@ The old logo header bar went in step 14; the logo is back in the desktop top bar
 
 | File | Owns |
 |---|---|
-| `css/*.css` | All styling, linked in `index.html` in cascade order: `theme` (colour-role variables, first), `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar), `sheets` (Sheets status line), `trips` (notices bar, unsaved banner, New Trip / Rename sheets, Delete Trip modal), `dining`, `signin`, `phone` (phone shell, under 1000px), `phone-agenda` (phone Plan agenda), `switch` (settings switches, shared), `switch` (settings switches, shared), `phone-settings` (settings sheet, theme picker), `logo` (the app logo mark's theme colours and the Waltograph wordmark), `desk` (desktop Layout 2, 1000px+), `desk-settings` (desktop settings panel), `phone-feedback` (skeleton, error banners, toast, unsaved sheet), `price-compare` (price-by-day sheet / popover), `key-dates` (Key dates banner, pill, sheet / popover, editor badge), `phone-budget` (phone Budget overview, editor shell, shared controls), `phone-budget-items` (per-item editor pieces, Dining add sheet; both files' editor rules are shared with the desktop editor), `dining-plan` (plan cards' credits, the over-used colour, a reservation's plan control), `character-dining` (character faces on the Dining cards, the credits-warning badge), `desk-budget` (desktop budget editor: dialog, rail, Dining rows), `phone-trips` (phone Trips tab, Save bar; also hides the legacy header controls), `desk-account` (desktop trip switcher, save pill, avatar menu), `startup` (the "Opening your trip" screen on page load, phone and desktop) |
+| `css/*.css` | All styling, linked in `index.html` in cascade order: `theme` (colour-role variables, first), `base` (import, root, header), `budget` (toggle + panel), `hotel` (hotel rows, datetime, cruise fields), `planner` (status, calendar grid, LL, special events), `cost-bar` (cost bar), `sheets` (Sheets status line), `trips` (notices bar, unsaved banner, New Trip / Rename sheets, Delete Trip modal), `dining`, `signin`, `phone` (phone shell, under 1000px), `phone-agenda` (phone Plan agenda), `switch` (settings switches, shared), `switch` (settings switches, shared), `phone-settings` (settings sheet, theme picker), `logo` (the app logo mark's theme colours and the Waltograph wordmark), `desk` (desktop Layout 2, 1000px+), `desk-settings` (desktop settings panel), `phone-feedback` (skeleton, error banners, toast, unsaved sheet), `price-compare` (price-by-day sheet / popover), `key-dates` (Key dates banner, pill, sheet / popover, editor badge), `itinerary` (Itinerary tab and desktop view), `phone-budget` (phone Budget overview, editor shell, shared controls), `phone-budget-items` (per-item editor pieces, Dining add sheet; both files' editor rules are shared with the desktop editor), `dining-plan` (plan cards' credits, the over-used colour, a reservation's plan control), `character-dining` (character faces on the Dining cards, the credits-warning badge), `desk-budget` (desktop budget editor: dialog, rail, Dining rows), `phone-trips` (phone Trips tab, Save bar; also hides the legacy header controls), `desk-account` (desktop trip switcher, save pill, avatar menu), `startup` (the "Opening your trip" screen on page load, phone and desktop) |
 
 ## Who's going (step 9)
 
@@ -590,6 +596,15 @@ panel are gone.** All Google flows stay in the existing modules (`sheets-auth.js
 `sheets-trips.js` list / Delete, `sheets-ui.js` switching with the 4c unsaved prompt); the new UI only calls them (`docs/dev/sheets.md`).
 
 **Roadmap link**: the avatar menu has a Roadmap item after Trip settings and the phone Trips tab a `.tr-roadmap` card under Theme, both an `<a target="_blank">` to `ROADMAP.md` on GitHub (`main`). Menu arrow keys cover `a[href]` too (`trMenuItems`); `trips:menu` asserts both.
+
+### App version
+
+The bottom of the phone Trips tab (`.tr-version`) and of the desktop account menu (`.dk-version`) say "Version 127 · Dec 25, 2026" and whether it is the latest. `js/app/version.js`
+compares the page's `app-version` meta tag with the site's `version.json` (past the caches) on load, when the app comes back to the front, and on "Check again". A newer one shows
+"Version 128 is available" and an Update button, which fetches the fresh page and reloads; it asks first when there are unsaved changes or you are signed out, and waits for a running save. Offline it says
+it couldn't check, never "latest". The deploy fills both in with `scripts/stamp-version.js`: the number is `git rev-list --count --first-parent` on `main` (needs `fetch-depth: 0`), the date the
+commit's. It also adds `?v=<number>` to every local script and stylesheet link, so a page never runs with another version's cached files. In the repo the tag stays empty: a local
+copy says "Development copy". Tests: `tests/version.test.js`.
 
 **Files**: `js/sheets/trips-model.js` (pure: `tripInitials`, `tripsPhase`, `tripSaveState`, `tripSaveBarShown`, `tripStep`), `trips-render.js` (pure strings:
 `phoneAccountHtml`, `phoneTripListHtml`, `deskTripMenuHtml`, `deskSaveHtml`, `saveBarHtml`), `trips-ui.js` (DOM side: `refreshTripsUi()` redraws every
@@ -652,7 +667,7 @@ assert; `trips:switcher-open`, `trips:avatar-open` leave a menu open for screens
 
 A budget item for paid special events (Mickey's Very Merry Christmas Party, Jollywood Nights) and custom extras (souvenirs, a spa day).
 
-- **State**: `budget.extras = [{ id, kind: 'event' | 'custom', name, date?, amount }]`, saved as `extras` (`getAppState` / `blankAppState` `[]` / `applyAppState` through `normalizeExtras`, which drops
+- **State**: `budget.extras = [{ id, kind: 'event' | 'custom', name, date?, amount, items? }]` (`items`: a scanned receipt's `[{ name, qty, amount? }]`), saved as `extras` (`getAppState` / `blankAppState` `[]` / `applyAppState` through `normalizeExtras`, which drops
   bad entries, defaults an unknown kind to `custom`, makes `amount` a number >= 0 and gives every extra a unique id). An **event extra's amount is a snapshot** taken when it is added: adult price x
   guests aged 10+ + child price x ages 3-9 from that day's event data (`eventExtraAmount` in `budget-costs.js`; under 3 are free; an event with no child price charges children the adult price). A later price
   change in the data never touches it (edit the amount, or remove and add again to re-price). The scraped events do carry `priceAdult` and `priceChild`; an event with only a `priceNote` has no
@@ -670,6 +685,18 @@ A budget item for paid special events (Mickey's Very Merry Christmas Party, Joll
 - **Editor** (`pbExtrasHtml`, `PB_SCREENS.extras`, shared by the phone and the desktop dialog; rail / tile `extras`, between Getting around and Cruise, always listed): "ON YOUR DATES · NOT ADDED"
   (`pbExtraSuggestions`: the ticketed events on the trip dates that are not in the budget, each with "Add $X" for the party), "EVENTS IN YOUR BUDGET" and "YOUR EXTRAS" cards (name, date (optional for a custom
   extra), amount, Remove), "+ Add your own extra". Typing writes on `input` (`extra-name`, `extra-amount`), the date on `change`. Not built: the mockup's "INCLUDED WITH ADMISSION" list of free events.
+- **Scan a receipt** (`receipt-model.js` pure, `receipt-scan.js` DOM + Drive; phone and desktop): the button opens the iPhone's back camera (`capture="environment"`; a file picker on a computer). The photo is
+  redrawn as an upright JPEG of at most 2400px (which drops its location data), uploaded to the user's own Drive as a Google Doc (Drive reads the text of an image it converts; the existing `drive.file` scope
+  allows it), exported as plain text and the Doc is deleted, also when reading fails. `parseReceipt` finds the shop, date and total (the largest total line, so a tip counts; not subtotals, savings or
+  suggested gratuities; label and amount columns that OCR split are paired, only when there is exactly one amount per label with nothing in between; else subtotal + tax = total, cash minus change or a largest amount printed twice, marked not sure). Also not sure: a total line whose amount was not read, amounts that add up to more than the total, two receipts in one photo. US amounts only; refunds and $0 totals count as not found. The result is an ordinary custom extra to check and edit; no photo is kept.
+  **Date** (`rcDate`): US order, with a year in any printed form (`2026.12.24`, `Dec24'26`, `24-Dec-26`, stray or missing spaces, a time run onto it), else without one (`12/24`, `Dec 24`; only on a line that also has a time, "date" or a weekday, or nothing else, and only up to
+  half a year back). Not found: the message says so. **Shop**: a line with a store number ("8320-Sport Goofy...") or "Loc:" wins over the logo lines; the employee line ("Emp:") is never the shop.
+  **Items** (`rcItems`, saved as the extra's `items`; one set of rules for all shops): the lines between the heading and the first subtotal / tax / total. Same name = one row. Prices show only when the items and discounts add up to the subtotal (`rcPricedRows`; names and prices
+  that OCR split into columns are paired in order), else names only, without discounts. Discounts whose minus sign was not read (faded paper) are taken off when that makes the sum right. A numbered store's items start at the first 12-digit stock number; a size on its own line ("3XL x1 69.99") gives its price to the item above. Two receipts in one photo: no items. The card's "N items" (a `<details>`) opens the read-only list, discounts last; the cost is always the extra's own amount. All extras share one sheet cell (Google's limit: 50,000
+  characters), so `addExtra` leaves the items out past `EXTRAS_MAX_CHARS`.
+  No total: the card is added at $0 with focus on the amount. Nothing is added if another trip was opened meanwhile. An expired sign-in is renewed on the tap, before the camera (Safari allows Google's pop-up only
+  from a tap). If the delete fails or the upload times out after Drive made the Doc, "Receipt scan (temporary)" can stay in the user's Drive. Handwritten tips are the weak spot of OCR.
+  Tests: `tests/receipt-model.test.js` (with real Drive readings, and three real Disney shop receipts read by macOS: Drive returns the label and amount columns in varying order), `tests/receipt-scan.test.js` (the Drive flow, sandboxed). Why Drive: the app has no server to keep an AI key on, and it is free.
 - **Harness**: `extras` (desktop) / `extras@phone` assert the whole flow (`scripts/screenshot-extras.js`; it installs its own events fixture); `extras:card`, `extras:added`, `extras:editor` are the screenshots.
 
 ## Getting around (ROADMAP #11)
@@ -757,6 +784,7 @@ One compact card on the phone list (`prReservationHtml`) and the desktop Dining 
 - **Swipe to delete (phone)**: a left touch swipe slides the card (`.pb-swipe > .pb-res`, `touch-action: pan-y`) over a Delete button (`.pb-swipe-del`, 88px, `--c-accent` / `--c-on-primary`; `visibility: hidden` until the card is being swiped or open, so it is out of the tab order). Let go past half the button or flick left and it stays open; a tap on Delete removes the reservation (`removeDining`, no confirm step and no undo, so a full swipe alone never deletes); a tap on the open card or anywhere else on the screen closes it; one card open at a time; a re-render closes it. After a delete the list redraws in place (focus goes to that day's "+ Add" with `preventScroll`). Touch and pen only (a mouse click still opens the card); keyboard and screen-reader users keep "Remove reservation" on the edit screen. Files: `js/budget/swipe-model.js` (pure: `swAxis`, `swOffset`, `swSettleOpen`; `tests/swipe-model.test.js`) and `js/budget/swipe-delete.js` (pointer events on the Budget screen, a capture-phase click handler, so `onBudgetClick` never sees Delete or the click that ends a drag). The desktop cards don't swipe.
 - **Desktop**: collapsed by default. A click on the header (not on the faces or the Annual Pass note) or on the chevron `<button data-act="db-res-toggle" aria-expanded>` opens the form in place; one card is open at a time; Done or the header closes it; "Remove reservation" lives only in the open form. A newly added reservation opens expanded (`dbPick`). Which card is open is `dbState.open` in `desk-budget.js` (not in the saved trip), decided by the pure `dbNextOpen(open, id, added)` in `desk-budget-model.js`; it resets when the editor opens or another item is chosen. The open card's header is the same two lines with the time-first `deskSub` as line 2; the form (`dbFormHtml`) is the faces row, fields, Pay with, then the party line with Done and Remove.
 - **Check times**: a tinted pill (clock icon) at the end of header line 2 (the phone edit screen's park · meal · time line says "Times", `head.times` in `prHeadHtml`; the open desktop card's line 2 says "Check times", before the chevron) links to Disney's booking page with the party and date filled in, `https://disneyworld.disney.go.com/dine-res/restaurant/<slug>/<party>/<YYYY-MM-DD>/` (`pbCheckTimesUrl` in `phone-budget-model.js`, `prCheckTimesHtml` in `phone-budget-render.js`, `.pb-times-pill` in `css/phone-budget-items.css`; 30px tall, a 44px tap height from `::after`). The slug is the last part of the restaurant's `menuUrl` before `/menus/` (matches Disney's `dine-detail` `urlFriendlyId` for all 83 reservable restaurants, checked 2026-12-07); party = adults + children (at least 1). No link (an empty `data-live="times-<id>"` slot, so typing a new date or party updates it) when the restaurant takes no reservations, is `closed`, has no menu link, or the reservation has no date. Signed out, Disney asks for a sign-in first and then keeps the party and date. Times themselves are not fetched: Disney's availability API needs the user's own login. Not on the compact card: on the phone the whole card is one tap target, and its line 2 is already full at 402px.
+- **Menu**: a "Menu" pill just before Check times, in the same live slot (`prMenuHtml`), opens the restaurant's `menuUrl` in a new tab (`pbMenuUrl`: hidden for a closed restaurant or without an https link). It needs no date and shows for places that take no reservations.
 - Credit mismatch warnings no longer exist (the data decides the credit); the over-the-plan line is inside the Pay with control, which is in the open form only.
 
 ## Character dining faces
@@ -813,3 +841,82 @@ only once a trip is loaded, and only before it starts (`keyDates` returns `[]` f
 change) and load. The three scripts load after `phone-render.js` and before `phone.js` (whose render calls it at load); the listener wiring waits
 for `DOMContentLoaded` because it needs `PHONE_QUERY`. Tests: `tests/key-dates-model.test.js`, `tests/key-dates-render.test.js`.
 
+## Itinerary
+
+Every trip day as a timeline of what is planned (option D of the mock-ups https://claude.ai/artifact/RQ2iBkLvz2SaYjHg6pSmPx, owner's pick 2026-12-16: a tab, plus B's timeline).
+One card per day: the heading ("Wed, Jan 6"), the day's park(s) or "Arrival" / "Departure" on the first / last day when there is no park, a "Today" pill during the trip;
+inside it a row per item: the time (or a muted label: "Check-in", "Check-out") in `--c-primary`, a dot on a line, then the name and one muted line.
+
+**What shows** (`buildItinerary` in `js/planner/itinerary-model.js`, from `buildAgenda`'s days and the planner data, plus the budget):
+- Flights: "Flight lands" on the first day, "Flight home" on the last (`arriveAt` / `departAt`; a time on any other day is left out, as on Plan).
+- Hotels: check-in (with the nights) and check-out on those days only; sorted at Disney's 3 PM / 11 AM.
+- The day's main park (`itinMainPark`; owner's rule 2026-12-16: by the Multi Pass picked, never by fixed park order): the park of the day's Multi Pass;
+  else of a Premier Pass; else the only park with a plan (picks, a dining reservation whose restaurant `location` is a park, a paid event there); else the park
+  of the earliest meal; else none. The app stores no park per day, so this is a guess. The main park's row is at its opening time (the Early Entry time when Plan
+  shows Early Entry), "Open 9:00 AM – 10:00 PM". Every other park with a plan is a park hop: no time, "Park hop · open …", just before its first meal or Lightning Lane
+  return time there (owner feedback 2026-12-17), else at 1 PM, no Early Entry (a Guardians ride at EPCOT had taken the Early Entry of a Hollywood Studios Multi Pass day). With no main park every park shows
+  "Open …" with no time and no Early Entry. The day's label lists the parks in the order you get to them. A park row shows the park's logo before its
+  name (`.it-picon`, the Plan's park-tab SVGs, `alt=""`; owner request 2026-12-17).
+- Fly-in day (owner feedback 2026-12-16): Early Entry shows only when the flight lands before it starts, and a park already open when you land comes right after
+  "Flight lands" with no time.
+- Lightning Lane: one untimed row right after the park: Premier, Multi Pass, then the Single Pass rides without a time, in the pass colours
+  (`--c-ll-premier` / `-multi` / `-single`), "(2 riders)" when not the whole party. No prices: money stays on Budget. A ride with a saved return time is its own row at
+  that time (title in its pass colour, then the pass logo (`icons/ll-multi-source.png` / `ll-single-source.png`, alt text the pass name) and the window
+  in full, "2:35 PM – 3:35 PM", on one line (`.it-when`, nowrap; the name above may wrap; owner's pick 2026-12-17, "back …" read as unclear); a Single Pass ride
+  not the whole party rides shows "2 riders" under the time; the window is one hour), so the untimed row only lists what has no time; the Multi Pass
+  stays on it until one of its rides has a time (owner feedback 2026-12-17; add more rides from a timed row's sheet). Both kinds of row are buttons that open the Return time sheet (below). The untimed row is not tappable while only a Premier
+  Pass is picked (nothing to time).
+- Dining reservations by time ("Dinner · Polynesian · 4 guests"); a reservation with no time sorts by meal with a blank time.
+- Extras with a date: a paid event (kind `event`) at its park's schedule start time (its "Special Ticketed Event" entry), accent dot and name; a custom extra last.
+- Left out: free park shows and every-day events (Plan has them), transport (no times).
+
+**Where**
+- Phone: a fourth tab, Plan · Itinerary · Budget · Trips (`data-tab="itinerary"`, `.phone-itin`); the heading row is a band in `--c-head` with Copy text.
+- Desktop: a "Day by day | Itinerary" switch (`.dk-viewsw`, `aria-pressed`) above the week strip; Itinerary sets `body[data-desk-view="itinerary"]`, which hides the
+  every-day events, strip and day detail and shows `.dk-itin` (cards in a grid, `minmax(300px, 1fr)`); the budget column stays. Not saved: a reload opens Day by day.
+- Opening it during the trip scrolls today's card to the top (`revealItineraryToday`).
+- Copy text (`itineraryText`): the trip name and dates, then each day and its rows as plain text, through `navigator.clipboard`; the status line says "Copied" or
+  that the browser blocked it (logged with `console.warn`). Hidden while nothing is planned.
+
+**Return times** (owner's pick, option A + autosave, 2026-12-17): `llTimes` (`js/planner/ll-times.js` owns the global; rules in `ll-times-model.js`, markup in
+`ll-times-render.js`). A time whose pick was later removed (Single Pass ride dropped, Multi Pass unticked) stays in the list but is not shown, so picking the ride again
+brings it back; it is not pruned (a few small entries cost nothing, and pruning would lose a time on an accidental untick).
+- Sheet: one `section.lt` + `.lt-backdrop` in `index.html` (no ids): a bottom sheet under 1000px, a centred dialog at 1000px+; Esc, the close button and the backdrop close
+  it, `trapDialogTab` traps Tab, focus goes to the title and returns to the row. Heading "Return time", the day and park; a Ride `<select>` (Single Pass picks with riders
+  above 0, then the park's Multi Pass rides when its Multi Pass is picked that day; opened from a timed row it starts on that ride); a big readout ("2:35 PM", "Return until
+  3:35 PM"); a native `<input type="range">` (step 5, from the park's opening, Early Entry's when that day shows it, to closing; past midnight stops at 11:55 PM) with
+  44px minus / plus buttons and hour labels; Clear time; a status line. No Save button. A ride with no time starts at open + 1 h and is not saved until the slider moves.
+- Multi Pass rides: `GET https://api.themeparks.wiki/v1/entity/<parkId>/live`, fetched the first time the sheet opens on a park with its Multi Pass picked (8 s timeout),
+  parsed by `lltParseReturnRides` (attractions with a `RETURN_TIME` queue, sorted); a good list is cached for the session, a failure is not (the next open retries).
+  A bad response, timeout or empty list is logged with `console.warn` and the sheet asks for a typed "Ride name" instead (an "Another ride…" option when Single Pass rides
+  exist). A Multi Pass ride with a saved time stays offered even if it leaves the live list.
+- Autosave (`lltCreateAutosave`, timer and save injected, Node-tested): each change (a drag released or a keyboard step, minus / plus, Clear, a typed ride) updates `llTimes`,
+  calls `markDirty()` and `renderItinerary()`, then the whole-trip `saveToSheet()` runs 2 s after the last change, and at once when the sheet closes with a save pending.
+  A save already in flight (`saveInFlight`) is retried after 1 s, never dropped; signed out, the change stays an unsaved edit like any other. The status line shows Saving…,
+  Saved, the failure text or the sign-in hint. The readout updates on every `input` event; state, dirty tracking and the Itinerary redraw happen on `change`.
+- Copy text lists a timed ride at its time ("2:35 PM  TRON · Single Pass · 2 riders · 2:35 PM – 3:35 PM", the pass in words). Tests: `tests/ll-times-model.test.js`, `tests/ll-times-render.test.js`,
+  and the return-time cases in `tests/itinerary-model.test.js` / `tests/itinerary-render.test.js`.
+
+**Leave-by times** (decided 2026-12-17: Disney transport only in v1; `js/planner/leave-by-model.js`): each timed Lightning Lane return and each dining reservation
+with a time gets a third line, "Leave 9:15 AM · Skyliner, ~25 min" (`.it-leave`, `--c-primary`, 12px; Copy text appends it after " · ").
+- Aim: a return at its window's start, a reservation 10 minutes early (`LB_EARLY`); rounded down to 5 minutes; none when it would be before midnight.
+- From: the hotel slept in the night before (`lbStartPlace`: check-in before the day, check-out that day or later), then each *fixed* row moves you to its place: the main
+  park's timed opening row, a timed return, a timed reservation (restaurant `location`), a check-in, a paid event with a start time. Untimed rows (a park hop, an
+  untimed park, the untimed Lightning Lane row, a meal with no time) do not move you, so a hop ride leaves from the main park. A flight leaves you nowhere known: no
+  line until a check-in or a park opening. The park opening itself gets no line (ROADMAP #30).
+- Places: the four parks, Disney Springs, and resort places named as the dining data names restaurant locations ("Polynesian", "Swan and Dolphin"); villas share
+  their resort's place. Off-site and Lakeshore Lodge (transport not announced) have no place. `tests/leave-by-model.test.js` fails when a picker hotel or a dining
+  `location` has no place (water parks and Four Seasons are left out on purpose).
+- Legs (`lbTravel`): resort ↔ park or Disney Springs from `LB_TRAVEL` (the usual best mode + door-to-door minutes, either way); park ↔ park from `LB_PARK_TO_PARK`;
+  staying in the same place (two stops in one park, dinner at your own hotel) has no line: a leave-by shows only when you change places (owner, 2026-12-17); resort ↔ resort only inside
+  `LB_RESORT_GROUPS` (EPCOT-area walk, monorail loop, Skyliner) or `LB_RESORT_PAIRS`; anything else (a park ↔ Disney Springs: Disney runs
+  nothing) has no line either. Minutes = ride time (MagicGuides, Mar 2025) + a wait allowance: bus +20, monorail +10, boat +10, Skyliner +5, walk +0. Tune from real trips.
+- `buildItinerary` sets `place`, `anchor` and `leaveKind` on its rows and calls `lbAddLeaveTimes` on each sorted day; the row gets `leave: { min, time, mode, mins }`.
+
+**States**: loading ("Loading your itinerary…", `aria-busy`), a failed first load (Try again: `load()`), no trip yet ("Go to Trips" on the phone), no schedule,
+nothing planned on any day (one message and "Go to Plan"), a day with nothing ("Nothing planned yet").
+
+**Data in**: `renderItinerary()` (`js/planner/itinerary.js`) paints only the view on screen. `renderPhoneAgenda` (every load and loading state), `recalcTotals` (every
+budget edit) and `setPhoneTab` call it, so dining, hotels, flights and extras edited elsewhere are current. The three scripts load after `phone-load.js` and before
+`phone.js` (whose first render calls it). Tests: `tests/itinerary-model.test.js`, `tests/itinerary-render.test.js`. Not built yet: tap any other row to open its editor,
+print layout, calendar export, a "park for this day" choice.

@@ -73,7 +73,7 @@
   .ph-sll.is-zero { color: var(--c-muted); font-weight: 600; }
   .ph-sev { flex: none; color: var(--c-accent); } /* the event star, beside the weekday */
 
-  /* Park tabs: a tile per park (icon, name, its LL spend), then the shown park's hours, notes and Lightning Lane rows */
+  /* Park tabs: a tile per park (icon, name, hours, Multi Pass price), then the shown park's hours, notes and Lightning Lane rows */
   .ph-parks { overflow: hidden; border-radius: 16px; background: var(--c-surface); border: 1px solid var(--c-border); }
   .ph-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; padding: 8px; background: var(--c-raised); border-bottom: 1px solid var(--c-border); }
   .ph-tile {
@@ -83,7 +83,7 @@
     align-items: center;
     gap: 2px;
     min-height: 84px;
-    padding: 8px 4px;
+    padding: 8px 2px;
     border: 1px solid transparent;
     border-radius: 12px;
     background: none;
@@ -93,9 +93,11 @@
   }
   .ph-tile.is-on { background: var(--c-surface); border-color: var(--c-primary); box-shadow: 0 1px 3px color-mix(in srgb, var(--c-ink) 12%, transparent); }
   .ph-tile .ph-icon { width: 26px; height: 26px; }
-  .ph-tile-name { font-size: 11px; font-weight: 700; line-height: 1.2; text-align: center; }
-  .ph-tile-ll { font-size: 12px; font-weight: 800; color: var(--c-primary); }
-  .ph-tile:not(.is-on) .ph-tile-ll { color: var(--c-muted); font-weight: 600; }
+  /* room for two lines, so a one-line name sits midway and the hours and prices line up across tiles */
+  .ph-tile-name { display: flex; align-items: center; justify-content: center; min-height: 2.4em; font-size: 11px; font-weight: 700; line-height: 1.2; text-align: center; }
+  .ph-tile-hours { padding: 1px 3px; border-radius: 8px; background: color-mix(in srgb, var(--c-primary) 10%, var(--c-surface)); font-size: 10.5px; font-weight: 700; letter-spacing: -0.2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ph-tile-mp { display: flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 800; color: var(--c-ll-multi); white-space: nowrap; }
+  .ph-tile-mp img { width: 14px; height: 14px; object-fit: contain; }
   .ph-park { padding: 10px 14px 12px; }
   /* A park with events: a sparkle in its tile's corner; the events sit in its panel between the hours and the rides */
   .ph-tile-ev { position: absolute; top: 5px; right: 5px; color: var(--c-accent); }
