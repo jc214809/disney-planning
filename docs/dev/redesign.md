@@ -688,7 +688,7 @@ A budget item for paid special events (Mickey's Very Merry Christmas Party, Joll
   (`fmtCentsText`); the cost figures round to dollars as before. After a click focus moves to the control that replaced the used one (`focusEventControl`). The other ticketed rows of a day on the
   phone agenda have no button (they can be added from the editor's list).
 - **Editor** (`pbExtrasHtml`, `PB_SCREENS.extras`, shared by the phone and the desktop dialog; rail / tile `extras`, between Getting around and Cruise, always listed): "ON YOUR DATES · NOT ADDED"
-  (`pbExtraSuggestions`: the ticketed events on the trip dates that are not in the budget, each with "Add $X" for the party), "EVENTS IN YOUR BUDGET" and "YOUR EXTRAS" cards (name, date (optional for a custom
+  (`pbExtraSuggestions`: the ticketed events on the trip dates that are not in the budget, each with "Add $X" for the party; one with no price is left out), "EVENTS IN YOUR BUDGET" and "YOUR EXTRAS" cards (name, date (optional for a custom
   extra), amount, Remove), "+ Add your own extra". Typing writes on `input` (`extra-name`, `extra-amount`), the date on `change`. Not built: the mockup's "INCLUDED WITH ADMISSION" list of free events.
 - **Scan a receipt** (`receipt-model.js` pure, `receipt-scan.js` DOM + Drive; phone and desktop): the button opens the iPhone's back camera (`capture="environment"`; a file picker on a computer). The photo is
   redrawn as an upright JPEG of at most 2400px (which drops its location data), uploaded to the user's own Drive as a Google Doc (Drive reads the text of an image it converts; the existing `drive.file` scope

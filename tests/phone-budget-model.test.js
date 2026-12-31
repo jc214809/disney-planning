@@ -256,12 +256,11 @@ const ADULTS = { ages10plus: 2, ages3to9: 0, under3: 0 };
 
 test('suggestions are the ticketed events on the trip dates that are not in the budget, with the amount for the party', () => {
   const out = m.pbExtraSuggestions(['2026-12-22', '2026-12-23', '2026-12-24'], eventsFor, [], ADULTS);
-  assert.deepEqual(out.map(x => [x.date, x.name, x.amount]), [['2026-12-22', 'Party', 487.78], ['2026-12-23', 'Jollywood', 423.88], ['2026-12-23', 'Late', null]]);
+  assert.deepEqual(out.map(x => [x.date, x.name, x.amount]), [['2026-12-22', 'Party', 487.78], ['2026-12-23', 'Jollywood', 423.88]], 'the unpriced event is left out');
   assert.equal(out[0].kicker, 'TUE DEC 22 · MAGIC KINGDOM');
   assert.equal(out[0].price, '$243.89 adult · $233.24 child');
-  assert.equal(out[2].price, 'TBD');
   const left = m.pbExtraSuggestions(['2026-12-22', '2026-12-23'], eventsFor, [{ id: 1, kind: 'event', name: 'Party', date: '2026-12-22', amount: 1 }], ADULTS);
-  assert.deepEqual(left.map(x => x.name), ['Jollywood', 'Late'], 'an added event is no longer a suggestion');
+  assert.deepEqual(left.map(x => x.name), ['Jollywood'], 'an added event is no longer a suggestion');
   assert.deepEqual(m.pbExtraSuggestions([], eventsFor, [], ADULTS), []);
 });
 

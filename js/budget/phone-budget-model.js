@@ -409,8 +409,8 @@ function pbEventKicker(date, park) {
 
 /**
  * The ticketed events on the trip's dates that are not in the budget yet ("From your plan, not in budget"): [{ date, kicker, name, price, amount }].
- * `amount` is what adding it would snapshot (adult price x ages 10+ + child price x ages 3-9); null while the event has no adult price (listed,
- * with its note, but there is nothing to add). `eventsFor(date)` is getEventsForDate.
+ * `amount` is what adding it would snapshot (adult price x ages 10+ + child price x ages 3-9). An event with no adult price is left out: there
+ * is nothing to add. `eventsFor(date)` is getEventsForDate.
  */
 function pbExtraSuggestions(dates, eventsFor, extras, guests) {
   const { eventExtraAmount, findEventExtra } = pbCosts();
@@ -418,7 +418,9 @@ function pbExtraSuggestions(dates, eventsFor, extras, guests) {
   for (const date of dates) {
     for (const ev of eventsFor(date)) {
       if (!ev.requiresTicket || findEventExtra(extras, ev.name, date)) continue;
-      out.push({ date, kicker: pbEventKicker(date, ev.park), name: ev.name, price: pbPriceText(ev), amount: eventExtraAmount({ adult: ev.priceAdult, child: ev.priceChild }, guests) });
+      const amount = eventExtraAmount({ adult: ev.priceAdult, child: ev.priceChild }, guests);
+      if (amount == null) continue;
+      out.push({ date, kicker: pbEventKicker(date, ev.park), name: ev.name, price: pbPriceText(ev), amount });
     }
   }
   return out;

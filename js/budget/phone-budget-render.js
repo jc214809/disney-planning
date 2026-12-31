@@ -374,11 +374,11 @@ function pbDiningAddHtml(v) {
 // fmtCentsText is a browser global from phone-render.js, and a require() under Node.
 const prCents = n => (typeof require === 'function' ? require('../planner/phone-render.js').fmtCentsText : fmtCentsText)(n);
 
-// A ticketed event on the trip dates that is not in the budget: its prices and "Add $X" (the amount to snapshot); no button while it has no price.
+// A ticketed event on the trip dates that is not in the budget: its prices and "Add $X" (the amount to snapshot).
 function prSuggestionHtml(x, party) {
-  const add = x.amount == null ? '' : `<button type="button" class="pb-add-ev" data-act="extra-suggest" data-date="${prEsc(x.date)}" data-name="${prEsc(x.name)}">Add ${prCents(x.amount)}</button>`;
-  return `<section class="pb-card pb-ev"><span class="pb-ev-top"><span class="pb-ev-kicker">${prEsc(x.kicker)}</span><b>${prEsc(x.name)}</b><small>${prEsc(x.price || 'No price yet')}</small></span>`
-    + `<div class="pb-ev-foot"><span>${x.amount == null ? 'Nothing to add until it has a price' : prEsc(party)}</span>${add}</div></section>`;
+  const add = `<button type="button" class="pb-add-ev" data-act="extra-suggest" data-date="${prEsc(x.date)}" data-name="${prEsc(x.name)}">Add ${prCents(x.amount)}</button>`;
+  return `<section class="pb-card pb-ev"><span class="pb-ev-top"><span class="pb-ev-kicker">${prEsc(x.kicker)}</span><b>${prEsc(x.name)}</b><small>${prEsc(x.price)}</small></span>`
+    + `<div class="pb-ev-foot"><span>${prEsc(party)}</span>${add}</div></section>`;
 }
 
 // What was on a scanned receipt: "3 items" opens the list. Discounts (negative) are listed last and not counted.
