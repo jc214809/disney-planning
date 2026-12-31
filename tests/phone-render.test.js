@@ -50,9 +50,9 @@ test('park tabs: a tile per park with its hours and Multi Pass price, one park s
   const parks = [park({ icon: 'icons/magic-kingdom.svg', hours: '8:30 AM – 12:00 AM', multi, singles: [single] }), park({ name: 'EPCOT', slug: 'epcot', hours: '10:00 AM – 9:00 PM' })];
   const html = agendaHtml([day({ parks })], ctx({ park: 'EPCOT' }));
   assert.match(html, /<div class="ph-tiles" role="group" aria-label="Parks">/);
-  assert.match(html, /<button type="button" class="ph-tile" data-act="park" data-date="2026-12-22" data-name="Magic Kingdom" aria-pressed="false" aria-label="Magic Kingdom, 8:30 AM – 12:00 AM, Multi Pass \$39"><img class="ph-icon" src="icons\/magic-kingdom.svg" alt="">/);
-  assert.match(html, /<span class="ph-tile-hours">8:30a–12a<\/span><span class="ph-tile-mp"><img src="icons\/ll-multi-source.png" alt="">\$39<\/span>/);
-  assert.match(html, /class="ph-tile is-on" data-act="park" data-date="2026-12-22" data-name="EPCOT" aria-pressed="true" aria-label="EPCOT, 10:00 AM – 9:00 PM">(?:(?!<\/button>).)*>10a–9p<\/span>(?:(?!<\/button>).)*>—<\/span><\/button>/);
+  assert.match(html, /<button type="button" class="ph-tile" data-act="park" data-date="2026-12-22" data-name="Magic Kingdom" aria-pressed="false" aria-label="Magic Kingdom, Multi Pass \$39, 8:30 AM – 12:00 AM"><img class="ph-icon" src="icons\/magic-kingdom.svg" alt="">/);
+  assert.match(html, /<span class="ph-tile-mp"><img src="icons\/ll-multi-source.png" alt="">\$39<\/span><span class="ph-tile-hours">8:30 AM – 12:00 AM<\/span>/);
+  assert.match(html, /class="ph-tile is-on" data-act="park" data-date="2026-12-22" data-name="EPCOT" aria-pressed="true" aria-label="EPCOT, 10:00 AM – 9:00 PM">(?:(?!<\/button>).)*>—<\/span>(?:(?!<\/button>).)*>10:00 AM – 9:00 PM<\/span><\/button>/);
   // Only EPCOT's panel: its hours, not Magic Kingdom's ride.
   assert.match(html, /<section class="ph-park" data-park="epcot" aria-label="EPCOT">/);
   assert.ok(html.includes('10:00 AM – 9:00 PM') && !html.includes('data-act="riders"'));
@@ -261,6 +261,6 @@ test('tripWideHtml lists every-day events once as rows (name, then park · Every
 
 test('a park tile says "Sold out" for a sold-out Multi Pass and drops the hours on stale data', () => {
   const multi = { key: 'k', date: '2026-12-22', price: '$39', available: false, included: false };
-  assert.ok(agendaHtml([day({ parks: [park({ multi })] })], ctx()).includes('alt="">Sold out</span></button>'));
+  assert.ok(agendaHtml([day({ parks: [park({ multi })] })], ctx()).includes('alt="">Sold out</span><span class="ph-tile-hours">'));
   assert.ok(!agendaHtml([day()], ctx({ lastSeen: true })).includes('ph-tile-hours'));
 });

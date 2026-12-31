@@ -91,8 +91,6 @@ function eventRowHtml(kind, name, detail, after = '') {
     + `${detail ? `<small>${escHtml(detail)}</small>` : ''}</span>${after}</div>`;
 }
 
-// "8:30 AM – 12:00 AM" -> "8:30a–12a": the park's hours short enough for one line of a tile.
-const phShortHours = hours => String(hours).replace(/:00(?= [AP]M)/g, '').replace(/ ([AP])M/g, (_, half) => half.toLowerCase()).replace(' – ', '–');
 
 // The tile's Multi Pass price per guest: "Sold out", or "—" when the park has no price that day.
 function tilePriceText(multi) {
@@ -100,16 +98,17 @@ function tilePriceText(multi) {
   return multi?.price || '—';
 }
 
-// One park tab: icon, name, its hours (left out on stale data) and the Multi Pass price. data-name is the park, data-date the day.
+// One park tab: icon, name, the Multi Pass price and its hours (left out on stale data). data-name is the park, data-date the day.
 function parkTileHtml(park, date, on, hasEvents, lastSeen) {
-  const hours = lastSeen ? '' : phShortHours(park.hours);
+  const hours = lastSeen ? '' : park.hours;
   const price = tilePriceText(park.multi);
-  const label = [park.name, hours && park.hours, price !== '—' && `Multi Pass ${price}`, hasEvents && 'has events'].filter(Boolean).join(', ');
+  const label = [park.name, price !== '—' && `Multi Pass ${price}`, hours && park.hours, hasEvents && 'has events'].filter(Boolean).join(', ');
   return `<button type="button" class="ph-tile${on ? ' is-on' : ''}" data-act="park" data-date="${escHtml(date)}" data-name="${escHtml(park.name)}" aria-pressed="${on}"`
     + ` aria-label="${escHtml(label)}">`
     + `${hasEvents ? `<span class="ph-tile-ev">${PH_EV_ICONS.show}</span>` : ''}${park.icon ? `<img class="ph-icon" src="${escHtml(park.icon)}" alt="">` : ''}`
-    + `<span class="ph-tile-name">${escHtml(park.name)}</span>${hours ? `<span class="ph-tile-hours">${escHtml(hours)}</span>` : ''}`
-    + `<span class="ph-tile-mp"><img src="icons/ll-multi-source.png" alt="">${escHtml(price)}</span></button>`;
+    + `<span class="ph-tile-name">${escHtml(park.name)}</span>`
+    + `<span class="ph-tile-mp"><img src="icons/ll-multi-source.png" alt="">${escHtml(price)}</span>`
+    + `${hours ? `<span class="ph-tile-hours">${escHtml(hours)}</span>` : ''}</button>`;
 }
 
 // The shown park: its hours line first, its events below (shows, Extended Evening on a Deluxe night), then its Lightning Lane rows.

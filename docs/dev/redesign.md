@@ -75,8 +75,8 @@ https://claude.ai/artifact/UndhwRkYukJhYd672H4ajo): Plan shows one day at a time
 "Every day of your trip" events (below), the **day strip** (`.ph-strip`: every trip day as a pill in a sideways-scrolling row, five visible, scroll-snap, so a
 swipe moves it; each pill has weekday, date, that day's LL total or "—", and a small drawn star `.ph-sev` (accent colour, beside the weekday: the ★ character fell back to another font and sat oddly in the corner) when the day has a ticketed event or a note; `data-act="day"`;
 arrows either side step one day, `data-act="step-day"` `data-dir`, disabled at the ends), then the selected day: heading, flights, events, and the **park tabs**
-(`.ph-tiles`: a tile per park with its icon, name (room for two lines, a one-line name centred), its hours in a pill on one line (`.ph-tile-hours`,
-"8:30a–12a", `phShortHours`; left out on stale data) and the Multi Pass price per guest beside its logo (`.ph-tile-mp`; "Sold out", or "—" with no price).
+(`.ph-tiles`: a tile per park with its icon, name (room for two lines, a one-line name centred), the Multi Pass price per guest beside its logo (`.ph-tile-mp`; "Sold out", or "—" with no price) and its hours under that in full on one line of a pill (`.ph-tile-hours`,
+small and scaled to the screen so "10:00 AM – 12:00 AM" fits its tile; left out on stale data).
 `data-act="park"` `data-date` `data-name`; the per-park LL spend is no longer on the tile, the strip and day heading have the total), and the shown park's panel (`.ph-park`: hours, events, its Single / Multi / Premier rows; a park with no Lightning Lane data that day says "Lightning Lane prices aren't available yet. Check back closer to your trip.", or "couldn't load" after a failed load, `.ph-ll-none`).
 State lives in `phone.js`: `phoneSelected` (the day; `keepSelectedDate` / `adjacentDate` from `desk-model.js`, so it starts on today during the trip, else
 day 1, and survives picks and reloads while it is a trip day) and `phonePark` (date -> park shown). A day opens on its first park with picks, else the
