@@ -7,8 +7,9 @@
  */
 
 const PHONE_QUERY = '(max-width: 999px)';
-const COLLAPSE_ON = 24;   // scrolled further than this: the summary card collapses to one line
-const COLLAPSE_OFF = 4;   // ...and expands again only back near the top, so it does not flicker at the threshold
+// The summary card scrolls up with the page; it becomes the one-line bar once it has scrolled this far, which is where its box sticks
+// (--ph-summary-h less --ph-collapsed-h in css/phone.css, less a little for fractional scroll positions).
+const COLLAPSE_AT = 78;
 
 let phoneCosts = null;                // last computeCosts result, passed in by recalcTotals
 let summaryCollapsed = false;
@@ -113,8 +114,7 @@ function renderPhoneSummary(costs) {
 }
 
 function updateSummaryCollapse() {
-  const y = window.scrollY;
-  const next = summaryCollapsed ? y > COLLAPSE_OFF : y > COLLAPSE_ON;
+  const next = window.scrollY >= COLLAPSE_AT;
   if (next === summaryCollapsed) return;
   summaryCollapsed = next;
   phoneEl('.phone-summary')?.classList.toggle('is-collapsed', next);

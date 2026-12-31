@@ -56,6 +56,11 @@ the grid and the agenda always come from the same `load()` result (the `loadSeq`
 loading skeleton until the render lands (step 4c). `recalcTotals()` calls `renderPhoneSummary(costs)`, so the summary total is the cost
 bar's total. A day's "LL $" uses `llspCost` / `llmpCost` (and `llppCost` while Premier is on) from `budget-costs.js` on that day's slice of the pick maps.
 
+**Summary card on scroll**: the box is sticky with a negative `top` (`--ph-collapsed-h` less `--ph-summary-h`), so it scrolls up with
+the page until only the bar's height shows; `updateSummaryCollapse` then turns the card into the one-line bar, pinned to the box's
+bottom (`COLLAPSE_AT` in `phone.js` matches that distance). The content follows the box, so no gap opens under the bar. The Plan tab's
+`body` has a `min-height` that lets even a short day scroll that far. `plan:header@phone` asserts all of it.
+
 **Picks out**: the stepper (Single Pass riders) and the Multi Pass box call `setLlspRiders(key, n)` / `setLlmpIncluded(key, date,
 on)` in `budget-events.js`, the same functions the desktop grid's `change` handlers now use (update the map, `recalcTotals`,
 `markDirty`; ticking a Multi Pass clears the others that day). Keys are the shared ones (`ride|date`, `park|date`). After a

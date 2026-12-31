@@ -1,6 +1,7 @@
 // Phone-layout states for scripts/screenshot.js (dev-only). Run them with @phone, e.g. `plan@phone`, `plan:scrolled@phone#park-day`.
 //   plan            a December trip (Dec 22-26, 2 guests, a Yacht Club stay, one Multi Pass + one Single Pass pick) loaded, Plan tab
 //   plan:scrolled   the same, scrolled so the summary card has collapsed to one line
+//   plan:header     asserts the summary card scrolls into its one-line bar with no gap under it, even on a short day
 //   plan:pick       asserts a pick made on the phone agenda (stepper + Multi Pass box) reaches getAppState(), markDirty, the budget
 //                   total and the desktop grid's controls, and that Multi Pass stays one per day (exits 1 on mismatch)
 //   tab:budget      the same trip, Budget tab (the phone Budget overview, step 7a)
@@ -187,6 +188,27 @@ function phoneStates({ applyTripFixture }) {
       await page.evaluate(() => window.scrollTo(0, 420));
       await page.waitForSelector('.phone-summary.is-collapsed');
     },
+    async 'plan:header'(page) {
+      await loadPhoneTrip(page, applyTripFixture);
+      // A day too short to scroll on its own: the page still has to reach the bar, with no gap under it.
+      await page.evaluate(() => { document.querySelector('.phone-agenda').style.cssText = 'height: 200px; overflow: hidden'; });
+      const at = (y) => page.evaluate(async (to) => {
+        window.scrollTo(0, to);
+        await new Promise((done) => setTimeout(done, 400));
+        const rect = (sel) => document.querySelector(sel).getBoundingClientRect();
+        return { y: window.scrollY, collapsed: document.querySelector('.phone-summary').classList.contains('is-collapsed'),
+          box: rect('.phone-summary').bottom, card: rect('.ps-card').bottom, content: rect('.phone-agenda').top };
+      }, y);
+      const top = await at(0), part = await at(40), end = await at(9999);
+      report('the summary card scrolls into its bar without opening a gap', [
+        ['still the full card part way', part.collapsed === false],
+        ['content moves with the card part way', Math.abs((top.content - part.content) - 40) < 1],
+        [`a short day still scrolls far enough (${end.y}px)`, end.y >= 78],
+        ['collapsed at the end', end.collapsed === true],
+        [`bar sits on the content (bar ${end.card}, box ${end.box})`, Math.abs(end.box - end.card) < 1],
+        ['bar is one line tall at the top of the screen', Math.abs(end.box - 56) < 3],
+      ]);
+    },
     async 'plan:pick'(page) {
       await loadPhoneTrip(page, applyTripFixture);
       const { before, after } = await pickOnPhone(page);
@@ -283,6 +305,6 @@ function phoneStates({ applyTripFixture }) {
   };
 }
 
-const PHONE_STATES = ['plan', 'plan:scrolled', 'plan:pick', 'tab:budget', 'tab:trips', 'settings', 'settings:error', 'settings:dates', 'settings:controls', 'settings:name', 'theme:pick', ...PHONE_FEEDBACK_STATES, ...PHONE_COMPARE_STATES, ...PHONE_BUDGET_STATES];
+const PHONE_STATES = ['plan', 'plan:scrolled', 'plan:header', 'plan:pick', 'tab:budget', 'tab:trips', 'settings', 'settings:error', 'settings:dates', 'settings:controls', 'settings:name', 'theme:pick', ...PHONE_FEEDBACK_STATES, ...PHONE_COMPARE_STATES, ...PHONE_BUDGET_STATES];
 
 module.exports = { phoneStates, PHONE_STATES, PHONE_TRIP };
