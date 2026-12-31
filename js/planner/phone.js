@@ -8,8 +8,8 @@
 
 const PHONE_QUERY = '(max-width: 999px)';
 // The summary card scrolls up with the page; it becomes the one-line bar once it has scrolled this far, which is where its box sticks
-// (--ph-summary-h less --ph-collapsed-h in css/phone.css, less a little for fractional scroll positions).
-const COLLAPSE_AT = 78;
+// (--ph-summary-h less --ph-collapsed-h and --ph-bar-gap in css/phone.css, less a little for fractional scroll positions).
+const COLLAPSE_AT = 66;
 
 let phoneCosts = null;                // last computeCosts result, passed in by recalcTotals
 let summaryCollapsed = false;
