@@ -132,6 +132,8 @@ def build_row(facility, data, facts, places, taken, today):
         del row['menuUrl'], row['pricing']['sourceUrl']
     if facts.get('diningPlan'):
         row['diningPlan'] = facts['diningPlan']
+    if check.compare_kids_menu(row, data):
+        row['kidsMenu'] = False
     if facts.get('annualPassDiscount'):
         row['annualPassDiscount'] = facts['annualPassDiscount']
     return row, None

@@ -11,7 +11,7 @@ const pbCosts = () => (typeof require === 'function'
   : { payingGuests, steppedGuests, ticketHeads, llspCost, llmpCost, llppCost, splitLlKey, nightsBetween, overlappingHotelIds, hotelEffectiveRate, diningMealPrice, diningSubtotal, diningCashCost, isPlanPaid, reservationCredit, reservationCredits, eventExtraAmount, findEventExtra });
 
 // dining-plan-model.js (loaded earlier) is a browser global too: the Dining header's meals + plan line and a search result's plan badge.
-const pbPlanFns = () => (typeof require === 'function' ? require('./dining-plan-model.js') : { dpDiningMath, dpSearchBadge });
+const pbPlanFns = () => (typeof require === 'function' ? require('./dining-plan-model.js') : { dpDiningMath, dpSearchBadge, dpNoKidsMenu });
 
 // character-dining-model.js is a browser global too: the character faces a reservation or a search result shows.
 const pbCharFns = () => (typeof require === 'function' ? require('./character-dining-model.js') : { cdReservationView, cdSearchView });
@@ -299,10 +299,12 @@ function pbCardCredits(res, plan, restaurant) {
   return kind ? { n: reservationCredits(res, restaurant), kind } : null;
 }
 
+const pbNoKids = (res, restaurant, plan) => (res.children > 0 && pbPlanFns().dpNoKidsMenu(restaurant, plan) ? PB_NO_KIDS : '');
+
 /**
  * One reservation card. `plan` is budget.diningPlan (or null): a plan-paid reservation costs no cash (the plan's cost covers it; its `party`
  * line is then "Cash value $N") and shows its `credits` in the price slot. `annualPass`: the trip's Annual Pass switch (`ap`: the discount
- * icon's note). `chars`: the character faces for its meal (cdReservationView, null for a restaurant without a lineup). The compact card
+ * icon's note). `chars`: the character faces for its meal (cdReservationView, null for a restaurant without a lineup). `noKids`: the "No kids' menu" badge, for a party with children. The compact card
  * (line 1: name; line 2: `time`, `mealPark`, `guests`) leaves out the party line; `shortName` is for the phone's compact card only.
  */
 function pbReservation(res, restaurant, travelers, plan, annualPass = false) {
@@ -313,6 +315,7 @@ function pbReservation(res, restaurant, travelers, plan, annualPass = false) {
     time: pbTimeText(res.date), mealPark: [res.meal, restaurant?.location].filter(Boolean).join(' · '), guests: pbResGuestsText(res, travelers),
     amount: diningCashCost(res, plan, restaurant), credits: pbCardCredits(res, plan, restaurant),
     party: pbReservationParty(res, travelers, plan, restaurant), ap: pbApDiscount(restaurant, annualPass), characters: Boolean(restaurant?.characters),
+    noKids: pbNoKids(res, restaurant, plan),
     chars: pbCharFns().cdReservationView(restaurant, res.meal), chosen: Boolean(restaurant), checkTimes: pbCheckTimesUrl(res, restaurant, travelers), menu: pbMenuUrl(restaurant),
   };
 }
@@ -332,6 +335,7 @@ function pbDiningDays(dates, dining, restaurants, travelers, plan = null, annual
 
 const PB_MEALS = ['Breakfast', 'Lunch', 'Dinner'];
 const PB_SEARCH_LIMIT = 40;
+const PB_NO_KIDS = 'No kids\' menu'; // dpNoKidsMenu (dining-plan-model.js)
 
 // The restaurants a picker offers, by name: the open ones, plus any closed one (`closed: true` in dining-data.json) named in keepIds,
 // so a reservation already booked there still shows it.
@@ -343,12 +347,12 @@ function pbPickableRestaurants(restaurants, keepIds = []) {
 // kinds leave them out (dining-filter-model.js); the restaurant dropdown lists them last, in their own group (prRestaurantOptions).
 const pbIsMinorStop = r => pbFilterFns().dfKind(r) === 'bars';
 
-// One search result: { id, name, characters, sub, estimate, badges, ap, chars } (badges: the plan's credits; ap: the passholder discount, see pbDiningSearch).
+// One search result: { id, name, characters, sub, estimate, badges, ap, chars } (badges: the plan's credits, "No kids' menu"; ap: the passholder discount, see pbDiningSearch).
 function pbSearchResult(r, filter, guests, trip) {
   const { adult: price, child } = pbCosts().diningMealPrice(r, filter.meal);
   return {
     id: r.id, name: r.name, characters: Boolean(r.characters), sub: [r.location, r.type, price ? `${pbMoney(price)} adult` : 'No price yet'].filter(Boolean).join(' · '),
-    estimate: price * (guests.ages10plus || 0) + child * (guests.ages3to9 || 0), badges: [pbPlanFns().dpSearchBadge(r, filter.meal, trip.plan)].filter(Boolean), ap: pbApDiscount(r, trip.annualPass),
+    estimate: price * (guests.ages10plus || 0) + child * (guests.ages3to9 || 0), badges: [pbPlanFns().dpSearchBadge(r, filter.meal, trip.plan), pbPlanFns().dpNoKidsMenu(r, trip.plan) && PB_NO_KIDS].filter(Boolean), ap: pbApDiscount(r, trip.annualPass),
     chars: pbCharFns().cdSearchView(r),
   };
 }

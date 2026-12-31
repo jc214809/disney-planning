@@ -17,6 +17,8 @@ disneyId (Disney's facility id) when it has one, else by its menuUrl slug, and c
   diningPlan is {"credit": "table", "meals": {"breakfast": 1, "dinner": 2}} (table-service credits per meal), {"credit": "quick"}
   or {"credit": "none"}; a restaurant whose page says nothing keeps what it has; annualPassDiscount is {"percent": 10, "terms": "..."}
   (Disney's conditions, as plain text), or null once Disney drops it;
+- kidsMenu for a restaurant that takes dining plan credits: false when no meal on Disney's menu has kids' food (a child on the plan can
+  then order an adult meal); absent until Disney has none, true once it has some again;
 - name, location, cuisine and type by following Disney's changes, not Disney's wording. Each restaurant keeps a `disney` block of what
   Disney said last time (name, location, cuisine, experiences, serviceStyles). Our values stay as written until Disney's value changes;
   then ours becomes Disney's new name/cuisine, the location another restaurant at Disney's new location already uses (else a short
@@ -185,6 +187,18 @@ def compare_characters(restaurant, data):
     return [change(f'characters {restaurant.get("characters")} -> {has}', (('characters',), has))]
 
 
+def takes_credits(restaurant):
+    return (restaurant.get('diningPlan') or {}).get('credit') in ('quick', 'table')
+
+
+def compare_kids_menu(restaurant, data):
+    """kidsMenu, for restaurants on the dining plan: only false says anything (no kids' food), so a missing one is not filled with true."""
+    has = menu.has_kids_menu(data)
+    if has is None or not takes_credits(restaurant) or restaurant.get('kidsMenu', True) == has:
+        return []
+    return [change(f'kidsMenu {restaurant.get("kidsMenu")} -> {has}', (('kidsMenu',), has))]
+
+
 def known_names():
     """Character base names (from the emoji set: scraper/dining/character_names.json), for spotting names in Disney's text."""
     if not hasattr(known_names, 'cache'):
@@ -280,7 +294,7 @@ def result(changes, status=None, note=''):
 def compare_restaurant(restaurant, data, places=None):
     profile = menu.disney_profile(data)
     changes = compare_identity(restaurant, data) + compare_characters(restaurant, data) + follow_disney(restaurant, profile, places or {})
-    changes += compare_price_range(restaurant, data)
+    changes += compare_price_range(restaurant, data) + compare_kids_menu(restaurant, data)
     pricing = restaurant.get('pricing') or {}
     if pricing.get('mode') != 'flatRate':
         return result(changes)
