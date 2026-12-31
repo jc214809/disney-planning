@@ -10838,6 +10838,7 @@
   {
     "id": "auntie-gravity-s-galactic-goodies",
     "name": "Auntie Gravity's Galactic Goodies",
+    "shortName": "Auntie Gravity's",
     "location": "Magic Kingdom",
     "type": "Snack",
     "cuisine": "American",
@@ -11301,6 +11302,7 @@
   {
     "id": "les-halles-boulangerie-patisserie",
     "name": "Les Halles Boulangerie-Patisserie",
+    "shortName": "Les Halles Boulangerie",
     "location": "EPCOT",
     "type": "Quick Service",
     "cuisine": "French",
