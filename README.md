@@ -533,7 +533,7 @@ A GitHub Actions workflow runs the scraper automatically every Monday. The workf
 2. Writes `events-data.json` (dates more than 60 days in the past are dropped; the scraper fails instead of writing if it finds fewer than 8 events)
 3. Commits just that one JSON file on top of the `data` branch (separate from your code on `main`) with `scraper/publish-data.sh`, which leaves the branch's other file alone and never force-pushes
 
-A second workflow, `scrape-dining.yml` (Mondays 8:30 UTC), checks `data/dining-data.json` against Disney's dining APIs and publishes the checked copy as `dining-data.json` on the same branch; the app loads it on the live site and falls back to the repo copy. Restaurants that need a person go to one open GitHub issue labelled `dining-review`. Details: [docs/dev/dining-menu-api.md](docs/dev/dining-menu-api.md#publishing). The two workflows share a concurrency group so they never push at the same time.
+A second workflow, `scrape-dining.yml` (Mondays 8:30 UTC), checks `data/dining-data.json` against Disney's dining APIs and publishes the checked copy as `dining-data.json` on the same branch; the app loads it on the live site and falls back to the repo copy. Restaurants that need a person go to one open GitHub issue labelled `dining-review`; new restaurants and character lineups to re-verify also arrive as a pull request, and merging it approves and publishes them. Details: [docs/dev/dining-menu-api.md](docs/dev/dining-menu-api.md#publishing). The two workflows share a concurrency group so they never push at the same time.
 
 The app fetches this file directly from GitHub's raw content CDN:
 ```
