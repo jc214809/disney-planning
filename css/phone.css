@@ -6,7 +6,7 @@
 .phone-summary, .phone-agenda, .phone-tabs { display: none; }
 
 @media (max-width: 999px) {
-  :root { --ph-tabs-h: 76px; --ph-summary-h: 136px; --ph-collapsed-h: 56px; }
+  :root { --ph-tabs-h: 76px; --ph-summary-h: 136px; --ph-collapsed-h: 56px; --ph-bar-gap: 12px; }
 
   body {
     display: flex;
@@ -15,7 +15,7 @@
   }
 
   /* Room to scroll the summary card all the way into its bar, however short the day is. */
-  body[data-phone-tab="plan"] { min-height: calc(100dvh + var(--ph-summary-h) - var(--ph-collapsed-h)); }
+  body[data-phone-tab="plan"] { min-height: calc(100dvh + var(--ph-summary-h) - var(--ph-collapsed-h) - var(--ph-bar-gap)); }
 
   /* Plan and Trips get the light page (the Budget tab has its own: css/phone-budget.css). */
   body[data-phone-tab="plan"], body[data-phone-tab="trips"] {
@@ -49,7 +49,7 @@
     display: block;
     order: 1;
     position: sticky;
-    top: calc(var(--ph-collapsed-h) - var(--ph-summary-h)); /* scrolls with the page until only the bar's height shows, so no gap opens under the bar */
+    top: calc(var(--ph-collapsed-h) + var(--ph-bar-gap) - var(--ph-summary-h)); /* scrolls with the page until only the bar and the space under it show */
     z-index: 50;
     height: var(--ph-summary-h);
     pointer-events: none; /* the box keeps its height so the page does not jump when the card collapses; only the card takes taps */
@@ -112,7 +112,7 @@
   /* Collapsed (after scrolling): one line, edge to edge, trip name + countdown + total */
   .phone-summary.is-collapsed .ps-card {
     top: auto;
-    bottom: 0;
+    bottom: var(--ph-bar-gap);
     left: 0;
     right: 0;
     max-width: none;

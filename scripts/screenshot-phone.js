@@ -1,7 +1,7 @@
 // Phone-layout states for scripts/screenshot.js (dev-only). Run them with @phone, e.g. `plan@phone`, `plan:scrolled@phone#park-day`.
 //   plan            a December trip (Dec 22-26, 2 guests, a Yacht Club stay, one Multi Pass + one Single Pass pick) loaded, Plan tab
 //   plan:scrolled   the same, scrolled so the summary card has collapsed to one line
-//   plan:header     asserts the summary card scrolls into its one-line bar with no gap under it, even on a short day
+//   plan:header     asserts the summary card scrolls into its one-line bar with only a small gap under it, even on a short day
 //   plan:pick       asserts a pick made on the phone agenda (stepper + Multi Pass box) reaches getAppState(), markDirty, the budget
 //                   total and the desktop grid's controls, and that Multi Pass stays one per day (exits 1 on mismatch)
 //   tab:budget      the same trip, Budget tab (the phone Budget overview, step 7a)
@@ -203,10 +203,10 @@ function phoneStates({ applyTripFixture }) {
       report('the summary card scrolls into its bar without opening a gap', [
         ['still the full card part way', part.collapsed === false],
         ['content moves with the card part way', Math.abs((top.content - part.content) - 40) < 1],
-        [`a short day still scrolls far enough (${end.y}px)`, end.y >= 78],
+        [`a short day still scrolls far enough (${end.y}px)`, end.y >= 66],
         ['collapsed at the end', end.collapsed === true],
-        [`bar sits on the content (bar ${end.card}, box ${end.box})`, Math.abs(end.box - end.card) < 1],
-        ['bar is one line tall at the top of the screen', Math.abs(end.box - 56) < 3],
+        [`a small gap under the bar (bar ${end.card}, content ${end.content})`, Math.abs(end.content - end.card - 12) < 1],
+        ['bar is one line tall at the top of the screen', Math.abs(end.card - 56) < 3],
       ]);
     },
     async 'plan:pick'(page) {
