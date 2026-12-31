@@ -108,6 +108,7 @@ body.pc-open { overflow: hidden; }
 
   .pc-grab { align-self: center; flex: none; width: 40px; height: 5px; border-radius: 3px; background: var(--c-border); }
   .pc-go { display: none; }
+  .pc-go + .pc-done { margin-left: auto; } /* the link is hidden here, so Done takes the right edge itself */
 }
 
 /* Desktop: popover beside the price, with an arrow pointing at it */
