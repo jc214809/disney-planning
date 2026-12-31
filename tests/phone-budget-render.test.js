@@ -239,7 +239,7 @@ const SUGGESTION = { date: '2026-12-22', kicker: 'TUE DEC 22 · MAGIC KINGDOM', 
 
 test('the Events & extras editor lists suggestions with "Add $X", saved events and custom extras with their fields', () => {
   const html = r.pbExtrasHtml({
-    head: head({ title: 'Events & extras', amount: 100, math: '1 event · 1 extra' }), party: '2 adults', suggestions: [SUGGESTION, { ...SUGGESTION, name: 'Late', amount: null, price: 'TBD' }],
+    head: head({ title: 'Events & extras', amount: 100, math: '1 event · 1 extra' }), party: '2 adults', suggestions: [SUGGESTION],
     groups: {
       events: [{ id: 4, kind: 'event', name: 'Jollywood', date: '2026-12-23', amount: 423.88 }],
       custom: [{ id: 5, kind: 'custom', name: 'Spa', amount: 90.5 }],
@@ -248,7 +248,7 @@ test('the Events & extras editor lists suggestions with "Add $X", saved events a
   assert.match(html, /data-screen="extras"/);
   assert.ok(html.includes('ON YOUR DATES · NOT ADDED'));
   assert.match(html, /data-act="extra-suggest" data-date="2026-12-22" data-name="Party &lt;b&gt;">Add \$487.78</);
-  assert.equal((html.match(/data-act="extra-suggest"/g) || []).length, 1, 'an event with no price has no Add button');
+  assert.equal((html.match(/data-act="extra-suggest"/g) || []).length, 1, 'one Add button per suggestion');
   assert.ok(html.includes('2 adults'));
   assert.match(html, /data-field="extra-name" data-id="4" value="Jollywood"/);
   assert.match(html, /data-field="extra-date" data-id="4" value="2026-12-23"/);

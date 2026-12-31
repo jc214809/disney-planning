@@ -8,7 +8,7 @@
 //                    - a second add of the same event and date (setter call) adds nothing; the same event on another date would be a new extra;
 //                    - the event's price changing in the data later leaves the saved amount and the card as they were;
 //                    - Open on the card opens the Events & extras editor on its own item (phone Budget tab / desktop dialog) with the header amount = the cost bar,
-//                      the event's card, and the other ticketed events on the trip dates as "not added" suggestions (the unpriced one without an Add button);
+//                      the event's card, and the other ticketed events on the trip dates as "not added" suggestions (the unpriced one left out);
 //                    - editing the amount (400) reaches the saved state, the card and every total; adding a suggestion snapshots its amount; a custom extra can be added,
 //                      named, priced and dated, and removed; every total agrees after each step;
 //                    - Remove on the card takes the event out (Add comes back, focus returns to it); adding it again takes the new price.
@@ -151,7 +151,7 @@ function cardChecks({ before, added, twice, repriced }) {
 function editorChecks({ repriced, editor, edited, suggested }) {
   return [
     ['Open shows the editor with the event\'s card (name, amount), the header amount = the cost bar, and the other ticketed events as suggestions', all(editor.editor, editor.editor.names[0] === PARTY, editor.editor.amounts[0] === 487.78, editor.editor.amount === editor.extrasCost, agrees(editor))],
-    ['suggestions: Jollywood offers "Add $423.88" (2 x $211.94), the unpriced event has no button, the added event is not offered', JSON.stringify(editor.editor.suggestions) === JSON.stringify([['Disney Jollywood Nights', 'Add $423.88'], ['Late Night Party', null]])],
+    ['suggestions: Jollywood offers "Add $423.88" (2 x $211.94), the unpriced event is left out, the added event is not offered', JSON.stringify(editor.editor.suggestions) === JSON.stringify([['Disney Jollywood Nights', 'Add $423.88']])],
     ['the header math says "1 event"', editor.editor.math === '1 event'],
     ['typing an amount (400) is saved, shown on the card and in every total', all(edited.extras[0].amount === 400, edited.card.status === 'In budget · $400.00', num(edited.extrasCost) === 400, num(edited.total) - num(repriced.total) === -88, agrees(edited))],
     ['adding a suggestion snapshots its amount, drops it from the suggestions and focuses its amount field', all(suggested.extras.length === 2, suggested.extras[1].amount === 423.88, suggested.extras[1].name === 'Disney Jollywood Nights', suggested.editor.suggestions.length === 1, suggested.editor.focus[0] === 'extra-amount', suggested.editor.focus[1] === '2', num(suggested.extrasCost) === 824, agrees(suggested))],
