@@ -125,6 +125,6 @@ test('the check-in row and Copy text say when you reach the hotel', () => {
   const eta = { min: 655, time: '10:55 AM', mode: 'Mears', mins: 120 };
   const item = { kind: 'hotel', time: 'Check-in', title: 'Polynesian', detail: '2 nights', eta };
   const model = { empty: false, days: [{ date: '2027-01-06', heading: 'Wed, Jan 6', label: 'Arrival', items: [item] }] };
-  assert.match(itineraryHtml(model), /<span class="it-leave">At the hotel about 10:55 AM · Mears, ~2\shr<\/span>/);
-  assert.match(itineraryText(model), /Check-in {2}Polynesian · 2 nights · At the hotel about 10:55 AM · Mears, ~2\shr/);
+  assert.match(itineraryHtml(model), /<span class="it-leave">Arrive about 10:55 AM · Mears, ~2\shr<\/span>/);
+  assert.match(itineraryText(model), /Check-in {2}Polynesian · 2 nights · Arrive about 10:55 AM · Mears, ~2\shr/);
 });

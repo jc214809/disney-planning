@@ -42,7 +42,7 @@ function itinDetailHtml(item) {
 // "Leave 9:15 AM · Skyliner, ~25 min" (leave-by-model.js; a require() under Node, the browser global otherwise).
 const itinLeaveText = leave => (typeof require === 'function' ? require('./leave-by-model.js').lbText : lbText)(leave);
 
-// "At the hotel about 10:55 AM · Mears, ~2 hr" on the fly-in day's check-in (leave-by-model.js, the same way).
+// "Arrive about 10:55 AM · Mears, ~2 hr" on the fly-in day's check-in (leave-by-model.js, the same way).
 const itinArrivalText = eta => (typeof require === 'function' ? require('./leave-by-model.js').lbArrivalText : lbArrivalText)(eta);
 // A row's travel line: when to leave for it, or when you get to the hotel; '' for neither.
 const itinTravelText = item => (item.leave ? itinLeaveText(item.leave) : item.eta ? itinArrivalText(item.eta) : '');
