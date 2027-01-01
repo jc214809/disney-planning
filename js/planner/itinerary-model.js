@@ -51,7 +51,7 @@ function flightItems(date, isFirst, isLast, ctx) {
 
 // landing: when you fly in that day; check-in then sits right after "Flight lands", before the park (owner feedback 2026-12-31).
 // The check-in row. On the fly-in day it follows the flight row, before a park open at landing (+0.01), and says when you get there:
-// "At the hotel about 10:55 AM · Mears, ~2 hr" (no line without an airport ride in Getting around).
+// "Arrive about 10:55 AM · Mears, ~2 hr" (no line without an airport ride in Getting around).
 function checkInItem(h, landing, transportItems) {
   const nights = h.checkOut && h.checkOut > h.checkIn ? itinNights(h.checkIn, h.checkOut) : 0;
   const { LB_RESORT_PLACE: places, lbHotelArrival: arrival } = itinLeaveFns();

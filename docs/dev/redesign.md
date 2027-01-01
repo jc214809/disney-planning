@@ -854,7 +854,7 @@ inside it a row per item: the time (or a muted label: "Check-in", "Check-out") i
 
 **What shows** (`buildItinerary` in `js/planner/itinerary-model.js`, from `buildAgenda`'s days and the planner data, plus the budget):
 - Flights: "Flight lands" on the first day, "Flight home" on the last (`arriveAt` / `departAt`; a time on any other day is left out, as on Plan).
-- Hotels: check-in (with the nights) and check-out on those days only; sorted at Disney's 3 PM / 11 AM, except that on the fly-in day check-in comes right after "Flight lands", with "At the hotel about 10:55 AM · Mears, ~2 hr" under it (`lbHotelArrival`: our own
+- Hotels: check-in (with the nights) and check-out on those days only; sorted at Disney's 3 PM / 11 AM, except that on the fly-in day check-in comes right after "Flight lands", with "Arrive about 10:55 AM · Mears, ~2 hr" under it (`lbHotelArrival`: our own
   estimates by the Getting around kind, Mears 2 hr, rental car 1 hr 30, Uber / Lyft 1 hr 15, the first you have in that order; none for own car).
 - The day's main park (`itinMainPark`; owner's rule 2026-12-16: by the Multi Pass picked, never by fixed park order): the park of the day's Multi Pass;
   else of a Premier Pass; else the only park with a plan (picks, a dining reservation whose restaurant `location` is a park, a paid event there); else the park

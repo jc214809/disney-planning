@@ -86,8 +86,8 @@ function lbHotelArrival(landMin, transportItems) {
   return min < 24 * 60 ? { min, time: lbClock(min), mode, mins } : null;
 }
 
-/** "At the hotel about 10:55 AM · Mears, ~2 hr" */
-const lbArrivalText = eta => `At the hotel about ${eta.time} · ${eta.mode}, ~${lbDuration(eta.mins).replace(/ /g, '\u00a0')}`; // the duration never wraps
+/** "Arrive about 10:55 AM · Mears, ~2 hr" */
+const lbArrivalText = eta => `Arrive about ${eta.time} · ${eta.mode}, ~${lbDuration(eta.mins).replace(/ /g, '\u00a0')}`; // the duration never wraps
 
 const lbLeg = (mode, mins) => ({ mode, mins });
 const lbPair = (table, a, b) => table[`${a}|${b}`] || table[`${b}|${a}`] || null;
