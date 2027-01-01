@@ -49,14 +49,16 @@ function flightItems(date, isFirst, isLast, ctx) {
   return out;
 }
 
-function hotelItems(date, hotels) {
+// landing: when you fly in that day; check-in then sits right after "Flight lands", before the park (owner feedback 2026-12-31).
+function hotelItems(date, hotels, landing) {
   return (hotels || []).flatMap(h => {
     const name = h.resort || 'Your hotel';
     const out = [];
     if (h.checkIn === date) {
       const nights = h.checkOut && h.checkOut > h.checkIn ? itinNights(h.checkIn, h.checkOut) : 0;
       const place = itinLeaveFns().LB_RESORT_PLACE[h.resort] || '';
-      out.push(itinItem('hotel', ITIN_CHECK_IN_MIN, 'Check-in', name, nights ? itinPlural(nights, 'night') : '', { place, anchor: true }));
+      const at = landing ? landing.min + 0.005 : ITIN_CHECK_IN_MIN; // after the flight row, before a park open at landing (+0.01)
+      out.push(itinItem('hotel', at, 'Check-in', name, nights ? itinPlural(nights, 'night') : '', { place, anchor: true }));
     }
     if (h.checkOut === date) out.push(itinItem('hotel', ITIN_CHECK_OUT_MIN, 'Check-out', name));
     return out;
@@ -150,9 +152,9 @@ function parkItems(name, day, data, ctx, opts) {
   const rec = data?.[day.date]?.[name];
   if (!rec) return [];
   const agendaPark = (day.parks || []).find(p => p.name === name) || null;
-  // Only a park row with a time (the main park's opening) fixes where you are; a park hop or an untimed row does not.
+  // The main park's row fixes where you are when it has a time, or when you go there right after landing; a park hop or another untimed row does not.
   const row = { ...parkRowFor(name, rec, Boolean(agendaPark?.earlyEntry), opts), place: name };
-  row.anchor = Boolean(row.time);
+  row.anchor = Boolean(row.time || row.afterLanding);
   const ll = agendaPark ? llPicks(agendaPark, ctx.travelers) : null;
   return ll ? [row, ...llItems(row.min, day.date, name, ll, ctx.llTimes)] : [row];
 }
@@ -220,7 +222,7 @@ function mainParkRow(name, rec, earlyEntry, landing) {
   const early = earlyOpenFor(rec, earlyEntry, landing);
   const open = early || itinClock(rec.openTime);
   const detail = early ? `Early Entry · open ${hours}` : `Open ${hours}`;
-  if (landing && (!open || landing.min >= open.min)) return itinItem('park', landing.min + 0.01, '', name, detail);
+  if (landing && (!open || landing.min >= open.min)) return itinItem('park', landing.min + 0.01, '', name, detail, { afterLanding: true });
   return itinItem('park', open ? open.min : 0, open ? open.text : '', name, detail);
 }
 
@@ -255,7 +257,7 @@ function itinDay(day, index, count, data, ctx) {
   };
   const items = [
     ...flightItems(day.date, index === 0, index === count - 1, ctx),
-    ...hotelItems(day.date, ctx.hotels),
+    ...hotelItems(day.date, ctx.hotels, landing),
     ...planned.flatMap(name => parkItems(name, day, data, ctx, { main, landing, mealMin: firstMeal(name) })),
     ...dining.map(diningItem),
     ...events,

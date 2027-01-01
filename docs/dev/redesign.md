@@ -854,7 +854,7 @@ inside it a row per item: the time (or a muted label: "Check-in", "Check-out") i
 
 **What shows** (`buildItinerary` in `js/planner/itinerary-model.js`, from `buildAgenda`'s days and the planner data, plus the budget):
 - Flights: "Flight lands" on the first day, "Flight home" on the last (`arriveAt` / `departAt`; a time on any other day is left out, as on Plan).
-- Hotels: check-in (with the nights) and check-out on those days only; sorted at Disney's 3 PM / 11 AM.
+- Hotels: check-in (with the nights) and check-out on those days only; sorted at Disney's 3 PM / 11 AM, except that on the fly-in day check-in comes right after "Flight lands".
 - The day's main park (`itinMainPark`; owner's rule 2026-12-16: by the Multi Pass picked, never by fixed park order): the park of the day's Multi Pass;
   else of a Premier Pass; else the only park with a plan (picks, a dining reservation whose restaurant `location` is a park, a paid event there); else the park
   of the earliest meal; else none. The app stores no park per day, so this is a guess. The main park's row is at its opening time (the Early Entry time when Plan
@@ -906,7 +906,7 @@ brings it back; it is not pruned (a few small entries cost nothing, and pruning 
 with a time gets a third line, "Leave 9:15 AM · Skyliner, ~25 min" (`.it-leave`, `--c-primary`, 12px; Copy text appends it after " · ").
 - Aim: a return at its window's start, a reservation 10 minutes early (`LB_EARLY`); rounded down to 5 minutes; none when it would be before midnight.
 - From: the hotel slept in the night before (`lbStartPlace`: check-in before the day, check-out that day or later), then each *fixed* row moves you to its place: the main
-  park's timed opening row, a timed return, a timed reservation (restaurant `location`), a check-in, a paid event with a start time. Untimed rows (a park hop, an
+  park's timed opening row, a timed return, a timed reservation (restaurant `location`), a check-in, a paid event with a start time (on the fly-in day, also a park already open when you land). Untimed rows (a park hop, an
   untimed park, the untimed Lightning Lane row, a meal with no time) do not move you, so a hop ride leaves from the main park. A flight leaves you nowhere known: no
   line until a check-in or a park opening. The park opening itself gets no line (ROADMAP #30).
 - Places: the four parks, Disney Springs, and resort places named as the dining data names restaurant locations ("Polynesian", "Swan and Dolphin"); villas share
