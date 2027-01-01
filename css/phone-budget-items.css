@@ -13,6 +13,30 @@
 .pb-night-bar[data-count="1"] { background: var(--c-good); }
 .pb-night-bar[data-count="2"] { background: var(--c-accent); }
 
+/* ── Hotels: a saved stay ── */
+.pb-stay { display: flex; gap: 12px; }
+.pb-stay-nights {
+  flex: none; align-self: flex-start; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 54px; height: 58px;
+  border-radius: 12px; background: color-mix(in srgb, var(--c-primary) 12%, var(--c-surface)); color: var(--c-primary);
+}
+.pb-stay-nights b { font-size: 22px; font-weight: 800; line-height: 1; }
+.pb-stay-nights span { font-size: 11px; font-weight: 700; }
+.pb-stay-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.pb-stay-line { display: flex; align-items: center; gap: 8px; }
+.pb-stay-name { min-width: 0; overflow-wrap: anywhere; font-size: 15px; font-weight: 800; color: var(--c-ink); }
+.pb-stay-total { margin-left: auto; align-self: flex-start; white-space: nowrap; font-size: 17px; font-weight: 800; color: var(--c-ink); }
+.pb-stay-total.is-none { font-size: 13px; color: var(--c-muted); }
+.pb-stay-sub { font-size: 13px; font-weight: 600; color: var(--c-muted); }
+.pb-stay-tag { padding: 2px 8px; border-radius: 999px; background: var(--c-good-soft); color: var(--c-good); font-size: 11px; font-weight: 800; white-space: nowrap; }
+.pb-stay-edit {
+  position: relative; margin-left: auto; min-height: 32px; padding: 0 14px; border: 1px solid var(--c-border); border-radius: 999px;
+  background: var(--c-surface); color: var(--c-primary); font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.pb-stay-edit::after { content: ''; position: absolute; inset: -6px; } /* a 44px tap target */
+.pb-stay-actions { display: flex; align-items: center; justify-content: space-between; }
+.pb-stay-done { min-height: 44px; padding: 0 28px; border: 0; border-radius: 12px; background: var(--c-primary); color: var(--c-on-primary); font-size: 14px; font-weight: 800; cursor: pointer; }
+.pb-stay-done:disabled { opacity: 0.45; cursor: default; }
+
 /* ── Tickets: park days ── */
 .pb-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
 .pb-day {

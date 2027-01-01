@@ -335,3 +335,20 @@ test('Menu link: the restaurant\'s menu page, with or without reservations or a 
   const res = { id: 1, restaurantId: 'a', date: '', adults: 2, children: 0 };
   assert.equal(m.pbDiningDays(['2026-12-24'], [res], [place], 2).other[0].menu, place.menuUrl, 'on the card view for the desktop form');
 });
+
+test('a stay is complete with dates in order, and a name when typed in; the rate can wait', () => {
+  assert.equal(m.pbStayComplete(hotel(1, '2026-12-22', '2026-12-24', 0)), true);
+  assert.equal(m.pbStayComplete(hotel(1, '2026-12-22', '2026-12-24', 0, { resort: '' })), true, 'blank resort: Off-site, as the picker shows');
+  assert.equal(m.pbStayComplete(hotel(1, '2026-12-22', '', 100)), false);
+  assert.equal(m.pbStayComplete(hotel(1, '2026-12-24', '2026-12-24', 100)), false);
+  assert.equal(m.pbStayComplete(hotel(1, '2026-12-22', '2026-12-24', 100, { custom: true, resort: '  ' })), false);
+});
+
+test('a saved stay card: nights, dates, nightly rate and total, in either rate mode', () => {
+  assert.deepEqual(m.pbStayCard(hotel(1, '2026-12-22', '2026-12-25', 612)),
+    { name: 'Yacht Club Resort', nights: 3, dates: 'Tue, Dec 22 – Fri, Dec 25', rate: '$612 a night', total: '$1,836' });
+  const whole = m.pbStayCard(hotel(1, '2026-12-22', '2026-12-26', 1600, { rateMode: 'total', resort: '' }));
+  assert.deepEqual([whole.name, whole.rate, whole.total], ['Off-site / Day Guest', '$400 a night', '$1,600']);
+  const none = m.pbStayCard(hotel(1, '2026-12-22', '2026-12-23', 0));
+  assert.deepEqual([none.nights, none.rate, none.total], [1, '', '']);
+});

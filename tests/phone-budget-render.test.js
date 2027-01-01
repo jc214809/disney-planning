@@ -50,6 +50,24 @@ test('hotels: a card per stay with wired fields, the overlap warning, and the ni
   assert.match(html, /data-count="2"/, 'three stays on a night show as an overlap');
 });
 
+test('hotels: a saved stay is a read-only card with Edit; the open form has Done, off until the stay is complete', () => {
+  const stay = over => ({ id: 5, checkIn: '', checkOut: '', min: '', max: '', rateMode: 'night', rateValue: 0, overlap: false, tier: '', custom: false, resortOptionsHtml: '', complete: false, card: null, ...over });
+  const html = hotel => r.pbHotelsHtml({ head: head(), coverage: { nights: [], text: '', tone: 'ok' }, hotels: [hotel] });
+  const card = { name: 'Inn <One>', nights: 1, dates: 'Tue, Dec 22 – Wed, Dec 23', rate: '$612 a night', total: '$612' };
+  const saved = html(stay({ card, complete: true, tier: 'deluxe', overlap: true }));
+  assert.match(saved, /<b>1<\/b><span>night<\/span>/);
+  assert.match(saved, /Inn &lt;One&gt;<\/b><b class="pb-stay-total">\$612<\/b>/);
+  assert.match(saved, /data-act="hotel-edit" data-id="5" aria-label="Edit Inn &lt;One&gt;"/);
+  assert.match(saved, /Early Entry<\/span>/);
+  assert.match(saved, /role="alert">This stay overlaps/);
+  assert.doesNotMatch(saved, /data-field=|data-act="hotel-remove"/, 'nothing to type into; Remove stays in the form');
+  const noRate = html(stay({ card: { ...card, rate: '', total: '' }, complete: true }));
+  assert.match(noRate, /No rate yet/);
+  assert.doesNotMatch(noRate, /a night|Early Entry/);
+  assert.match(html(stay({})), /data-act="hotel-done" data-id="5" disabled>Done/);
+  assert.match(html(stay({ complete: true })), /data-act="hotel-done" data-id="5">Done/);
+});
+
 test('hotels: "Other hotel…" shows the typed name (escaped) and the Early Entry box; the note follows the box', () => {
   const stay = over => ({ id: 3, checkIn: '', checkOut: '', min: '', max: '', rateMode: 'night', rateValue: 0, overlap: false, custom: true, resortOptionsHtml: '', ...over });
   const cov = { nights: [], text: '', tone: 'ok' };

@@ -168,6 +168,7 @@ function navReport(o, rail, add, seats) {
 async function hotelsEdit(page) {
   const s = {};
   await openLine(page, 'hotels');
+  await page.click('[data-act="hotel-edit"][data-id="1"]'); // a saved stay is a card until Edit
   const rate = '[data-field="rate"][data-id="1"]';
   await page.fill(rate, '500');
   s.rate = await snap(page);

@@ -40,17 +40,6 @@ function pbOverviewScreen() {
   return pbOverviewHtml({ rows, bar: pbBarSegments(rows), barLabel: pbBarLabel(rows), guests: pbGuestsText(budget.guests) });
 }
 
-function pbHotelsScreen() {
-  const [start, end] = pbTripDates();
-  const overlaps = overlappingHotelIds(budget.hotels);
-  const hotels = budget.hotels.map(h => ({
-    id: h.id, checkIn: h.checkIn, checkOut: h.checkOut, min: start, max: end, rateMode: h.rateMode || 'night', rateValue: h.rateValue,
-    overlap: overlaps.has(h.id), tier: hotelTier(h, resortTier), custom: Boolean(h.custom), name: h.custom ? h.resort || '' : '',
-    earlyEntry: Boolean(h.earlyEntry), resortOptionsHtml: resortSelectHtml(h.resort || '', Boolean(h.custom)),
-  }));
-  return pbHotelsHtml({ head: pbHead('hotels'), coverage: pbNightCoverage(start, end, budget.hotels), hotels });
-}
-
 const pbTicketsScreen = () => pbTicketsHtml({
   head: pbHead('tickets'), annualPass: budget.annualPass, parkHopper: budget.parkHopper, price: budget.ticketPerPersonPerDay, childPrice: budget.ticketChildPerDay,
   hasChildren: budget.guests.ages3to9 > 0, parkDays: pbParkDays(...pbTripDates(), budget.skippedParkDays),
@@ -123,7 +112,7 @@ function pbExtrasScreen() {
 }
 
 const PB_SCREENS = {
-  hotels: pbHotelsScreen, tickets: pbTicketsScreen, flights: pbFlightsScreen, ll: pbLlScreen, dining: pbDiningScreen,
+  hotels: () => pbHotelsScreen(), tickets: pbTicketsScreen, flights: pbFlightsScreen, ll: pbLlScreen, dining: pbDiningScreen,
   transport: pbTransportScreen, extras: pbExtrasScreen, cruise: pbCruiseScreen, guests: pbGuestsScreen,
 };
 
@@ -295,11 +284,6 @@ function onSheetKeydown(e) {
 // ── Clicks ────────────────────────────────────────────────────────────────────
 const pbHotel = btn => budget.hotels.find(h => h.id === Number(btn.dataset.id));
 
-function pbHotelAdd() {
-  addHotel();
-  pbRender(`[data-field="resort"][data-id="${budget.hotels[budget.hotels.length - 1].id}"]`);
-}
-
 function pbDiningRemove(btn) {
   removeDining(Number(btn.dataset.id));
   pbState.sub = '';
@@ -400,7 +384,9 @@ const PB_CLICKS = {
   open: btn => (dbIsOpen() ? dbSelect(btn.dataset.item) : pbPush(btn.dataset.item)),
   back: pbBack,
   'go-plan': () => (dbIsOpen() ? dbClose('.dk-h1') : setPhoneTab('plan')),
-  'hotel-add': pbHotelAdd,
+  'hotel-add': () => pbHotelAdd(), // the hotel-* functions: phone-budget-hotels.js
+  'hotel-edit': btn => pbHotelEdit(btn),
+  'hotel-done': btn => pbHotelDone(btn),
   'hotel-remove': btn => { removeHotel(Number(btn.dataset.id)); pbRender('[data-act="hotel-add"]'); },
   'hotel-mode': btn => { const hotel = pbHotel(btn); if (hotel) { setHotelRateMode(hotel, btn.dataset.value); pbRender(); } },
   'flights-mode': btn => pbSetMode(btn, setFlightsMode),
