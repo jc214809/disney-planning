@@ -70,6 +70,25 @@ const LB_RESORT_PAIRS = { 'Pop Century|Art of Animation': ['Walk', 10] };
 // How early to get there: a dining reservation 10 minutes before its time; a Lightning Lane return at the window's start.
 const LB_EARLY = { dining: 10, ll: 0 };
 
+// Landing at the airport to the hotel, bags included, by the Getting around item kind: rough estimates of our own (owner's OK 2026-12-31), to tune
+// from real trips. The first kind you have wins. Own car, parking and Other say nothing about the airport, so they give no line.
+const LB_AIRPORT = [['mears', 'Mears', 120], ['rental', 'Rental car', 90], ['rideshare', 'Uber / Lyft', 75]];
+
+// "1 hr 15 min", "2 hr".
+const lbDuration = mins => [mins >= 60 ? `${Math.floor(mins / 60)} hr` : '', mins % 60 ? `${mins % 60} min` : ''].filter(Boolean).join(' ');
+
+/** When you reach the hotel after landing at `landMin` -> { min, time, mode, mins }; null with no airport ride picked, or past midnight. */
+function lbHotelArrival(landMin, transportItems) {
+  const ride = LB_AIRPORT.find(([kind]) => (transportItems || []).some(t => t.kind === kind));
+  if (!ride) return null;
+  const [, mode, mins] = ride;
+  const min = Math.ceil((landMin + mins) / 5) * 5;
+  return min < 24 * 60 ? { min, time: lbClock(min), mode, mins } : null;
+}
+
+/** "At the hotel about 10:55 AM · Mears, ~2 hr" */
+const lbArrivalText = eta => `At the hotel about ${eta.time} · ${eta.mode}, ~${lbDuration(eta.mins).replace(/ /g, '\u00a0')}`; // the duration never wraps
+
 const lbLeg = (mode, mins) => ({ mode, mins });
 const lbPair = (table, a, b) => table[`${a}|${b}`] || table[`${b}|${a}`] || null;
 
@@ -145,6 +164,6 @@ function lbAddLeaveTimes(items, startPlace) {
 
 if (typeof module !== 'undefined') {
   module.exports = {
-    lbAddLeaveTimes, lbTravel, lbStartPlace, lbText, LB_RESORT_PLACE, LB_TRAVEL, LB_PARKS, LB_DS, LB_RESORT_GROUPS,
+    lbAddLeaveTimes, lbTravel, lbStartPlace, lbText, lbHotelArrival, lbArrivalText, LB_RESORT_PLACE, LB_TRAVEL, LB_PARKS, LB_DS, LB_RESORT_GROUPS,
   };
 }

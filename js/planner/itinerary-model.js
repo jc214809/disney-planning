@@ -50,16 +50,22 @@ function flightItems(date, isFirst, isLast, ctx) {
 }
 
 // landing: when you fly in that day; check-in then sits right after "Flight lands", before the park (owner feedback 2026-12-31).
-function hotelItems(date, hotels, landing) {
+// The check-in row. On the fly-in day it follows the flight row, before a park open at landing (+0.01), and says when you get there:
+// "At the hotel about 10:55 AM · Mears, ~2 hr" (no line without an airport ride in Getting around).
+function checkInItem(h, landing, transportItems) {
+  const nights = h.checkOut && h.checkOut > h.checkIn ? itinNights(h.checkIn, h.checkOut) : 0;
+  const { LB_RESORT_PLACE: places, lbHotelArrival: arrival } = itinLeaveFns();
+  const eta = landing ? arrival(landing.min, transportItems) : null;
+  const extra = { place: places[h.resort] || '', anchor: true, ...(eta ? { eta } : {}) };
+  const at = landing ? landing.min + 0.005 : ITIN_CHECK_IN_MIN;
+  return itinItem('hotel', at, 'Check-in', h.resort || 'Your hotel', nights ? itinPlural(nights, 'night') : '', extra);
+}
+
+function hotelItems(date, hotels, landing, transportItems) {
   return (hotels || []).flatMap(h => {
     const name = h.resort || 'Your hotel';
     const out = [];
-    if (h.checkIn === date) {
-      const nights = h.checkOut && h.checkOut > h.checkIn ? itinNights(h.checkIn, h.checkOut) : 0;
-      const place = itinLeaveFns().LB_RESORT_PLACE[h.resort] || '';
-      const at = landing ? landing.min + 0.005 : ITIN_CHECK_IN_MIN; // after the flight row, before a park open at landing (+0.01)
-      out.push(itinItem('hotel', at, 'Check-in', name, nights ? itinPlural(nights, 'night') : '', { place, anchor: true }));
-    }
+    if (h.checkIn === date) out.push(checkInItem(h, landing, transportItems));
     if (h.checkOut === date) out.push(itinItem('hotel', ITIN_CHECK_OUT_MIN, 'Check-out', name));
     return out;
   });
@@ -181,7 +187,7 @@ function llItems(parkMin, date, park, ll, times) {
 // The clock helpers are browser globals from ll-times-model.js, and a require() under Node.
 const itinLlFns = () => (typeof require === 'function' ? require('./ll-times-model.js') : { lltToMin, lltClock, lltWindow });
 // The leave-by rules (leave-by-model.js), the same way.
-const itinLeaveFns = () => (typeof require === 'function' ? require('./leave-by-model.js') : { lbAddLeaveTimes, lbStartPlace, LB_RESORT_PLACE });
+const itinLeaveFns = () => (typeof require === 'function' ? require('./leave-by-model.js') : { lbAddLeaveTimes, lbStartPlace, lbHotelArrival, LB_RESORT_PLACE });
 
 // A timed ride's row. llWindow: the return window in full ("10:30 AM – 11:30 AM"; the screen shows it after the pass logo, on one line);
 // llRiders: the Single Pass riders when not the whole party (shown under the time), else 0. detail: the same in words, for Copy text.
@@ -257,7 +263,7 @@ function itinDay(day, index, count, data, ctx) {
   };
   const items = [
     ...flightItems(day.date, index === 0, index === count - 1, ctx),
-    ...hotelItems(day.date, ctx.hotels, landing),
+    ...hotelItems(day.date, ctx.hotels, landing, ctx.transportItems),
     ...planned.flatMap(name => parkItems(name, day, data, ctx, { main, landing, mealMin: firstMeal(name) })),
     ...dining.map(diningItem),
     ...events,
@@ -274,7 +280,7 @@ function itinDay(day, index, count, data, ctx) {
 
 /**
  * days: buildAgenda's days. data: the date -> park -> record map they came from. ctx: { dining, restaurantFor(id), hotels, extras,
- * arriveAt, departAt, travelers, llTimes (saved return times, optional), today ('YYYY-MM-DD') }.
+ * arriveAt, departAt, transportItems (budget.transportItems, optional), travelers, llTimes (saved return times, optional), today ('YYYY-MM-DD') }.
  * Returns { days: [{ date, heading, label, today, items }], empty (nothing planned on any day) }.
  */
 function buildItinerary(days, data, ctx) {
