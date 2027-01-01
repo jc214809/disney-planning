@@ -168,7 +168,7 @@ test('an event extra no longer in the events data still shows, without a time', 
   assert.deepEqual(build({}, { extras }).days[0].items.map(i => [i.kind, i.time, i.title, i.detail]), [['event', '', 'Gone Party', '']]);
 });
 
-test('a full arrival day keeps time order: flight, check-in, dinner', () => {
+test('a full arrival day keeps time order: flight, check-in, dinner', () => { // check-in right after the flight
   const model = build({}, {
     arriveAt: '2027-01-06T10:05', hotels: [{ resort: 'Polynesian', checkIn: '2027-01-06', checkOut: '2027-01-08' }],
     dining: [{ restaurantId: 1, date: '2027-01-06T18:30', meal: 'Dinner', adults: 4 }],
@@ -331,13 +331,20 @@ test('leave-by: a hop ride leaves from the main park, not the hop row; dinner at
   ]);
 });
 
-test('leave-by: on the day you fly in, nothing before check-in; after it, from the hotel', () => {
+test('leave-by: on the day you fly in, check-in follows the flight, then the open park, so meals there have no line', () => {
   const dining = [
     { restaurantId: 2, date: '2027-01-06T12:00', meal: 'Lunch', adults: 4 },
     { restaurantId: 2, date: '2027-01-06T18:00', meal: 'Dinner', adults: 4 },
   ];
   const day = build({}, { hotels: POLY, dining, arriveAt: '2027-01-06T10:05' }).days[0];
-  assert.deepEqual(leaves(day), [['Flight lands', ''], ['Magic Kingdom', ''], ['Be Our Guest', ''], ['Polynesian Village Resort', ''], ['Be Our Guest', '5:30 PM Monorail 20']]);
+  assert.deepEqual(leaves(day), [['Flight lands', ''], ['Polynesian Village Resort', ''], ['Magic Kingdom', ''], ['Be Our Guest', ''], ['Be Our Guest', '']]);
+});
+
+test('fly-in day: check-in comes right after the flight, before a park that opens later; without a flight it stays at 3 PM', () => {
+  const included = new Map([['Magic Kingdom|2027-01-06', true]]);
+  const titles = ctx => build({ included }, { hotels: POLY, ...ctx }).days[0].items.map(i => i.title);
+  assert.deepEqual(titles({ arriveAt: '2027-01-06T08:00' }).slice(0, 3), ['Flight lands', 'Polynesian Village Resort', 'Magic Kingdom']);
+  assert.deepEqual(titles({}), ['Magic Kingdom', 'Lightning Lane', 'Polynesian Village Resort']);
 });
 
 test('leave-by: a reservation with no time gets no line', () => {
