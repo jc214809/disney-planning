@@ -120,3 +120,11 @@ test('a row with a leave-by time shows it on its own line, and Copy text adds it
   assert.match(text, /9:50 AM {2}Topolino’s <Terrace> · Breakfast · Riviera · Leave 9:15 AM · Skyliner, ~25 min/);
   assert.match(text, /6:00 PM {2}Space 220 · Dinner · EPCOT$/m);
 });
+
+test('the check-in row and Copy text say when you reach the hotel', () => {
+  const eta = { min: 655, time: '10:55 AM', mode: 'Mears', mins: 120 };
+  const item = { kind: 'hotel', time: 'Check-in', title: 'Polynesian', detail: '2 nights', eta };
+  const model = { empty: false, days: [{ date: '2027-01-06', heading: 'Wed, Jan 6', label: 'Arrival', items: [item] }] };
+  assert.match(itineraryHtml(model), /<span class="it-leave">At the hotel about 10:55 AM · Mears, ~2\shr<\/span>/);
+  assert.match(itineraryText(model), /Check-in {2}Polynesian · 2 nights · At the hotel about 10:55 AM · Mears, ~2\shr/);
+});

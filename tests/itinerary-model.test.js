@@ -309,6 +309,22 @@ test('no times at all (older trips, no llTimes in the context) leaves the single
   assert.equal(day.items[1].llTap.ride, '');
 });
 
+test('fly-in day: check-in says when you reach the hotel, by the airport ride in Getting around', () => {
+  const eta = (kinds, arriveAt = '2027-01-06T08:55', date = 0) => {
+    const ctx = { arriveAt, transportItems: kinds.map(kind => ({ kind })), hotels: [{ resort: 'Polynesian', checkIn: '2027-01-06', checkOut: '2027-01-08' }] };
+    const item = build({}, ctx).days[date].items.find(i => i.time === 'Check-in');
+    return item.eta ? `${item.eta.time} ${item.eta.mode} ${item.eta.mins}` : '';
+  };
+  assert.equal(eta(['mears']), '10:55 AM Mears 120');
+  assert.equal(eta(['rental']), '10:25 AM Rental car 90');
+  assert.equal(eta(['rideshare']), '10:10 AM Uber / Lyft 75');
+  assert.equal(eta(['rideshare', 'mears']), '10:55 AM Mears 120'); // Mears is only ever the airport ride
+  assert.equal(eta(['car', 'parking', 'other']), '');
+  assert.equal(eta([]), '');
+  assert.equal(eta(['mears'], ''), ''); // no flight time
+  assert.equal(eta(['mears'], '2027-01-06T23:00'), ''); // past midnight
+});
+
 // ── Leave-by times (leave-by-model.js) ──
 const POLY = [{ resort: 'Polynesian Village Resort', checkIn: '2027-01-06', checkOut: '2027-01-08' }];
 const leaves = day => day.items.map(i => [i.title, i.leave ? `${i.leave.time} ${i.leave.mode} ${i.leave.mins}` : '']);

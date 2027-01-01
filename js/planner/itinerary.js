@@ -13,7 +13,7 @@ const itinEl = selector => document.querySelector(selector);
 function itinContext() {
   return {
     dining: budget.dining, restaurantFor: id => diningData.find(d => d.id === id) || null, hotels: budget.hotels, extras: budget.extras,
-    arriveAt: budget.arriveAt, departAt: budget.departAt, travelers: payingGuests(budget), llTimes, today: localDate(new Date()),
+    arriveAt: budget.arriveAt, departAt: budget.departAt, transportItems: budget.transportItems, travelers: payingGuests(budget), llTimes, today: localDate(new Date()),
   };
 }
 
