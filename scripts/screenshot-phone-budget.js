@@ -116,6 +116,7 @@ async function navCheck(page) {
 async function hotelsEdit(page) {
   const steps = {};
   await openItem(page, 'hotels');
+  await page.click('[data-act="hotel-edit"][data-id="1"]'); // a saved stay is a card until Edit
   const stay = '[data-field="rate"][data-id="1"]';
   await page.fill(stay, '500');
   steps.rate = await snap(page);

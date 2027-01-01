@@ -184,6 +184,21 @@ function pbNightCoverage(start, end, hotels) {
   return { nights, text: `All ${nights.length} covered`, tone: 'ok' };
 }
 
+// A stay is done (it can show as a card) with both dates in order, and a name when it is a typed-in hotel. The rate can wait. A blank
+// resort is Off-site: that is what its picker shows.
+const pbStayComplete = h => Boolean(h.checkIn && h.checkOut && h.checkOut > h.checkIn && (!h.custom || (h.resort || '').trim()));
+
+// What a saved stay's card says: { name, nights, dates, rate ("$612 a night"), total }; rate and total are '' until a rate is entered.
+function pbStayCard(h) {
+  const { nightsBetween, hotelEffectiveRate } = pbCosts();
+  const nights = nightsBetween(h.checkIn, h.checkOut);
+  const rate = hotelEffectiveRate(h);
+  return {
+    name: h.resort || 'Off-site / Day Guest', nights, dates: `${pbDayLabel(h.checkIn)} – ${pbDayLabel(h.checkOut)}`,
+    rate: rate ? `${pbMoney(rate)} a night` : '', total: rate ? pbMoney(rate * nights) : '',
+  };
+}
+
 // ── Lightning Lane ────────────────────────────────────────────────────────────
 // The Lightning Lane header's pills: one per pass with a cost, in Multi, Single, Premier order ({ kind, label, amount }). costs.llpp is 0
 // while Premier is off. The picks are made on Plan; the editor's "Pick more on Plan" button says so, so the header doesn't.
@@ -466,6 +481,6 @@ if (typeof module !== 'undefined') {
     pbParkDays, pbTicketsMath, pbGuestsText, pbGuestRows, pbGuestUses,
     pbMoney, pbPlural, pbDatesBetween, pbDayLabel, pbNightLabel, pbRuns, pbRunText, pbPickCount, pbOverviewRows, pbBarSegments, pbBarLabel,
     pbExtrasMath, pbEventParty, pbExtraSuggestions, pbExtraGroups,
-    pbHeader, pbLlPasses, pbNightCoverage, pbLlGroups, pbTimeText, pbReservationWhen, pbPartyText, pbReservationParty, pbCheckTimesUrl, pbMenuUrl, pbDiningDays, pbPickableRestaurants, pbIsMinorStop, pbDiningSearch, pbDiningMatches, pbMearsRows, PB_MEALS, PB_SEARCH_LIMIT,
+    pbHeader, pbLlPasses, pbNightCoverage, pbStayComplete, pbStayCard, pbLlGroups, pbTimeText, pbReservationWhen, pbPartyText, pbReservationParty, pbCheckTimesUrl, pbMenuUrl, pbDiningDays, pbPickableRestaurants, pbIsMinorStop, pbDiningSearch, pbDiningMatches, pbMearsRows, PB_MEALS, PB_SEARCH_LIMIT,
   };
 }

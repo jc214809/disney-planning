@@ -150,7 +150,20 @@ function prCustomHotelHtml(h, id) {
     + `<label class="pb-check"><input type="checkbox" data-field="hotel-early" ${id}${h.earlyEntry ? ' checked' : ''}> Gets Early Entry</label>`;
 }
 
+// A saved stay, read-only: the nights block, then name and total, the dates, and the rate with its Early Entry tag and Edit.
+function prStayCardHtml(h) {
+  const c = h.card;
+  const total = c.total ? `<b class="pb-stay-total">${prEsc(c.total)}</b>` : '<span class="pb-stay-total is-none">No rate yet</span>';
+  const warn = h.overlap ? '<div class="pb-note is-warn" role="alert">This stay overlaps another, so its nights are not counted twice.</div>' : '';
+  return prCard(`<div class="pb-stay"><div class="pb-stay-nights"><b>${c.nights}</b><span>${c.nights === 1 ? 'night' : 'nights'}</span></div>`
+    + `<div class="pb-stay-text"><div class="pb-stay-line"><b class="pb-stay-name">${prEsc(c.name)}</b>${total}</div>`
+    + `<span class="pb-stay-sub">${prEsc(c.dates)}</span>`
+    + `<div class="pb-stay-line">${c.rate ? `<span class="pb-stay-sub">${prEsc(c.rate)}</span>` : ''}${h.tier ? '<span class="pb-stay-tag">Early Entry</span>' : ''}`
+    + `<button type="button" class="pb-stay-edit" data-act="hotel-edit" data-id="${h.id}" aria-label="Edit ${prEsc(c.name)}">Edit</button></div></div></div>${warn}`);
+}
+
 function prHotelHtml(h) {
+  if (h.card) return prStayCardHtml(h);
   const id = `data-id="${h.id}"`;
   const dates = `<div class="pb-two">${prField('Check-in', `<input class="pb-in" type="date" data-field="checkin" ${id} value="${prEsc(h.checkIn)}" min="${prEsc(h.min)}" max="${prEsc(h.max)}">`)}`
     + `${prField('Check-out', `<input class="pb-in" type="date" data-field="checkout" ${id} value="${prEsc(h.checkOut)}" min="${prEsc(h.min)}" max="${prEsc(h.max)}">`)}</div>`;
@@ -158,12 +171,14 @@ function prHotelHtml(h) {
     + `<div class="pb-rate">${prMoneyIn(`data-field="rate" ${id}`, h.rateValue, h.rateMode === 'total' ? 'Rate for the whole stay' : 'Rate per night')}`
     + `${prSeg('Rate is', [['night', 'Per night'], ['total', 'Whole stay']], h.rateMode, 'hotel-mode', id)}</div>`
     + `<div data-live="note-${h.id}">${prHotelNotes(h)}</div>`
-    + `<button type="button" class="pb-danger" data-act="hotel-remove" ${id}>Remove stay</button>`);
+    + `<div class="pb-stay-actions"><button type="button" class="pb-danger" data-act="hotel-remove" ${id}>Remove stay</button>`
+    + `<span data-live="done-${h.id}"><button type="button" class="pb-stay-done" data-act="hotel-done" ${id}${h.complete ? '' : ' disabled'}>Done</button></span></div>`);
 }
 
 /**
  * v: { head, coverage, hotels: [{ id, checkIn, checkOut, min, max, rateMode, rateValue, overlap, tier ('' none, 'early', or a Disney tier),
- * custom (a typed-in hotel), name (its typed name), earlyEntry, resortOptionsHtml }] }.
+ * custom (a typed-in hotel), name (its typed name), earlyEntry, resortOptionsHtml, complete (Done is enabled), card (pbStayCard's
+ * object while the stay shows as a read-only card, else null) }] }.
  */
 function pbHotelsHtml(v) {
   const body = prCard(`<div data-live="nights">${prNightsHtml(v.coverage)}</div>`, ' pb-tight')
