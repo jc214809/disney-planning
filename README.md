@@ -450,7 +450,7 @@ Any time you change a budget field, add/remove a hotel, change dates, or adjust 
 
 ### Trip management
 
-- **New Trip** — Opens a sheet (a dialog on desktop). Fill in a name (auto-filled from the dates), start and end dates and who's going (guests 10+, children 3-9). Creates a new tab in the spreadsheet and applies a starter state (dates and guests; add the hotel on the Budget tab). Unsaved changes to the open trip are saved first.
+- **New Trip** — Opens a sheet (a dialog on desktop). Fill in a name (auto-filled from the dates), start and end dates and who's going (guests 10+, children 3-9). Creates a new tab in the spreadsheet and applies a starter state (dates and guests over a blank trip; add the hotel on the Budget tab). Unsaved changes to the open trip are saved first.
 - **Rename** — Trip menu (the ⋯ on the open trip, or the trip switcher on desktop) > Rename. Edit the name; this saves the current state AND renames the sheet tab in one operation.
 - **Delete** — Trip menu > Delete. A confirmation appears asking "Are you sure?" before permanently deleting the tab. If it's the last tab, a blank "New Trip" tab is created first (Google Sheets requires at least one sheet).
 - **Switch trips** — Tap a trip in the phone Trips tab, or use the trip name in the desktop top bar. Loads the selected trip automatically.

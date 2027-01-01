@@ -81,10 +81,10 @@ function appendTripOption(name) {
   }
 }
 
-// Apply starter state to the app
+// Apply starter state to the app, over a blank trip so nothing (dining, flights, Getting around...) carries over from the open one.
 function applyStarterState({ startDate, endDate, guests }) {
   if (typeof applyAppState === 'function') {
-    applyAppState(starterState(startDate, endDate, guests));
+    applyAppState({ ...blankAppState(), ...starterState(startDate, endDate, guests) });
   }
 }
 

@@ -158,7 +158,7 @@ export default [
   // new-trip.js: the New Trip sheet; trips-ui.js (DOM side) calls it and it uses the sheet helpers there.
   scriptFile('js/sheets/new-trip.js', { ...tripSortGlobals, ...sheetsModelGlobals, ...externalGlobals,
     ...readonly('validateTripRange', 'tripStep', 'currentSpreadsheetId', 'ensureToken', 'saveToSheet', 'setSheetsStatus', 'showTripName', 'resortTripSelects', 'tripSelects', 'stateDirty', 'showTrSheet', 'hideTrSheet'),
-    getAppState: 'readonly', applyAppState: 'readonly', currentSheetName: 'writable', loadedSheetName: 'writable',
+    getAppState: 'readonly', applyAppState: 'readonly', blankAppState: 'readonly', currentSheetName: 'writable', loadedSheetName: 'writable',
   }),
   // trips-ui.js: the trips and account UI's DOM side. It owns no Google logic: every button calls the existing Sheets flows.
   scriptFile('js/sheets/trips-ui.js', { ...tripSortGlobals,
